@@ -4,7 +4,6 @@ import UIKit
 /// The app version and the open-source notices that ship inside the app.
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     static let contactEmail = "s7anleyzn@gmail.com"
 
@@ -19,13 +18,10 @@ struct AboutView: View {
         NavigationStack {
             List {
                 Section {
-                    VStack(spacing: 10) {
-                        PrismBrandMark(height: 96)
-                            .padding(.top, 8)
+                    VStack(spacing: 12) {
+                        PrismBrandMark(height: 144)
+                            .padding(.top, 12)
                         Text("Prism").font(AppTypography.title2.weight(.semibold)).foregroundStyle(Theme.text)
-                        if !reduceMotion {
-                            Text("倾斜手机，看光在棱镜里流动").font(AppTypography.caption).foregroundStyle(Theme.muted)
-                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, 4)

@@ -394,7 +394,8 @@ struct VideoPlayerScreen: View {
                     ratePicker.padding(.bottom, 12)
                 }
                 PlaybackTimeRow(clock: controller.clock, duration: controller.duration,
-                                showsMilliseconds: !controller.isPlaying || controller.isScrubbing,
+                                // Milliseconds only for paused inspection; a drag reads to the second.
+                                showsMilliseconds: !controller.isPlaying && !controller.isScrubbing,
                                 highlighted: controller.isScrubbing,
                                 showsCapture: showsQuickCapture,
                                 onCapture: { controller.captureCurrentFrame() })
@@ -1029,12 +1030,12 @@ private struct ScreenSeekPreview: View {
             HStack(spacing: 8) {
                 Image(systemName: delta < 0 ? "arrow.left" : "arrow.right")
                 Text(delta < 0 ? "快退" : "快进")
-                Text(String(format: "%+.1f 秒", delta))
+                Text(String(format: "%+d 秒", Int(exactly: delta.rounded()) ?? 0))
             }
             .font(AppTypography.numeric(.subheadline))
             .foregroundStyle(Theme.accent)
             .accessibilityIdentifier("player.screenSeekDelta")
-            Text(MediaFormatting.time(clock.time, milliseconds: true))
+            Text(MediaFormatting.time(clock.time))
                 .font(AppTypography.numeric(.title2))
                 .foregroundStyle(Theme.text)
                 .accessibilityIdentifier("player.screenSeekTime")
