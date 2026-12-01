@@ -31,7 +31,8 @@ final class PlayitUITests: XCTestCase {
     func testMatroskaAndAVIRowsShowDurations() {
         app.buttons["所有视频"].tap()
         for (filename, duration) in [("sample-variable.mkv", "0:01"), ("sample-legacy.avi", "0:02")] {
-            let row = app.buttons["media.\(filename)"]
+            // Another test may have left a moved copy of the sample in a folder.
+            let row = app.buttons.matching(identifier: "media.\(filename)").firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 5), filename)
             expectation(for: NSPredicate(format: "label CONTAINS %@", "，\(duration)，"), evaluatedWith: row)
         }
@@ -148,8 +149,7 @@ final class PlayitUITests: XCTestCase {
         app.buttons["folder.options.\(name)"].tap()
         app.buttons["folder.delete.\(name)"].tap()
         XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
-        // Some iOS 26 releases list each alert and dialog button twice, nested.
-        app.buttons["folder.cancelDelete"].firstMatch.tap()
+        cancelConfirmationDialog(cancelButton: "folder.cancelDelete")
         XCTAssertTrue(folder.exists, "Cancelling deletion must preserve the empty folder.")
         XCTAssertFalse(app.buttons["folder.confirmDelete"].exists)
 
@@ -607,6 +607,23 @@ final class PlayitUITests: XCTestCase {
     }
 
     private var searchField: XCUIElement { app.searchFields.firstMatch }
+
+    /// iOS 26 shows a confirmation dialog as a popover without its cancel
+    /// button; tapping outside it cancels. Some releases also list each dialog
+    /// button twice, nested, so the first match is tapped.
+    private func cancelConfirmationDialog(cancelButton identifier: String) {
+        let cancel = app.buttons[identifier].firstMatch
+        if cancel.exists {
+            cancel.tap()
+            return
+        }
+        let outside = app.otherElements["PopoverDismissRegion"].firstMatch
+        if outside.exists {
+            outside.tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+        }
+    }
 
     private func enableLooping() {
         app.buttons["player.options"].tap()
