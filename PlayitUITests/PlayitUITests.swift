@@ -60,6 +60,52 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["photo.close"].waitForExistence(timeout: 5))
     }
 
+    /// Screenshots of the main screens, kept in the test results for reviewing
+    /// the interface. Run alone with the "only" input of the UI-test workflow.
+    func testCaptureMainScreens() {
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        let motion = app.buttons["media.sample-motion.mp4"]
+        XCTAssertTrue(motion.waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 1.5)
+        capture("01-library-videos")
+        app.buttons["所有图片"].tap()
+        XCTAssertTrue(app.buttons["media.sample-still.png"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        capture("02-library-images")
+        app.buttons["文件夹"].tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        capture("03-library-folders")
+        app.buttons["所有视频"].tap()
+        XCTAssertTrue(motion.waitForExistence(timeout: 5))
+        motion.tap()
+        let next = app.buttons["player.nextFrame"]
+        XCTAssertTrue(next.waitForExistence(timeout: 15))
+        let playPause = app.buttons["player.playPause"]
+        if playPause.label == "暂停" { playPause.tap() }
+        Thread.sleep(forTimeInterval: 1)
+        capture("04-player-paused")
+        app.buttons["player.options"].tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        capture("05-player-options")
+        app.buttons["player.settingsDone"].tap()
+        Thread.sleep(forTimeInterval: 1)
+        app.buttons["player.close"].tap()
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["传文件"].tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        capture("06-transfer")
+        app.tabBars.buttons["媒体库"].tap()
+        app.buttons["library.brand"].tap()
+        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        capture("07-about")
+    }
+
     /// The Simulator has no motion sensors; `-prism-demo-tilt` swings the mark
     /// by itself. The screenshots are kept for checking the drawing.
     func testPrismMarkFollowsTilt() {
@@ -574,11 +620,12 @@ final class PlayitUITests: XCTestCase {
         app.buttons["folder.new"].tap()
         let prompt = app.alerts["新建文件夹"]
         XCTAssertTrue(prompt.waitForExistence(timeout: 5))
-        let field = prompt.textFields["folder.nameInput"]
+        // iOS 26 does not carry identifiers into an alert's text field and buttons.
+        let field = prompt.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText(name)
-        prompt.buttons["folder.create"].tap()
+        prompt.buttons["创建"].tap()
         let path = parent.map { $0 + "/" + name } ?? name
         XCTAssertTrue(app.buttons["folder.\(path)"].waitForExistence(timeout: 10))
     }

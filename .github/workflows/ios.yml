@@ -7,6 +7,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "UI tests to run, comma-separated (for example testCaptureMainScreens). Empty runs all."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -79,9 +84,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO | tee /tmp/playit-build.log
       - name: Run simulator UI tests
         shell: bash
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           set -o pipefail
-          xcodebuild test-without-building \
+          ONLY_ARGS=()
+          IFS=',' read -ra NAMES <<< "${ONLY:-}"
+          for name in "${NAMES[@]}"; do
+            name="$(echo "$name" | xargs)"
+            [ -n "$name" ] && ONLY_ARGS+=("-only-testing:PrismUITests/PlayitUITests/$name")
+          done
+          xcodebuild test-without-building ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"} \
             -project Prism.xcodeproj -scheme Prism \
             -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
             -derivedDataPath /tmp/playit-derived \

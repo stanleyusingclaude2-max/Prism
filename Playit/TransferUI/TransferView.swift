@@ -29,7 +29,7 @@ struct TransferView: View {
             }
             .background(Theme.bg)
             .navigationTitle("传文件")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.bg, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .onAppear { store.refreshCapacity() }

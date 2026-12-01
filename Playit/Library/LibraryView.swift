@@ -178,7 +178,9 @@ private struct LibraryBrowser: View {
         browserContent
             .background(Theme.bg)
             .navigationTitle(folderPath.map { ($0 as NSString).lastPathComponent } ?? "Prism")
-            .navigationBarTitleDisplayMode(folderPath == nil ? .large : .inline)
+            // Inline everywhere: on iOS 26 the large title was laid out but not drawn,
+            // leaving an empty band above the search field.
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
                         prompt: Text(searchPlaceholder))
             .autocorrectionDisabled()
@@ -593,7 +595,7 @@ private struct LibraryBrowser: View {
                         .frame(width: 96, height: 64)
                         .clipped()
                         .fixedSize()
-                    MediaRowDetails(item: item)
+                    MediaRowDetails(item: item, showsFolder: item.folderPath != (folderPath ?? ""))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(height: 64, alignment: .center)
                 }
@@ -754,7 +756,8 @@ private struct LibraryBrowser: View {
                 Button { showsAbout = true } label: { Label("关于与开源许可", systemImage: "info.circle") }
                     .accessibilityIdentifier("library.about")
             } label: { DesignIcon(name: "IconPlus", size: 22) }
-            .buttonStyle(.borderedProminent).buttonBorderShape(.circle).foregroundStyle(Theme.onAccent)
+            .modifier(ProminentToolbarButton())
+            .foregroundStyle(Theme.onAccent)
             .accessibilityLabel("导入和新建").accessibilityIdentifier("library.import")
         }
     }
@@ -828,36 +831,59 @@ private struct LibraryBrowser: View {
 
 private struct MediaRowDetails: View {
     let item: MediaItem
+    /// The folder line appears only for a file outside the folder on screen,
+    /// such as a file of a subfolder in "所有视频" or in search results. Every
+    /// row used to repeat "本地媒体库".
+    var showsFolder = true
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            // Keep the folder context when the title fits in the available
-            // slot. A wrapping title or large text uses the compact variant.
-            VStack(alignment: .leading, spacing: 3) {
-                filename
-                metadata
-                Text(item.folderPath.isEmpty ? "本地媒体库" : item.folderPath.replacingOccurrences(of: "/", with: " / "))
-                    .font(AppTypography.caption)
-                    .foregroundStyle(Theme.subtle)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .minimumScaleFactor(0.75)
+        Group {
+            if showsFolder {
+                ViewThatFits(in: .vertical) {
+                    // Keep the folder context when the title fits in the available
+                    // slot. A wrapping title or large text uses the compact variant.
+                    VStack(alignment: .leading, spacing: 3) {
+                        filename
+                        metadata
+                        folder
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    compact
+                    titleOnly
+                }
+            } else {
+                ViewThatFits(in: .vertical) {
+                    compact
+                    titleOnly
+                }
             }
-            .fixedSize(horizontal: false, vertical: true)
-
-            VStack(alignment: .leading, spacing: 3) {
-                filename
-                metadata
-            }
-            .fixedSize(horizontal: false, vertical: true)
-
-            // The whole filename remains available in the row's accessibility
-            // label and file actions when even the compact layout will not fit.
-            filename
-                .minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var compact: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            filename
+            metadata
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The whole filename remains available in the row's accessibility label
+    /// and file actions when even the compact layout will not fit.
+    private var titleOnly: some View {
+        filename
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private var folder: some View {
+        Text(item.folderPath.isEmpty ? "本地媒体库" : item.folderPath.replacingOccurrences(of: "/", with: " / "))
+            .font(AppTypography.caption)
+            .foregroundStyle(Theme.subtle)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .minimumScaleFactor(0.75)
     }
 
     private var filename: some View {

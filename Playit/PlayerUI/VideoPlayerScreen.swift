@@ -329,7 +329,6 @@ struct VideoPlayerScreen: View {
                 .opacity(controlsAreVisible ? 1 : 0)
                 .allowsHitTesting(controlsAreVisible)
                 .accessibilityHidden(!controlsAreVisible)
-                .accessibilityIdentifier("player.controls")
             statusPills(safeArea: safeArea)
             if controller.isScreenSeeking {
                 ScreenSeekPreview(clock: controller.clock, delta: controller.screenSeekDelta)

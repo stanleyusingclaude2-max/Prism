@@ -19,6 +19,23 @@ enum Theme {
     static let danger = Color("Danger")
 }
 
+/// The prominent round "+" of a toolbar. On iOS 26 toolbar items share one
+/// glass platter, which dropped the bordered-prominent fill: the dark glyph sat
+/// on dark glass and could not be seen. There the glass itself takes the accent.
+struct ProminentToolbarButton: ViewModifier {
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            content.buttonStyle(.glassProminent).buttonBorderShape(.circle).tint(Theme.accent)
+        } else {
+            content.buttonStyle(.borderedProminent).buttonBorderShape(.circle)
+        }
+        #else
+        content.buttonStyle(.borderedProminent).buttonBorderShape(.circle)
+        #endif
+    }
+}
+
 struct DesignIcon: View {
     let name: String
     var size: CGFloat = 22
