@@ -766,7 +766,6 @@ private struct LibraryBrowser: View {
                     .accessibilityIdentifier("library.about")
             } label: { DesignIcon(name: "IconPlus", size: 22) }
             .modifier(ProminentToolbarButton())
-            .foregroundStyle(Theme.onAccent)
             .accessibilityLabel("导入和新建").accessibilityIdentifier("library.import")
         }
     }
