@@ -623,7 +623,10 @@ private struct LibraryBrowser: View {
     }
 
     private func rowAccessibilityLabel(for item: MediaItem) -> String {
-        var parts = [item.filename, item.kind == .video ? item.displayDuration : "图片", item.displaySize]
+        // VoiceOver would read an unknown length's "-:--" aloud; leave it out.
+        var parts = [item.filename]
+        if item.kind == .image { parts.append("图片") } else if item.duration != nil { parts.append(item.displayDuration) }
+        parts.append(item.displaySize)
         if let position = item.playbackPosition, item.kind == .video {
             parts.append("上次看到 " + MediaFormatting.time(position))
         }
