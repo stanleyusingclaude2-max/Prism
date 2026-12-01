@@ -22,6 +22,40 @@ Upstream sources and notices:
 - MoltenVK: https://github.com/KhronosGroup/MoltenVK
 - libplacebo: https://github.com/haasn/libplacebo
 
+Libraries in Prism.app/Frameworks (build 0.3.3, MPVKit 1.1.0-n9.0.2), with
+the licence each project usually ships under. The licence text in each
+upstream release is authoritative.
+
+- Libmpv (mpv): LGPL-2.1-or-later, built without GPL parts
+  https://github.com/mpv-player/mpv
+- Libavcodec, Libavdevice, Libavfilter, Libavformat, Libavutil,
+  Libswresample, Libswscale (FFmpeg): LGPL-2.1-or-later, built without GPL
+  parts. https://ffmpeg.org/legal.html
+- Libplacebo (libplacebo): LGPL-2.1-or-later
+  https://code.videolan.org/videolan/libplacebo
+- Libbluray (libbluray): LGPL-2.1-or-later
+  https://code.videolan.org/videolan/libbluray
+- Libfribidi (GNU FriBidi): LGPL-2.1-or-later
+  https://github.com/fribidi/fribidi
+- gnutls (GnuTLS): LGPL-2.1-or-later. https://gnutls.org
+- nettle, hogweed (Nettle): LGPL-3.0-or-later or GPL-2.0-or-later
+  https://www.lysator.liu.se/~nisse/nettle/
+- gmp (GNU MP): LGPL-3.0-or-later or GPL-2.0-or-later. https://gmplib.org
+- Libuchardet (uchardet): MPL-1.1, GPL-2.0 or LGPL-2.1
+  https://www.freedesktop.org/wiki/Software/uchardet/
+- Libssl, Libcrypto (OpenSSL): Apache-2.0. https://www.openssl.org/source/license.html
+- Libass (libass): ISC. https://github.com/libass/libass
+- Libdav1d (dav1d): BSD-2-Clause. https://code.videolan.org/videolan/dav1d
+- Libuavs3d (uavs3d): see its licence. https://github.com/uavs3/uavs3d
+- Libdovi (dovi_tool): MIT. https://github.com/quietvoid/dovi_tool
+- Libfreetype (FreeType): FreeType License (FTL) or GPL-2.0
+  https://freetype.org/license.html
+- Libharfbuzz (HarfBuzz): MIT ("Old MIT"). https://github.com/harfbuzz/harfbuzz
+- Libunibreak (libunibreak): zlib. https://github.com/adah1972/libunibreak
+- lcms2 (Little CMS): MIT. https://www.littlecms.com
+- Libshaderc_combined (shaderc, glslang, SPIRV-Tools): Apache-2.0 and the
+  licences of its bundled components. https://github.com/google/shaderc
+
 The corresponding source code of the LGPL components, together with the
 materials needed to relink Prism against modified versions of them, is
 available on request from the developer: s7anleyzn@gmail.com

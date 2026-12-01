@@ -32,7 +32,7 @@ Prism 链接的是 MPVKit 的非 GPL 产品，其中 libmpv、FFmpeg 等组件�
 | lcms2 | Little CMS | MIT |
 | Libshaderc_combined | shaderc（含 glslang、SPIRV-Tools） | Apache-2.0 等 |
 
-现有的 `THIRD-PARTY-NOTICES.txt` 只写了 MPVKit、mpv、FFmpeg、MoltenVK 和 libplacebo，需要按上表补齐各组件的版权声明和许可文本。
+App 内的 `THIRD-PARTY-NOTICES.txt` 已列出上表全部组件、许可证和上游地址。发布前仍需核对各组件实际版本的许可证，并按 LGPL、MPL、Apache-2.0 等要求附上完整许可文本。
 
 ## 2. 在 App 内展示许可声明（已完成基础部分）
 
