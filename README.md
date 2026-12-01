@@ -10,8 +10,9 @@
 - 拖动时（进度条和画面上左右拖动）时间只显示到秒，快进／快退秒数显示为整数；暂停和逐帧时仍显示毫秒。松手后的定位仍是精确到帧的。
 - “关于”页顶部的标志放大到 144 点，去掉了标志下面的提示文字。
 - 媒体库左上角和“关于”页的棱镜标志随手机倾斜而变化：光谱绕入射点摆动、颜色滑动，玻璃上的反光和边框亮边跟着移动，整体带一点立体偏转；手机放稳后慢慢回到图标原样。使用 Core Motion 的重力数据，不需要权限，只在标志显示时运行；开启“减弱动态效果”时保持静止。
-- MKV、AVI 等 AVFoundation 打不开的视频重新有缩略图、时长和分辨率。MPVKit 的 iOS 版 libmpv 没有编译 Lua，`ytdl` 选项并不存在，而备用探测把每个选项都当作必需，设置这一项失败就整个放弃。现在只有让探测保持静音、暂停、不读配置的选项是必需的，其余调优选项按构建支持情况设置。UI 测试 `testMatroskaAndAVIRowsShowDurations` 检查 MKV 和 AVI 行显示时长。
-- iOS 26 上的媒体库顶部：大标题占了位置却没有绘制，搜索框上方空出一大块；“+”放进系统的玻璃底板后失去强调色填充，几乎看不见。现在改为行内标题，“+”在 iOS 26 上用 `.glassProminent`，iOS 17–18 仍是 `.borderedProminent`。
+- MKV、AVI 等 AVFoundation 打不开的视频重新有缩略图、时长和分辨率。原因有两个：MPVKit 的 iOS 版 libmpv 没有编译 Lua，`ytdl` 选项并不存在，而备用探测把每个选项都当作必需，设置这一项失败就整个放弃；另外见下一条。现在只有让探测保持静音、暂停、不读配置的选项是必需的，其余调优选项按构建支持情况设置。UI 测试 `testMatroskaAndAVIRowsShowDurations` 检查 MKV 和 AVI 行显示时长。
+- “保存当前帧”在真机上每次都会失败的问题已修复。MPVKit 的 FFmpeg 用 `--disable-encoders` 编译，只保留了音频、MPEG-4、ProRes 和 VideoToolbox 编码器，没有 PNG／JPEG，mpv 的 `screenshot-to-file` 在这个 App 里写不出任何图片格式；缩略图探测也因此拿不到画面。现在两处都改用 `screenshot-raw` 取得像素，由 `MPVRawFrame` 生成 CGImage，保存当前帧时再用 ImageIO 写成 PNG（在后台队列编码，不占用解码队列）。
+- iOS 26 上的媒体库顶部：大标题占了位置却没有绘制，搜索框上方空出一大块；“+”和“选择”被放进同一块玻璃底板，系统不画强调色实心底，深色的“+”落在深色玻璃上看不见。现在改为行内标题，“+”在 iOS 26 上直接用冰蓝色绘制，iOS 17–18 仍是冰蓝色实心圆。
 - 文件行只在文件不属于当前文件夹时（例如“所有视频”里的子文件夹文件）才显示所在文件夹，根目录下不再每行都写“本地媒体库”。
 - 空媒体库（第一次打开）显示会随手机倾斜的 Prism 标志，并说明文件只在本机播放、不会上传。
 - 时长未知的视频，缩略图上不再显示“-:--”。
@@ -185,7 +186,7 @@ xcodebuild test -project Prism.xcodeproj -scheme Prism \
 
 ## 设计与依赖
 
-UI 根据已确认的 [Figma 设计稿](https://www.figma.com/design/BArF6b7dUx2MvAV8U5coxI?node-id=3-59) 及真机反馈实现，采用深色背景和 `#9EDCFF` 冰蓝色强调色。所有交互强调色直接使用同一品牌资源，并同步到 SwiftUI、实际 UIWindow 和 UIKit 控件。
+UI 根据已确认的 [Figma 设计稿](https://www.figma.com/design/BArF6b7dUx2MvAV8U5coxI?node-id=3-59) 及真机反馈实现，采用深色背景和 `#9EDCFF` 冰蓝色强调色。0.3.3 之后的界面规范与改进记录在 Figma 文件 [Prism · 界面规范与改进](https://www.figma.com/design/djnNmAcPHxmR84kDiwsFmM)：颜色、字体、图标、品牌标志、空媒体库设计稿、主要页面截图，以及 iOS 26 首页和 MKV／AVI 缩略图的改前／改后对比。所有交互强调色直接使用同一品牌资源，并同步到 SwiftUI、实际 UIWindow 和 UIKit 控件。
 
 字体使用 Datto 发布的开源 [D-DIN](https://github.com/amcchord/datto-d-din) Regular／Bold 字体文件，覆盖 App 内文字和电脑上传页。英文与数字使用 D-DIN；该字体不包含中文，中文由 iOS 系统黑体回退显示。D-DIN 的数字宽度不一（“1”比“8”窄约 36%）且没有等宽数字特性，所以时间、计数、地址等会变化的数字改用系统等宽数字（`AppTypography.numeric`）。字体跟随 Dynamic Type，保持文字可读。字体来源与许可见 `THIRD-PARTY-NOTICES.md`。
 

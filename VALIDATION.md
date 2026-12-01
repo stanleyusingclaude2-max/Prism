@@ -91,3 +91,27 @@ GitHub Actions 上的结果（Xcode 26.6，iOS 26.5 SDK）：
 - 模拟器 Debug 构建和 UI 测试编译通过；`testPrismMarkFollowsTilt` 通过，截图显示“关于”页标志随模拟倾斜变化，与网页原型一致。其余 20 多个 UI 测试仍按标识符找不到播放器按钮和新建文件夹输入框，是测试脚本在 iOS 26 上的老问题。
 - 提交 `d4fbcba` 的 Release 真机构建通过，生成 `Prism-0.3.3-17-unsigned.ipa`：版本 0.3.3（17），不含测试素材，链接 CoreMotion，调试用的 `-prism-demo-tilt` 未进入 Release，App 代码无警告。
 
+
+## 0.3.3 之后：MKV/AVI 探测、iOS 26 首页与空媒体库
+
+MKV/AVI 没有缩略图和时长：
+- 定位：MPVKit 的构建脚本在 iOS 上传 `-Dlua=disabled`（只有 macOS 用 LuaJIT）。mpv 的 `ytdl` 选项写在 `options.c` 的 `#if HAVE_LUA` 里，iOS 版 libmpv 没有这个选项；0.3.3 安装包的主程序里也找不到同一块里的 `ytdl-format`。`MPVMediaProbe` 设置 `ytdl` 失败后直接返回，所以 AVFoundation 打不开的格式（MKV 全部信息、AVI 的缩略图）都拿不到。
+- 验证：在 Linux 上用 libmpv 0.37 写了与 `MPVMediaProbe.probe` 相同流程的 C 程序（同样的选项、事件循环和 `screenshot-to-file`），对 5 个测试视频（MP4、MKV、AVI、竖拍和带旋转的 MOV）都读出时长、尺寸和旋转并写出缩略图；再加入一个不存在的选项，按新逻辑跳过后探测照常完成。
+- 新增 UI 测试 `testMatroskaAndAVIRowsShowDurations`。
+
+没有图片编码器（缩略图与“保存当前帧”）：
+- 修好 `ytdl` 后，模拟器上 MKV 有了时长和分辨率，缩略图却仍是占位图标。MPVKit 的构建脚本给 FFmpeg 传 `--disable-encoders`，只打开 aac、alac、flac、pcm、movtext、mpeg4、ProRes 和 VideoToolbox 编码器，mpv 又以 `-Djpeg=disabled` 编译；0.3.3 安装包里找不到 PNG 编码器的字符串（`(A)PNG encoder`）。所以 `screenshot-to-file` 写不出任何图片格式，播放器的“保存当前帧”在真机上同样每次失败。
+- 改用 `screenshot-raw`。在 Linux 的 libmpv 0.37 上确认它返回 `bgr0` 像素（宽、高、行跨度和数据），旋转已经套用（带旋转的 MOV 得到 180×320），转成图片后颜色正确。新文件 `Playit/Playback/MPVRawFrame.swift` 负责转换和写 PNG，工程已用 `scripts/generate-project.py` 重新生成（33 个 App Swift 文件）。
+
+iOS 26 首页的“+”：
+- UI 测试的无障碍树里“+”（`library.import`）就在“选择”右边，截图上却看不到：iOS 26 把两者放进同一块玻璃底板，不画 `.borderedProminent`／`.glassProminent` 的强调色底，深色图形落在深色玻璃上。改为冰蓝色图形后截图可见。
+
+GitHub Actions 上的结果（Xcode 26.6，iOS 26 模拟器）。Apple 芯片的 macOS 机器整天都排不上（GitHub 提示容量不足），改用新增的 `runner` 选项在 `macos-26-intel` 上运行：
+- 编译：提交 `4b266ce`（含本节全部 App 代码）模拟器 Debug 构建通过。
+- 通过的 UI 测试：`testMatroskaAndAVIRowsShowDurations`、`testSelectionModeSelectsFoldersAndSelectAllDeletesThem`（文件夹多选与全选删除）、`testImportEntryPointsAreNotDuplicated`、`testGlobalMediaFiltersAndSearch`、`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`、`testPrismMarkFollowsTilt`、`testPhotoGridStaysVisibleWhileSelecting`、`testUSBTransferInstructionsAreReachable`。
+- 截图（`testCaptureMainScreens`）确认：首页“+”可见，搜索框上方没有空白，MKV／AVI 有缩略图、时长和分辨率，传文件页和“关于”页正常。截图已放进 Figma 文件。
+- 打开播放器的用例在 Intel 机器上全部失败：模拟器的 Metal 驱动在 MoltenVK 创建 Vulkan 实例时空指针崩溃（崩溃报告：`MTLSimDriver` → `MVKPhysicalDevice::initMetalFeatures` → `vkCreateInstance` → mpv 的 `vo_thread`），与本次改动无关。播放器相关用例，包括检查“保存当前帧”的 `testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`，要在 Apple 芯片 Mac 或真机上运行。
+- 测试脚本：这个 iOS 26 版本的提示框和对话框把每个按钮列出两次（嵌套），按名称点击会报“匹配到多个元素”，改为点第一个；确认对话框不再显示“取消”按钮，改为点对话框外面取消。
+- `testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent` 仍然失败：它把文件移进文件夹后等待“清除搜索”按钮出现，但“所有视频”会继续列出子文件夹里的文件，搜索结果不会变空。这个用例要按现在的行为改写，本轮没有改。
+
+需要在 iPhone 上确认：[真机验收](docs/DEVICE-ACCEPTANCE.md)“0.3.3 之后：MKV/AVI 缩略图与 iOS 26 首页”，以及播放器里“保存当前帧”能存出图片。
