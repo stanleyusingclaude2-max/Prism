@@ -65,15 +65,25 @@ actor MPVMediaProbe {
             mpv_terminate_destroy(player)
             try? FileManager.default.removeItem(at: output)
         }
-        let settings = [
-            ("config", "no"), ("terminal", "no"), ("load-scripts", "no"),
-            ("autoload-files", "no"), ("access-references", "no"), ("ytdl", "no"),
-            ("vo", "null"), ("aid", "no"), ("sid", "no"), ("audio-display", "no"),
-            ("hwdec", "no"), ("vd-lavc-threads", "2"), ("pause", "yes"),
-            ("keep-open", "yes"), ("screenshot-sw", "yes"), ("screenshot-png-compression", "1")
+        // Without these a probe could read user configuration, open a video or
+        // audio output, or start playing.
+        let required = [
+            ("config", "no"), ("terminal", "no"), ("vo", "null"), ("aid", "no"), ("sid", "no"),
+            ("hwdec", "no"), ("pause", "yes"), ("keep-open", "yes")
         ]
-        for (key, value) in settings {
+        // Tuning a libmpv build may leave out. MPVKit builds iOS without Lua, so
+        // script options such as `ytdl` do not exist there; requiring one stopped
+        // every Matroska and AVI file from getting a thumbnail or a duration.
+        let preferred = [
+            ("load-scripts", "no"), ("autoload-files", "no"), ("access-references", "no"),
+            ("audio-display", "no"), ("vd-lavc-threads", "2"), ("screenshot-sw", "yes"),
+            ("screenshot-png-compression", "1")
+        ]
+        for (key, value) in required {
             guard mpv_set_option_string(player, key, value) >= 0 else { return nil }
+        }
+        for (key, value) in preferred {
+            _ = mpv_set_option_string(player, key, value)
         }
         // Limit the image written by mpv before ImageIO applies its final size
         // cap, including files with non-square sample pixels.

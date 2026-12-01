@@ -26,6 +26,18 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
+    /// AVFoundation cannot open Matroska or AVI, so their durations come from the
+    /// libmpv probe. A probe that fails to start leaves "-:--" in these rows.
+    func testMatroskaAndAVIRowsShowDurations() {
+        app.buttons["所有视频"].tap()
+        for (filename, duration) in [("sample-variable.mkv", "0:01"), ("sample-legacy.avi", "0:02")] {
+            let row = app.buttons["media.\(filename)"]
+            XCTAssertTrue(row.waitForExistence(timeout: 5), filename)
+            expectation(for: NSPredicate(format: "label CONTAINS %@", "，\(duration)，"), evaluatedWith: row)
+        }
+        waitForExpectations(timeout: 30)
+    }
+
     func testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid() {
         let brand = app.buttons["library.brand"]
         XCTAssertTrue(brand.waitForExistence(timeout: 5))
