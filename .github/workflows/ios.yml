@@ -12,6 +12,10 @@ on:
         description: "UI tests to run, comma-separated (for example testCaptureMainScreens). Empty runs all."
         required: false
         default: ""
+      runner:
+        description: "macOS runner. If macos-latest is not picked up, try macos-26-intel or macos-15."
+        required: false
+        default: macos-latest
 
 permissions:
   contents: read
@@ -32,10 +36,11 @@ jobs:
   # The simulator UI tests take about 20 minutes, and this account runs one
   # macOS job at a time: a second one waits 15 minutes and is cancelled. Pushes
   # leave the macOS runner to "Build installable IPA"; run the UI tests from the
-  # Actions page ("Run workflow") or through a pull request.
+  # Actions page ("Run workflow") or through a pull request. GitHub sometimes
+  # has no Apple silicon runner free for a while; "runner" picks another one.
   ios:
     if: github.event_name != 'push'
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     needs: core-tests
     timeout-minutes: 45
     steps:
