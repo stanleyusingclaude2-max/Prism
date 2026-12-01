@@ -92,6 +92,18 @@ final class PlayitUITests: XCTestCase {
         app.buttons["文件夹"].tap()
         Thread.sleep(forTimeInterval: 1.5)
         capture("03-library-folders")
+        app.tabBars.buttons["传文件"].tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        capture("04-transfer")
+        app.tabBars.buttons["媒体库"].tap()
+        app.buttons["library.brand"].tap()
+        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        capture("05-about")
+        app.buttons["about.done"].tap()
+
+        // The player comes last: an Intel Mac's Simulator cannot run its
+        // Vulkan renderer, and the screens above are still captured there.
         app.buttons["所有视频"].tap()
         XCTAssertTrue(motion.waitForExistence(timeout: 5))
         motion.tap()
@@ -100,22 +112,11 @@ final class PlayitUITests: XCTestCase {
         let playPause = app.buttons["player.playPause"]
         if playPause.label == "暂停" { playPause.tap() }
         Thread.sleep(forTimeInterval: 1)
-        capture("04-player-paused")
+        capture("06-player-paused")
         app.buttons["player.options"].tap()
         Thread.sleep(forTimeInterval: 1.5)
-        capture("05-player-options")
+        capture("07-player-options")
         app.buttons["player.settingsDone"].tap()
-        Thread.sleep(forTimeInterval: 1)
-        app.buttons["player.close"].tap()
-        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["传文件"].tap()
-        Thread.sleep(forTimeInterval: 1.5)
-        capture("06-transfer")
-        app.tabBars.buttons["媒体库"].tap()
-        app.buttons["library.brand"].tap()
-        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
-        Thread.sleep(forTimeInterval: 1)
-        capture("07-about")
     }
 
     /// The Simulator has no motion sensors; `-prism-demo-tilt` swings the mark
@@ -147,14 +148,15 @@ final class PlayitUITests: XCTestCase {
         app.buttons["folder.options.\(name)"].tap()
         app.buttons["folder.delete.\(name)"].tap()
         XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
-        app.buttons["folder.cancelDelete"].tap()
+        // Some iOS 26 releases list each alert and dialog button twice, nested.
+        app.buttons["folder.cancelDelete"].firstMatch.tap()
         XCTAssertTrue(folder.exists, "Cancelling deletion must preserve the empty folder.")
         XCTAssertFalse(app.buttons["folder.confirmDelete"].exists)
 
         app.buttons["folder.options.\(name)"].tap()
         app.buttons["folder.delete.\(name)"].tap()
         XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
-        app.buttons["folder.confirmDelete"].tap()
+        app.buttons["folder.confirmDelete"].firstMatch.tap()
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: folder)
         waitForExpectations(timeout: 10)
         XCTAssertFalse(app.alerts["操作未完成"].exists)
@@ -168,7 +170,7 @@ final class PlayitUITests: XCTestCase {
         app.buttons["library.import"].tap()
         app.buttons["folder.deleteCurrent"].tap()
         XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
-        app.buttons["folder.confirmDelete"].tap()
+        app.buttons["folder.confirmDelete"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: folder)
         waitForExpectations(timeout: 10)
@@ -205,7 +207,7 @@ final class PlayitUITests: XCTestCase {
         app.buttons["selection.delete"].tap()
         let confirm = app.buttons["selection.confirmDelete"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        confirm.tap()
+        confirm.firstMatch.tap()
 
         // Removing both subfolders empties the parent, which is cleaned up like
         // after any other deletion, so the browser returns to the library root.
@@ -252,7 +254,7 @@ final class PlayitUITests: XCTestCase {
         app.buttons["file.delete.\(path)"].tap()
         let confirmation = app.buttons["file.confirmDelete"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
-        confirmation.tap()
+        confirmation.firstMatch.tap()
 
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: folder)
@@ -632,12 +634,13 @@ final class PlayitUITests: XCTestCase {
         app.buttons["folder.new"].tap()
         let prompt = app.alerts["新建文件夹"]
         XCTAssertTrue(prompt.waitForExistence(timeout: 5))
-        // iOS 26 does not carry identifiers into an alert's text field and buttons.
+        // iOS 26 releases differ: some drop the identifiers of an alert's text
+        // field and buttons, others list each button twice, nested.
         let field = prompt.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText(name)
-        prompt.buttons["创建"].tap()
+        prompt.buttons["创建"].firstMatch.tap()
         let path = parent.map { $0 + "/" + name } ?? name
         XCTAssertTrue(app.buttons["folder.\(path)"].waitForExistence(timeout: 10))
     }
