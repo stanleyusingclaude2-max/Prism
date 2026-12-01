@@ -695,9 +695,15 @@ private struct LibraryBrowser: View {
                 Text("试试其他名称，或切换媒体类型。").font(AppTypography.subheadline).foregroundStyle(Theme.muted)
                 Button("清除搜索") { query = "" }.buttonStyle(.bordered)
             } else if folderPath == nil && store.items.isEmpty && folders.isEmpty {
-                Image(systemName: "photo.on.rectangle.angled")
-                    .font(.system(size: 40)).foregroundStyle(Theme.muted)
-                Text("导入视频或图片").font(AppTypography.headline).foregroundStyle(Theme.text)
+                // The first screen a new user sees: the mark, then one way in.
+                PrismBrandMark(height: 96)
+                    .padding(.bottom, 4)
+                VStack(spacing: 6) {
+                    Text("导入视频或图片").font(AppTypography.headline).foregroundStyle(Theme.text)
+                    Text("文件只在本机播放，Prism 不会上传。")
+                        .font(AppTypography.subheadline).foregroundStyle(Theme.muted)
+                        .multilineTextAlignment(.center)
+                }
                 Button { showPhotoPicker = true } label: {
                     Label("从相册导入", systemImage: "photo.on.rectangle")
                         .padding(.horizontal, 12).frame(minHeight: 38)

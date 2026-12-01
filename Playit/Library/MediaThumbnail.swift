@@ -329,7 +329,8 @@ struct MediaThumbnailArtwork: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                if item.kind == .video && showsDuration {
+                // An unknown length shows nothing rather than a "-:--" badge.
+                if item.kind == .video && showsDuration && item.duration != nil {
                     Text(item.displayDuration)
                         .font(AppTypography.numeric(.caption2))
                         .lineLimit(1)
