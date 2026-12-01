@@ -99,7 +99,7 @@ final class MPVEngine {
                     ("input-vo-keyboard", "no"), ("load-scripts", "no"),
                     ("subs-match-os-language", "yes"), ("subs-fallback", "yes"),
                     ("access-references", "no"), ("target-prim", "bt.709"), ("target-trc", "srgb"),
-                    ("tone-mapping", "bt.2390"), ("screenshot-png-compression", "3")
+                    ("tone-mapping", "bt.2390")
                 ] {
                     try check(mpv_set_option_string(context, name, value))
                 }
@@ -307,19 +307,26 @@ final class MPVEngine {
             commandID &+= 1
             let id = commandID
             frameExports[id] = url
-            if command(["screenshot-to-file", url.path, "video"], userData: id) < 0 {
-                finishFrameExport(id: id, succeeded: false)
+            // Raw pixels: MPVKit's FFmpeg has no PNG or JPEG encoder, so
+            // `screenshot-to-file` fails for every image format.
+            if command(["screenshot-raw", "video"], userData: id) < 0 {
+                finishFrameExport(id: id, frame: nil)
             }
         }
     }
 
-    private func finishFrameExport(id: UInt64, succeeded: Bool) {
+    private func finishFrameExport(id: UInt64, frame: MPVRawFrame?) {
         guard let url = frameExports.removeValue(forKey: id) else { return }
-        let length = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-        if succeeded, length > 0 { onEvent(.frameExported(url)) }
-        else {
-            try? FileManager.default.removeItem(at: url)
-            onEvent(.frameExportFailed("保存当前帧失败。请先暂停在有画面的位置后重试。"))
+        let onEvent = self.onEvent
+        // Encoding a 4K frame as PNG takes a moment; keep it off the decoder's queue.
+        DispatchQueue.global(qos: .userInitiated).async {
+            if let frame, frame.writePNG(to: url),
+               ((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0 {
+                onEvent(.frameExported(url))
+            } else {
+                try? FileManager.default.removeItem(at: url)
+                onEvent(.frameExportFailed("保存当前帧失败。请先暂停在有画面的位置后重试。"))
+            }
         }
     }
 
@@ -500,7 +507,11 @@ final class MPVEngine {
             case MPV_EVENT_COMMAND_REPLY:
                 let id = event.reply_userdata
                 if frameExports[id] != nil {
-                    finishFrameExport(id: id, succeeded: event.error >= 0)
+                    var frame: MPVRawFrame?
+                    if event.error >= 0, let data = event.data {
+                        frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result)
+                    }
+                    finishFrameExport(id: id, frame: frame)
                 } else if event.error >= 0 {
                     // mpv has queued this seek; its own seek event follows.
                     _ = seeks.replied(id: id)

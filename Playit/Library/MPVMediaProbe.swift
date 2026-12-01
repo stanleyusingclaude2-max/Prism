@@ -1,5 +1,4 @@
 import Foundation
-import ImageIO
 import Libmpv
 import PlayitCore
 import UIKit
@@ -60,11 +59,7 @@ actor MPVMediaProbe {
 
     private static func probe(_ url: URL) -> Result? {
         guard url.isFileURL, let player = mpv_create() else { return nil }
-        let output = FileManager.default.temporaryDirectory.appendingPathComponent("PrismProbe-\(UUID().uuidString).png")
-        defer {
-            mpv_terminate_destroy(player)
-            try? FileManager.default.removeItem(at: output)
-        }
+        defer { mpv_terminate_destroy(player) }
         // Without these a probe could read user configuration, open a video or
         // audio output, or start playing.
         let required = [
@@ -76,8 +71,7 @@ actor MPVMediaProbe {
         // every Matroska and AVI file from getting a thumbnail or a duration.
         let preferred = [
             ("load-scripts", "no"), ("autoload-files", "no"), ("access-references", "no"),
-            ("audio-display", "no"), ("vd-lavc-threads", "2"), ("screenshot-sw", "yes"),
-            ("screenshot-png-compression", "1")
+            ("audio-display", "no"), ("vd-lavc-threads", "2"), ("screenshot-sw", "yes")
         ]
         for (key, value) in required {
             guard mpv_set_option_string(player, key, value) >= 0 else { return nil }
@@ -85,8 +79,8 @@ actor MPVMediaProbe {
         for (key, value) in preferred {
             _ = mpv_set_option_string(player, key, value)
         }
-        // Limit the image written by mpv before ImageIO applies its final size
-        // cap, including files with non-square sample pixels.
+        // Let the decoder hand over a small frame; the final cap below also
+        // covers files with non-square sample pixels.
         guard mpv_set_option_string(player, "vf", "lavfi=[scale=320:320:force_original_aspect_ratio=decrease]") >= 0,
               mpv_initialize(player) >= 0,
               sendMPVCommand(player, ["loadfile", url.path, "replace"], id: 1) >= 0 else { return nil }
@@ -103,22 +97,17 @@ actor MPVMediaProbe {
                 readMetadata(into: &result, player: player)
                 if !requestedImage, result.width != nil {
                     requestedImage = true
-                    if sendMPVCommand(player, ["screenshot-to-file", output.path, "video"], id: 2) < 0 {
+                    // Raw pixels: this FFmpeg build has no PNG or JPEG encoder.
+                    if sendMPVCommand(player, ["screenshot-raw", "video"], id: 2) < 0 {
                         return result
                     }
                 }
             case MPV_EVENT_COMMAND_REPLY:
                 if event.reply_userdata == 1 && event.error < 0 { return nil }
                 if event.reply_userdata == 2 {
-                    if event.error >= 0,
-                       let source = CGImageSourceCreateWithURL(output as CFURL, nil),
-                       let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                        kCGImageSourceCreateThumbnailFromImageAlways: true,
-                        kCGImageSourceCreateThumbnailWithTransform: true,
-                        kCGImageSourceThumbnailMaxPixelSize: 320,
-                        kCGImageSourceShouldCacheImmediately: true
-                       ] as CFDictionary) {
-                        result.image = UIImage(cgImage: image)
+                    if event.error >= 0, let data = event.data,
+                       let frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result) {
+                        result.image = UIImage(cgImage: frame.image(fitting: 320))
                     }
                     return result
                 }
