@@ -34,11 +34,19 @@ jobs:
         with:
           path: /tmp/playit-spm
           key: mpvkit-98c3453e252922e3136422da3fbb2e341ed9edc8-${{ runner.arch }}
+      # A clone of MPVKit sometimes breaks off on a fresh runner; try again.
       - name: Resolve pinned packages
-        run: >-
-          xcodebuild -resolvePackageDependencies
-          -project Prism.xcodeproj -scheme Prism
-          -clonedSourcePackagesDirPath /tmp/playit-spm
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            xcodebuild -resolvePackageDependencies \
+              -project Prism.xcodeproj -scheme Prism \
+              -clonedSourcePackagesDirPath /tmp/playit-spm && exit 0
+            echo "Package resolution failed (attempt $attempt)."
+            rm -rf ~/Library/Caches/org.swift.swiftpm/repositories
+            sleep 15
+          done
+          exit 1
       - name: Build unsigned IPA
         env:
           PRISM_SPM_DIR: /tmp/playit-spm
