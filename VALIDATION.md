@@ -144,3 +144,19 @@ GitHub Actions（Xcode 26.6，iOS 26 模拟器）。Apple 芯片的机器仍然�
 - 工作流：iOS 作业的超时从 45 分钟改为 75 分钟（Intel 机器构建就要约 20 分钟）；运行 UI 测试前先等模拟器启动完成；新增在 Linux 上运行的 `localizations` 作业。
 
 需要在 iPhone 上确认：[真机验收](docs/DEVICE-ACCEPTANCE.md)“多语言”。
+
+## 配色与质感
+
+改动（详见 [Design/color-system.md](Design/color-system.md)）：
+- 颜色资源：12 个 color set 改为新数值，新增 `AccentDeep`（主要按钮渐变下端）和 `Hairline`（8% 白色边线）。用 OKLCH 设计并计算对比度：三级文字在 Background、Surface 上都高于 WCAG AA 4.5:1，强调色上的文字 11.6:1。
+- `Theme`：新增 `surfaceCard()`、`surfaceRow()`、`glass()`／`GlassBackground`、`accentFill()`／`AccentFillBackground`、`PrimaryButtonStyle`、`SecondaryButtonStyle`、`Theme.scrimTop`／`scrimBottom`。播放器、图片浏览器里原来十几处 `.black.opacity(…)`、`.white.opacity(…)` 控件背景都改用这些材质。
+- 媒体库：元数据、计数和每行的“···”降为三级文字；分隔线改为细线并从文字处开始；缩略图 10 pt 连续圆角加细边；时长标签变轻；分段控件的选中项改为最亮的中性色，轨道为 Surface；计数和文件夹说明不再显示为零的部分（新增 3 条文案，17 种语言；去掉 2 条合并的文案）。
+- 设计过程：先用 HTML 按当前和新方案画出媒体库、传文件和播放器三屏的对比图（Playwright 渲染），确认方向后再改 App。电脑上传网页同步换色，Chromium 渲染检查通过。
+
+GitHub Actions（`macos-26-intel`，iOS 26 模拟器，提交 `90fac69`）：
+- 构建通过（新的泛型材质视图、按钮样式都能编译），字符串检查通过（Xcode 提取的 235 个中文键都在目录中，App 包内 6120 条文字一致）。
+- `testCaptureLanguages` 通过（10 种语言）。对比改色前后的截图：底色更深、缩略图边缘清楚、元数据和未选中的分段降了一级、分段控件选中项明显。印地语、泰语、阿拉伯语改用系统字体后，传文件页多行说明的行距正常，上下行符号不再相碰，泰语“โ”前的空隙也消失；“Wi-Fi”在这三种语言中都没有被拆开——上一节列为待确认的几项在这里得到确认。
+- 截图发现：导航栏的“顶部光晕”没有按渐变绘制——iOS 只取了工具栏背景渐变的第一个颜色，导航栏成了一条 #171C25 的纯色带，下面直接接 #08090C 的内容，分界明显。已改回 Background，光晕只保留在网页上。
+- `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`：从“关于 → 语言”选 English，语言列表立即变成英文并勾选 English；返回、关闭“关于”后标签栏变为“Library”“Transfer”——App 内切换（英文）在模拟器上通过。接着选阿拉伯语时，5 秒内没有出现标题为“اللغة”的语言列表（没有留下失败时的截图）。最可能的原因：选中后面板立刻改为从右到左，导航栈随之重建，语言列表被退回到“关于”页。已改为文字立即切换、布局方向在关闭面板重建界面时才翻转（与 UIKit 导航栏、标签栏同时）。
+- `testCaptureMainScreens` 截到媒体库三个分类、传文件和“关于”页；打开播放器的部分仍因 Intel 模拟器的 Metal 驱动崩溃无法运行，播放器上的磨砂控件需要在 Apple 芯片 Mac 或 iPhone 上查看。
+
