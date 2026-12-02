@@ -129,6 +129,7 @@ GitHub Actions 上的结果（Xcode 26.6，iOS 26 模拟器）。Apple 芯片的
 本地检查（Linux）：
 - 新增 `scripts/check-localizations.py`：每条文案 17 种语言齐全、状态为已翻译、占位符与键一致、复数含 other；代码里每段中文（`Text`、`Button`、`tr()` 等）都在目录中。可选 `--stringsdata` 对照 Xcode 编译时提取的键，`--app` 对照打进 App 的各语言文字。负向测试：在代码里加入目录没有的中文、在提取结果里放入缺失的键、在编译产物里改错一条德语，三种都会报错。
 - `scripts/validate-project.py`、`scripts/validate-swift-syntax.py`（62 个 Swift 文件）通过；工程重新生成后两个字符串目录作为资源加入。
+- 电脑上传网页：用 Python 按 `UploadPage.html()` 的方式，把 English、العربية、Deutsch、日本語、हिन्दी、ไทย、Tiếng Việt、繁體中文 的译文填进网页模板，在 Chromium 中打开并截图。没有遗留的占位符，脚本没有报错，连接状态（“Disconnected”等）和“无法连接手机”提示都是对应语言；阿拉伯语网页整体从右到左（标志、状态、上传区和侧栏、编号列表）。
 
 GitHub Actions（Xcode 26.6，iOS 26 模拟器）。Apple 芯片的机器仍然排不上（排队 12 分钟无人接手），都在 `macos-26-intel` 上运行：
 - 编译：提交 `ad00765`、`b822ed8` 的模拟器 Debug 构建通过。
