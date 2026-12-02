@@ -20,16 +20,47 @@ struct TransferUpload: Identifiable, Sendable {
     }
 }
 
+/// What the Wi-Fi receiver is doing. It is put into words when shown, so the
+/// line follows the app's language.
+enum TransferStatus: Equatable, Sendable {
+    case idle
+    case pausedInBackground
+    case noWiFi
+    case starting
+    case stopped
+    case waitingForUpload
+    /// The receiver's own explanation, already in the app's language.
+    case waitingForNetwork(String)
+    case receiving(String)
+    case saved(String)
+    case interrupted
+    case notRunning
+
+    var message: String {
+        switch self {
+        case .idle: return tr("开启后，电脑浏览器即可传入视频和图片")
+        case .pausedInBackground: return tr("已暂停接收：请回到 App 后重新开启传输")
+        case .noWiFi: return tr("尚未连接可用的 Wi-Fi 网络")
+        case .starting: return tr("正在开启 Wi-Fi 传输…")
+        case .stopped: return tr("Wi-Fi 传输已关闭")
+        case .waitingForUpload: return tr("等待电脑上传")
+        case .waitingForNetwork(let message): return message
+        case .receiving(let name): return tr("正在接收 %@", name)
+        case .saved(let name): return tr("%@ 已存入媒体库", name)
+        case .interrupted: return tr("传输中断，可在电脑浏览器中重试")
+        case .notRunning: return tr("Wi-Fi 传输未开启")
+        }
+    }
+}
+
 /// Own this object for the lifetime of the app. Its receiver performs all socket
 /// and file work on a private serial queue; only throttled progress reaches UI.
 @MainActor
 final class TransferStore: ObservableObject {
-    /// The resting message; the page hides the status line while it is shown.
-    nonisolated static let idleMessage = "开启后，电脑浏览器即可传入视频和图片"
-
     @Published private(set) var isRunning = false
     @Published private(set) var address: String?
-    @Published private(set) var statusMessage = TransferStore.idleMessage
+    /// `.idle` is the resting state; the page hides the status line for it.
+    @Published private(set) var status = TransferStatus.idle
     @Published private(set) var uploads: [TransferUpload] = []
     @Published var errorMessage: String?
     @Published private(set) var freeBytes: Int64 = 0
@@ -52,7 +83,7 @@ final class TransferStore: ObservableObject {
             Task { @MainActor in
                 guard let self, self.isRunning else { return }
                 self.stop()
-                self.statusMessage = "已暂停接收：请回到 App 后重新开启传输"
+                self.status = .pausedInBackground
             }
         }
     }
@@ -65,13 +96,13 @@ final class TransferStore: ObservableObject {
     func start() {
         guard !isRunning else { return }
         guard let ip = TransferLocalAddress.wifiIPv4() else {
-            errorMessage = "请先让 iPhone 和电脑连接同一个 Wi-Fi。"
-            statusMessage = "尚未连接可用的 Wi-Fi 网络"
+            errorMessage = tr("请先让 iPhone 和电脑连接同一个 Wi-Fi。")
+            status = .noWiFi
             return
         }
         do { try FileManager.default.createDirectory(at: rootURL, withIntermediateDirectories: true) }
         catch {
-            errorMessage = "无法访问媒体文件夹：\(error.localizedDescription)"
+            errorMessage = tr("无法访问媒体文件夹：%@", userMessage(for: error))
             return
         }
         generation = UUID()
@@ -79,7 +110,7 @@ final class TransferStore: ObservableObject {
         errorMessage = nil
         address = nil
         isRunning = true
-        statusMessage = "正在开启 Wi-Fi 传输…"
+        status = .starting
         refreshCapacity()
         let receiver = TransferReceiver(rootURL: rootURL, address: ip) { [weak self] event in
             // Events originate from one serial receiver queue. Enqueue onto the
@@ -99,10 +130,10 @@ final class TransferStore: ObservableObject {
         receiver = nil
         isRunning = false
         address = nil
-        statusMessage = "Wi-Fi 传输已关闭"
+        status = .stopped
         for index in uploads.indices where uploads[index].state == .receiving {
             uploads[index].state = .failed
-            uploads[index].errorMessage = "传输已停止，请在电脑浏览器中重试。"
+            uploads[index].errorMessage = tr("传输已停止，请在电脑浏览器中重试。")
         }
         refreshCapacity()
     }
@@ -115,10 +146,10 @@ final class TransferStore: ObservableObject {
         switch event {
         case .ready(let address):
             self.address = address
-            statusMessage = "等待电脑上传"
+            status = .waitingForUpload
         case .waiting(let message):
             address = nil
-            statusMessage = message
+            status = .waitingForNetwork(message)
         case .upload(let upload):
             if let index = uploads.firstIndex(where: { $0.id == upload.id }) {
                 uploads[index] = upload
@@ -133,20 +164,20 @@ final class TransferStore: ObservableObject {
                     }
                 }
             }
-            if upload.state == .receiving { statusMessage = "正在接收 \(upload.name)" }
+            if upload.state == .receiving { status = .receiving(upload.name) }
             if upload.state == .completed {
-                statusMessage = "\(upload.name) 已存入媒体库"
+                status = .saved(upload.name)
                 refreshCapacity()
                 onImport()
             }
             if upload.state == .failed {
-                statusMessage = "传输中断，可在电脑浏览器中重试"
+                status = .interrupted
                 refreshCapacity()
             }
         case .failed(let message):
             stop()
             errorMessage = message
-            statusMessage = "Wi-Fi 传输未开启"
+            status = .notRunning
         }
     }
 }

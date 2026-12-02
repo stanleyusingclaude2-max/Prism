@@ -4,6 +4,7 @@ import UIKit
 /// The app version and the open-source notices that ship inside the app.
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var language = LanguageSettings.shared
 
     static let contactEmail = "s7anleyzn@gmail.com"
 
@@ -11,7 +12,7 @@ struct AboutView: View {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? "—"
         let build = info?["CFBundleVersion"] as? String ?? "—"
-        return "\(short)（\(build)）"
+        return "\(short) (\(build))"
     }
 
     var body: some View {
@@ -30,6 +31,18 @@ struct AboutView: View {
                     .accessibilityIdentifier("about.mark")
                 }
                 Section {
+                    NavigationLink {
+                        LanguagePicker()
+                    } label: {
+                        LabeledContent {
+                            Text(verbatim: language.choice?.nativeName ?? language.current.nativeName)
+                                .foregroundStyle(Theme.muted)
+                        } label: {
+                            Label("语言", systemImage: "globe")
+                        }
+                    }
+                    .accessibilityIdentifier("about.language")
+                    .listRowBackground(Theme.surface)
                     LabeledContent("版本") {
                         Text(version).font(AppTypography.numeric(.body)).foregroundStyle(Theme.muted)
                     }
@@ -57,7 +70,7 @@ struct AboutView: View {
                 }
                 Section {
                     licenseLink("第三方组件说明", resource: "THIRD-PARTY-NOTICES")
-                    licenseLink("MPVKit · libmpv · FFmpeg（LGPL）", resource: "MPVKit-LICENSE")
+                    licenseLink("MPVKit · libmpv · FFmpeg (LGPL)", resource: "MPVKit-LICENSE")
                     licenseLink("D-DIN 字体（SIL OFL 1.1）", resource: "D-DIN-OFL")
                 } header: {
                     Text("开源许可").font(AppTypography.caption)
@@ -83,9 +96,12 @@ struct AboutView: View {
         .foregroundStyle(Theme.text)
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
+        // The sheet shows a language chosen in it at once.
+        .environment(\.locale, language.locale)
+        .environment(\.layoutDirection, language.layoutDirection)
     }
 
-    private func licenseLink(_ title: String, resource: String) -> some View {
+    private func licenseLink(_ title: LocalizedStringKey, resource: String) -> some View {
         NavigationLink {
             LicenseTextView(title: title, resource: resource)
         } label: {
@@ -96,7 +112,7 @@ struct AboutView: View {
 }
 
 private struct LicenseTextView: View {
-    let title: String
+    let title: LocalizedStringKey
     let resource: String
 
     var body: some View {
@@ -116,7 +132,7 @@ private struct LicenseTextView: View {
     private var text: String {
         guard let url = Bundle.main.url(forResource: resource, withExtension: "txt"),
               let content = try? String(contentsOf: url, encoding: .utf8) else {
-            return "未找到许可文本。"
+            return tr("未找到许可文本。")
         }
         return content
     }

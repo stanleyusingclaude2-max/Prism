@@ -42,7 +42,7 @@ struct PhotoViewer: View {
                 }
             }
             .background(Color.black.ignoresSafeArea())
-            .navigationTitle(current?.displayTitle ?? "图片")
+            .navigationTitle(current?.displayTitle ?? tr("图片"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(chromeHidden ? .hidden : .visible, for: .navigationBar)
             .toolbarBackground(Color.black.opacity(0.6), for: .navigationBar)
@@ -205,7 +205,7 @@ private struct PhotoPager: UIViewControllerRepresentable {
             pager.setViewControllers([makePage(at: target)], direction: offset > 0 ? .forward : .reverse, animated: false)
             currentIndex = target
             select(items[target].id)
-            UIAccessibility.post(notification: .pageScrolled, argument: "第 \(target + 1) 张，共 \(items.count) 张")
+            UIAccessibility.post(notification: .pageScrolled, argument: tr("第 %lld 张，共 %lld 张", target + 1, items.count))
             return true
         }
 
@@ -300,7 +300,7 @@ private final class PhotoPageController: UIViewController {
         spinner.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(spinner)
 
-        failure.text = "无法预览此图片\n文件可能损坏，或图片编码暂不受系统支持。"
+        failure.text = tr("无法预览此图片\n文件可能损坏，或图片编码暂不受系统支持。")
         failure.numberOfLines = 0
         failure.textAlignment = .center
         failure.textColor = UIColor(named: "Muted") ?? .secondaryLabel
@@ -350,7 +350,7 @@ private final class PhotoPageController: UIViewController {
             photo.setImage(image, resetZoom: false)
         } else if !photo.hasImage {
             failure.isHidden = false
-            view.accessibilityLabel = item.filename + "，无法预览"
+            view.accessibilityLabel = tr("%@，无法预览", item.filename)
         }
     }
 }

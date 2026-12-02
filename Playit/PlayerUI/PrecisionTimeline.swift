@@ -80,10 +80,10 @@ struct PrecisionTimeline: View {
     }
 
     private var accessibilityDescription: String {
-        var value = MediaFormatting.time(time, milliseconds: true) + "，共 " + MediaFormatting.time(duration)
+        var value = tr("%@，共 %@", MediaFormatting.time(time, milliseconds: true), MediaFormatting.time(duration))
         if let loopStart, let loopEnd {
-            value += "，区间循环 " + MediaFormatting.time(loopStart, milliseconds: true) +
-                " 至 " + MediaFormatting.time(loopEnd, milliseconds: true)
+            value += tr("，区间循环 %@ 至 %@", MediaFormatting.time(loopStart, milliseconds: true),
+                        MediaFormatting.time(loopEnd, milliseconds: true))
         }
         return value
     }

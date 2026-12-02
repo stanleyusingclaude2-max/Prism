@@ -34,7 +34,7 @@ private enum LibraryImportSource {
     var displayName: String {
         switch self {
         case .file(let url): return url.lastPathComponent
-        case .photo(let provider): return provider.suggestedName ?? "相册素材"
+        case .photo(let provider): return provider.suggestedName ?? tr("相册素材")
         }
     }
 }
@@ -195,7 +195,7 @@ final class LibraryStore: ObservableObject {
         } catch {
             guard !refreshRequestedAgain else { return }
             isLoading = false
-            errorMessage = error.localizedDescription
+            errorMessage = userMessage(for: error)
         }
     }
 
@@ -217,7 +217,7 @@ final class LibraryStore: ObservableObject {
             guard !didCleanEmptyFoldersOnLaunch else { return }
             didCleanEmptyFoldersOnLaunch = true
             startupCleanupTask = nil
-            errorMessage = error.localizedDescription
+            errorMessage = userMessage(for: error)
         }
     }
 
@@ -257,9 +257,10 @@ final class LibraryStore: ObservableObject {
         var failures: [String] = []
         for (index, source) in sources.enumerated() {
             let waiting = queuedImportBatches - 1
-            importProgress = "正在导入 \(index + 1) / \(sources.count)" + (waiting > 0 ? "，另有 \(waiting) 批等待" : "")
+            importProgress = tr("正在导入 %lld / %lld", index + 1, sources.count)
+                + (waiting > 0 ? tr("，另有 %lld 批等待", waiting) : "")
             do { try await worker.importItem(source, into: folder) }
-            catch { failures.append("\(source.displayName)：\(error.localizedDescription)") }
+            catch { failures.append(tr("%@：%@", source.displayName, userMessage(for: error))) }
         }
         await refresh()
         if !failures.isEmpty { errorMessage = failures.joined(separator: "\n") }
@@ -274,12 +275,12 @@ final class LibraryStore: ObservableObject {
     func createFolder(named name: String, in folder: String?) async {
         await cleanupEmptyFoldersOnLaunch()
         do { try await worker.createFolder(name, in: folder); await refresh() }
-        catch { errorMessage = error.localizedDescription }
+        catch { errorMessage = userMessage(for: error) }
     }
 
     func rename(_ item: MediaItem, to name: String) async {
         do { try await worker.rename(item, to: name); await refresh() }
-        catch { errorMessage = error.localizedDescription }
+        catch { errorMessage = userMessage(for: error) }
     }
 
     func move(_ items: [MediaItem], to folder: String?) async {
@@ -287,7 +288,7 @@ final class LibraryStore: ObservableObject {
             recordRemovedFolders(try await worker.move(items, to: folder))
             await refresh()
         }
-        catch { errorMessage = error.localizedDescription }
+        catch { errorMessage = userMessage(for: error) }
     }
 
     func delete(_ items: [MediaItem]) async {
@@ -295,7 +296,7 @@ final class LibraryStore: ObservableObject {
             recordRemovedFolders(try await worker.delete(items))
             await refresh()
         }
-        catch { errorMessage = error.localizedDescription; await refresh() }
+        catch { errorMessage = userMessage(for: error); await refresh() }
     }
 
     @discardableResult
@@ -313,7 +314,7 @@ final class LibraryStore: ObservableObject {
             await refresh()
             return true
         } catch {
-            let message = error.localizedDescription
+            let message = userMessage(for: error)
             await refresh()
             errorMessage = message
             return false
@@ -344,7 +345,7 @@ final class LibraryStore: ObservableObject {
             await refresh()
             return true
         } catch {
-            let message = error.localizedDescription
+            let message = userMessage(for: error)
             await refresh()
             errorMessage = message
             return false
@@ -373,7 +374,7 @@ final class LibraryStore: ObservableObject {
                     let missing = await worker.missingFolders(in: ancestorFolders(of: [folder]))
                     if !Task.isCancelled { recordRemovedFolders(missing) }
                 }
-                else { errorMessage = error.localizedDescription }
+                else { errorMessage = userMessage(for: error) }
             }
             return []
         }
@@ -387,7 +388,7 @@ final class LibraryStore: ObservableObject {
     func allFolders() async -> [MediaFolder] {
         await cleanupEmptyFoldersOnLaunch()
         do { return try await worker.allFolders() }
-        catch { errorMessage = error.localizedDescription; return [] }
+        catch { errorMessage = userMessage(for: error); return [] }
     }
 
     /// The playback decoder can supply metadata for containers AVFoundation

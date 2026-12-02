@@ -2,11 +2,14 @@ import XCTest
 
 final class PlayitUITests: XCTestCase {
     private var app: XCUIApplication!
+    /// The tests find controls by their Simplified Chinese text, whatever
+    /// language the Simulator is set to.
+    private static let chinese = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-prism-sample-media"]
+        app.launchArguments = ["-prism-sample-media"] + Self.chinese
         XCUIDevice.shared.orientation = .portrait
         app.launch()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
@@ -124,7 +127,7 @@ final class PlayitUITests: XCTestCase {
     /// by itself. The screenshots are kept for checking the drawing.
     func testPrismMarkFollowsTilt() {
         app.terminate()
-        app.launchArguments = ["-prism-sample-media", "-prism-demo-tilt"]
+        app.launchArguments = ["-prism-sample-media", "-prism-demo-tilt"] + Self.chinese
         app.launch()
         let brand = app.buttons["library.brand"]
         XCTAssertTrue(brand.waitForExistence(timeout: 15))
@@ -137,6 +140,72 @@ final class PlayitUITests: XCTestCase {
             shot.lifetime = .keepAlways
             add(shot)
             Thread.sleep(forTimeInterval: 0.6)
+        }
+    }
+
+    /// The picker switches itself at once and the rest of the interface when it
+    /// closes. Following the system again returns to the launch language.
+    func testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain() {
+        XCTAssertTrue(app.tabBars.buttons["媒体库"].waitForExistence(timeout: 5))
+        openLanguagePicker()
+        let english = app.buttons["language.en"]
+        XCTAssertTrue(english.waitForExistence(timeout: 5))
+        english.tap()
+        XCTAssertTrue(app.navigationBars["Language"].waitForExistence(timeout: 5))
+        XCTAssertTrue(english.isSelected)
+        app.buttons["language.done"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.tabBars.buttons["Transfer"].exists)
+        XCTAssertTrue(app.buttons["Videos"].waitForExistence(timeout: 5))
+        keepScreenshot("language-live-en")
+
+        // Arabic also turns the layout right to left.
+        openLanguagePicker()
+        app.buttons["language.ar"].tap()
+        XCTAssertTrue(app.navigationBars["اللغة"].waitForExistence(timeout: 5))
+        keepScreenshot("language-live-ar-picker")
+        app.buttons["language.done"].tap()
+        XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("language-live-ar")
+
+        openLanguagePicker()
+        let system = app.buttons["language.system"]
+        XCTAssertTrue(system.waitForExistence(timeout: 5))
+        system.tap()
+        XCTAssertTrue(app.navigationBars["语言"].waitForExistence(timeout: 5))
+        XCTAssertTrue(system.isSelected)
+        app.buttons["language.done"].tap()
+        XCTAssertTrue(app.tabBars.buttons["媒体库"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["所有视频"].waitForExistence(timeout: 5))
+    }
+
+    /// The main screens in several languages, launched the way iOS Settings
+    /// starts the app in a chosen language, kept for reviewing layouts.
+    func testCaptureLanguages() {
+        let tabs = [
+            "en": ("Library", "Transfer"), "zh-Hant": ("媒體庫", "傳檔案"), "ja": ("ライブラリ", "転送"),
+            "de": ("Mediathek", "Übertragen"), "ru": ("Медиатека", "Передача"), "ar": ("المكتبة", "النقل"),
+            "hi": ("लाइब्रेरी", "ट्रांसफ़र"), "th": ("คลัง", "ถ่ายโอน"),
+        ]
+        for code in ["en", "zh-Hant", "ja", "de", "ru", "ar", "hi", "th"] {
+            let (library, transfer) = tabs[code]!
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(\(code))"]
+            app.launch()
+            XCTAssertTrue(app.tabBars.buttons[library].waitForExistence(timeout: 15), code)
+            XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 15), code)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(code)-1-library")
+            app.tabBars.buttons[transfer].tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("\(code)-2-transfer")
+            app.tabBars.buttons[library].tap()
+            app.buttons["library.brand"].tap()
+            XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5), code)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(code)-3-about")
+            app.buttons["about.done"].tap()
         }
     }
 
@@ -623,6 +692,20 @@ final class PlayitUITests: XCTestCase {
         } else {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
         }
+    }
+
+    private func openLanguagePicker() {
+        app.buttons["library.import"].tap()
+        let item = app.buttons["library.language"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.tap()
+    }
+
+    private func keepScreenshot(_ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 
     private func enableLooping() {

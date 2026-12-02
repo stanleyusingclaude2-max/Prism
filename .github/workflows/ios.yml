@@ -33,6 +33,16 @@ jobs:
       - name: Test Foundation package
         run: swift test --package-path "Packages/${{ matrix.package }}"
 
+  # Every string has all shipped languages, and every Chinese text in the code
+  # is in the catalog. The macOS jobs also compare the strings Xcode extracted
+  # and compiled.
+  localizations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check string catalogs against the code
+        run: python3 scripts/check-localizations.py
+
   # The simulator UI tests take about 20 minutes, and this account runs one
   # macOS job at a time: a second one waits 15 minutes and is cancelled. Pushes
   # leave the macOS runner to "Build installable IPA"; run the UI tests from the
@@ -95,6 +105,11 @@ jobs:
             -derivedDataPath /tmp/playit-derived \
             -clonedSourcePackagesDirPath /tmp/playit-spm \
             CODE_SIGNING_ALLOWED=NO | tee /tmp/playit-build.log
+      - name: Check extracted and compiled strings
+        run: |
+          python3 scripts/check-localizations.py \
+            --stringsdata /tmp/playit-derived/Build/Intermediates.noindex \
+            --app /tmp/playit-derived/Build/Products/Debug-iphonesimulator/Prism.app
       - name: Run simulator UI tests
         shell: bash
         env:

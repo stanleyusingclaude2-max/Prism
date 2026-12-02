@@ -10,9 +10,9 @@ enum PlaybackEndAction: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .stop: return "停在末尾"
-        case .loop: return "单条循环"
-        case .next: return "播放下一个"
+        case .stop: return tr("停在末尾")
+        case .loop: return tr("单条循环")
+        case .next: return tr("播放下一个")
         }
     }
 }
@@ -32,10 +32,10 @@ enum SubtitleSize: CaseIterable, Identifiable {
     }
     var title: String {
         switch self {
-        case .small: return "小"
-        case .standard: return "标准"
-        case .large: return "大"
-        case .extraLarge: return "特大"
+        case .small: return tr("小")
+        case .standard: return tr("标准")
+        case .large: return tr("大")
+        case .extraLarge: return tr("特大")
         }
     }
 }
@@ -255,7 +255,7 @@ struct VideoPlayerScreen: View {
                                  },
                                  onLock: {
                                      controller.isLocked = true
-                                     showNotice("已锁定触控 · 轻点屏幕显示解锁")
+                                     showNotice(tr("已锁定触控 · 轻点屏幕显示解锁"))
                                      showsOptions = false
                                  },
                                  onShowGestureGuide: {
@@ -279,7 +279,7 @@ struct VideoPlayerScreen: View {
                       allowsMultipleSelection: false) { result in
             switch result {
             case .success(let urls): if let url = urls.first { controller.loadExternalSubtitle(url) }
-            case .failure(let error): controller.errorMessage = error.localizedDescription
+            case .failure(let error): controller.errorMessage = userMessage(for: error)
             }
             refreshChrome(reveal: true)
         }
@@ -323,8 +323,8 @@ struct VideoPlayerScreen: View {
             PlaybackSurface(controller: controller, onTap: toggleControls, onSwipe: handleSwipe,
                             allowsVideoSwitching: entries.count > 1)
                 .accessibilityIdentifier("player.video")
-                .accessibilityValue((isFullscreen ? "横屏" : "常规") + "，" +
-                                    (controller.isVideoZoomed ? "已放大" : "完整画面"))
+                .accessibilityValue(tr("%@，%@", isFullscreen ? tr("横屏") : tr("常规"),
+                                       controller.isVideoZoomed ? tr("已放大") : tr("完整画面")))
             playbackChrome(safeArea: safeArea, isLandscapeInterface: isLandscapeInterface)
                 .opacity(controlsAreVisible ? 1 : 0)
                 .allowsHitTesting(controlsAreVisible)
@@ -351,6 +351,9 @@ struct VideoPlayerScreen: View {
             }
         }
         .foregroundStyle(Theme.text)
+        // The timeline, seek gestures and frame buttons follow the direction the
+        // video plays, so they are not mirrored for right-to-left languages.
+        .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(isFullscreen ? "player.fullscreen" : "player.viewport")
     }
@@ -545,9 +548,9 @@ struct VideoPlayerScreen: View {
     }
 
     private var abHint: String {
-        if controller.loopEnd != nil { return "正在循环这一段。可以重新设 A、B 点。" }
-        if controller.loopStart != nil { return "拖动或逐帧到终点，再点 B。" }
-        return "拖动或逐帧到起点，点 A。"
+        if controller.loopEnd != nil { return tr("正在循环这一段。可以重新设 A、B 点。") }
+        if controller.loopStart != nil { return tr("拖动或逐帧到终点，再点 B。") }
+        return tr("拖动或逐帧到起点，点 A。")
     }
 
     private func abPointButton(_ title: String, time: Double?, enabled: Bool, identifier: String,
@@ -555,7 +558,7 @@ struct VideoPlayerScreen: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Text(title).font(AppTypography.footnote.weight(.bold))
-                Text(time.map { MediaFormatting.time($0, milliseconds: true) } ?? "设点")
+                Text(time.map { MediaFormatting.time($0, milliseconds: true) } ?? tr("设点"))
                     .font(AppTypography.numeric(.caption))
             }
             .padding(.horizontal, 12)
@@ -566,8 +569,8 @@ struct VideoPlayerScreen: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.4)
-        .accessibilityLabel(title + " 点")
-        .accessibilityValue(time.map { MediaFormatting.time($0, milliseconds: true) } ?? "未设置")
+        .accessibilityLabel(tr("%@ 点", title))
+        .accessibilityValue(time.map { MediaFormatting.time($0, milliseconds: true) } ?? tr("未设置"))
         .accessibilityIdentifier(identifier)
     }
 
@@ -823,7 +826,7 @@ struct VideoPlayerScreen: View {
         let target = index + direction
         guard entries.indices.contains(target) else {
             Haptics.warning()
-            showNotice(direction > 0 ? "已经是最后一个视频" : "已经是第一个视频")
+            showNotice(direction > 0 ? tr("已经是最后一个视频") : tr("已经是第一个视频"))
             return
         }
         Haptics.light()
@@ -837,7 +840,7 @@ struct VideoPlayerScreen: View {
         if index + 1 < entries.count {
             selectVideo(index + 1)
         } else if entries.count > 1 {
-            showNotice("已播完当前列表")
+            showNotice(tr("已播完当前列表"))
         }
     }
 
@@ -863,7 +866,7 @@ struct VideoPlayerScreen: View {
                 try await onSaveExternal()
                 externalSaveState = .saved
             } catch {
-                externalSaveState = .failed(error.localizedDescription)
+                externalSaveState = .failed(userMessage(for: error))
             }
         }
     }
@@ -1029,7 +1032,7 @@ private struct ScreenSeekPreview: View {
             HStack(spacing: 8) {
                 Image(systemName: delta < 0 ? "arrow.left" : "arrow.right")
                 Text(delta < 0 ? "快退" : "快进")
-                Text(String(format: "%+d 秒", Int(exactly: delta.rounded()) ?? 0))
+                Text(tr("%+lld 秒", Int(exactly: delta.rounded()) ?? 0))
             }
             .font(AppTypography.numeric(.subheadline))
             .foregroundStyle(Theme.accent)

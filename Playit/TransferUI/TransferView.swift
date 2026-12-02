@@ -19,7 +19,7 @@ struct TransferView: View {
                     receiverCard
                     if !store.uploads.isEmpty { transferQueue }
                     otherMethods
-                    Text("手机可用空间 " + MediaFormatting.bytes(store.freeBytes))
+                    Text(tr("手机可用空间 %@", MediaFormatting.bytes(store.freeBytes)))
                         .font(AppTypography.numeric(.caption)).foregroundStyle(Theme.subtle)
                     if library.isImporting {
                         ProgressView(library.importProgress).font(AppTypography.caption).tint(Theme.accent)
@@ -37,7 +37,7 @@ struct TransferView: View {
             .fileImporter(isPresented: $showsFileImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
                 switch result {
                 case .success(let urls): Task { await library.importFiles(urls) }
-                case .failure(let error): store.errorMessage = error.localizedDescription
+                case .failure(let error): store.errorMessage = userMessage(for: error)
                 }
             }
             .sheet(isPresented: $showsUSBHelp) { usbHelp }
@@ -94,10 +94,10 @@ struct TransferView: View {
                 Text("开启后，在电脑浏览器输入这里显示的地址，把视频或图片拖进网页即可上传。")
                     .font(AppTypography.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
-            if store.isRunning || store.statusMessage != TransferStore.idleMessage {
+            if store.isRunning || store.status != .idle {
                 HStack(alignment: .top, spacing: 8) {
                     Circle().fill(store.isRunning ? Theme.accent : Theme.subtle).frame(width: 6, height: 6).padding(.top, 5)
-                    Text(store.statusMessage).font(AppTypography.caption).foregroundStyle(Theme.muted)
+                    Text(store.status.message).font(AppTypography.caption).foregroundStyle(Theme.muted)
                 }
             }
         }
@@ -129,7 +129,7 @@ struct TransferView: View {
                             .foregroundStyle(upload.state == .completed ? Theme.success : Theme.muted)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(upload.name).font(AppTypography.subheadline).lineLimit(2)
-                            Text(upload.state == .completed ? "已存入媒体库" : upload.state == .failed ? upload.errorMessage ?? "传输失败，请在电脑重试" : MediaFormatting.bytes(upload.receivedBytes) + " / " + MediaFormatting.bytes(upload.totalBytes))
+                            Text(upload.state == .completed ? tr("已存入媒体库") : upload.state == .failed ? upload.errorMessage ?? tr("传输失败，请在电脑重试") : MediaFormatting.bytes(upload.receivedBytes) + " / " + MediaFormatting.bytes(upload.totalBytes))
                                 .font(AppTypography.caption).foregroundStyle(upload.state == .failed ? Theme.danger : Theme.muted)
                         }
                         Spacer(minLength: 8)
@@ -157,7 +157,7 @@ struct TransferView: View {
         .buttonStyle(TransferMethodButtonStyle())
     }
 
-    private func transferMethodLabel(_ title: String, icon: String) -> some View {
+    private func transferMethodLabel(_ title: LocalizedStringKey, icon: String) -> some View {
         HStack(spacing: 8) {
             DesignIcon(name: icon, size: 20).foregroundStyle(Theme.muted)
             Text(title)

@@ -125,7 +125,7 @@ final class PlaybackController: ObservableObject {
     func load() async {
         guard !loadRequested, !stopped else { return }
         guard url.isFileURL else {
-            errorMessage = "请选择手机中的本地视频文件。"
+            errorMessage = tr("请选择手机中的本地视频文件。")
             return
         }
         loadRequested = true
@@ -134,7 +134,7 @@ final class PlaybackController: ObservableObject {
             try session.setCategory(.playback, mode: .moviePlayback)
             try session.setActive(true)
         } catch {
-            errorMessage = "无法启用音频播放：\(error.localizedDescription)"
+            errorMessage = tr("无法启用音频播放：%@", userMessage(for: error))
         }
         attachIfReady()
     }
@@ -454,7 +454,7 @@ final class PlaybackController: ObservableObject {
         guard canMarkLoop, let start = loopStart else { return }
         let end = clamped(renderedTime)
         guard end - start >= 0.01 else {
-            loopMessage = "先定位到 A 点之后的画面，再设 B 点。"
+            loopMessage = tr("先定位到 A 点之后的画面，再设 B 点。")
             return
         }
         recordUserInteraction()
@@ -493,7 +493,7 @@ final class PlaybackController: ObservableObject {
             isExportingFrame = true
             engine.exportCurrentFrame(to: directory.appendingPathComponent(name))
         } catch {
-            errorMessage = "无法创建图片文件：\(error.localizedDescription)"
+            errorMessage = tr("无法创建图片文件：%@", userMessage(for: error))
         }
     }
 
@@ -509,7 +509,7 @@ final class PlaybackController: ObservableObject {
 
     func loadExternalSubtitle(_ url: URL) {
         guard ["srt", "ass", "ssa", "vtt"].contains(url.pathExtension.lowercased()) else {
-            errorMessage = "请选择 SRT、ASS、SSA 或 VTT 字幕文件。"
+            errorMessage = tr("请选择 SRT、ASS、SSA 或 VTT 字幕文件。")
             return
         }
         let access = url.startAccessingSecurityScopedResource()
@@ -524,7 +524,7 @@ final class PlaybackController: ObservableObject {
             try fm.copyItem(at: url, to: destination)
             engine.addSubtitle(destination)
         } catch {
-            errorMessage = "无法导入字幕：\(error.localizedDescription)"
+            errorMessage = tr("无法导入字幕：%@", userMessage(for: error))
         }
     }
 

@@ -7,7 +7,7 @@ private enum LibraryCategory: String, CaseIterable, Identifiable, Sendable {
     case videos, images, folders
     var id: Self { self }
     var title: String {
-        switch self { case .videos: return "所有视频"; case .images: return "所有图片"; case .folders: return "文件夹" }
+        switch self { case .videos: return tr("所有视频"); case .images: return tr("所有图片"); case .folders: return tr("文件夹") }
     }
     var kind: MediaKind? {
         switch self { case .videos: return .video; case .images: return .image; case .folders: return nil }
@@ -83,6 +83,7 @@ private struct LibraryBrowser: View {
     @State private var showPhotoPicker = false
     @State private var showCreateFolder = false
     @State private var showsAbout = false
+    @State private var showsLanguage = false
     @State private var newFolderName = ""
     @State private var renameItem: MediaItem?
     @State private var renameValue = ""
@@ -135,11 +136,11 @@ private struct LibraryBrowser: View {
     private var hasResults: Bool { !filteredItems.isEmpty || !filteredFolders.isEmpty }
     private var countText: String {
         switch effectiveCategory {
-        case .videos: return "\(filteredItems.count) 个视频"
-        case .images: return "\(filteredItems.count) 张图片"
+        case .videos: return tr("%lld 个视频", filteredItems.count)
+        case .images: return tr("%lld 张图片", filteredItems.count)
         case .folders:
-            if query.isEmpty { return "\(filteredFolders.count) 个文件夹 · \(filteredItems.count) 个文件" }
-            return "找到 \(filteredFolders.count + filteredItems.count) 项"
+            if query.isEmpty { return tr("%lld 个文件夹 · %lld 个文件", filteredFolders.count, filteredItems.count) }
+            return tr("找到 %lld 项", filteredFolders.count + filteredItems.count)
         }
     }
 
@@ -228,7 +229,10 @@ private struct LibraryBrowser: View {
             .sheet(isPresented: movePresented) {
                 MoveDestinationSheet(store: store, onMove: moveSelectedItems)
             }
-            .sheet(isPresented: $showsAbout) { AboutView() }
+            // Both sheets can hold the language picker; a new language is
+            // applied to the rest of the interface once they close.
+            .sheet(isPresented: $showsAbout, onDismiss: applyLanguage) { AboutView() }
+            .sheet(isPresented: $showsLanguage, onDismiss: applyLanguage) { LanguageSheet() }
             .fullScreenCover(item: $selectedPhoto) { photo in
                 PhotoViewer(store: store, items: photoItems, initialID: photo.id)
             }
@@ -287,8 +291,9 @@ private struct LibraryBrowser: View {
 
     private var selectionDeletionTitle: String {
         guard let pending = selectionDeletion else { return "" }
-        let folderPart = "\(pending.folders.count) 个文件夹"
-        return pending.files.isEmpty ? "删除 \(folderPart)？" : "删除 \(folderPart)和 \(pending.files.count) 个文件？"
+        return pending.files.isEmpty
+            ? tr("删除 %lld 个文件夹？", pending.folders.count)
+            : tr("删除 %lld 个文件夹和 %lld 个文件？", pending.folders.count, pending.files.count)
     }
 
     private var browserWithErrorAlert: some View {
@@ -321,6 +326,10 @@ private struct LibraryBrowser: View {
         Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })
     }
 
+    private func applyLanguage() {
+        LanguageSettings.shared.applyToInterface()
+    }
+
     private func reloadFolders() async {
         guard !isDeletingFolder, !Task.isCancelled else { return }
         let snapshot = await store.folders(in: folderPath)
@@ -332,7 +341,7 @@ private struct LibraryBrowser: View {
     private func importSelectedFiles(_ result: Result<[URL], Error>) {
         switch result {
         case .success(let urls): Task { await store.importFiles(urls, into: folderPath) }
-        case .failure(let error): store.errorMessage = error.localizedDescription
+        case .failure(let error): store.errorMessage = userMessage(for: error)
         }
     }
 
@@ -411,17 +420,17 @@ private struct LibraryBrowser: View {
                 .frame(minHeight: 32)
                 .contentShape(Rectangle())
             }
-            .accessibilityLabel("排序方式，\(sort.title)，\(direction == .ascending ? "升序" : "降序")")
+            .accessibilityLabel(tr("排序方式，%@，%@", sort.title, direction == .ascending ? tr("升序") : tr("降序")))
             .accessibilityIdentifier("library.sort")
         }
     }
 
     private var searchPlaceholder: String {
-        if folderPath != nil { return "搜索此文件夹及子文件夹" }
+        if folderPath != nil { return tr("搜索此文件夹及子文件夹") }
         switch category {
-        case .videos: return "搜索视频名称"
-        case .images: return "搜索图片名称"
-        case .folders: return "搜索文件夹或文件"
+        case .videos: return tr("搜索视频名称")
+        case .images: return tr("搜索图片名称")
+        case .folders: return tr("搜索文件夹或文件")
         }
     }
 
@@ -474,6 +483,7 @@ private struct LibraryBrowser: View {
                     Spacer(minLength: 8)
                     if !isSelecting {
                         DesignIcon(name: "IconChevron", size: 14).foregroundStyle(Theme.subtle)
+                            .flipsForRightToLeftLayoutDirection(true)
                     }
                 }
                 .padding(.vertical, 4)
@@ -625,12 +635,12 @@ private struct LibraryBrowser: View {
     private func rowAccessibilityLabel(for item: MediaItem) -> String {
         // VoiceOver would read an unknown length's "-:--" aloud; leave it out.
         var parts = [item.filename]
-        if item.kind == .image { parts.append("图片") } else if item.duration != nil { parts.append(item.displayDuration) }
+        if item.kind == .image { parts.append(tr("图片")) } else if item.duration != nil { parts.append(item.displayDuration) }
         parts.append(item.displaySize)
         if let position = item.playbackPosition, item.kind == .video {
-            parts.append("上次看到 " + MediaFormatting.time(position))
+            parts.append(tr("上次看到 %@", MediaFormatting.time(position)))
         }
-        return parts.joined(separator: "，")
+        return parts.joined(separator: tr("，"))
     }
 
     @ViewBuilder private func fileActions(_ item: MediaItem) -> some View {
@@ -762,6 +772,8 @@ private struct LibraryBrowser: View {
                     .accessibilityIdentifier("folder.deleteCurrent")
                 }
                 Divider()
+                Button { showsLanguage = true } label: { Label("语言", systemImage: "globe") }
+                    .accessibilityIdentifier("library.language")
                 Button { showsAbout = true } label: { Label("关于与开源许可", systemImage: "info.circle") }
                     .accessibilityIdentifier("library.about")
             } label: { DesignIcon(name: "IconPlus", size: 22) }
@@ -886,7 +898,7 @@ private struct MediaRowDetails: View {
     }
 
     private var folder: some View {
-        Text(item.folderPath.isEmpty ? "本地媒体库" : item.folderPath.replacingOccurrences(of: "/", with: " / "))
+        Text(item.folderPath.isEmpty ? tr("本地媒体库") : item.folderPath.replacingOccurrences(of: "/", with: " / "))
             .font(AppTypography.caption)
             .foregroundStyle(Theme.subtle)
             .lineLimit(1)
@@ -944,7 +956,7 @@ private struct MoveDestinationSheet: View {
 
 private extension MediaSort {
     var title: String {
-        switch self { case .name: return "名称"; case .importedAt: return "导入时间"; case .duration: return "时长"; case .fileSize: return "文件大小" }
+        switch self { case .name: return tr("名称"); case .importedAt: return tr("导入时间"); case .duration: return tr("时长"); case .fileSize: return tr("文件大小") }
     }
 }
 

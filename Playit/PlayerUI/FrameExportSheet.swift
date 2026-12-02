@@ -96,7 +96,7 @@ struct FrameExportSheet: View {
             defer { savingPhoto = false }
             let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             guard status == .authorized || status == .limited else {
-                photoError = "请在设置中允许 Prism 添加照片。"
+                photoError = tr("请在设置中允许 Prism 添加照片。")
                 return
             }
             do {
@@ -106,7 +106,7 @@ struct FrameExportSheet: View {
                 savedPhoto = true
                 Haptics.success()
             } catch {
-                photoError = error.localizedDescription
+                photoError = userMessage(for: error)
             }
         }
     }

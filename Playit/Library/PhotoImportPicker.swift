@@ -74,7 +74,7 @@ extension NSItemProvider {
         let component = candidate as NSString
         let stem = MediaKind.classify(fileExtension: component.pathExtension) != nil || suggested.isEmpty
             ? component.deletingPathExtension : candidate
-        let base = stem.isEmpty || stem.hasPrefix(".") ? "相册素材" : stem
+        let base = stem.isEmpty || stem.hasPrefix(".") ? tr("相册素材") : stem
         return base + "." + ext.lowercased()
     }
 }

@@ -80,7 +80,7 @@ final class MPVEngine {
             self.fileAccess = fileAccess
             startupTime = ProcessInfo.processInfo.systemUptime
             guard let context = mpv_create() else {
-                onEvent(.failed("无法创建视频解码器。"))
+                onEvent(.failed(tr("无法创建视频解码器。")))
                 return
             }
             handle = context
@@ -136,7 +136,7 @@ final class MPVEngine {
                 if result < 0 { throw MPVFailure(code: result) }
                 drainEvents()
             } catch {
-                onEvent(.failed("无法初始化播放：\(error.localizedDescription)"))
+                onEvent(.failed(tr("无法初始化播放：%@", userMessage(for: error))))
                 shutdown()
             }
         }
@@ -253,7 +253,7 @@ final class MPVEngine {
             let result = command(direction < 0 ? ["frame-back-step"] : ["frame-step"])
             if result < 0 {
                 stepping = false
-                onEvent(.error("此文件暂时无法逐帧定位：\(errorDescription(result))"))
+                onEvent(.error(tr("此文件暂时无法逐帧定位：%@", errorDescription(result))))
             }
         }
     }
@@ -301,7 +301,7 @@ final class MPVEngine {
     func exportCurrentFrame(to url: URL) {
         queue.async { [self] in
             guard loaded, !stopping, frameExports.isEmpty else {
-                onEvent(.frameExportFailed("当前画面暂时无法保存，请稍后再试。"))
+                onEvent(.frameExportFailed(tr("当前画面暂时无法保存，请稍后再试。")))
                 return
             }
             commandID &+= 1
@@ -325,7 +325,7 @@ final class MPVEngine {
                 onEvent(.frameExported(url))
             } else {
                 try? FileManager.default.removeItem(at: url)
-                onEvent(.frameExportFailed("保存当前帧失败。请先暂停在有画面的位置后重试。"))
+                onEvent(.frameExportFailed(tr("保存当前帧失败。请先暂停在有画面的位置后重试。")))
             }
         }
     }
@@ -341,7 +341,7 @@ final class MPVEngine {
     func addSubtitle(_ url: URL) {
         queue.async { [self] in
             let result = command(["sub-add", url.path, "select"])
-            if result < 0 { onEvent(.error("无法加载字幕：\(errorDescription(result))")) }
+            if result < 0 { onEvent(.error(tr("无法加载字幕：%@", errorDescription(result)))) }
         }
     }
 
@@ -375,14 +375,14 @@ final class MPVEngine {
         let target = String(format: "%.9f", locale: Locale(identifier: "en_US_POSIX"), seek.target)
         let result = command(["seek", target, seek.exact ? "absolute+exact" : "absolute+keyframes"], userData: seek.id)
         if result < 0 {
-            failSeek("无法定位到所选画面：\(errorDescription(result))")
+            failSeek(tr("无法定位到所选画面：%@", errorDescription(result)))
             return
         }
         // A stalled decoder must not leave the UI permanently stuck in a dragging state.
         // This is a failure deadline, not an artificial preview throttle.
         queue.asyncAfter(deadline: .now() + 12) { [weak self] in
             guard let self, self.seeks.running?.id == seek.id else { return }
-            self.failRunningSeek("此位置解码耗时较长，请稍后重试或选择附近画面。")
+            self.failRunningSeek(tr("此位置解码耗时较长，请稍后重试或选择附近画面。"))
         }
     }
 
@@ -516,16 +516,16 @@ final class MPVEngine {
                     // mpv has queued this seek; its own seek event follows.
                     _ = seeks.replied(id: id)
                 } else if seeks.running?.id == id {
-                    failRunningSeek("定位失败：\(errorDescription(event.error))")
+                    failRunningSeek(tr("定位失败：%@", errorDescription(event.error)))
                 } else if !seeks.isReplaced(id: id) {
-                    onEvent(.error("播放操作失败：\(errorDescription(event.error))"))
+                    onEvent(.error(tr("播放操作失败：%@", errorDescription(event.error))))
                 }
             case MPV_EVENT_END_FILE:
                 if let raw = event.data {
                     let ended = raw.assumingMemoryBound(to: mpv_event_end_file.self).pointee
                     if ended.error < 0 {
                         loaded = false
-                        onEvent(.failed("无法播放此文件，文件可能损坏或编码暂不受支持：\(errorDescription(ended.error))"))
+                        onEvent(.failed(tr("无法播放此文件，文件可能损坏或编码暂不受支持：%@", errorDescription(ended.error))))
                     }
                 }
             case MPV_EVENT_SHUTDOWN:
@@ -565,7 +565,7 @@ final class MPVEngine {
                 let prefix = "track-list/\(index)/"
                 guard let id = integer(prefix + "id"), let type = string(prefix + "type") else { continue }
                 guard type == "audio" || type == "sub" else { continue }
-                let name = string(prefix + "title") ?? (type == "audio" ? "音轨 \(audio.count + 1)" : "字幕 \(subtitles.count + 1)")
+                let name = string(prefix + "title") ?? (type == "audio" ? tr("音轨 %lld", audio.count + 1) : tr("字幕 %lld", subtitles.count + 1))
                 let track = PlaybackTrack(id: Int(id), name: name, language: string(prefix + "lang"), codec: string(prefix + "codec"))
                 if type == "audio" { audio.append(track) } else { subtitles.append(track) }
             }

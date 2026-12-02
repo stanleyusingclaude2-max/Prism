@@ -46,7 +46,7 @@ struct PlaybackGestureGuide: View {
         .accessibilityIdentifier("player.gestureGuide.scroll")
     }
 
-    private func instructionGroup(_ title: String, instructions: [Instruction]) -> some View {
+    private func instructionGroup(_ title: LocalizedStringKey, instructions: [Instruction]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(AppTypography.headline)
@@ -90,11 +90,13 @@ struct PlaybackGestureGuide: View {
         }
     }
 
+    /// Title and detail are keys, looked up when shown, so they follow the
+    /// app's language.
     private struct Instruction: Identifiable {
         let id: String
         let symbol: String
-        let title: String
-        let detail: String
+        let title: LocalizedStringKey
+        let detail: LocalizedStringKey
     }
 
     private static let screenInstructions: [Instruction] = [

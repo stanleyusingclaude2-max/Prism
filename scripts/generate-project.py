@@ -84,6 +84,7 @@ FILE_TYPES = {
     ".js": "sourcecode.javascript",
     ".css": "text.css",
     ".json": "text.json",
+    ".xcstrings": "text.json.xcstrings",
     ".svg": "image.svg",
     ".png": "image.png",
     ".jpg": "image.jpeg",
@@ -227,7 +228,7 @@ def main() -> int:
     proxy = add("PBXContainerItemProxy", "UI tests app proxy", containerPortal=Ref(project_id), proxyType=1, remoteGlobalIDString=app_target, remoteInfo="Prism")
     dependency = add("PBXTargetDependency", "UI tests app dependency", target=app_target, targetProxy=proxy)
     test_target = add("PBXNativeTarget", "PrismUITests", buildConfigurationList=test_config, buildPhases=[test_source_phase, test_framework_phase, test_resource_phase], buildRules=[], dependencies=[dependency], name="PrismUITests", packageProductDependencies=[], productName="PrismUITests", productReference=test_product, productType="com.apple.product-type.bundle.ui-testing")
-    project_ref = add("PBXProject", "Prism", attributes={"BuildIndependentTargetsInParallel": "YES", "LastSwiftUpdateCheck": "1600", "LastUpgradeCheck": "1600", "TargetAttributes": {app_target.value: {"CreatedOnToolsVersion": "16.0"}, test_target.value: {"CreatedOnToolsVersion": "16.0", "TestTargetID": app_target}}}, buildConfigurationList=project_config, compatibilityVersion="Xcode 14.0", developmentRegion="zh-Hans", hasScannedForEncodings=0, knownRegions=["zh-Hans", "en", "Base"], mainGroup=main_group, packageReferences=package_refs, productRefGroup=products, projectDirPath="", projectRoot="", targets=[app_target, test_target])
+    project_ref = add("PBXProject", "Prism", attributes={"BuildIndependentTargetsInParallel": "YES", "LastSwiftUpdateCheck": "1600", "LastUpgradeCheck": "1600", "TargetAttributes": {app_target.value: {"CreatedOnToolsVersion": "16.0"}, test_target.value: {"CreatedOnToolsVersion": "16.0", "TestTargetID": app_target}}}, buildConfigurationList=project_config, compatibilityVersion="Xcode 14.0", developmentRegion="zh-Hans", hasScannedForEncodings=0, knownRegions=["zh-Hans", "en", "zh-Hant", "ja", "ko", "fr", "de", "es", "pt-BR", "it", "ru", "ar", "hi", "tr", "vi", "th", "id", "Base"], mainGroup=main_group, packageReferences=package_refs, productRefGroup=products, projectDirPath="", projectRoot="", targets=[app_target, test_target])
     for uid, item in objects.items():
         for target in references(item):
             if target not in objects:

@@ -69,7 +69,7 @@ final class TransferReceiver: @unchecked Sendable {
                 guard let self, !self.stopped else { return }
                 if self.networkContinuity.shouldStop(isSatisfied: path.status == .satisfied,
                                                      hasOriginalAddress: TransferLocalAddress.wifiIPv4() == self.address) {
-                    self.fail("Wi-Fi 连接已改变，当前传输已停止。请连接网络后重新开启。")
+                    self.fail(tr("Wi-Fi 连接已改变，当前传输已停止。请连接网络后重新开启。"))
                 }
             }
             monitor.start(queue: queue)
@@ -91,7 +91,7 @@ final class TransferReceiver: @unchecked Sendable {
                 switch state {
                 case .ready:
                     guard let boundPort = listener.port?.rawValue else {
-                        self.fail("无法分配接收端口，请重新开启传输。")
+                        self.fail(tr("无法分配接收端口，请重新开启传输。"))
                         return
                     }
                     self.authority = "\(self.address):\(boundPort)"
@@ -101,11 +101,11 @@ final class TransferReceiver: @unchecked Sendable {
                         self.retryOnAnyPort(replacing: listener)
                         return
                     }
-                    self.fail("无法开启本地网络接收：\(error.localizedDescription)。请在“设置 → 隐私与安全性 → 本地网络”中允许 Prism。")
+                    self.fail(tr("无法开启本地网络接收：%@。请在“设置 → 隐私与安全性 → 本地网络”中允许 Prism。", userMessage(for: error)))
                 case .waiting(let error):
                     // Waiting is recoverable; cancelling here prevents the
                     // listener from becoming ready after a permission prompt.
-                    self.onEvent(.waiting("正在等待局域网接收就绪：\(error.localizedDescription)。请连接 Wi-Fi，并在“设置 → 隐私与安全性 → 本地网络”中允许 Prism。"))
+                    self.onEvent(.waiting(tr("正在等待局域网接收就绪：%@。请连接 Wi-Fi，并在“设置 → 隐私与安全性 → 本地网络”中允许 Prism。", userMessage(for: error))))
                 default: break
                 }
             }
@@ -123,7 +123,7 @@ final class TransferReceiver: @unchecked Sendable {
             if requestedPort != .any {
                 startListener(on: .any)
             } else {
-                fail("无法开启传输：\(error.localizedDescription)")
+                fail(tr("无法开启传输：%@", userMessage(for: error)))
             }
         }
     }
@@ -150,7 +150,7 @@ final class TransferReceiver: @unchecked Sendable {
         monitor = nil
         let clients = Array(connections.values)
         connections.removeAll()
-        for client in clients { client.cancel(message: "接收已停止，请重新上传。") }
+        for client in clients { client.cancel(message: tr("接收已停止，请重新上传。")) }
     }
 
     private func fail(_ message: String) {
@@ -163,97 +163,97 @@ final class TransferReceiver: @unchecked Sendable {
 
     fileprivate func handle(_ head: TransferRequestHead, client: TransferConnection) {
         guard let authority, head.headers["host"] == authority else {
-            client.reject(403, "接收地址不匹配，请使用手机显示的完整地址。")
+            client.reject(403, tr("接收地址不匹配，请使用手机显示的完整地址。"))
             return
         }
         guard Date() < expiresAt else {
-            client.reject(403, "会话已过期，请在手机中重新开启 Wi-Fi 传输。")
+            client.reject(403, tr("会话已过期，请在手机中重新开启 Wi-Fi 传输。"))
             return
         }
         if let origin = head.headers["origin"], !TransferFilePolicy.isSameOrigin(origin, authority: authority) {
-            client.reject(403, "请求来源不匹配，请直接打开手机显示的地址。")
+            client.reject(403, tr("请求来源不匹配，请直接打开手机显示的地址。"))
             return
         }
         if head.method == "GET" || head.method == "HEAD" {
             guard (head.contentLength ?? 0) == 0 else {
-                client.reject(400, "请求格式无效。")
+                client.reject(400, tr("请求格式无效。"))
                 return
             }
             switch TransferFilePolicy.webRoute(target: head.target, token: token) {
             case .redirect(let path):
                 client.redirect(to: path, headOnly: head.method == "HEAD")
             case .page:
-                client.respond(200, body: Data(UploadPage.html.utf8), type: "text/html; charset=utf-8", headOnly: head.method == "HEAD")
+                client.respond(200, body: Data(UploadPage.html().utf8), type: "text/html; charset=utf-8", headOnly: head.method == "HEAD")
             case .status:
                 client.respondJSON(200, ["freeBytes": Self.availableBytes(at: rootURL), "expiresAt": expiresAt.timeIntervalSince1970], headOnly: head.method == "HEAD")
             case .font(let resourceName):
                 guard let fontURL = Bundle.main.url(forResource: resourceName, withExtension: "otf"),
                       let fontData = try? Data(contentsOf: fontURL, options: .mappedIfSafe) else {
-                    client.reject(404, "字体资源不可用。")
+                    client.reject(404, tr("字体资源不可用。"))
                     return
                 }
                 client.respond(200, body: fontData, type: "font/otf", headOnly: head.method == "HEAD")
             case .notFound:
-                client.reject(404, "地址不存在或接收会话已关闭，请从手机获取新地址。")
+                client.reject(404, tr("地址不存在或接收会话已关闭，请从手机获取新地址。"))
             }
             return
         }
         guard head.method == "POST",
               TransferFilePolicy.isSameOrigin(head.headers["origin"], authority: authority),
               head.headers["x-playit-upload"] == "1" else {
-            client.reject(403, "请通过当前接收页面选择文件上传。")
+            client.reject(403, tr("请通过当前接收页面选择文件上传。"))
             return
         }
         guard head.headers["content-type"]?.lowercased() == "application/octet-stream" else {
-            client.reject(415, "不支持的上传方式。")
+            client.reject(415, tr("不支持的上传方式。"))
             return
         }
         guard let length = head.contentLength else {
-            client.reject(411, "上传必须包含明确的文件大小。")
+            client.reject(411, tr("上传必须包含明确的文件大小。"))
             return
         }
         guard length > 0 else {
-            client.reject(400, "不能上传空文件。")
+            client.reject(400, tr("不能上传空文件。"))
             return
         }
         do {
             guard let filename = try TransferFilePolicy.uploadFilename(target: head.target, token: token) else {
-                client.reject(404, "地址不存在，请使用手机当前显示的地址。")
+                client.reject(404, tr("地址不存在，请使用手机当前显示的地址。"))
                 return
             }
             let active = connections.values.filter { $0.isUploading }
             guard active.count < 2 else {
-                client.reject(429, "同时接收的文件过多，请稍后重试。")
+                client.reject(429, tr("同时接收的文件过多，请稍后重试。"))
                 return
             }
             let reserved = active.reduce(Int64(0)) { $0 + $1.remainingBytes }
             let available = Self.availableBytes(at: rootURL)
             guard available > safetyMargin, length <= available - safetyMargin - reserved else {
-                client.reject(507, "手机剩余空间不足，请清理空间后重试。")
+                client.reject(507, tr("手机剩余空间不足，请清理空间后重试。"))
                 return
             }
             let temporaryDirectory = rootURL.appendingPathComponent(Self.incomingFolderName, isDirectory: true)
             try FileManager.default.createDirectory(at: temporaryDirectory, withIntermediateDirectories: true)
             let info = try temporaryDirectory.resourceValues(forKeys: [.isSymbolicLinkKey])
             guard info.isSymbolicLink != true else {
-                client.reject(500, "无法安全创建接收文件，请检查媒体目录。")
+                client.reject(500, tr("无法安全创建接收文件，请检查媒体目录。"))
                 return
             }
             try client.beginUpload(filename: filename, total: length,
                                    temporaryURL: temporaryDirectory.appendingPathComponent(client.id.uuidString + ".part"))
             if let expectation = head.headers["expect"] {
                 guard expectation.lowercased() == "100-continue" else {
-                    client.reject(417, "不支持的请求预期。")
+                    client.reject(417, tr("不支持的请求预期。"))
                     return
                 }
                 client.sendContinue()
             }
         } catch TransferHTTPError.invalidFilename {
-            client.reject(400, "文件名称无效，请去掉路径、特殊符号或过长的名称。")
+            client.reject(400, tr("文件名称无效，请去掉路径、特殊符号或过长的名称。"))
         } catch TransferHTTPError.unsupportedFile {
-            client.reject(415, "暂不支持此文件类型，请选择常见视频或图片。")
+            client.reject(415, tr("暂不支持此文件类型，请选择常见视频或图片。"))
         } catch {
-            client.reject(500, "无法创建接收文件：\(error.localizedDescription)")
+            client.reject(500, tr("无法创建接收文件：%@", userMessage(for: error)))
         }
     }
 
@@ -304,11 +304,11 @@ fileprivate final class TransferConnection {
     func start() {
         let timer = DispatchSource.makeTimerSource(queue: queue)
         self.timer = timer
-        timer.setEventHandler { [weak self] in self?.cancel(message: "连接超时，请在电脑端重试。") }
+        timer.setEventHandler { [weak self] in self?.cancel(message: tr("连接超时，请在电脑端重试。")) }
         timer.schedule(deadline: .now() + 45)
         timer.resume()
         connection.stateUpdateHandler = { [weak self] state in
-            if case .failed = state { self?.cancel(message: "网络连接已断开，请重试。") }
+            if case .failed = state { self?.cancel(message: tr("网络连接已断开，请重试。")) }
         }
         connection.start(queue: queue)
         receive()
@@ -322,7 +322,7 @@ fileprivate final class TransferConnection {
             if let content, !content.isEmpty { self.consume(content) }
             guard !self.finished else { return }
             if complete || error != nil {
-                self.cancel(message: "上传中断，请保持同一 Wi-Fi 并重试。")
+                self.cancel(message: tr("上传中断，请保持同一 Wi-Fi 并重试。"))
             } else {
                 self.receive()
             }
@@ -340,9 +340,9 @@ fileprivate final class TransferConnection {
                 owner?.handle(parsed.head, client: self)
                 if !finished, isUploading, !remaining.isEmpty { consumeBody(remaining) }
             } catch TransferHTTPError.headersTooLarge {
-                reject(431, "请求头过大。")
+                reject(431, tr("请求头过大。"))
             } catch {
-                reject(400, "请求格式无效。")
+                reject(400, tr("请求格式无效。"))
             }
         } else {
             consumeBody(bytes)
@@ -362,7 +362,7 @@ fileprivate final class TransferConnection {
     private func consumeBody(_ bytes: Data) {
         guard var current = upload, current.state == .receiving, let file else { return }
         guard Int64(bytes.count) <= current.totalBytes - current.receivedBytes else {
-            reject(400, "上传内容超过声明的大小。")
+            reject(400, tr("上传内容超过声明的大小。"))
             return
         }
         do {
@@ -376,7 +376,7 @@ fileprivate final class TransferConnection {
             }
             if current.receivedBytes == current.totalBytes { completeUpload() }
         } catch {
-            reject(507, "写入文件失败，手机可能没有足够的空间。")
+            reject(507, tr("写入文件失败，手机可能没有足够的空间。"))
         }
     }
 
@@ -391,9 +391,9 @@ fileprivate final class TransferConnection {
             current.state = .completed
             upload = current
             owner.publish(current)
-            respondJSON(201, ["message": "已存入媒体库", "filename": current.name])
+            respondJSON(201, ["message": tr("已存入媒体库"), "filename": current.name])
         } catch {
-            reject(500, "无法保存文件：\(error.localizedDescription)")
+            reject(500, tr("无法保存文件：%@", userMessage(for: error)))
         }
     }
 

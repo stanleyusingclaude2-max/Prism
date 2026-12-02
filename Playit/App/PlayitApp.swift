@@ -9,6 +9,7 @@ struct PlayitApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var library: LibraryStore
     @StateObject private var transfer: TransferStore
+    @StateObject private var language = LanguageSettings.shared
     @State private var selectedTab: AppTab = .library
     @State private var activeSession: PlaybackSession?
     @State private var pendingSession: PlaybackSession?
@@ -18,6 +19,8 @@ struct PlayitApp: App {
     @State private var openTask: Task<Void, Never>?
 
     init() {
+        // Picks the language bundle before any store looks text up.
+        _ = LanguageSettings.shared
         let root = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let store = LibraryStore(rootURL: root)
         _library = StateObject(wrappedValue: store)
@@ -30,6 +33,10 @@ struct PlayitApp: App {
     var body: some Scene {
         WindowGroup {
             presentedTabs
+            // A new language rebuilds the interface once the language picker
+            // closes, so text computed in code is looked up again; the stores
+            // and the selected tab stay.
+            .id(language.interfaceLanguage)
             .task {
                 await library.cleanupEmptyFoldersOnLaunch()
                 let arguments = ProcessInfo.processInfo.arguments
@@ -64,6 +71,8 @@ struct PlayitApp: App {
                 updateIdleTimer()
             }
             .onChange(of: transfer.isRunning) { _, _ in updateIdleTimer() }
+            .environment(\.locale, language.locale)
+            .environment(\.layoutDirection, language.layoutDirection)
         }
     }
 
@@ -123,7 +132,7 @@ struct PlayitApp: App {
         cancelOpen()
         openError = nil
         guard url.isFileURL, let kind = MediaKind.classify(fileExtension: url.pathExtension) else {
-            openError = MediaLibraryError.unsupportedFile.localizedDescription
+            openError = userMessage(for: MediaLibraryError.unsupportedFile)
             return
         }
         let access = PlaybackFileAccess(source: url)
@@ -143,7 +152,7 @@ struct PlayitApp: App {
             openingFile = false
             switch result {
             case .failure(let error):
-                openError = error.localizedDescription
+                openError = userMessage(for: error)
             case .success(let external):
                 let path = external.url.standardizedFileURL.path
                 if path.hasPrefix(library.rootURL.standardizedFileURL.path + "/") {

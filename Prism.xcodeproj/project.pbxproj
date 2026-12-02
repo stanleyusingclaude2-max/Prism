@@ -16,6 +16,16 @@
 			isa = "PBXBuildFile";
 			fileRef = 599D91D0F3476FF152917F8B;
 		};
+		1670A70D282DA2923BDCD053 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "AppLanguage.swift";
+			sourceTree = "<group>";
+		};
+		EFF3BB62E6AF5C79D633EB96 = {
+			isa = "PBXBuildFile";
+			fileRef = 1670A70D282DA2923BDCD053;
+		};
 		B894F384FBFEFE5F9B8F2D6B = {
 			isa = "PBXFileReference";
 			lastKnownFileType = "sourcecode.swift";
@@ -40,6 +50,7 @@
 			isa = "PBXGroup";
 			children = (
 				599D91D0F3476FF152917F8B,
+				1670A70D282DA2923BDCD053,
 				B894F384FBFEFE5F9B8F2D6B,
 				CFB7C39EF8ACC1E7AF110ECE,
 			);
@@ -426,6 +437,26 @@
 			path = "Info.plist";
 			sourceTree = "<group>";
 		};
+		59D93218A56163FB262D53A5 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.json.xcstrings";
+			path = "InfoPlist.xcstrings";
+			sourceTree = "<group>";
+		};
+		24122F57D43FF5FA6796A031 = {
+			isa = "PBXBuildFile";
+			fileRef = 59D93218A56163FB262D53A5;
+		};
+		2E0C60ECC1AE700CE670B95B = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.json.xcstrings";
+			path = "Localizable.xcstrings";
+			sourceTree = "<group>";
+		};
+		CFC3676B162CDF3C94562CBE = {
+			isa = "PBXBuildFile";
+			fileRef = 2E0C60ECC1AE700CE670B95B;
+		};
 		B8CE7545CE691B2F24F5F1E5 = {
 			isa = "PBXFileReference";
 			lastKnownFileType = "text";
@@ -463,6 +494,8 @@
 				8066DD3F42BD50F2E05758AF,
 				F8FC333E33E8E67F827BE296,
 				C10D596BE1AB3F847B7FAF28,
+				59D93218A56163FB262D53A5,
+				2E0C60ECC1AE700CE670B95B,
 				B8CE7545CE691B2F24F5F1E5,
 				3E3F9663A5B7E5E627698C76,
 				904485F8EF132E3A4856B081,
@@ -663,6 +696,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AE0C3613F66E6B33111B63E2,
+				EFF3BB62E6AF5C79D633EB96,
 				745BA828909ABF8982975845,
 				2D791033E2F929EB87D9B1FF,
 				EDFAA7CF8EF293DF51E0C3CC,
@@ -707,6 +741,8 @@
 				BBEE56554539048B2C228D0B,
 				A89123F80DEBF700FF18B4AD,
 				86589801AA7B47687AAED0A9,
+				24122F57D43FF5FA6796A031,
+				CFC3676B162CDF3C94562CBE,
 				89AED69C9B7CB1D7DFC27750,
 				CF8C83827A1A4E6D7E358671,
 				E4C0D9F213C75F9CEB9894B6,
@@ -1020,6 +1056,21 @@
 			knownRegions = (
 				"zh-Hans",
 				"en",
+				"zh-Hant",
+				"ja",
+				"ko",
+				"fr",
+				"de",
+				"es",
+				"pt-BR",
+				"it",
+				"ru",
+				"ar",
+				"hi",
+				"tr",
+				"vi",
+				"th",
+				"id",
 				"Base",
 			);
 			mainGroup = 5B5CB3CF93849FAD671BE29B;

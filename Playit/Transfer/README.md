@@ -10,7 +10,7 @@ TransferStore(rootURL: mediaRootURL) {
 
 - `start()` / `stop()` 开关服务；`isRunning` 在启动中也为 true。
 - `address: String?` 仅在监听就绪后提供 `http://IP:随机端口/`。浏览器访问后跳转到当前 8 位小写十六进制会话码（32 位随机数）的页面；复制地址时保留 `http://` 和端口。
-- `statusMessage`、`errorMessage` 用于用户反馈；后者可赋值为 nil 清除。
+- `status`（`TransferStatus`，显示时按 App 当前语言取文字）、`errorMessage` 用于用户反馈；后者可赋值为 nil 清除。
 - `uploads: [TransferUpload]` 包含 `id`、`name`、`receivedBytes`、`totalBytes`、`progress`、`state` 和 `errorMessage`。
 - `TransferUpload.State` 是 `.receiving`、`.completed`、`.failed`。
 - `freeBytes` 可读；`refreshCapacity()` 手动刷新可用空间。

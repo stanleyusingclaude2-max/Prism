@@ -94,7 +94,7 @@ struct PlaybackOptionsSheet: View {
                 .listRowBackground(Theme.surface)
             }
         } header: {
-            Text("播放").font(AppTypography.caption)
+            Text("播放设置").font(AppTypography.caption)
         } footer: {
             if entries.count > 1 {
                 Text("在画面上上下滑动，可切换上一个或下一个视频。").font(AppTypography.caption)
@@ -198,7 +198,7 @@ struct PlaybackOptionsSheet: View {
         }
     }
 
-    private func actionRow(_ title: String, systemImage: String, detail: String? = nil, identifier: String,
+    private func actionRow(_ title: LocalizedStringKey, systemImage: String, detail: String? = nil, identifier: String,
                            enabled: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             rowLabel(title, systemImage: systemImage, detail: detail)
@@ -209,7 +209,7 @@ struct PlaybackOptionsSheet: View {
         .listRowBackground(Theme.surface)
     }
 
-    private func rowLabel(_ title: String, systemImage: String, detail: String? = nil) -> some View {
+    private func rowLabel(_ title: LocalizedStringKey, systemImage: String, detail: String? = nil) -> some View {
         HStack(spacing: 8) {
             Label {
                 Text(title).foregroundStyle(Theme.text)
@@ -233,7 +233,7 @@ struct PlaybackOptionsSheet: View {
         if let start = controller.loopStart {
             return "A " + MediaFormatting.time(start, milliseconds: true)
         }
-        return "未设置"
+        return tr("未设置")
     }
 
     private var selectedAudioTrack: Int {
@@ -274,7 +274,7 @@ enum ExternalSaveState {
         }
     }
 
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .available: return "保存到媒体库"
         case .saving: return "正在保存…"

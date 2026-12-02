@@ -348,8 +348,17 @@ def main() -> int:
     require(pins["pins"][0]["state"]["revision"] == "98c3453e252922e3136422da3fbb2e341ed9edc8", "MPVKit revision pin changed unexpectedly")
 
     upload_source = (ROOT / "Playit/Transfer/UploadPage.swift").read_text()
-    match = re.search(r'html\s*=\s*#"""(.*?)"""#', upload_source, re.S)
+    match = re.search(r'template\s*=\s*#"""(.*?)"""#', upload_source, re.S)
     require(bool(match), "Upload HTML string was not found")
+    # The page is filled in with the app's language when served: every
+    # placeholder needs a text, and every text the script reads must exist.
+    page_tokens = set(re.findall(r"\(\"(\w+)\", \"[^\"]*\"\)", upload_source.split("scriptKeys")[0]))
+    script_names = set(re.findall(r"\(\"(\w+)\", \"[^\"]*\"\)", upload_source.split("scriptKeys")[1]))
+    template_tokens = set(re.findall(r"\{\{(\w+)\}\}", match.group(1)))
+    require(template_tokens == page_tokens | {"lang", "dir", "scriptTexts"},
+            f"Upload page placeholders and texts differ: {sorted(template_tokens ^ (page_tokens | {'lang', 'dir', 'scriptTexts'}))}")
+    used_names = set(re.findall(r"\bT\.(\w+)", match.group(1)))
+    require(used_names <= script_names, f"Upload script reads texts that are not defined: {sorted(used_names - script_names)}")
     web_fonts = set(re.findall(r'url\("fonts/([^"/]+\.otf)"\)', match.group(1)))
     require(web_fonts == set(info["UIAppFonts"]), "Browser font URLs do not match the registered local font resources")
 
@@ -383,7 +392,7 @@ def main() -> int:
     if shutil.which("node"):
         with tempfile.TemporaryDirectory(prefix="playit-js-") as directory:
             script = Path(directory) / "upload.js"
-            script.write_text("\n".join(page.scripts))
+            script.write_text("\n".join(page.scripts).replace("{{scriptTexts}}", "{}"))
             subprocess.run(["node", "--check", str(script)], check=True)
     shell_count = 0
     for path in (ROOT / "scripts").glob("*.sh"):

@@ -174,9 +174,9 @@ struct PlaybackSurface: UIViewRepresentable {
             let state = controller.canZoomVideo ? (controller.isVideoZoomed ? 2 : 1) : 0
             guard state != accessibilityState else { return }
             accessibilityState = state
-            view.accessibilityValue = controller.isVideoZoomed ? "已放大" : "完整画面"
+            view.accessibilityValue = controller.isVideoZoomed ? tr("已放大") : tr("完整画面")
             view.accessibilityCustomActions = state == 0 ? [] : [
-                UIAccessibilityCustomAction(name: state == 2 ? "还原完整画面" : "放大画面2倍",
+                UIAccessibilityCustomAction(name: state == 2 ? tr("还原完整画面") : tr("放大画面2倍"),
                                             target: self, selector: #selector(accessibilityZoom(_:)))
             ]
         }
@@ -367,9 +367,9 @@ final class MPVRenderView: UIView {
         videoLayer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         videoLayer.backgroundColor = UIColor.black.cgColor
         layer.addSublayer(videoLayer)
-        accessibilityLabel = "视频画面"
+        accessibilityLabel = tr("视频画面")
         isAccessibilityElement = true
-        accessibilityHint = "左右拖动快进或快退，上下滑动切换视频，轻点显示或隐藏控件，双指捏合放大，长按临时以2倍速播放。"
+        accessibilityHint = tr("左右拖动快进或快退，上下滑动切换视频，轻点显示或隐藏控件，双指捏合放大，长按临时以2倍速播放。")
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
