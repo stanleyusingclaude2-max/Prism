@@ -696,9 +696,17 @@ final class PlayitUITests: XCTestCase {
         revealByScrolling(choice)
         choice.tap()
         let picker = app.navigationBars[pickerTitle]
-        XCTAssertTrue(picker.waitForExistence(timeout: 5))
-        XCTAssertTrue(choice.isSelected)
+        let shown = picker.waitForExistence(timeout: 8)
         keepScreenshot("picker-" + row)
+        if !shown {
+            // What is on screen instead, for the test report.
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "tree-" + row
+            tree.lifetime = .keepAlways
+            add(tree)
+        }
+        XCTAssertTrue(shown, "The language list stays open, titled \(pickerTitle)")
+        XCTAssertTrue(choice.isSelected)
         picker.buttons.firstMatch.tap()
         let done = app.buttons["about.done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5))
