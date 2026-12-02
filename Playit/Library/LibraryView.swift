@@ -188,7 +188,7 @@ private struct LibraryBrowser: View {
             .textInputAutocapitalization(.never)
             .toolbar { navigationToolbar }
             .prismBrandToolbar(isVisible: folderPath == nil) { showsAbout = true }
-            .toolbarBackground(Theme.header, for: .navigationBar)
+            .toolbarBackground(Theme.bg, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomStatus }
     }

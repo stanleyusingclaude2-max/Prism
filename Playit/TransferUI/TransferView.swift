@@ -30,7 +30,7 @@ struct TransferView: View {
             .background(Theme.bg)
             .navigationTitle("传文件")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.header, for: .navigationBar)
+            .toolbarBackground(Theme.bg, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .onAppear { store.refreshCapacity() }
             .onReceive(store.$uploads) { uploads in updateSpeed(uploads) }

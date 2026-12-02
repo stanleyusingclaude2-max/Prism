@@ -83,7 +83,7 @@ struct AboutView: View {
             .background(Theme.bg)
             .navigationTitle("关于 Prism")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.header, for: .navigationBar)
+            .toolbarBackground(Theme.bg, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

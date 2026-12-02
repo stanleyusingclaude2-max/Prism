@@ -29,7 +29,7 @@
 - **分组列表行** `surfaceRow()`：Surface 底 + Hairline 分隔线。媒体库的分隔线从文字处开始，不从缩略图开始。
 - **视频与图片上的控件** `glass()` / `GlassBackground`：超薄材质 + 20–55% 黑色（保证亮画面上白色图标清楚）+ 14% 白色边线。
 - **主要操作** `accentFill()` / `AccentFillBackground` / `PrimaryButtonStyle`：AccentColor → AccentDeep 的纵向渐变，上缘一道高光。次要操作 `SecondaryButtonStyle`：Raised 底的卡片。
-- **顶部光晕** `Theme.header`：媒体库、传文件、关于和语言页的导航栏背景。顶部是极淡的冰蓝，到导航栏底部正好变成 Background，所以和内容之间没有接缝；不透明，滚到导航栏下面的内容在 iOS 17–26 上都被挡住。
+- **顶部光晕**：只用在电脑上传网页（两层径向渐变：10% 冰蓝、6% 紫）。App 的导航栏保持 Background：iOS 只取工具栏背景渐变的第一个颜色，画成一条和内容之间有明显分界的色带（模拟器截图中导航栏是纯色 #171C25，下面接 #08090C）。
 - **播放器遮罩** `Theme.scrimTop` / `scrimBottom`：上下控件后面的黑色渐变。
 - **缩略图**：10 pt 连续圆角，0.5 pt Hairline 内边线，时长标签是 58% 黑色胶囊 + 12% 白色边线（列表里每行都有，不用实时模糊以免影响滚动）。
 

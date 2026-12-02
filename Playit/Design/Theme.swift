@@ -34,16 +34,6 @@ enum Theme {
         stops: [.init(color: .white.opacity(0.045), location: 0), .init(color: .white.opacity(0), location: 0.55)],
         startPoint: .top, endPoint: .bottom)
 
-    /// Behind the navigation bar of the main screens: a faint ice-blue light
-    /// from the top that settles into the background where the bar meets the
-    /// content, so there is no seam. Opaque, so content scrolled under the bar
-    /// stays hidden on every iOS version.
-    static let header = LinearGradient(
-        stops: [.init(color: Color(red: 0.090, green: 0.110, blue: 0.145), location: 0),
-                .init(color: Color(red: 0.050, green: 0.058, blue: 0.075), location: 0.6),
-                .init(color: Color("Background"), location: 1)],
-        startPoint: .top, endPoint: .bottom)
-
     /// Scrims behind the player's top and bottom controls.
     static let scrimTop = LinearGradient(colors: [.black.opacity(0.68), .clear], startPoint: .top, endPoint: .bottom)
     static let scrimBottom = LinearGradient(colors: [.clear, .black.opacity(0.82)], startPoint: .top, endPoint: .bottom)

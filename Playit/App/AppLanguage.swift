@@ -106,7 +106,10 @@ final class LanguageSettings: ObservableObject {
     /// Line height and line breaking follow this language (taller lines for
     /// Thai, Hindi and Arabic; Chinese and Japanese line-break rules).
     var typesettingLanguage: Locale.Language { Locale.Language(identifier: current.rawValue) }
-    var layoutDirection: LayoutDirection { current.isRightToLeft ? .rightToLeft : .leftToRight }
+    /// Follows the interface, not the picker: flipping direction inside the
+    /// sheet holding the picker rebuilt its navigation stack and left the
+    /// picker. The whole interface turns when it is rebuilt, with the bars.
+    var layoutDirection: LayoutDirection { interfaceLanguage.isRightToLeft ? .rightToLeft : .leftToRight }
 
     /// The language "follow the system" resolves to right now.
     var systemLanguage: AppLanguage { Self.systemLanguage() }
@@ -305,7 +308,7 @@ struct LanguageSheet: View {
     var body: some View {
         NavigationStack {
             LanguagePicker()
-                .toolbarBackground(Theme.header, for: .navigationBar)
+                .toolbarBackground(Theme.bg, for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
