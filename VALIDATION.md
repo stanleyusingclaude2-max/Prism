@@ -139,6 +139,7 @@ GitHub Actions（Xcode 26.6，iOS 26 模拟器）。Apple 芯片的机器仍然�
 - 其他通过的用例：`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`、`testImportEntryPointsAreNotDuplicated`、`testMatroskaAndAVIRowsShowDurations`、`testPhotoGridStaysVisibleWhileSelecting`、`testSelectionModeSelectsFoldersAndSelectAllDeletesThem`、`testUSBTransferInstructionsAreReachable`。
 - Intel 机器上的模拟器会在弹出提示框、确认框、面板或切换标签时偶尔卡住几十秒到十几分钟（日志：“App event loop idle notification not received”“main thread busy for 30.0s”“Timed out while evaluating UI query”），之后的用例因无法结束 App 而连带失败。加入多语言之前的运行（提交 `f858278`）在删除文件夹的确认框上同样卡住，而同一用例里前面两次弹出的确认框都正常，所以记为测试环境问题；需要在 Apple 芯片 Mac 或真机上确认。第一次运行繁体中文切到“传文件”时卡住，第二次同一步骤正常。打开播放器的用例在 Intel 机器上仍因模拟器 Metal 驱动崩溃无法运行（与上一节相同）。
 - 第三次运行（`b1759a3`）：第一个用例启动 App 超时，语言切换用例又在从“+”菜单打开语言面板时卡住（与第二次相同）；`testImportEntryPointsAreNotDuplicated` 通过。“+”菜单里的“新建文件夹”提示框在多次运行中也卡过，所以语言切换用例改为从“关于”页进入语言列表，“+”菜单里的“语言”入口改在建文件夹的辅助函数里检查。第四次运行（`ca30537`）构建和字符串检查通过，但 UI 测试刚开始就被外部取消（不是超时，也不是用例失败），没有测试结果。
+- Release 构建（“Build installable IPA”，提交 `1031322`，`macos-26-intel`）：生成未签名 IPA（15 MB）；同样的检查确认 Release 版 App 包内 6120 条文字与目录一致、Xcode 提取的 235 个中文键都在目录中。
 - 工作流：iOS 作业的超时从 45 分钟改为 75 分钟（Intel 机器构建就要约 20 分钟）；运行 UI 测试前先等模拟器启动完成；新增在 Linux 上运行的 `localizations` 作业。
 
 需要在 iPhone 上确认：[真机验收](docs/DEVICE-ACCEPTANCE.md)“多语言”。
