@@ -143,42 +143,25 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
-    /// The picker switches itself at once and the rest of the interface when it
-    /// closes. Following the system again returns to the launch language.
+    /// The picker switches itself at once and the rest of the interface when the
+    /// sheet holding it closes. Following the system again returns to the launch
+    /// language. Opened from "About" (the "+" menu entry is checked in
+    /// createEmptyFolder): presenting from that menu stalls the Intel Simulator.
     func testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain() {
         XCTAssertTrue(app.tabBars.buttons["媒体库"].waitForExistence(timeout: 5))
-        openLanguagePicker()
-        let english = app.buttons["language.en"]
-        XCTAssertTrue(english.waitForExistence(timeout: 5))
-        english.tap()
-        XCTAssertTrue(app.navigationBars["Language"].waitForExistence(timeout: 5))
-        XCTAssertTrue(english.isSelected)
-        app.buttons["language.done"].tap()
+        chooseLanguage("language.en", pickerTitle: "Language")
         XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.tabBars.buttons["Transfer"].exists)
         XCTAssertTrue(app.buttons["Videos"].waitForExistence(timeout: 5))
         keepScreenshot("language-live-en")
 
-        // Arabic also turns the layout right to left. Its row is below the
-        // first screen of the list.
-        openLanguagePicker()
-        let arabic = app.buttons["language.ar"]
-        revealByScrolling(arabic)
-        arabic.tap()
-        XCTAssertTrue(app.navigationBars["اللغة"].waitForExistence(timeout: 5))
-        keepScreenshot("language-live-ar-picker")
-        app.buttons["language.done"].tap()
+        // Arabic also turns the layout right to left.
+        chooseLanguage("language.ar", pickerTitle: "اللغة")
         XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-ar")
 
-        openLanguagePicker()
-        let system = app.buttons["language.system"]
-        XCTAssertTrue(system.waitForExistence(timeout: 5))
-        system.tap()
-        XCTAssertTrue(app.navigationBars["语言"].waitForExistence(timeout: 5))
-        XCTAssertTrue(system.isSelected)
-        app.buttons["language.done"].tap()
+        chooseLanguage("language.system", pickerTitle: "语言")
         XCTAssertTrue(app.tabBars.buttons["媒体库"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["所有视频"].waitForExistence(timeout: 5))
     }
@@ -700,11 +683,26 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
-    private func openLanguagePicker() {
-        app.buttons["library.import"].tap()
-        let item = app.buttons["library.language"]
-        XCTAssertTrue(item.waitForExistence(timeout: 5))
-        item.tap()
+    /// About → Language → a row; checks the picker switched at once, then goes
+    /// back and closes About, which applies the language to the interface.
+    private func chooseLanguage(_ row: String, pickerTitle: String) {
+        let brand = app.buttons["library.brand"]
+        XCTAssertTrue(brand.waitForExistence(timeout: 10))
+        brand.tap()
+        let entry = app.buttons["about.language"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+        entry.tap()
+        let choice = app.buttons[row]
+        revealByScrolling(choice)
+        choice.tap()
+        let picker = app.navigationBars[pickerTitle]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        XCTAssertTrue(choice.isSelected)
+        keepScreenshot("picker-" + row)
+        picker.buttons.firstMatch.tap()
+        let done = app.buttons["about.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
     }
 
     private func keepScreenshot(_ name: String) {
@@ -738,6 +736,7 @@ final class PlayitUITests: XCTestCase {
 
     private func createEmptyFolder(named name: String, in parent: String? = nil) {
         app.buttons["library.import"].tap()
+        XCTAssertTrue(app.buttons["library.language"].waitForExistence(timeout: 5), "The + menu lists Language.")
         app.buttons["folder.new"].tap()
         let prompt = app.alerts["新建文件夹"]
         XCTAssertTrue(prompt.waitForExistence(timeout: 5))

@@ -111,6 +111,11 @@ jobs:
           python3 scripts/check-localizations.py \
             --stringsdata /tmp/playit-derived/Build/Intermediates.noindex \
             --app /tmp/playit-derived/Build/Products/Debug-iphonesimulator/Prism.app
+      # A first launch on a Simulator still booting can time out.
+      - name: Boot the simulator
+        run: |
+          xcrun simctl boot '${{ steps.simulator.outputs.id }}' || true
+          xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
       - name: Run simulator UI tests
         shell: bash
         env:
