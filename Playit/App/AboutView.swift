@@ -99,6 +99,7 @@ struct AboutView: View {
         // The sheet shows a language chosen in it at once.
         .environment(\.locale, language.locale)
         .environment(\.layoutDirection, language.layoutDirection)
+        .typesettingLanguage(language.typesettingLanguage)
     }
 
     private func licenseLink(_ title: LocalizedStringKey, resource: String) -> some View {

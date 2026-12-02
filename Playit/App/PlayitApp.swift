@@ -73,6 +73,7 @@ struct PlayitApp: App {
             .onChange(of: transfer.isRunning) { _, _ in updateIdleTimer() }
             .environment(\.locale, language.locale)
             .environment(\.layoutDirection, language.layoutDirection)
+            .typesettingLanguage(language.typesettingLanguage)
         }
     }
 

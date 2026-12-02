@@ -103,6 +103,9 @@ final class LanguageSettings: ObservableObject {
     }
 
     var locale: Locale { Locale(identifier: current.rawValue) }
+    /// Line height and line breaking follow this language (taller lines for
+    /// Thai, Hindi and Arabic; Chinese and Japanese line-break rules).
+    var typesettingLanguage: Locale.Language { Locale.Language(identifier: current.rawValue) }
     var layoutDirection: LayoutDirection { current.isRightToLeft ? .rightToLeft : .leftToRight }
 
     /// The language "follow the system" resolves to right now.
@@ -317,5 +320,6 @@ struct LanguageSheet: View {
         // The sheet shows a language chosen in it at once.
         .environment(\.locale, settings.locale)
         .environment(\.layoutDirection, settings.layoutDirection)
+        .typesettingLanguage(settings.typesettingLanguage)
     }
 }

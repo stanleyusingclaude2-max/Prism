@@ -9,12 +9,15 @@ enum AppTypography {
     static let regularName = "D-DIN"
     static let boldName = "D-DIN-Bold"
 
-    /// D-DIN lacks letters Turkish (ğ, ş, İ) and Vietnamese (ơ, ư and most tone
-    /// marks) use in nearly every word, which would then mix two typefaces
-    /// letter by letter. Those languages use the system font throughout.
+    /// Languages drawn in the system font throughout. D-DIN lacks letters that
+    /// Turkish (ğ, ş, İ) and Vietnamese (ơ, ư, most tone marks) use in nearly
+    /// every word, which would mix two typefaces letter by letter. Arabic,
+    /// Devanagari and Thai stack marks above and below the line; with D-DIN as
+    /// the primary font their lines were spaced by D-DIN's short ascent and
+    /// descent and nearly touched.
     static var usesSystemFont: Bool {
         switch Localizer.shared.language {
-        case .turkish, .vietnamese: return true
+        case .turkish, .vietnamese, .arabic, .hindi, .thai: return true
         default: return false
         }
     }

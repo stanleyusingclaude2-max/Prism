@@ -7,7 +7,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يتيح لمتصفح كمبيوتر على شبكة Wi-Fi نفسها إرسال الفيديوهات والصور إلى Prism."
+            "value" : "يتيح لمتصفح كمبيوتر على شبكة Wi-⁠Fi نفسها إرسال الفيديوهات والصور إلى Prism."
           }
         },
         "de" : {
@@ -19,91 +19,91 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lets a computer’s browser on the same Wi-Fi send videos and images to Prism."
+            "value" : "Lets a computer’s browser on the same Wi-⁠Fi send videos and images to Prism."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que el navegador de un ordenador en la misma Wi-Fi envíe vídeos e imágenes a Prism."
+            "value" : "Permite que el navegador de un ordenador en la misma Wi-⁠Fi envíe vídeos e imágenes a Prism."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permet au navigateur d’un ordinateur sur le même Wi-Fi d’envoyer des vidéos et des images à Prism."
+            "value" : "Permet au navigateur d’un ordinateur sur le même Wi-⁠Fi d’envoyer des vidéos et des images à Prism."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एक ही Wi-Fi पर मौजूद कंप्यूटर के ब्राउज़र को Prism पर वीडियो और इमेज भेजने देता है।"
+            "value" : "एक ही Wi-⁠Fi पर मौजूद कंप्यूटर के ब्राउज़र को Prism पर वीडियो और इमेज भेजने देता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengizinkan browser komputer di Wi-Fi yang sama mengirim video dan gambar ke Prism."
+            "value" : "Mengizinkan browser komputer di Wi-⁠Fi yang sama mengirim video dan gambar ke Prism."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consente al browser di un computer sulla stessa rete Wi-Fi di inviare video e immagini a Prism."
+            "value" : "Consente al browser di un computer sulla stessa rete Wi-⁠Fi di inviare video e immagini a Prism."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同じ Wi-Fi 上のコンピュータのブラウザから Prism にビデオや画像を送るために使用します。"
+            "value" : "同じ Wi-⁠Fi 上のコンピュータのブラウザから Prism にビデオや画像を送るために使用します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "같은 Wi-Fi에 있는 컴퓨터의 브라우저에서 Prism으로 비디오와 이미지를 보내는 데 사용합니다."
+            "value" : "같은 Wi-⁠Fi에 있는 컴퓨터의 브라우저에서 Prism으로 비디오와 이미지를 보내는 데 사용합니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que o navegador de um computador na mesma rede Wi-Fi envie vídeos e imagens para o Prism."
+            "value" : "Permite que o navegador de um computador na mesma rede Wi-⁠Fi envie vídeos e imagens para o Prism."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позволяет браузеру компьютера в той же сети Wi-Fi отправлять видео и изображения в Prism."
+            "value" : "Позволяет браузеру компьютера в той же сети Wi-⁠Fi отправлять видео и изображения в Prism."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "อนุญาตให้เบราว์เซอร์ของคอมพิวเตอร์ที่อยู่ใน Wi-Fi เดียวกันส่งวิดีโอและภาพมายัง Prism"
+            "value" : "อนุญาตให้เบราว์เซอร์ของคอมพิวเตอร์ที่อยู่ใน Wi-⁠Fi เดียวกันส่งวิดีโอและภาพมายัง Prism"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aynı Wi-Fi’daki bir bilgisayarın tarayıcısının Prism’e video ve görüntü göndermesini sağlar."
+            "value" : "Aynı Wi-⁠Fi’daki bir bilgisayarın tarayıcısının Prism’e video ve görüntü göndermesini sağlar."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép trình duyệt của máy tính cùng mạng Wi-Fi gửi video và hình ảnh đến Prism."
+            "value" : "Cho phép trình duyệt của máy tính cùng mạng Wi-⁠Fi gửi video và hình ảnh đến Prism."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允许电脑通过同一 Wi-Fi 的浏览器向 Prism 传入视频和图片。"
+            "value" : "允许电脑通过同一 Wi-⁠Fi 的浏览器向 Prism 传入视频和图片。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允許同一個 Wi-Fi 上的電腦透過瀏覽器向 Prism 傳入影片和圖片。"
+            "value" : "允許同一個 Wi-⁠Fi 上的電腦透過瀏覽器向 Prism 傳入影片和圖片。"
           }
         }
       }

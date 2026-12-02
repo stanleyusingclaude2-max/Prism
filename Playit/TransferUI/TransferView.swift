@@ -157,6 +157,8 @@ struct TransferView: View {
             }.accessibilityIdentifier("transfer.usbHelp")
         }
         .buttonStyle(TransferMethodButtonStyle())
+        // Both buttons take the height of the taller one when a title wraps.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func transferMethodLabel(_ title: LocalizedStringKey, icon: String) -> some View {
@@ -210,7 +212,7 @@ private struct TransferMethodButtonStyle: ButtonStyle {
         configuration.label
             .padding(.horizontal, 12)
             .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
             .background(configuration.isPressed ? Theme.raised : Theme.surface,
                         in: RoundedRectangle(cornerRadius: 12))
             .overlay {
