@@ -4,6 +4,17 @@
 
 当前版本 **0.3.3（Build 17）**。媒体库支持从系统相册选择视频和图片，图片可在网格原位多选。暂停时可直接点「保存此帧」打开 PNG 导出面板。主操作使用冰蓝色，辅助文字已提亮。
 
+## 配色与质感
+
+- 中性色改为接近 OLED 的深墨色（底色 `#08090C`），层与层之间亮度均匀递增、几乎不带蓝色；原来的蓝灰色越亮越蓝，层次不均。视频缩略图因此成为画面主角。
+- 文字分三级：标题和文件名、二级说明（`#ABB0B6`）、三级元数据（`#7F848A`），在所有底色上都达到 WCAG AA。原来两种灰色文字几乎一样亮。
+- 强调色仍是棱镜标志的冰蓝（`#9ED8FA`，略微收敛），只用于主要操作、选中状态和进度；“更多”面板里的图标改为中性色。主要按钮（播放、倍速、A/B 点、空媒体库和保存帧的按钮）是自上而下有光感的冰蓝渐变。
+- 卡片和按钮用 0.5 pt 细边线和顶部微光代替实色边框；列表分隔线是细线，媒体库里从文字处开始。
+- 播放器和图片浏览器上的控件统一改为磨砂深色玻璃，代替原来十几种不同透明度的黑白色块。
+- 媒体库、传文件、关于和语言页的导航栏顶部有一层极淡的冰蓝光，过渡到底色时没有接缝。
+- 媒体库的分段控件选中项更清楚；文件夹和计数只显示不为零的部分（例如“5 个视频”，不再是“5 个视频 · 0 张图片”）。
+- 电脑上传网页使用同一套颜色。全部颜色、对比度和使用规则见 [Design/color-system.md](Design/color-system.md)。
+
 ## 多语言
 
 Prism 支持 17 种语言：简体中文、繁體中文、English、日本語、한국어、Français、Deutsch、Español、Português (Brasil)、Italiano、Русский、العربية、हिन्दी、Türkçe、Tiếng Việt、ไทย、Bahasa Indonesia。iPhone 的语言不在其中时显示英文。
@@ -203,7 +214,7 @@ xcodebuild test -project Prism.xcodeproj -scheme Prism \
 
 ## 设计与依赖
 
-UI 根据已确认的 [Figma 设计稿](https://www.figma.com/design/BArF6b7dUx2MvAV8U5coxI?node-id=3-59) 及真机反馈实现，采用深色背景和 `#9EDCFF` 冰蓝色强调色。0.3.3 之后的界面规范与改进记录在 Figma 文件 [Prism · 界面规范与改进](https://www.figma.com/design/djnNmAcPHxmR84kDiwsFmM)：颜色、字体、图标、品牌标志、空媒体库设计稿、主要页面截图，以及 iOS 26 首页和 MKV／AVI 缩略图的改前／改后对比。所有交互强调色直接使用同一品牌资源，并同步到 SwiftUI、实际 UIWindow 和 UIKit 控件。
+UI 根据已确认的 [Figma 设计稿](https://www.figma.com/design/BArF6b7dUx2MvAV8U5coxI?node-id=3-59) 及真机反馈实现，采用深墨色背景和 `#9ED8FA` 冰蓝色强调色（颜色系统见 [Design/color-system.md](Design/color-system.md)）。0.3.3 之后的界面规范与改进记录在 Figma 文件 [Prism · 界面规范与改进](https://www.figma.com/design/djnNmAcPHxmR84kDiwsFmM)：颜色、字体、图标、品牌标志、空媒体库设计稿、主要页面截图，以及 iOS 26 首页和 MKV／AVI 缩略图的改前／改后对比。所有交互强调色直接使用同一品牌资源，并同步到 SwiftUI、实际 UIWindow 和 UIKit 控件。
 
 字体使用 Datto 发布的开源 [D-DIN](https://github.com/amcchord/datto-d-din) Regular／Bold 字体文件，覆盖 App 内文字和电脑上传页。英文与数字使用 D-DIN；该字体不包含中文，中文由 iOS 系统黑体回退显示。D-DIN 的数字宽度不一（“1”比“8”窄约 36%）且没有等宽数字特性，所以时间、计数、地址等会变化的数字改用系统等宽数字（`AppTypography.numeric`）。字体跟随 Dynamic Type，保持文字可读。字体来源与许可见 `THIRD-PARTY-NOTICES.md`。
 
