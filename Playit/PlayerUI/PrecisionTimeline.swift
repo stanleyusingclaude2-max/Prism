@@ -21,7 +21,7 @@ struct PrecisionTimeline: View {
             let trackHeight: CGFloat = dragging ? 5 : 3
             let thumb: CGFloat = dragging ? 18 : 14
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.25)).frame(height: trackHeight)
+                Capsule().fill(.white.opacity(0.22)).frame(height: trackHeight)
                 if let start = loopStart {
                     let startX = width * fraction(start)
                     if let end = loopEnd {
@@ -35,7 +35,10 @@ struct PrecisionTimeline: View {
                     loopTick(at: startX, width: width)
                 }
                 Capsule().fill(Theme.accent).frame(width: width * progress, height: trackHeight)
-                Circle().fill(Theme.accent)
+                Circle().fill(Theme.accentFill)
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 0.5))
+                    // Lifts the knob off bright frames.
+                    .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
                     .frame(width: thumb, height: thumb)
                     .offset(x: min(max(0, width * progress - thumb / 2), max(0, width - thumb)))
             }

@@ -1,22 +1,138 @@
 import SwiftUI
 import UIKit
 
+/// Prism's colours: deep ink neutrals with even lightness steps and a whisper
+/// of cool tint, three text levels, and one accent, the ice blue of the
+/// prism mark. Values and contrast ratios are in Design/color-system.md.
 enum Theme {
     static let bg = Color("Background")
     static let surface = Color("Surface")
     static let raised = Color("Raised")
     static let border = Color("Border")
+    /// Edges and separators: white at 8%, so they read alike on every layer.
+    static let hairline = Color("Hairline")
     static let text = Color("TextPrimary")
+    /// Secondary text and icons: subtitles, values, controls in lists.
     static let muted = Color("Muted")
+    /// Tertiary text: metadata, counts, captions.
     static let subtle = Color("Subtle")
     // Resolve the brand asset directly. Color.accentColor reads the current
     // environment tint and can otherwise resolve to iOS blue at presentation boundaries.
     static let accent = Color("AccentColor")
-    static let uiAccent = UIColor(named: "AccentColor") ?? UIColor(red: 158 / 255, green: 220 / 255, blue: 255 / 255, alpha: 1)
+    static let accentDeep = Color("AccentDeep")
+    static let uiAccent = UIColor(named: "AccentColor") ?? UIColor(red: 158 / 255, green: 216 / 255, blue: 250 / 255, alpha: 1)
     static let onAccent = Color("OnAccent")
     static let accentSoft = Color("AccentSoft")
     static let success = Color("Success")
     static let danger = Color("Danger")
+
+    /// Primary actions: the accent lit from the top, like the prism mark.
+    static let accentFill = LinearGradient(colors: [accent, accentDeep], startPoint: .top, endPoint: .bottom)
+
+    /// A faint light across the top of a card or button.
+    static let sheen = LinearGradient(
+        stops: [.init(color: .white.opacity(0.045), location: 0), .init(color: .white.opacity(0), location: 0.55)],
+        startPoint: .top, endPoint: .bottom)
+
+    /// Behind the navigation bar of the main screens: a faint ice-blue light
+    /// from the top that settles into the background where the bar meets the
+    /// content, so there is no seam. Opaque, so content scrolled under the bar
+    /// stays hidden on every iOS version.
+    static let header = LinearGradient(
+        stops: [.init(color: Color(red: 0.090, green: 0.110, blue: 0.145), location: 0),
+                .init(color: Color(red: 0.050, green: 0.058, blue: 0.075), location: 0.6),
+                .init(color: Color("Background"), location: 1)],
+        startPoint: .top, endPoint: .bottom)
+
+    /// Scrims behind the player's top and bottom controls.
+    static let scrimTop = LinearGradient(colors: [.black.opacity(0.68), .clear], startPoint: .top, endPoint: .bottom)
+    static let scrimBottom = LinearGradient(colors: [.clear, .black.opacity(0.82)], startPoint: .top, endPoint: .bottom)
+}
+
+extension View {
+    /// A card on the background: surface fill, a faint sheen at the top and a
+    /// hairline edge, instead of a solid border.
+    func surfaceCard(cornerRadius: CGFloat = 16, fill: Color = Theme.surface) -> some View {
+        background {
+            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            shape.fill(fill)
+                .overlay(shape.fill(Theme.sheen))
+                .overlay(shape.strokeBorder(Theme.hairline, lineWidth: 0.5))
+        }
+    }
+
+    /// A row of a grouped list: surface background and hairline separators.
+    func surfaceRow(_ fill: Color = Theme.surface) -> some View {
+        listRowBackground(fill).listRowSeparatorTint(Theme.hairline)
+    }
+
+    /// Controls over video and photos: frosted dark glass with a hairline edge.
+    func glass<S: InsettableShape>(_ shape: S, darkness: Double = 0.3) -> some View {
+        background(GlassBackground(shape: shape, darkness: darkness))
+    }
+
+    /// The primary action's fill, with a highlight on its upper edge.
+    func accentFill<S: InsettableShape>(_ shape: S) -> some View {
+        background(AccentFillBackground(shape: shape))
+    }
+}
+
+/// Frosted dark glass for controls over video and photos. The tint keeps white
+/// symbols legible over bright frames; the hairline separates it from dark ones.
+struct GlassBackground<S: InsettableShape>: View {
+    let shape: S
+    var darkness: Double = 0.3
+
+    var body: some View {
+        shape.fill(.ultraThinMaterial)
+            .overlay(shape.fill(Color.black.opacity(darkness)))
+            .overlay(shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 0.5))
+    }
+}
+
+/// The accent lit from the top, with a highlight on the upper edge, for the
+/// primary action and selected states.
+struct AccentFillBackground<S: InsettableShape>: View {
+    let shape: S
+
+    var body: some View {
+        shape.fill(Theme.accentFill)
+            .overlay(shape.strokeBorder(
+                LinearGradient(colors: [.white.opacity(0.4), .white.opacity(0)], startPoint: .top, endPoint: .center),
+                lineWidth: 0.75))
+    }
+}
+
+/// The main action on a screen: the accent lit from the top.
+struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(AppTypography.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.onAccent)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 44)
+            .accentFill(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.78 : 1) : 0.45)
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// Actions beside the main one: a raised surface with a hairline edge.
+struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(AppTypography.subheadline)
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .surfaceCard(cornerRadius: 12, fill: configuration.isPressed ? Theme.border : Theme.raised)
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
 }
 
 /// The library's "+" in the toolbar. iOS 26 puts toolbar items on one shared

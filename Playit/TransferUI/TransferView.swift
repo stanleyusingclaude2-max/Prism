@@ -30,7 +30,7 @@ struct TransferView: View {
             .background(Theme.bg)
             .navigationTitle("传文件")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.bg, for: .navigationBar)
+            .toolbarBackground(Theme.header, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .onAppear { store.refreshCapacity() }
             .onReceive(store.$uploads) { uploads in updateSpeed(uploads) }
@@ -86,7 +86,7 @@ struct TransferView: View {
                     }
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
-                .background(Theme.raised, in: RoundedRectangle(cornerRadius: 12))
+                .surfaceCard(cornerRadius: 12, fill: Theme.raised)
                 .onChange(of: address) { _, _ in copiedAddress = false }
             } else if store.isRunning {
                 ProgressView("正在开启接收…").font(AppTypography.caption).tint(Theme.accent)
@@ -101,7 +101,7 @@ struct TransferView: View {
                 }
             }
         }
-        .padding(16).background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+        .padding(16).surfaceCard(cornerRadius: 16)
     }
 
     /// Browsers accept "192.168.1.5:8080" without the scheme or trailing slash.
@@ -142,7 +142,10 @@ struct TransferView: View {
                     if upload.state == .receiving { ProgressView(value: upload.progress).tint(Theme.accent) }
                 }
                 .padding(12)
-                .background(upload.state == .receiving ? Theme.surface : Theme.bg, in: RoundedRectangle(cornerRadius: 12))
+                // Only the file being received sits on a card.
+                .background {
+                    if upload.state == .receiving { Color.clear.surfaceCard(cornerRadius: 12) }
+                }
             }
         }
     }
@@ -213,11 +216,7 @@ private struct TransferMethodButtonStyle: ButtonStyle {
             .padding(.horizontal, 12)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
-            .background(configuration.isPressed ? Theme.raised : Theme.surface,
-                        in: RoundedRectangle(cornerRadius: 12))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.border, lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .surfaceCard(cornerRadius: 12, fill: configuration.isPressed ? Theme.raised : Theme.surface)
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

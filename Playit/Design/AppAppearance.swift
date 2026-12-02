@@ -33,8 +33,13 @@ enum AppAppearance {
         // The accent is kept for play, progress and "+": a bright segment at the
         // top of the library competed with them, so selection uses a raised neutral.
         let segmented = UISegmentedControl.appearance()
-        segmented.selectedSegmentTintColor = UIColor(named: "Raised") ?? .tertiarySystemFill
-        segmented.setTitleTextAttributes([.foregroundColor: muted, .font: AppTypography.uiFont(for: .subheadline)], for: .normal)
+        // A surface-coloured track and the lightest neutral for the chosen
+        // segment; the raised colour was as dark as the system track.
+        segmented.backgroundColor = UIColor(named: "Surface")
+        segmented.selectedSegmentTintColor = UIColor(named: "Border") ?? .tertiarySystemFill
+        // Unselected segments sit a level lower, so the chosen one stands out.
+        let subtle = UIColor(named: "Subtle") ?? .tertiaryLabel
+        segmented.setTitleTextAttributes([.foregroundColor: subtle, .font: AppTypography.uiFont(for: .subheadline)], for: .normal)
         segmented.setTitleTextAttributes([.foregroundColor: text, .font: AppTypography.uiFont(for: .subheadline, weight: .bold)], for: .selected)
         UISwitch.appearance().onTintColor = accent
         UISlider.appearance().minimumTrackTintColor = accent

@@ -14,13 +14,13 @@ struct PlaybackQueueView: View {
                 }
                 .disabled(index == 0)
                 .accessibilityIdentifier("player.queue.previous")
-                .listRowBackground(Theme.surface)
+                .surfaceRow()
                 Button { onSelect(index + 1) } label: {
                     Label("下一个视频", systemImage: "chevron.down")
                 }
                 .disabled(index + 1 >= entries.count)
                 .accessibilityIdentifier("player.queue.next")
-                .listRowBackground(Theme.surface)
+                .surfaceRow()
             }
             Section("第 \(index + 1) 个，共 \(entries.count) 个视频") {
                 ForEach(entries.indices, id: \.self) { position in
@@ -46,7 +46,7 @@ struct PlaybackQueueView: View {
                     .disabled(position == index)
                     .accessibilityValue(position == index ? tr("当前视频") : "")
                     .accessibilityIdentifier("player.queue." + entry.id)
-                    .listRowBackground(position == index ? Theme.raised : Theme.surface)
+                    .surfaceRow(position == index ? Theme.raised : Theme.surface)
                 }
             }
         }

@@ -188,7 +188,7 @@ private struct LibraryBrowser: View {
             .textInputAutocapitalization(.never)
             .toolbar { navigationToolbar }
             .prismBrandToolbar(isVisible: folderPath == nil) { showsAbout = true }
-            .toolbarBackground(Theme.bg, for: .navigationBar)
+            .toolbarBackground(Theme.header, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomStatus }
     }
@@ -397,7 +397,7 @@ private struct LibraryBrowser: View {
     /// The count and sort menu scroll away with the content instead of taking a fixed row.
     private var listHeader: some View {
         HStack {
-            Text(countText).font(AppTypography.caption).foregroundStyle(Theme.muted)
+            Text(countText).font(AppTypography.caption).foregroundStyle(Theme.subtle)
             Spacer()
             Menu {
                 Picker("排序方式", selection: Binding(get: { sort.rawValue }, set: { sortRaw = $0 })) {
@@ -444,7 +444,7 @@ private struct LibraryBrowser: View {
             ForEach(filteredItems) { item in
                 mediaRow(item)
                     .listRowBackground(Theme.bg)
-                    .listRowSeparatorTint(Theme.border)
+                    .listRowSeparatorTint(Theme.hairline)
                     .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 12))
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) { deleteItems = [item] } label: { Label("删除", systemImage: "trash") }
@@ -473,13 +473,14 @@ private struct LibraryBrowser: View {
                     }
                     DesignIcon(name: "IconFolder", size: 28)
                         .foregroundStyle(Theme.muted).frame(width: 56, height: 56)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+                        .surfaceCard(cornerRadius: 12)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(folder.name).font(AppTypography.subheadline).foregroundStyle(Theme.text)
                             .lineLimit(2)
                         Text("\(folder.videoCount) 个视频 · \(folder.imageCount) 张图片")
-                            .font(AppTypography.caption).foregroundStyle(Theme.muted)
+                            .font(AppTypography.caption).foregroundStyle(Theme.subtle)
                     }
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                     Spacer(minLength: 8)
                     if !isSelecting {
                         DesignIcon(name: "IconChevron", size: 14).foregroundStyle(Theme.subtle)
@@ -494,7 +495,7 @@ private struct LibraryBrowser: View {
             .accessibilityIdentifier("folder.\(folder.path)")
             if !isSelecting {
                 Menu { folderMenuActions(folder) } label: {
-                    DesignIcon(name: "IconMore", size: 22).foregroundStyle(Theme.muted)
+                    DesignIcon(name: "IconMore", size: 22).foregroundStyle(Theme.subtle)
                         .frame(width: 44, height: 44)
                 }
                 .frame(width: 44, height: 44).fixedSize()
@@ -506,7 +507,7 @@ private struct LibraryBrowser: View {
         .contextMenu { folderMenuActions(folder) }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) { folderActions(folder) }
         .listRowBackground(Theme.bg)
-        .listRowSeparatorTint(Theme.border)
+        .listRowSeparatorTint(Theme.hairline)
         .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 12))
     }
 
@@ -608,6 +609,8 @@ private struct LibraryBrowser: View {
                     MediaRowDetails(item: item, showsFolder: item.folderPath != (folderPath ?? ""))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(height: 64, alignment: .center)
+                        // The separator starts under the text, not the thumbnail.
+                        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: 64)
@@ -620,7 +623,7 @@ private struct LibraryBrowser: View {
             .accessibilityIdentifier("media.\(item.filename)")
             if !isSelecting {
                 Menu { fileActions(item) } label: {
-                    DesignIcon(name: "IconMore", size: 22).foregroundStyle(Theme.muted).frame(width: 44, height: 44)
+                    DesignIcon(name: "IconMore", size: 22).foregroundStyle(Theme.subtle).frame(width: 44, height: 44)
                 }
                 .frame(width: 44, height: 44)
                 .fixedSize()
@@ -706,7 +709,7 @@ private struct LibraryBrowser: View {
                 Image(systemName: "magnifyingglass").font(AppTypography.largeTitle).foregroundStyle(Theme.muted)
                 Text("没有找到“\(query)”").font(AppTypography.headline).foregroundStyle(Theme.text)
                 Text("试试其他名称，或切换媒体类型。").font(AppTypography.subheadline).foregroundStyle(Theme.muted)
-                Button("清除搜索") { query = "" }.buttonStyle(.bordered)
+                Button("清除搜索") { query = "" }.buttonStyle(SecondaryButtonStyle())
             } else if folderPath == nil && store.items.isEmpty && folders.isEmpty {
                 // The first screen a new user sees: the mark, then one way in.
                 PrismBrandMark(height: 96)
@@ -721,7 +724,7 @@ private struct LibraryBrowser: View {
                     Label("从相册导入", systemImage: "photo.on.rectangle")
                         .padding(.horizontal, 12).frame(minHeight: 38)
                 }
-                .buttonStyle(.borderedProminent).foregroundStyle(Theme.onAccent)
+                .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("library.emptyPhotos")
                 HStack(spacing: 20) {
                     Button("从文件导入") { showImporter = true }
@@ -731,7 +734,7 @@ private struct LibraryBrowser: View {
                 .font(AppTypography.subheadline)
             } else {
                 Image(systemName: effectiveCategory == .folders ? "folder" : effectiveCategory == .images ? "photo.on.rectangle" : "film.stack")
-                    .font(.system(size: 40)).foregroundStyle(Theme.muted)
+                    .font(.system(size: 40)).foregroundStyle(Theme.subtle)
                 Text(folderPath != nil ? "文件夹是空的" : effectiveCategory == .images ? "还没有图片" : effectiveCategory == .folders ? "整理你的本地媒体" : "把喜欢的片段带过来")
                     .font(AppTypography.headline).foregroundStyle(Theme.text)
                 Text("使用右上角“+”导入文件，或前往“传文件”从电脑传入。")
@@ -918,7 +921,7 @@ private struct MediaRowDetails: View {
     private var metadata: some View {
         Text(item.displayMetadata)
             .font(AppTypography.caption2)
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(Theme.subtle)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .allowsTightening(true)
@@ -937,13 +940,13 @@ private struct MoveDestinationSheet: View {
         NavigationStack {
             List {
                 Button { onMove(nil) } label: { Label("本地媒体库", systemImage: "tray") }
-                    .listRowBackground(Theme.surface)
+                    .surfaceRow()
                 ForEach(folders) { folder in
                     Button { onMove(folder.path) } label: { Label(folder.path.replacingOccurrences(of: "/", with: " / "), systemImage: "folder") }
                         .accessibilityIdentifier("move.destination.\(folder.path)")
-                        .listRowBackground(Theme.surface)
+                        .surfaceRow()
                 }
-                if isLoading { ProgressView("正在读取文件夹…").listRowBackground(Theme.surface) }
+                if isLoading { ProgressView("正在读取文件夹…").surfaceRow() }
             }
             .scrollContentBackground(.hidden).background(Theme.bg)
             .navigationTitle("移动到文件夹").navigationBarTitleDisplayMode(.inline)
@@ -985,7 +988,7 @@ private struct MediaRowLayoutPreview: View {
                 }
                 .frame(height: 64)
                 .listRowBackground(Theme.bg)
-                .listRowSeparatorTint(Theme.border)
+                .listRowSeparatorTint(Theme.hairline)
                 .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 12))
             }
         }

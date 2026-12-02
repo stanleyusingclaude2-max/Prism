@@ -291,7 +291,7 @@ struct LanguagePicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .listRowBackground(Theme.surface)
+        .surfaceRow()
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
     }
@@ -305,7 +305,7 @@ struct LanguageSheet: View {
     var body: some View {
         NavigationStack {
             LanguagePicker()
-                .toolbarBackground(Theme.bg, for: .navigationBar)
+                .toolbarBackground(Theme.header, for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {

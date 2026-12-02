@@ -338,12 +338,20 @@ struct MediaThumbnailArtwork: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
-                        .background(.black.opacity(0.8), in: Capsule())
+                        // A tinted chip with a hairline edge; a live blur in
+                        // every row would cost scrolling.
+                        .background {
+                            Capsule().fill(Color.black.opacity(0.58))
+                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
+                        }
                         .padding(.horizontal, 4)
                         .padding(.bottom, item.watchedFraction == nil ? 4 : 7)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            // A hairline keeps dark frames from melting into the background.
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Theme.hairline, lineWidth: 0.5))
             .accessibilityHidden(true)
     }
 }

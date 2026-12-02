@@ -42,11 +42,11 @@ struct AboutView: View {
                         }
                     }
                     .accessibilityIdentifier("about.language")
-                    .listRowBackground(Theme.surface)
+                    .surfaceRow()
                     LabeledContent("版本") {
                         Text(version).font(AppTypography.numeric(.body)).foregroundStyle(Theme.muted)
                     }
-                    .listRowBackground(Theme.surface)
+                    .surfaceRow()
                 }
                 Section {
                     Link(destination: URL(string: "mailto:\(Self.contactEmail)?subject=Prism%20\(version.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")")!) {
@@ -58,11 +58,11 @@ struct AboutView: View {
                         Button("复制邮箱地址") { UIPasteboard.general.string = Self.contactEmail }
                     }
                     .accessibilityIdentifier("about.email")
-                    .listRowBackground(Theme.surface)
+                    .surfaceRow()
                     Link("技术支持", destination: URL(string: "https://stanleyusingclaude2-max.github.io/Prism/support.html")!)
-                        .listRowBackground(Theme.surface)
+                        .surfaceRow()
                     Link("隐私政策", destination: URL(string: "https://stanleyusingclaude2-max.github.io/Prism/privacy.html")!)
-                        .listRowBackground(Theme.surface)
+                        .surfaceRow()
                 } header: {
                     Text("联系与反馈").font(AppTypography.caption)
                 } footer: {
@@ -83,7 +83,7 @@ struct AboutView: View {
             .background(Theme.bg)
             .navigationTitle("关于 Prism")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.bg, for: .navigationBar)
+            .toolbarBackground(Theme.header, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -108,7 +108,7 @@ struct AboutView: View {
         } label: {
             Text(title)
         }
-        .listRowBackground(Theme.surface)
+        .surfaceRow()
     }
 }
 

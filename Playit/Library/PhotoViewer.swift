@@ -35,7 +35,7 @@ struct PhotoViewer: View {
                         Text(items[index].displayMetadata).font(AppTypography.caption).foregroundStyle(Theme.muted)
                     }
                     .padding(.horizontal, 16).padding(.vertical, 8)
-                    .background(Color.black.opacity(0.6), in: Capsule())
+                    .glass(Capsule(), darkness: 0.4)
                     .padding(.bottom, 8)
                     .allowsHitTesting(false)
                     .transition(.opacity)

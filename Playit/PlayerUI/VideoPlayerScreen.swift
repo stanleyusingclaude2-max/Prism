@@ -339,14 +339,14 @@ struct VideoPlayerScreen: View {
                     Image(systemName: "exclamationmark.triangle").font(AppTypography.title2)
                     Text("无法打开视频").font(AppTypography.headline)
                     Text(loadFailure).font(AppTypography.caption).multilineTextAlignment(.center)
-                    Button("返回媒体库", action: closePlayer).buttonStyle(.borderedProminent)
+                    Button("返回媒体库", action: closePlayer).buttonStyle(PrimaryButtonStyle())
                 }
-                .padding(24).background(.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 16))
+                .padding(24).glass(RoundedRectangle(cornerRadius: 18, style: .continuous), darkness: 0.55)
                 .padding(24)
             } else if showsLoadingIndicator {
                 ProgressView(isSwitchingVideo ? "正在切换视频…" : controller.isExportingFrame ? "正在保存当前帧…" : "正在打开视频…")
                     .tint(Theme.accent)
-                    .padding(16).background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
+                    .padding(16).glass(RoundedRectangle(cornerRadius: 14, style: .continuous), darkness: 0.4)
                     .allowsHitTesting(false)
             }
         }
@@ -384,7 +384,7 @@ struct VideoPlayerScreen: View {
             .padding(.horizontal, max(12, max(safeArea.leading, safeArea.trailing)))
             .padding(.bottom, 18)
             .background {
-                LinearGradient(colors: [.black.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom)
+                Theme.scrimTop
                     .allowsHitTesting(false)
             }
             Spacer(minLength: 16)
@@ -408,7 +408,7 @@ struct VideoPlayerScreen: View {
             .padding(.top, 22)
             .padding(.bottom, max(12, safeArea.bottom))
             .background {
-                LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+                Theme.scrimBottom
                     .allowsHitTesting(false)
             }
         }
@@ -471,7 +471,9 @@ struct VideoPlayerScreen: View {
                 .padding(.horizontal, 10)
                 .frame(minWidth: 48, minHeight: 32)
                 .foregroundStyle(normal ? Theme.text : Theme.onAccent)
-                .background(normal ? Color.white.opacity(0.14) : Theme.accent, in: Capsule())
+                .background {
+                    if normal { GlassBackground(shape: Capsule()) } else { AccentFillBackground(shape: Capsule()) }
+                }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -499,7 +501,9 @@ struct VideoPlayerScreen: View {
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .foregroundStyle(selected ? Theme.onAccent : Theme.text)
-                        .background(selected ? Theme.accent : Color.white.opacity(0.12), in: Capsule())
+                        .background {
+                            if selected { AccentFillBackground(shape: Capsule()) } else { GlassBackground(shape: Capsule()) }
+                        }
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
@@ -542,7 +546,7 @@ struct VideoPlayerScreen: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(10)
-        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+        .glass(RoundedRectangle(cornerRadius: 14, style: .continuous), darkness: 0.35)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("player.abEditor")
     }
@@ -564,7 +568,9 @@ struct VideoPlayerScreen: View {
             .padding(.horizontal, 12)
             .frame(minHeight: 36)
             .foregroundStyle(time == nil ? Theme.text : Theme.onAccent)
-            .background(time == nil ? Color.white.opacity(0.12) : Theme.accent, in: Capsule())
+            .background {
+                if time == nil { GlassBackground(shape: Capsule()) } else { AccentFillBackground(shape: Capsule()) }
+            }
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -616,7 +622,7 @@ struct VideoPlayerScreen: View {
                     .font(AppTypography.caption)
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 12).padding(.vertical, 7)
-                    .background(.black.opacity(0.6), in: Capsule())
+                    .glass(Capsule(), darkness: 0.4)
                     .allowsHitTesting(false)
                     .accessibilityIdentifier(controller.isTemporaryFastPlayback ? "player.fastPlayback" : "player.scrubPreview")
             }
@@ -631,7 +637,7 @@ struct VideoPlayerScreen: View {
                     }
                     .padding(.horizontal, 12)
                     .frame(minHeight: 32)
-                    .background(.black.opacity(0.6), in: Capsule())
+                    .glass(Capsule(), darkness: 0.4)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -655,14 +661,14 @@ struct VideoPlayerScreen: View {
                 }
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
-                .background(.black.opacity(0.7), in: Capsule())
+                .glass(Capsule(), darkness: 0.45)
                 .transition(.opacity)
             }
             if let notice {
                 Text(notice)
                     .font(AppTypography.caption)
                     .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(.black.opacity(0.7), in: Capsule())
+                    .glass(Capsule(), darkness: 0.45)
                     .allowsHitTesting(false)
                     .transition(.opacity)
                     .accessibilityIdentifier("player.notice")
@@ -686,7 +692,7 @@ struct VideoPlayerScreen: View {
                 } label: {
                     Label { Text("解锁") } icon: { DesignIcon(name: "IconLock", size: 18) }
                 }
-                .buttonStyle(.borderedProminent).tint(Theme.accent).foregroundStyle(Theme.onAccent)
+                .buttonStyle(PrimaryButtonStyle())
                 .padding(.top, max(16, safeArea.top))
                 .padding(.leading, max(16, safeArea.leading))
                 .transition(.opacity)
@@ -988,7 +994,7 @@ private struct PlaybackTimeRow: View {
                     .font(AppTypography.footnote)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .background(.black.opacity(0.55), in: Capsule())
+                    .glass(Capsule(), darkness: 0.35)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -1044,7 +1050,7 @@ private struct ScreenSeekPreview: View {
             Text("松手定位").font(AppTypography.caption).foregroundStyle(Theme.muted)
         }
         .padding(.horizontal, 24).padding(.vertical, 18)
-        .background(.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 16))
+        .glass(RoundedRectangle(cornerRadius: 18, style: .continuous), darkness: 0.5)
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("player.screenSeekPreview")
@@ -1060,7 +1066,9 @@ private struct ChromeIconButtonStyle: ButtonStyle {
         configuration.label
             .frame(width: diameter, height: diameter)
             .foregroundStyle(prominent ? Theme.onAccent : Theme.text)
-            .background(prominent ? Theme.accent : .black.opacity(0.25), in: Circle())
+            .background {
+                if prominent { AccentFillBackground(shape: Circle()) } else { GlassBackground(shape: Circle(), darkness: 0.2) }
+            }
             .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
             .contentShape(Circle())
     }

@@ -36,7 +36,7 @@ struct PlaybackOptionsSheet: View {
                         rowLabel("分享视频", systemImage: "square.and.arrow.up")
                     }
                     .accessibilityIdentifier("player.share")
-                    .listRowBackground(Theme.surface)
+                    .surfaceRow()
                 }
                 fileSection
                 Section {
@@ -78,7 +78,7 @@ struct PlaybackOptionsSheet: View {
             .pickerStyle(.menu)
             .disabled(!controller.isReady)
             .accessibilityIdentifier("player.endAction")
-            .listRowBackground(Theme.surface)
+            .surfaceRow()
 
             actionRow("A–B 区间循环", systemImage: "arrow.left.and.right", detail: abSummary,
                       identifier: "player.abLoop", enabled: controller.canMarkLoop || controller.loopStart != nil,
@@ -91,7 +91,7 @@ struct PlaybackOptionsSheet: View {
                     rowLabel("当前列表", systemImage: "list.bullet", detail: "\(index + 1) / \(entries.count)")
                 }
                 .accessibilityIdentifier("player.queue")
-                .listRowBackground(Theme.surface)
+                .surfaceRow()
             }
         } header: {
             Text("播放设置").font(AppTypography.caption)
@@ -112,7 +112,7 @@ struct PlaybackOptionsSheet: View {
                           action: onSaveExternal)
                 if case .failed(let message) = externalSaveState {
                     Text(message).font(AppTypography.caption).foregroundStyle(Theme.danger)
-                        .listRowBackground(Theme.surface)
+                        .surfaceRow()
                 }
             }
         }
@@ -126,7 +126,7 @@ struct PlaybackOptionsSheet: View {
                 } label: {
                     rowLabel("音轨", systemImage: "speaker.wave.2")
                 }
-                .listRowBackground(Theme.surface)
+                .surfaceRow()
             } else {
                 Picker(selection: Binding(
                     get: { selectedAudioTrack },
@@ -141,7 +141,7 @@ struct PlaybackOptionsSheet: View {
                 .pickerStyle(.menu)
                 .disabled(!controller.isReady)
                 .accessibilityIdentifier("player.audioTrack")
-                .listRowBackground(Theme.surface)
+                .surfaceRow()
             }
 
             Picker(selection: Binding(
@@ -158,7 +158,7 @@ struct PlaybackOptionsSheet: View {
             .pickerStyle(.menu)
             .disabled(!controller.isReady)
             .accessibilityIdentifier("player.subtitleTrack")
-            .listRowBackground(Theme.surface)
+            .surfaceRow()
 
             Picker(selection: $subtitleScale) {
                 ForEach(SubtitleSize.allCases) { size in
@@ -169,7 +169,7 @@ struct PlaybackOptionsSheet: View {
             }
             .pickerStyle(.menu)
             .accessibilityIdentifier("player.subtitleSize")
-            .listRowBackground(Theme.surface)
+            .surfaceRow()
 
             actionRow("导入字幕文件", systemImage: "doc.badge.plus", identifier: "player.importSubtitle",
                       enabled: controller.isReady, action: onImportSubtitle)
@@ -192,7 +192,7 @@ struct PlaybackOptionsSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, 4)
-            .listRowBackground(Theme.surface)
+            .surfaceRow()
         } header: {
             Text("文件信息").font(AppTypography.caption)
         }
@@ -206,7 +206,7 @@ struct PlaybackOptionsSheet: View {
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.45)
         .accessibilityIdentifier(identifier)
-        .listRowBackground(Theme.surface)
+        .surfaceRow()
     }
 
     private func rowLabel(_ title: LocalizedStringKey, systemImage: String, detail: String? = nil) -> some View {
@@ -214,7 +214,8 @@ struct PlaybackOptionsSheet: View {
             Label {
                 Text(title).foregroundStyle(Theme.text)
             } icon: {
-                Image(systemName: systemImage).foregroundStyle(Theme.accent)
+                // Neutral icons keep the list calm; the accent marks values and states.
+                Image(systemName: systemImage).foregroundStyle(Theme.muted)
             }
             if let detail {
                 Spacer(minLength: 8)

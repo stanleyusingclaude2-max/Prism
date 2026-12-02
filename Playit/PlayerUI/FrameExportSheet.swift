@@ -35,8 +35,7 @@ struct FrameExportSheet: View {
                               systemImage: savedPhoto ? "checkmark" : "photo")
                             .frame(maxWidth: .infinity, minHeight: 36)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(Theme.onAccent)
+                    .buttonStyle(PrimaryButtonStyle())
                     .disabled(savingPhoto || savedPhoto)
                     .accessibilityIdentifier("player.frame.savePhotos")
                     HStack(spacing: 12) {
@@ -44,13 +43,13 @@ struct FrameExportSheet: View {
                             Label("存储到文件", systemImage: "folder")
                                 .frame(maxWidth: .infinity, minHeight: 36)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("player.frame.saveFiles")
                         ShareLink(item: url) {
                             Label("分享", systemImage: "square.and.arrow.up")
                                 .frame(maxWidth: .infinity, minHeight: 36)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("player.frame.share")
                     }
                     if let photoError {
