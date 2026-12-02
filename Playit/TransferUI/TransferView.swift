@@ -134,7 +134,9 @@ struct TransferView: View {
                         }
                         Spacer(minLength: 8)
                         if upload.state == .receiving {
-                            Text("\(Int(upload.progress * 100))%").font(AppTypography.numeric(.caption)).foregroundStyle(Theme.accent)
+                            // The locale decides the sign's place: "50 %", "%50", "٥٠٪".
+                            Text(upload.progress, format: .percent.precision(.fractionLength(0)))
+                                .font(AppTypography.numeric(.caption)).foregroundStyle(Theme.accent)
                         }
                     }
                     if upload.state == .receiving { ProgressView(value: upload.progress).tint(Theme.accent) }

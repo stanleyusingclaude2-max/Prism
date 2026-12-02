@@ -159,9 +159,12 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Videos"].waitForExistence(timeout: 5))
         keepScreenshot("language-live-en")
 
-        // Arabic also turns the layout right to left.
+        // Arabic also turns the layout right to left. Its row is below the
+        // first screen of the list.
         openLanguagePicker()
-        app.buttons["language.ar"].tap()
+        let arabic = app.buttons["language.ar"]
+        revealByScrolling(arabic)
+        arabic.tap()
         XCTAssertTrue(app.navigationBars["اللغة"].waitForExistence(timeout: 5))
         keepScreenshot("language-live-ar-picker")
         app.buttons["language.done"].tap()
@@ -183,6 +186,8 @@ final class PlayitUITests: XCTestCase {
     /// The main screens in several languages, launched the way iOS Settings
     /// starts the app in a chosen language, kept for reviewing layouts.
     func testCaptureLanguages() {
+        // One language that fails to load must not lose the others' screenshots.
+        continueAfterFailure = true
         let tabs = [
             "en": ("Library", "Transfer"), "zh-Hant": ("媒體庫", "傳檔案"), "ja": ("ライブラリ", "転送"),
             "de": ("Mediathek", "Übertragen"), "ru": ("Медиатека", "Передача"), "ar": ("المكتبة", "النقل"),
@@ -490,7 +495,7 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         app.buttons["player.options"].tap()
         let entry = app.buttons["player.openGestureGuide"]
-        revealInOptions(entry)
+        revealByScrolling(entry)
         entry.tap()
         XCTAssertTrue(app.navigationBars["操作手势"].waitForExistence(timeout: 5))
         let guide = app.scrollViews["player.gestureGuide.scroll"]
@@ -720,8 +725,9 @@ final class PlayitUITests: XCTestCase {
         app.buttons["player.settingsDone"].tap()
     }
 
-    /// Form rows load lazily; expand or scroll the sheet until the row exists.
-    private func revealInOptions(_ element: XCUIElement) {
+    /// Lists and forms create rows lazily; expand or scroll the sheet until the
+    /// row exists.
+    private func revealByScrolling(_ element: XCUIElement) {
         var attempts = 0
         while !element.waitForExistence(timeout: 1.5) && attempts < 4 {
             app.swipeUp()

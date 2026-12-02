@@ -44,7 +44,7 @@ struct PlaybackQueueView: View {
                         .foregroundStyle(Theme.text)
                     }
                     .disabled(position == index)
-                    .accessibilityValue(position == index ? "当前视频" : "")
+                    .accessibilityValue(position == index ? tr("当前视频") : "")
                     .accessibilityIdentifier("player.queue." + entry.id)
                     .listRowBackground(position == index ? Theme.raised : Theme.surface)
                 }

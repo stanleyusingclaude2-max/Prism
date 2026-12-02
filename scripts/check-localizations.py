@@ -300,6 +300,8 @@ def check_app(app: Path, languages: list[str], strings: dict, info_strings: dict
             problems.append(f"{language}.lproj: Localizable.strings is missing or unreadable")
             continue
         for key, entry in strings.items():
+            if entry.get("shouldTranslate") is False:
+                continue
             unit = entry.get("localizations", {}).get(language)
             simple = unit is not None and "stringUnit" in unit and "substitutions" not in unit
             if simple:
@@ -342,8 +344,10 @@ def main() -> int:
         print("\n".join(problems))
         print(f"{len(problems)} localization problem(s).")
         return 1
-    unused = sorted(keys - used)
-    print(f"{len(strings)} strings and {len(info_strings)} Info.plist strings in {len(languages)} languages; "
+    fixed = {key for key, entry in strings.items() if entry.get("shouldTranslate") is False}
+    unused = sorted(keys - used - fixed)
+    print(f"{len(strings) - len(fixed)} strings (and {len(fixed)} that stay as written) and "
+          f"{len(info_strings)} Info.plist strings in {len(languages)} languages; "
           f"{len(used)} keys found in the code.")
     if extracted is not None:
         print(f"{extracted} Chinese keys extracted by Xcode are all in the catalog.")

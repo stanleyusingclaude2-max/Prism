@@ -964,6 +964,9 @@
         }
       }
     },
+    "%lld / %lld" : {
+      "shouldTranslate" : false
+    },
     "%lld / %lld 已完成" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3403,6 +3406,15 @@
         }
       }
     },
+    "MPVKit · libmpv · FFmpeg (LGPL)" : {
+      "shouldTranslate" : false
+    },
+    "Mac" : {
+      "shouldTranslate" : false
+    },
+    "Prism" : {
+      "shouldTranslate" : false
+    },
     "Prism · 传文件到 iPhone" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4258,6 +4270,9 @@
           }
         }
       }
+    },
+    "Windows" : {
+      "shouldTranslate" : false
     },
     "上一个视频" : {
       "extractionState" : "manual",
