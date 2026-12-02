@@ -52,7 +52,8 @@ jobs:
     if: github.event_name != 'push'
     runs-on: ${{ inputs.runner || 'macos-latest' }}
     needs: core-tests
-    timeout-minutes: 45
+    # An Intel runner needs about 20 minutes to build before the tests start.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
