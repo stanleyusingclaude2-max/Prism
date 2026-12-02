@@ -139,7 +139,7 @@ private struct LibraryBrowser: View {
         case .videos: return tr("%lld 个视频", filteredItems.count)
         case .images: return tr("%lld 张图片", filteredItems.count)
         case .folders:
-            if query.isEmpty { return tr("%lld 个文件夹 · %lld 个文件", filteredFolders.count, filteredItems.count) }
+            if query.isEmpty { return Self.summary(folders: filteredFolders.count, files: filteredItems.count) }
             return tr("找到 %lld 项", filteredFolders.count + filteredItems.count)
         }
     }
@@ -326,6 +326,22 @@ private struct LibraryBrowser: View {
         Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })
     }
 
+    /// "2 个文件夹 · 6 个文件", leaving out a part that is zero.
+    static func summary(folders: Int, files: Int) -> String {
+        var parts: [String] = []
+        if folders > 0 { parts.append(tr("%lld 个文件夹", folders)) }
+        if files > 0 || folders == 0 { parts.append(tr("%lld 个文件", files)) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// A folder's contents, counted through its subfolders, without zero parts.
+    static func summary(of folder: MediaFolder) -> String {
+        var parts: [String] = []
+        if folder.videoCount > 0 { parts.append(tr("%lld 个视频", folder.videoCount)) }
+        if folder.imageCount > 0 { parts.append(tr("%lld 张图片", folder.imageCount)) }
+        return parts.isEmpty ? tr("没有视频或图片") : parts.joined(separator: " · ")
+    }
+
     private func applyLanguage() {
         LanguageSettings.shared.applyToInterface()
     }
@@ -477,7 +493,7 @@ private struct LibraryBrowser: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(folder.name).font(AppTypography.subheadline).foregroundStyle(Theme.text)
                             .lineLimit(2)
-                        Text("\(folder.videoCount) 个视频 · \(folder.imageCount) 张图片")
+                        Text(Self.summary(of: folder))
                             .font(AppTypography.caption).foregroundStyle(Theme.subtle)
                     }
                     .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
