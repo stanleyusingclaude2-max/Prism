@@ -131,6 +131,8 @@ final class LanguageSettings: ObservableObject {
             UIView.appearance().semanticContentAttribute =
                 current.isRightToLeft ? .forceRightToLeft : .forceLeftToRight
         }
+        // Bar fonts depend on the language (AppTypography.usesSystemFont).
+        AppAppearance.install()
         interfaceLanguage = current
     }
 

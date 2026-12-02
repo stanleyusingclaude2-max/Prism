@@ -186,9 +186,10 @@ final class PlayitUITests: XCTestCase {
         let tabs = [
             "en": ("Library", "Transfer"), "zh-Hant": ("媒體庫", "傳檔案"), "ja": ("ライブラリ", "転送"),
             "de": ("Mediathek", "Übertragen"), "ru": ("Медиатека", "Передача"), "ar": ("المكتبة", "النقل"),
-            "hi": ("लाइब्रेरी", "ट्रांसफ़र"), "th": ("คลัง", "ถ่ายโอน"),
+            "hi": ("लाइब्रेरी", "ट्रांसफ़र"), "th": ("คลัง", "ถ่ายโอน"), "vi": ("Thư viện", "Truyền"),
+            "tr": ("Arşiv", "Aktar"),
         ]
-        for code in ["en", "zh-Hant", "ja", "de", "ru", "ar", "hi", "th"] {
+        for code in ["en", "zh-Hant", "ja", "de", "ru", "ar", "hi", "th", "vi", "tr"] {
             let (library, transfer) = tabs[code]!
             app.terminate()
             app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(\(code))"]

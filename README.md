@@ -4,6 +4,20 @@
 
 当前版本 **0.3.3（Build 17）**。媒体库支持从系统相册选择视频和图片，图片可在网格原位多选。暂停时可直接点「保存此帧」打开 PNG 导出面板。主操作使用冰蓝色，辅助文字已提亮。
 
+## 多语言
+
+Prism 支持 17 种语言：简体中文、繁體中文、English、日本語、한국어、Français、Deutsch、Español、Português (Brasil)、Italiano、Русский、العربية、हिन्दी、Türkçe、Tiếng Việt、ไทย、Bahasa Indonesia。iPhone 的语言不在其中时显示英文。
+
+- 切换：媒体库右上角“+” → “语言”，或“关于 Prism” → “语言”。可以“跟随系统”，也可以指定一种语言。语言列表本身立即换成新语言；关闭面板后整个界面换成新语言，并回到媒体库首页（排序方式保留）。
+- 与 iOS“设置 → Prism → 语言”是同一个设置，两边始终一致。
+- 系统提供的按钮和面板（搜索栏的“取消”、分享面板、文件和相册选择器、文字菜单）在下次打开 App 时切换。
+- 阿拉伯语从右到左排列；视频画面、进度条、拖动手势和逐帧按钮保持从左到右，与视频播放方向一致。
+- 电脑上传网页使用手机当前的语言（阿拉伯语网页同样从右到左）；Info.plist 里的本地网络和相册权限说明也已翻译。
+- D-DIN 字体只有拉丁字母：中、日、韩、俄、阿拉伯、印地、泰文由系统字体显示，数字和拉丁字母仍是 D-DIN；土耳其语和越南语的常用字母 D-DIN 没有，这两种语言整体改用系统字体，避免一个词里混两种字体。
+- 文案在 `Playit/Resources/Localizable.xcstrings`（Xcode 字符串目录，源语言简体中文，键就是中文原文），权限说明在 `InfoPlist.xcstrings`，用 Xcode 直接打开编辑。SwiftUI 的 `Text("…")`、`Button("…")` 等直接写中文；在代码里拼出来的文字用 `tr("…", 参数)`，媒体库错误用 `userMessage(for:)`。
+- 修改或新增中文文案后运行 `python3 scripts/check-localizations.py`：检查每条文案 17 种语言齐全、占位符一致，以及代码里的每段中文都在目录里。GitHub Actions 还会对照 Xcode 编译时提取的键，以及打进 App 的各语言文本。
+- 译文由 AI 翻译，未经母语者审校。上架前建议请母语者通读一遍，尤其是阿拉伯语、印地语和泰语。
+
 ## 0.3.3 之后
 
 - 长视频拖动不再卡顿。长视频的关键帧间隔通常很长，精确定位一帧要从上一个关键帧解码几百帧，耗时可达一秒；原来拖动时的精确预览（暂停时每次拖动、播放时手指一停顿）会让后面的位置排队等它解完。现在播放器记录每次精确定位的耗时，平均超过 0.2 秒就改为：拖动中用关键帧预览，很小的移动等手指停下再显示，正在解码的精确画面一旦过时立即被新位置替换。松手时，如果那一帧正在解码或已经在屏幕上，就不再重复解码。短视频的精确定位很快，拖动方式不变。逻辑在 `PlaybackSeekCoordinator`（PlayitCore），附带模拟长视频拖动的测试。
@@ -22,7 +36,7 @@
 ## 上架准备（0.3.2 之后）
 
 - 隐私清单补上“系统开机时间”（`ProcessInfo.systemUptime`）的声明；文件时间戳和磁盘空间补上读取用户所选文件、在页面上显示可用空间这两个理由。缺少声明的 App 上传时会被 App Store Connect 拒收。
-- Info.plist 声明开发语言和唯一的本地化为简体中文，搜索栏的“取消”、分享面板、文件选择器、文字菜单等系统界面显示中文，不再是英文。
+- Info.plist 声明开发语言和唯一的本地化为简体中文，搜索栏的“取消”、分享面板、文件选择器、文字菜单等系统界面显示中文，不再是英文。（加入多语言后改为 17 种语言，未支持的语言回退到英文，见上文“多语言”。）
 - “文件夹”分类的选择模式可以勾选文件夹，“全选”包括文件夹，可以一次删除所选文件夹和文件；只有文件夹的页面也能进入选择模式。
 - 导入改为排队：上一批还在拷贝时再从“+”、传文件页或“文件”App 导入，新文件会等待，不再被直接丢弃。
 - 缩略图缓存的 key 改用文件在媒体库里的相对路径，App 更新后不必重新生成全部缩略图；缓存超过 256 MB 时，启动时先清理最旧的文件。
@@ -83,6 +97,7 @@
 
 ## 当前实现
 
+- 17 种语言，App 内即可切换（见“多语言”）。
 - SwiftUI 媒体库：所有视频／所有图片／文件夹；按名称搜索，按名称、导入时间、大小升降排序，视频还支持按时长排序，记住排序偏好。
 - 空媒体库可直接从相册、文件或电脑导入。进入文件夹后，在右上角 `+` 选择从相册或文件导入到当前目录。支持文件夹管理、批量移动与删除、重命名。
 - “文件夹”分类和进入文件夹后，“选择”可以同时勾选文件夹和文件；“全选”包括文件夹，删除时文件夹连同其中的内容与所选文件作为一次操作完成，任一项失败则全部保留。移动只针对文件，选中文件夹时移动按钮不可用。
@@ -154,6 +169,7 @@ Playit/Playback            libmpv 串行后端、持久 Metal surface 与系统�
 Playit/PlayerUI            播放界面、精确时间轴与逐帧按钮
 Playit/Transfer            本地 HTTP 接收服务及电脑上传网页
 Playit/TransferUI          手机传输页面和 USB 指引
+Playit/Resources           Info.plist、字符串目录（17 种语言）、字体、图标与测试素材
 Packages/PlayitCore        媒体模型、检索排序、文件仓库与测试
 Packages/PlayitTransferCore HTTP 解析、文件策略与测试
 PlayitUITests              iOS 检索、逐帧／拖动与 USB 指引测试
@@ -170,6 +186,7 @@ PlayitUITests              iOS 检索、逐帧／拖动与 USB 指引测试
 ```sh
 swift test --package-path Packages/PlayitCore
 swift test --package-path Packages/PlayitTransferCore
+python3 scripts/check-localizations.py
 ```
 
 在 Mac 上选择可用的模拟器运行 Xcode Test，或执行：
@@ -180,7 +197,7 @@ xcodebuild test -project Prism.xcodeproj -scheme Prism \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-模拟器名称按本机已安装设备调整。`.github/workflows/ios.yml` 已配置核心测试、模拟器构建与 UI 测试；该工作流尚未推送或在外部执行。
+模拟器名称按本机已安装设备调整。UI 测试固定以简体中文启动（`-AppleLanguages (zh-Hans)`），不受模拟器语言影响。`.github/workflows/ios.yml` 配置了核心测试、字符串检查、模拟器构建与 UI 测试，运行结果见 [VALIDATION.md](VALIDATION.md)。
 
 真机重点验收步骤见 [docs/DEVICE-ACCEPTANCE.md](docs/DEVICE-ACCEPTANCE.md)。测试素材可用 `bash scripts/generate-fixtures.sh` 通过 FFmpeg 重新生成。
 

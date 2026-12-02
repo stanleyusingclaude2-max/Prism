@@ -4,7 +4,7 @@
 
 - 出口合规：Info.plist 声明 `ITSAppUsesNonExemptEncryption = NO`，上传时不再询问加密问题。MPVKit 随包带有 OpenSSL（Libssl、Libcrypto）和 GnuTLS，供 FFmpeg 访问网络地址；Prism 只打开本机文件，不会调用这些加密功能，所以声明“不使用加密”是合理的。以后如果加入在线播放，需要重新回答这个问题。
 - 隐私清单 `PrivacyInfo.xcprivacy`：不追踪、不收集数据；声明了 UserDefaults、文件时间戳、磁盘空间和系统开机时间四类 API 的使用理由。
-- 语言：开发语言和唯一的本地化为简体中文（`CFBundleDevelopmentRegion`、`CFBundleLocalizations`），系统界面显示中文。
+- 语言：App 内置 17 种语言（`CFBundleLocalizations`），iPhone 的语言不在其中时回退到英文（`CFBundleDevelopmentRegion = en`）。本地网络和相册权限说明在 `InfoPlist.xcstrings` 里逐语言翻译。App Store 会按安装包列出这些语言。
 - “关于”页：版本、反馈邮箱 s7anleyzn@gmail.com、技术支持和隐私政策链接、三份开源许可。
 - 网页：`docs/privacy.html`（隐私政策）、`docs/support.html`（技术支持），由 GitHub Pages 发布。
 - 测试素材只打包进 Debug 构建，Archive 出的 Release 版本不包含。
@@ -20,7 +20,7 @@
    xcodebuild test -project Prism.xcodeproj -scheme Prism \
      -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO
    ```
-4. 按 [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md) 做真机验收。
+4. 按 [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md) 做真机验收。译文由 AI 翻译，建议请母语者通读 App 和上传网页，尤其是阿拉伯语、印地语和泰语。
 5. 完成 [LGPL-RELEASE-CHECKLIST.md](LGPL-RELEASE-CHECKLIST.md) 的第 1、3、4 步：确认打包的组件、保存对应源码、保存重新链接材料。
 6. 版本号：`MARKETING_VERSION`（现为 0.3.3）和 `CURRENT_PROJECT_VERSION`（Build，现为 17）写在 `scripts/generate-project.py` 里。每次上传的 Build 号必须比上一次大；改完运行 `python3 scripts/generate-project.py` 重新生成工程。
 7. Product → Archive，然后在 Organizer 里 Distribute App → App Store Connect。
@@ -28,7 +28,7 @@
 ## App Store Connect 里要填的
 
 - App 名称：“Prism”大概率已被占用，可以用“Prism 视频播放器”之类；桌面上的名字仍是 Prism。
-- 主要语言：简体中文。
+- 主要语言：简体中文。可以为其他语言另外填写名称、描述、关键词和截图（App Store Connect → 版本页面右上角的语言菜单）；没填的语言显示主要语言的内容。
 - 截图：iPhone 6.9 英寸必需。App 同时支持 iPad，所以还要 13 英寸 iPad 截图；如果不想适配 iPad，可以把 `TARGETED_DEVICE_FAMILY` 改为 `1`（只支持 iPhone）。
 - 技术支持网址：https://stanleyusingclaude2-max.github.io/Prism/support.html
 - 隐私政策网址：https://stanleyusingclaude2-max.github.io/Prism/privacy.html
@@ -39,7 +39,7 @@
 ## 上传之后
 
 - 留意 Apple 发来的邮件。如果出现 **ITMS-91053（Missing API declaration）** 且点名 `Frameworks/` 下的文件（MPVKit 的 libmpv、FFmpeg 等），说明这些框架本身缺少隐私清单。App 自己的清单已经声明了相关类别；遇到这种邮件时，把邮件全文保存下来再处理。
-- 在 App Store Connect 的版本页面确认语言显示为“简体中文”。
+- 在 App Store 的产品页确认“语言”一栏列出 17 种语言。
 
 ## 中国大陆地区
 

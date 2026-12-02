@@ -3,10 +3,21 @@ import UIKit
 
 /// D-DIN (Datto Inc., SIL OFL 1.1) is the app's text family. The bundled, unmodified
 /// open-source fonts cover Latin text and numbers; Core Text supplies the system
-/// Chinese fallback for characters outside that font's glyph repertoire.
+/// fonts for characters outside that font's glyph repertoire (Chinese, Japanese,
+/// Korean, Cyrillic, Arabic, Devanagari, Thai).
 enum AppTypography {
     static let regularName = "D-DIN"
     static let boldName = "D-DIN-Bold"
+
+    /// D-DIN lacks letters Turkish (ğ, ş, İ) and Vietnamese (ơ, ư and most tone
+    /// marks) use in nearly every word, which would then mix two typefaces
+    /// letter by letter. Those languages use the system font throughout.
+    static var usesSystemFont: Bool {
+        switch Localizer.shared.language {
+        case .turkish, .vietnamese: return true
+        default: return false
+        }
+    }
 
     static var largeTitle: Font { font(size: 34, weight: .bold, relativeTo: .largeTitle) }
     static var title: Font { font(size: 28, relativeTo: .title) }
@@ -31,6 +42,8 @@ enum AppTypography {
     /// Uses a real bundled bold face for heavier roles. `relativeTo` retains
     /// Dynamic Type instead of fixing every label to its Figma point size.
     static func font(size: CGFloat, weight: Font.Weight = .regular, relativeTo: Font.TextStyle = .body) -> Font {
+        // Each size above is the system default of its text style.
+        if usesSystemFont { return .system(relativeTo, design: .default, weight: weight) }
         let name: String
         switch weight {
         case .semibold, .bold, .heavy, .black:
@@ -47,7 +60,8 @@ enum AppTypography {
         let defaultTraits = UITraitCollection(preferredContentSizeCategory: .large)
         let pointSize = UIFont.preferredFont(forTextStyle: style, compatibleWith: defaultTraits).pointSize
         let name = weight.rawValue >= UIFont.Weight.semibold.rawValue ? boldName : regularName
-        let base = UIFont(name: name, size: pointSize) ?? UIFont.systemFont(ofSize: pointSize, weight: weight)
+        let custom = usesSystemFont ? nil : UIFont(name: name, size: pointSize)
+        let base = custom ?? UIFont.systemFont(ofSize: pointSize, weight: weight)
         return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
     }
 }
