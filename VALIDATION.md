@@ -132,12 +132,13 @@ GitHub Actions 上的结果（Xcode 26.6，iOS 26 模拟器）。Apple 芯片的
 - 电脑上传网页：用 Python 按 `UploadPage.html()` 的方式，把 English、العربية、Deutsch、日本語、हिन्दी、ไทย、Tiếng Việt、繁體中文 的译文填进网页模板，在 Chromium 中打开并截图。没有遗留的占位符，脚本没有报错，连接状态（“Disconnected”等）和“无法连接手机”提示都是对应语言；阿拉伯语网页整体从右到左（标志、状态、上传区和侧栏、编号列表）。
 
 GitHub Actions（Xcode 26.6，iOS 26 模拟器）。Apple 芯片的机器仍然排不上（排队 12 分钟无人接手），都在 `macos-26-intel` 上运行：
-- 编译：提交 `ad00765`、`b822ed8` 的模拟器 Debug 构建通过。
+- 编译：提交 `ad00765`、`b822ed8`、`b1759a3`（系统字体与按语言排版）、`ca30537` 的模拟器 Debug 构建通过。
 - 新增的构建后检查通过：Xcode 编译时提取的中文键（235 个）全部在字符串目录中；App 包内 17 个 `.lproj` 共 6120 条文字（360 × 17）与目录逐条一致，`InfoPlist.strings` 齐全。第二次起，Xcode 提取的其他键（品牌名、“%lld / %lld”）也都在目录中，用 Xcode 打开工程构建时不会新增待翻译条目。
 - `testCaptureLanguages`（第二次运行通过）：用 `-AppleLanguages` 以 English、繁體中文、日本語、Deutsch、Русский、العربية、हिन्दी、ไทย、Tiếng Việt、Türkçe 启动，截取媒体库、传文件和“关于”页。逐张查看：文字都已翻译；阿拉伯语整体镜像（标志、“选择/＋”、搜索框、分段控件、文件行、标签栏、开关和箭头方向）；德语、俄语的长文案换行完整，没有截断；越南语和土耳其语整体是系统字体。截图中发现并已修改：印地语多行说明的上下行符号几乎相碰、泰语和阿拉伯语行距偏紧（改用系统字体并按语言排版）；“Wi-Fi”在土耳其语、泰语、印地语中被拆成“Wi-”和“Fi”两行；按钮标题换行时两个传文件按钮高度不同。泰语的“โ”前面有一段空隙，系统自己绘制的搜索框占位文字也一样，属于 iOS 泰文字体的字形，不是 App 的问题。
 - `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`：第一次运行中，在语言列表选 English 后，列表本身立即变成英文（导航栏“Language”，English 行为选中）；点“Done”后标签栏变为“Library”“Transfer”，筛选按钮为“Videos”——确认 App 运行中切换有效。随后的阿拉伯语一行在列表第一屏之外、找不到，测试已改为先滚动。第二次运行在打开语言面板时模拟器卡住（见下）。
 - 其他通过的用例：`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`、`testImportEntryPointsAreNotDuplicated`、`testMatroskaAndAVIRowsShowDurations`、`testPhotoGridStaysVisibleWhileSelecting`、`testSelectionModeSelectsFoldersAndSelectAllDeletesThem`、`testUSBTransferInstructionsAreReachable`。
 - Intel 机器上的模拟器会在弹出提示框、确认框、面板或切换标签时偶尔卡住几十秒到十几分钟（日志：“App event loop idle notification not received”“main thread busy for 30.0s”“Timed out while evaluating UI query”），之后的用例因无法结束 App 而连带失败。加入多语言之前的运行（提交 `f858278`）在删除文件夹的确认框上同样卡住，而同一用例里前面两次弹出的确认框都正常，所以记为测试环境问题；需要在 Apple 芯片 Mac 或真机上确认。第一次运行繁体中文切到“传文件”时卡住，第二次同一步骤正常。打开播放器的用例在 Intel 机器上仍因模拟器 Metal 驱动崩溃无法运行（与上一节相同）。
-- 工作流：iOS 作业的超时从 45 分钟改为 75 分钟（Intel 机器构建就要约 20 分钟），新增在 Linux 上运行的 `localizations` 作业。
+- 第三次运行（`b1759a3`）：第一个用例启动 App 超时，语言切换用例又在从“+”菜单打开语言面板时卡住（与第二次相同）；`testImportEntryPointsAreNotDuplicated` 通过。“+”菜单里的“新建文件夹”提示框在多次运行中也卡过，所以语言切换用例改为从“关于”页进入语言列表，“+”菜单里的“语言”入口改在建文件夹的辅助函数里检查。第四次运行（`ca30537`）构建和字符串检查通过，但 UI 测试刚开始就被外部取消（不是超时，也不是用例失败），没有测试结果。
+- 工作流：iOS 作业的超时从 45 分钟改为 75 分钟（Intel 机器构建就要约 20 分钟）；运行 UI 测试前先等模拟器启动完成；新增在 Linux 上运行的 `localizations` 作业。
 
 需要在 iPhone 上确认：[真机验收](docs/DEVICE-ACCEPTANCE.md)“多语言”。
