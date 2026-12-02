@@ -81,13 +81,15 @@ struct AboutView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
-            .navigationTitle("关于 Prism")
+            // Bar text as plain strings: a localization key in a bar kept its old
+            // language when the language changed inside this sheet.
+            .navigationTitle(tr("关于 Prism"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.bg, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
+                    Button(tr("完成")) { dismiss() }
                         .accessibilityIdentifier("about.done")
                 }
             }

@@ -272,7 +272,9 @@ struct LanguagePicker: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
-        .navigationTitle("语言")
+        // A plain string: with a localization key the navigation bar kept the
+        // previous language's title after choosing Arabic here.
+        .navigationTitle(tr("语言"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -312,7 +314,7 @@ struct LanguageSheet: View {
                 .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("完成") { dismiss() }.accessibilityIdentifier("language.done")
+                        Button(tr("完成")) { dismiss() }.accessibilityIdentifier("language.done")
                     }
                 }
         }
