@@ -115,3 +115,28 @@ GitHub Actions 上的结果（Xcode 26.6，iOS 26 模拟器）。Apple 芯片的
 - `testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent` 仍然失败：它把文件移进文件夹后等待“清除搜索”按钮出现，但“所有视频”会继续列出子文件夹里的文件，搜索结果不会变空。这个用例要按现在的行为改写，本轮没有改。
 
 需要在 iPhone 上确认：[真机验收](docs/DEVICE-ACCEPTANCE.md)“0.3.3 之后：MKV/AVI 缩略图与 iOS 26 首页”，以及播放器里“保存当前帧”能存出图片。
+
+## 多语言：17 种语言与 App 内切换
+
+实现：
+- `Playit/Resources/Localizable.xcstrings`：360 条文案，源语言简体中文（键就是中文原文），翻译成 English、繁體中文、日本語、한국어、Français、Deutsch、Español、Português (Brasil)、Italiano、Русский、العربية、हिन्दी、Türkçe、Tiếng Việt、ไทย、Bahasa Indonesia。数量相关的文案在英语、德语、法语、西班牙语、意大利语、葡萄牙语、俄语和印地语中用字符串目录的复数形式（俄语分 one／few／many）；阿拉伯语写成“名称：数字”，不必处理六种复数形式；中、日、韩、泰、越、印尼和土耳其语的名词不随数量变化。另有 5 条（“Prism”“Mac”“Windows”、开源组件名、“%lld / %lld”）标为不翻译。`InfoPlist.xcstrings`：本地网络和相册权限说明、文档类型名称。
+- Info.plist：`CFBundleLocalizations` 列出 17 种语言；`CFBundleDevelopmentRegion` 改为 `en`，iPhone 语言不在其中时显示英文。工程 `knownRegions` 同步。
+- `Playit/App/AppLanguage.swift`（新增）：语言列表；`LanguageSettings` 把选择存成 App 自己的 `AppleLanguages`（即 iOS“设置 → Prism → 语言”）；`Localizer`／`tr()` 处理代码里拼出的文字；`userMessage(for:)` 给媒体库错误；语言选择界面。`Bundle.main` 的查找转到所选语言的 `.lproj`，根视图设置 `locale` 和 `layoutDirection`，语言面板关闭时整个界面按新语言重建。
+- 状态、错误、无障碍标签、导入进度和电脑上传网页中由代码拼出的文字改用 `tr()`；`TransferStore` 的状态改为枚举 `TransferStatus`，显示时才取文字，切换语言后不会残留旧语言。上传网页按手机语言生成，并设置 `lang`／`dir`。
+- 阿拉伯语从右到左；播放画面区域（视频、进度条、拖动手势、逐帧按钮）固定从左到右。土耳其语、越南语、阿拉伯语、印地语和泰语使用系统字体，界面按所选语言排版（`typesettingLanguage`）。“Wi-Fi”的连字符后加了不可见的连接符，不会断成两行。
+- 上传队列的百分比按语言习惯格式化（“50 %”“%50”）。
+
+本地检查（Linux）：
+- 新增 `scripts/check-localizations.py`：每条文案 17 种语言齐全、状态为已翻译、占位符与键一致、复数含 other；代码里每段中文（`Text`、`Button`、`tr()` 等）都在目录中。可选 `--stringsdata` 对照 Xcode 编译时提取的键，`--app` 对照打进 App 的各语言文字。负向测试：在代码里加入目录没有的中文、在提取结果里放入缺失的键、在编译产物里改错一条德语，三种都会报错。
+- `scripts/validate-project.py`、`scripts/validate-swift-syntax.py`（62 个 Swift 文件）通过；工程重新生成后两个字符串目录作为资源加入。
+
+GitHub Actions（Xcode 26.6，iOS 26 模拟器）。Apple 芯片的机器仍然排不上（排队 12 分钟无人接手），都在 `macos-26-intel` 上运行：
+- 编译：提交 `ad00765`、`b822ed8` 的模拟器 Debug 构建通过。
+- 新增的构建后检查通过：Xcode 编译时提取的中文键（235 个）全部在字符串目录中；App 包内 17 个 `.lproj` 共 6120 条文字（360 × 17）与目录逐条一致，`InfoPlist.strings` 齐全。第二次起，Xcode 提取的其他键（品牌名、“%lld / %lld”）也都在目录中，用 Xcode 打开工程构建时不会新增待翻译条目。
+- `testCaptureLanguages`（第二次运行通过）：用 `-AppleLanguages` 以 English、繁體中文、日本語、Deutsch、Русский、العربية、हिन्दी、ไทย、Tiếng Việt、Türkçe 启动，截取媒体库、传文件和“关于”页。逐张查看：文字都已翻译；阿拉伯语整体镜像（标志、“选择/＋”、搜索框、分段控件、文件行、标签栏、开关和箭头方向）；德语、俄语的长文案换行完整，没有截断；越南语和土耳其语整体是系统字体。截图中发现并已修改：印地语多行说明的上下行符号几乎相碰、泰语和阿拉伯语行距偏紧（改用系统字体并按语言排版）；“Wi-Fi”在土耳其语、泰语、印地语中被拆成“Wi-”和“Fi”两行；按钮标题换行时两个传文件按钮高度不同。泰语的“โ”前面有一段空隙，系统自己绘制的搜索框占位文字也一样，属于 iOS 泰文字体的字形，不是 App 的问题。
+- `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`：第一次运行中，在语言列表选 English 后，列表本身立即变成英文（导航栏“Language”，English 行为选中）；点“Done”后标签栏变为“Library”“Transfer”，筛选按钮为“Videos”——确认 App 运行中切换有效。随后的阿拉伯语一行在列表第一屏之外、找不到，测试已改为先滚动。第二次运行在打开语言面板时模拟器卡住（见下）。
+- 其他通过的用例：`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`、`testImportEntryPointsAreNotDuplicated`、`testMatroskaAndAVIRowsShowDurations`、`testPhotoGridStaysVisibleWhileSelecting`、`testSelectionModeSelectsFoldersAndSelectAllDeletesThem`、`testUSBTransferInstructionsAreReachable`。
+- Intel 机器上的模拟器会在弹出提示框、确认框、面板或切换标签时偶尔卡住几十秒到十几分钟（日志：“App event loop idle notification not received”“main thread busy for 30.0s”“Timed out while evaluating UI query”），之后的用例因无法结束 App 而连带失败。加入多语言之前的运行（提交 `f858278`）在删除文件夹的确认框上同样卡住，而同一用例里前面两次弹出的确认框都正常，所以记为测试环境问题；需要在 Apple 芯片 Mac 或真机上确认。第一次运行繁体中文切到“传文件”时卡住，第二次同一步骤正常。打开播放器的用例在 Intel 机器上仍因模拟器 Metal 驱动崩溃无法运行（与上一节相同）。
+- 工作流：iOS 作业的超时从 45 分钟改为 75 分钟（Intel 机器构建就要约 20 分钟），新增在 Linux 上运行的 `localizations` 作业。
+
+需要在 iPhone 上确认：[真机验收](docs/DEVICE-ACCEPTANCE.md)“多语言”。
