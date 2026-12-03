@@ -565,9 +565,8 @@ final class PlaybackController: ObservableObject {
         let clearView = isClearViewOn
         let token = inspectionToken
         Self.inspectionQueue.async { [weak self] in
-            let picture = ImageBox(image: frame.image(fitting: InspectionRenderer.maxFramePixels).flatMap {
-                InspectionRenderer.shared.picture(from: $0, clearView: clearView)
-            })
+            let decoded = frame.image(fitting: InspectionRenderer.maxFramePixels)
+            let picture = ImageBox(image: InspectionRenderer.shared.picture(from: decoded, clearView: clearView))
             DispatchQueue.main.async { [weak self] in
                 self?.showInspection(picture, clearView: clearView, time: time, token: token)
             }
