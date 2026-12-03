@@ -19,6 +19,10 @@ final class MPVEngine {
     enum Event: Sendable {
         case loaded(Metadata)
         case time(Double)
+        /// The presentation time of a frame on screen while paused or stepping.
+        /// Unlike `time`, never a seek's target, which mpv reports until the
+        /// seek's first frame is shown.
+        case frameShown(Double)
         case firstFrameReady
         case duration(Double)
         case paused(Bool)
@@ -56,6 +60,12 @@ final class MPVEngine {
     private var commandID: UInt64 = 100
     private var pauseRevision: UInt64 = 0
     private var stepping = false
+    /// A jump of several frames is decoding; further jumps wait for it, as mpv's
+    /// own frame-back-step does.
+    private var stepSeekID: UInt64?
+    /// From mpv's SEEK event to its PLAYBACK_RESTART: time-pos is the target.
+    private var mpvSeeking = false
+    private var mpvPaused = false
     private var suspendedVideoID: Int?
     private var desiredRate: Double = 1
     private var desiredLooping = false
@@ -249,7 +259,7 @@ final class MPVEngine {
 
     func stepFrame(_ direction: Int) {
         queue.async { [self] in
-            guard loaded, seeks.running == nil, !stopping else { return }
+            guard loaded, seeks.running == nil, stepSeekID == nil, !stopping else { return }
             pauseRevision &+= 1
             stepping = true
             seeks.pictureMoved()
@@ -258,6 +268,38 @@ final class MPVEngine {
             // including VFR. There is deliberately no seconds-per-frame approximation.
             let result = command(direction < 0 ? ["frame-back-step"] : ["frame-step"])
             if result < 0 {
+                stepping = false
+                onEvent(.error(tr("此文件暂时无法逐帧定位：%@", errorDescription(result))))
+            }
+        }
+    }
+
+    /// Moves `count` frames at once with an exact seek to where that frame is
+    /// expected from the frame rate: exact for constant frame rate video and
+    /// close otherwise (the frame number then shows 约). Presses while a jump is
+    /// still decoding are ignored, so a held button never piles up jumps.
+    func stepFrames(by count: Int, numbering: FrameNumbering) {
+        queue.async { [self] in
+            // While mpv seeks, its position is the target, not the frame on screen.
+            guard loaded, seeks.running == nil, stepSeekID == nil, !mpvSeeking, !stopping,
+                  let current = numbering.index(at: latestPosition) else { return }
+            var target = max(0, current + count)
+            if let duration = double("duration"), duration > 0,
+               let last = numbering.index(at: max(0, duration - 1 / numbering.fps)) {
+                target = min(target, last)
+            }
+            guard target != current else { return }
+            pauseRevision &+= 1
+            stepping = true
+            seeks.pictureMoved()
+            setFlag("pause", true)
+            commandID &+= 1
+            let id = commandID
+            stepSeekID = id
+            let time = String(format: "%.9f", locale: Locale(identifier: "en_US_POSIX"), numbering.seekTarget(forIndex: target))
+            let result = command(["seek", time, "absolute+exact"], userData: id)
+            if result < 0 {
+                stepSeekID = nil
                 stepping = false
                 onEvent(.error(tr("此文件暂时无法逐帧定位：%@", errorDescription(result))))
             }
@@ -511,6 +553,7 @@ final class MPVEngine {
                         if value.isFinite {
                             latestPosition = max(0, value)
                             onEvent(.time(latestPosition))
+                            if !mpvSeeking, mpvPaused || stepping { onEvent(.frameShown(latestPosition)) }
                         }
                     }
                 case "duration":
@@ -521,6 +564,7 @@ final class MPVEngine {
                 case "pause":
                     if property.format == MPV_FORMAT_FLAG, let data = property.data {
                         let paused = data.assumingMemoryBound(to: CInt.self).pointee != 0
+                        mpvPaused = paused
                         if paused { stepping = false }
                         onEvent(.paused(paused || stepping))
                     }
@@ -540,6 +584,7 @@ final class MPVEngine {
                 default: break
                 }
             case MPV_EVENT_SEEK:
+                mpvSeeking = true
                 // Counts only after mpv accepted the running seek's command.
                 seeks.seekStarted()
             case MPV_EVENT_PLAYBACK_RESTART:
@@ -549,6 +594,12 @@ final class MPVEngine {
                     self.startupTime = nil
                     onEvent(.firstFrameReady)
                 }
+                mpvSeeking = false
+                // Read before finishSeek, which may start the next seek.
+                if mpvPaused || stepping, let shown = double("time-pos"), shown.isFinite {
+                    onEvent(.frameShown(max(0, shown)))
+                }
+                stepSeekID = nil
                 finishSeek()
                 if let position = double("time-pos"), position.isFinite {
                     latestPosition = max(0, position)
@@ -556,7 +607,14 @@ final class MPVEngine {
                 }
             case MPV_EVENT_COMMAND_REPLY:
                 let id = event.reply_userdata
-                if let token = inspectionCaptures.removeValue(forKey: id) {
+                if id != 0, id == stepSeekID {
+                    // Success is the PLAYBACK_RESTART that follows.
+                    if event.error < 0 {
+                        stepSeekID = nil
+                        stepping = false
+                        onEvent(.error(tr("此文件暂时无法逐帧定位：%@", errorDescription(event.error))))
+                    }
+                } else if let token = inspectionCaptures.removeValue(forKey: id) {
                     var frame: MPVRawFrame?
                     if event.error >= 0, let data = event.data {
                         frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result)

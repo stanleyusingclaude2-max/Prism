@@ -1,9 +1,11 @@
+import PlayitCore
 import SwiftUI
 
 /// A narrow visual track with a full 44-point touch target. Scrubbing previews
 /// are rendered by the live video surface rather than a second thumbnail strip.
 /// An A–B interval is drawn on the track itself.
 struct PrecisionTimeline: View {
+    static let height: CGFloat = 44
     let time: Double
     let duration: Double
     var loopStart: Double? = nil
@@ -12,7 +14,10 @@ struct PrecisionTimeline: View {
     let onBegin: () -> Void
     let onChange: (Double) -> Void
     let onCommit: (Double) -> Void
+    /// The drag's speed: 1, or ½, ¼ and ⅛ while the finger is held above the bar.
+    var onSpeedChange: (Double) -> Void = { _ in }
     @State private var dragging = false
+    @State private var scrubbing: FineScrubbing?
 
     var body: some View {
         GeometryReader { geometry in
@@ -42,18 +47,25 @@ struct PrecisionTimeline: View {
                     .frame(width: thumb, height: thumb)
                     .offset(x: min(max(0, width * progress - thumb / 2), max(0, width - thumb)))
             }
-            .frame(height: 44)
+            .frame(height: Self.height)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { value in
                     guard enabled, duration > 0 else { return }
-                    if !dragging { dragging = true; onBegin() }
-                    onChange(position(value.location.x, width: width))
+                    if !dragging {
+                        dragging = true
+                        scrubbing = FineScrubbing(x: Double(value.location.x), width: Double(width), duration: duration)
+                        onBegin()
+                    }
+                    onChange(follow(value, width: width, announce: true))
                 }
                 .onEnded { value in
                     guard dragging else { return }
                     dragging = false
-                    onCommit(position(value.location.x, width: width))
+                    let time = follow(value, width: width, announce: false)
+                    if scrubbing?.speed != 1 { onSpeedChange(1) }
+                    scrubbing = nil
+                    onCommit(time)
                 })
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("播放进度")
@@ -66,12 +78,32 @@ struct PrecisionTimeline: View {
             }
             .accessibilityIdentifier("player.timeline")
         }
-        .frame(height: 44)
+        .frame(height: Self.height)
         .opacity(enabled ? 1 : 0.35)
         .animation(.easeOut(duration: 0.12), value: dragging)
         .onDisappear {
-            if dragging { dragging = false; onCommit(time) }
+            guard dragging else { return }
+            dragging = false
+            if scrubbing?.speed != 1 { onSpeedChange(1) }
+            scrubbing = nil
+            onCommit(time)
         }
+    }
+
+    /// The time under the finger. Held above the bar, the drag slows down;
+    /// each change of speed is felt and reported.
+    private func follow(_ value: DragGesture.Value, width: CGFloat, announce: Bool) -> Double {
+        guard var current = scrubbing else { return position(value.location.x, width: width) }
+        // Distance above the bar's centre; the bar sits in the middle of this view.
+        let above = Double(Self.height / 2 - value.location.y)
+        let changed = current.move(toX: Double(value.location.x), distanceAbove: max(0, above),
+                                   width: Double(width), duration: duration)
+        scrubbing = current
+        if changed, announce {
+            Haptics.light()
+            onSpeedChange(current.speed)
+        }
+        return current.time
     }
 
     private func loopTick(at x: CGFloat, width: CGFloat) -> some View {

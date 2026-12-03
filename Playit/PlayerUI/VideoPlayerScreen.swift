@@ -80,6 +80,8 @@ struct VideoPlayerScreen: View {
     @State private var interfaceIsLandscape = false
     @State private var showsABEditor = false
     @State private var showsRatePicker = false
+    /// Below 1 while the finger is held above the progress bar: ½, ¼ or ⅛.
+    @State private var scrubSpeed: Double = 1
     @State private var showsLoadingIndicator = false
     @State private var showsResumeNotice = false
     @State private var resumeNoticeTask: Task<Void, Never>?
@@ -189,6 +191,10 @@ struct VideoPlayerScreen: View {
         }
         .onChange(of: controller.duration) { _, duration in
             if controller.isReady && duration > 0 { reportMetadata() }
+        }
+        .onChange(of: controller.isScrubbing) { _, scrubbing in
+            // However a drag ends, the next one starts at full speed.
+            if !scrubbing { scrubSpeed = 1 }
         }
         .onChange(of: controller.isLocked) { _, locked in
             if locked {
@@ -399,6 +405,8 @@ struct VideoPlayerScreen: View {
                 PlaybackTimeRow(clock: controller.clock, duration: controller.duration,
                                 // Milliseconds only for paused inspection; a drag reads to the second.
                                 showsMilliseconds: !controller.isPlaying && !controller.isScrubbing,
+                                frameNumbering: controller.isPlaying || controller.isScrubbing || controller.isScreenSeeking
+                                    ? nil : controller.frameNumbering,
                                 highlighted: controller.isScrubbing,
                                 showsCapture: showsQuickCapture,
                                 onCapture: { controller.captureCurrentFrame() })
@@ -432,7 +440,8 @@ struct VideoPlayerScreen: View {
                             onCommit: { value in
                                 controller.endScrubbing(at: value)
                                 refreshChrome(reveal: true)
-                            })
+                            },
+                            onSpeedChange: { scrubSpeed = $0 })
     }
 
     private func transportRow(isLandscapeInterface: Bool) -> some View {
@@ -453,10 +462,50 @@ struct VideoPlayerScreen: View {
                 .accessibilityIdentifier("player.playPause")
                 frameButton(1)
             }
-            rotateButton(isLandscapeInterface: isLandscapeInterface)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            HStack(spacing: 6) {
+                if controller.frameNumbering != nil {
+                    frameStepSizeButton
+                        .padding(.leading, 8)
+                }
+                Spacer(minLength: 0)
+                rotateButton(isLandscapeInterface: isLandscapeInterface)
+            }
+            .frame(maxWidth: .infinity)
         }
         .padding(.top, 2)
+    }
+
+    /// How many frames the frame-step buttons move: 1, 5, 10 or 30. Each tap
+    /// goes to the next size; it stays as set, across videos, until changed.
+    private var frameStepSizeButton: some View {
+        let size = controller.frameStepSize
+        return Button {
+            controller.cycleFrameStepSize()
+            Haptics.selection()
+            refreshChrome(reveal: true)
+            showNotice(tr("逐帧步长：%lld 帧", controller.frameStepSize))
+        } label: {
+            ViewThatFits(in: .horizontal) {
+                Text(tr("%lld 帧", size)).fixedSize()
+                Text(size, format: .number).fixedSize()
+            }
+            .font(AppTypography.numeric(.footnote, weight: .semibold))
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .frame(minWidth: 36, minHeight: 32)
+            .foregroundStyle(size == 1 ? Theme.text : Theme.onAccent)
+            .background {
+                if size == 1 { GlassBackground(shape: Capsule()) } else { AccentFillBackground(shape: Capsule()) }
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!controller.frameStepAvailable)
+        .accessibilityLabel("逐帧步长")
+        .accessibilityValue(tr("%lld 帧", size))
+        .accessibilityHint("轻点在 1、5、10、30 帧之间切换。")
+        .accessibilityIdentifier("player.frameStepSize")
     }
 
     private var rateButton: some View {
@@ -612,13 +661,17 @@ struct VideoPlayerScreen: View {
             .buttonRepeatBehavior(.enabled)
             .disabled(!controller.frameStepAvailable || controller.isScrubbing || controller.isExportingFrame)
             .accessibilityLabel(direction < 0 ? "上一帧" : "下一帧")
-            .accessibilityHint("暂停并移动一帧，长按可连续逐帧。")
+            .accessibilityHint(controller.frameStepCount == 1 ? tr("暂停并移动一帧，长按可连续逐帧。")
+                                                              : tr("暂停并移动 %lld 帧，长按可连续移动。", controller.frameStepCount))
             .accessibilityIdentifier(direction < 0 ? "player.previousFrame" : "player.nextFrame")
     }
 
     private func statusPills(safeArea: EdgeInsets) -> some View {
         VStack(spacing: 8) {
-            if controller.isTemporaryFastPlayback || (controller.isScrubbing && !controller.isScreenSeeking) {
+            if controller.isScrubbing && !controller.isScreenSeeking && scrubSpeed < 1 {
+                // The finger may cover the time under the bar; it is repeated here.
+                FineScrubPill(clock: controller.clock, speed: scrubSpeed)
+            } else if controller.isTemporaryFastPlayback || (controller.isScrubbing && !controller.isScreenSeeking) {
                 Text(controller.isTemporaryFastPlayback ? "2× 倍速播放" : "拖动预览")
                     .font(AppTypography.caption)
                     .foregroundStyle(Theme.accent)
@@ -1006,6 +1059,8 @@ private struct PlaybackTimeRow: View {
     @ObservedObject var clock: PlaybackClock
     let duration: Double
     let showsMilliseconds: Bool
+    /// Set while paused: the frame on screen is numbered (“第 N 帧”).
+    let frameNumbering: FrameNumbering?
     let highlighted: Bool
     /// A ternary of a main-actor method and nil made the type checker give up
     /// (Xcode 26: "failed to produce diagnostic"), so visibility is separate.
@@ -1018,6 +1073,15 @@ private struct PlaybackTimeRow: View {
                 .foregroundStyle(highlighted ? Theme.accent : Theme.text)
                 .accessibilityIdentifier("player.currentTime")
                 .allowsHitTesting(false)
+            if let frameNumbering, let number = frameNumbering.number(at: clock.time) {
+                // Exact for constant frame rate video; 约 once frames show the rate varies.
+                Text(frameNumbering.isApproximate ? tr("约第 %lld 帧", number) : tr("第 %lld 帧", number))
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .accessibilityIdentifier("player.frameNumber")
+                    .allowsHitTesting(false)
+            }
             Spacer(minLength: 0)
             if showsCapture {
                 Button(action: onCapture) {
@@ -1056,10 +1120,43 @@ private struct PlaybackTimelineBar: View {
     let onBegin: () -> Void
     let onChange: (Double) -> Void
     let onCommit: (Double) -> Void
+    let onSpeedChange: (Double) -> Void
 
     var body: some View {
         PrecisionTimeline(time: clock.time, duration: duration, loopStart: loopStart, loopEnd: loopEnd,
-                          enabled: enabled, onBegin: onBegin, onChange: onChange, onCommit: onCommit)
+                          enabled: enabled, onBegin: onBegin, onChange: onChange, onCommit: onCommit,
+                          onSpeedChange: onSpeedChange)
+    }
+}
+
+/// Shown while the finger is held above the progress bar: the slower speed,
+/// and the time, which the finger may be covering below.
+private struct FineScrubPill: View {
+    @ObservedObject var clock: PlaybackClock
+    let speed: Double
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(tr("精细拖动 · %@", Self.fraction(speed)))
+                .font(AppTypography.caption)
+                .foregroundStyle(Theme.accent)
+            Text(MediaFormatting.time(clock.time, milliseconds: true))
+                .font(AppTypography.numeric(.caption))
+                .foregroundStyle(Theme.text)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .glass(Capsule(), darkness: 0.4)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("player.fineScrub")
+    }
+
+    static func fraction(_ speed: Double) -> String {
+        switch speed {
+        case 0.5: "½"
+        case 0.25: "¼"
+        default: "⅛"
+        }
     }
 }
 

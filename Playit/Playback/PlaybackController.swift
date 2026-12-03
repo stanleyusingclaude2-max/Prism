@@ -78,6 +78,15 @@ final class PlaybackController: ObservableObject {
     @Published var errorMessage: String?
     @Published private(set) var frameStepAvailable = false
     @Published private(set) var nominalFPS: Double = 0
+    /// Numbers the paused frame (“第 N 帧”); nil when the frame rate is unknown.
+    @Published private(set) var frameNumbering: FrameNumbering?
+    /// Frames one press of a frame-step button moves: 1, 5, 10 or 30. Kept
+    /// across videos and launches, like 看清.
+    @Published private(set) var frameStepSize = PlaybackController.storedFrameStepSize()
+    static let frameStepSizes = [1, 5, 10, 30]
+    static let frameStepSizeKey = "player.frameStepSize"
+    /// Frames a press moves in this video: jumps need the frame rate.
+    var frameStepCount: Int { frameNumbering == nil ? 1 : frameStepSize }
     @Published private(set) var videoWidth = 0
     @Published private(set) var videoHeight = 0
     @Published private(set) var displayGeometry: VideoDisplayGeometry?
@@ -385,7 +394,35 @@ final class PlaybackController: ObservableObject {
         reachedEnd = false
         isPlaying = false
         noteFrameStep()
-        engine.stepFrame(direction < 0 ? -1 : 1)
+        let count = direction < 0 ? -frameStepCount : frameStepCount
+        if abs(count) > 1, let frameNumbering {
+            engine.stepFrames(by: count, numbering: frameNumbering)
+        } else {
+            // Single steps use mpv's frame-step commands, exact on any video.
+            engine.stepFrame(count < 0 ? -1 : 1)
+        }
+    }
+
+    /// Teaches the frame numbering where frames sit. Only paused frames count:
+    /// past the end of the video track, mpv reports the audio's time instead,
+    /// so the last moments of a file are left out too.
+    private func observeFrame(at seconds: Double) {
+        guard !isPlaying, !reachedEnd, var numbering = frameNumbering,
+              duration <= 0 || seconds < duration - 1.5 / numbering.fps,
+              numbering.observe(frameAt: seconds) else { return }
+        frameNumbering = numbering
+    }
+
+    func cycleFrameStepSize() {
+        let sizes = Self.frameStepSizes
+        frameStepSize = sizes[((sizes.firstIndex(of: frameStepSize) ?? 0) + 1) % sizes.count]
+        UserDefaults.standard.set(frameStepSize, forKey: Self.frameStepSizeKey)
+        recordUserInteraction()
+    }
+
+    private static func storedFrameStepSize() -> Int {
+        let stored = UserDefaults.standard.integer(forKey: frameStepSizeKey)
+        return frameStepSizes.contains(stored) ? stored : 1
     }
 
     /// A held button or quick taps step faster than a still can be prepared:
@@ -828,6 +865,7 @@ final class PlaybackController: ObservableObject {
             if !isReady { reachedEnd = false }
             duration = metadata.duration
             nominalFPS = metadata.fps
+            if frameNumbering?.fps != metadata.fps { frameNumbering = FrameNumbering(fps: metadata.fps) }
             videoWidth = metadata.width
             videoHeight = metadata.height
             if let geometry = metadata.displayGeometry {
@@ -847,6 +885,8 @@ final class PlaybackController: ObservableObject {
             if !isScrubbing { currentTime = seconds }
             // A frame step or a finished seek while paused: show that frame.
             if !isPlaying { scheduleInspection() }
+        case .frameShown(let seconds):
+            observeFrame(at: seconds)
         case .firstFrameReady:
             didPresentFrame = true
             scheduleInspection()
