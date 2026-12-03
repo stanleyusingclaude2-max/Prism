@@ -162,3 +162,15 @@ GitHub Actions（`macos-26-intel`，iOS 26 模拟器，提交 `90fac69`）：
 - `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`：从“关于 → 语言”选 English，语言列表立即变成英文并勾选 English；返回、关闭“关于”后标签栏变为“Library”“Transfer”——App 内切换（英文）在模拟器上通过。接着选阿拉伯语时，5 秒内没有出现标题为“اللغة”的语言列表。先把布局方向改为在关闭面板、重建界面时才翻转（与 UIKit 导航栏、标签栏同时），避免面板中途变成从右到左；再次运行仍失败。随后让测试在失败时保存截图和界面元素树：语言列表其实一直开着，阿拉伯语已勾选，各行副标题和底部说明都已是阿拉伯语，只有导航栏标题还停在“Language”——导航栏拿到的是本地化键，界面语言变化时键本身不变，UIKit 导航栏没有被告知更新。已改为向“关于”和语言面板的导航栏标题、“完成”按钮传入翻译后的字符串，语言一变字符串就变。修改后（提交 `159f624`）该用例通过：简体中文 → English → العربية → 跟随系统，每一步语言列表都留在原处、标题随即变为对应语言；关闭“关于”后，阿拉伯语下的媒体库连同 UIKit 的导航栏、标签栏整体变为从右到左，选“跟随系统”后回到简体中文。在这台 Intel 模拟器上，选阿拉伯语后 App 约 20 秒才空闲下来（全部文字换成系统字体并重新排版），需要在真机上看是否有明显停顿。
 - `testCaptureMainScreens` 截到媒体库三个分类、传文件和“关于”页；打开播放器的部分仍因 Intel 模拟器的 Metal 驱动崩溃无法运行，播放器上的磨砂控件需要在 Apple 芯片 Mac 或 iPhone 上查看。
 
+## 看清与清晰放大
+
+改动：
+- 放大上限 4 → 8 倍（`VideoZoomState.maximumScale`）。暂停且放大时，取这一帧的原始分辨率画面（mpv `screenshot-raw`，超过 4096 像素先缩小），把屏幕上可见的那一块用 Core Image 的 Lanczos 重新绘制成屏幕分辨率，盖在视频上；手指移动时显示随缩放移动的整帧静态画面，停下约 0.12 秒后换成清晰的局部画面。之前放大是把已渲染的画面整体拉大（双线性插值）。
+- 看清：暂停时由 `InspectionRenderer` 按 `ClearViewTuning`（根据亮度直方图选色阶、gamma 和暗部提亮量）依次做降噪、色阶、gamma、阴影/高光、局部对比、亮度锐化；播放时用 mpv 的 gamma 18、对比度 8、亮度 3 和 deband。开关存在 `UserDefaults`（`player.clearView`），跨视频、跨启动保持。保存当前帧仍用原来的 `screenshot-raw video`，不受影响。
+- 新增 6 条文案并修改“双指捏合”说明（8 倍、暂停时重新绘制），17 种语言；手势说明新增“看清”一项。
+
+检查：
+- PlayitCore 单元测试（GitHub Actions Linux，Swift 6.0）：183 个测试，1 个跳过（与之前相同），0 失败；其中新增 `ClearViewTuningTests` 8 个（夜景、逆光、正常、偏亮、雾蒙、全黑、空直方图、负计数）、`InspectionCropTests` 5 个（完整画面、居中 4 倍、平移到边、输出尺寸上限、画面在视图外），以及 8 倍上限。提交前用 Python 按同样算法核对了这些用例的预期值。
+- 字符串检查：367 条文案 17 种语言齐全，代码里的中文都在目录中。
+- Apple 芯片运行机仍然排不上（排队 14 分钟无人接手），播放器里的看清和清晰放大没能在模拟器上运行，需要在 iPhone 上按 [真机验收](docs/DEVICE-ACCEPTANCE.md)“看清与清晰放大”检查。新增的 UI 测试 `testClearViewStaysOnUntilTurnedOff`（开启后逐帧、切到下一个视频仍开着，再点关闭）需要在 Apple 芯片 Mac 上运行。
+
