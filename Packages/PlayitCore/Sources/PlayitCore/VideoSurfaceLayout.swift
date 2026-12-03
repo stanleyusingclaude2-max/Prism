@@ -97,7 +97,9 @@ public struct VideoSurfaceLayout: Equatable, Sendable {
 /// of the image centre from the viewport centre. Gestures are applied as
 /// increments so the content under the fingers stays under the fingers.
 public struct VideoZoomState: Equatable, Sendable {
-    public static let maximumScale: Double = 4
+    /// Faces in a crowd or far from a surveillance camera need more than 4×;
+    /// a paused frame is redrawn sharply from the source at any magnification.
+    public static let maximumScale: Double = 8
     /// A pinch released below this magnification returns to the complete image.
     public static let snapScale: Double = 1.08
 

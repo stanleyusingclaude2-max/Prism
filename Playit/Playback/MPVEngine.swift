@@ -28,6 +28,8 @@ final class MPVEngine {
         case seekCommitted(UUID, Double, Bool)
         case frameExported(URL)
         case frameExportFailed(String)
+        /// The paused frame for the inspection picture, or nil if it could not be read.
+        case inspectionFrame(UInt64, MPVRawFrame?)
         case error(String)
         case failed(String)
     }
@@ -60,6 +62,9 @@ final class MPVEngine {
     private var desiredSubtitleScale: Double = 1
     private var refinePreview: DispatchWorkItem?
     private var frameExports: [UInt64: URL] = [:]
+    /// Inspection captures in flight: mpv command id → the controller's token.
+    private var inspectionCaptures: [UInt64: UInt64] = [:]
+    private var desiredClearView = false
     private var startupTime: TimeInterval?
     private var latestPosition = Double.nan
     private let metrics = Logger(subsystem: "com.playit.app", category: "PlaybackTiming")
@@ -112,6 +117,7 @@ final class MPVEngine {
                 setDouble("speed", desiredRate)
                 setString("loop-file", desiredLooping ? "inf" : "no")
                 setDouble("sub-scale", desiredSubtitleScale)
+                applyClearView()
                 mpv_request_log_messages(context, "error")
                 let observations: [(String, mpv_format)] = [
                     ("time-pos", MPV_FORMAT_DOUBLE), ("duration", MPV_FORMAT_DOUBLE),
@@ -315,6 +321,42 @@ final class MPVEngine {
         }
     }
 
+    /// Reads the frame on screen at its full resolution, with subtitles as shown,
+    /// for the inspection picture. Independent of saving a frame.
+    func captureInspectionFrame(token: UInt64) {
+        queue.async { [self] in
+            guard loaded, !stopping else {
+                onEvent(.inspectionFrame(token, nil))
+                return
+            }
+            commandID &+= 1
+            let id = commandID
+            inspectionCaptures[id] = token
+            if command(["screenshot-raw", "subtitles"], userData: id) < 0 {
+                inspectionCaptures.removeValue(forKey: id)
+                onEvent(.inspectionFrame(token, nil))
+            }
+        }
+    }
+
+    /// 看清 while the video plays: mpv's GPU picture adjustments brighten the
+    /// mid-tones and shadows a little and smooth banding in dark gradients. A
+    /// paused frame gets the full treatment from the inspection renderer.
+    func setClearView(_ on: Bool) {
+        queue.async { [self] in
+            desiredClearView = on
+            applyClearView()
+        }
+    }
+
+    private func applyClearView() {
+        let on = desiredClearView
+        setString("gamma", on ? "18" : "0")
+        setString("contrast", on ? "8" : "0")
+        setString("brightness", on ? "3" : "0")
+        setString("deband", on ? "yes" : "no")
+    }
+
     private func finishFrameExport(id: UInt64, frame: MPVRawFrame?) {
         guard let url = frameExports.removeValue(forKey: id) else { return }
         let onEvent = self.onEvent
@@ -506,7 +548,13 @@ final class MPVEngine {
                 }
             case MPV_EVENT_COMMAND_REPLY:
                 let id = event.reply_userdata
-                if frameExports[id] != nil {
+                if let token = inspectionCaptures.removeValue(forKey: id) {
+                    var frame: MPVRawFrame?
+                    if event.error >= 0, let data = event.data {
+                        frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result)
+                    }
+                    onEvent(.inspectionFrame(token, frame))
+                } else if frameExports[id] != nil {
                     var frame: MPVRawFrame?
                     if event.error >= 0, let data = event.data {
                         frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result)

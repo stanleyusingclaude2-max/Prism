@@ -107,12 +107,14 @@ struct PlaybackGestureGuide: View {
         .init(id: "tap", symbol: "hand.tap", title: "轻点 · 显示／隐藏控件",
               detail: "轻点画面立即切换播放控件。播放时无操作 3 秒后自动隐藏；暂停时不会自动隐藏，也可以轻点收起。"),
         .init(id: "zoom", symbol: "hand.pinch", title: "双指捏合 · 放大局部",
-              detail: "两指张开放大，最多 4 倍，放大的是手指所在的位置。放大后单指拖动查看其他区域；捏回原大小或点“还原画面”恢复完整画面。播放状态保持不变。"),
+              detail: "两指张开放大，最多 8 倍，放大的是手指所在的位置。放大后单指拖动查看其他区域；捏回原大小或点“还原画面”恢复完整画面。播放状态保持不变。暂停时，放大的部分按原片的完整清晰度重新绘制。"),
         .init(id: "hold", symbol: "hand.point.up.left", title: "长按 · 临时 2 倍速",
               detail: "按住画面约 0.35 秒，临时以 2 倍速播放。松手恢复原先倍速；原来暂停的视频会恢复暂停。按住后横向拖动，可切换为定位视频。")
     ]
 
     private static let controlInstructions: [Instruction] = [
+        .init(id: "clear", symbol: "eye", title: "看清 · 暗处和细节",
+              detail: "点右上角的“看清”，提亮暗部、增强对比、降噪和锐化，再点一次关闭。它会一直开着，切换视频也不变。暂停时按原片的完整清晰度处理，放大后也更清楚。只改变显示，不改变视频，保存的帧仍是原画面。"),
         .init(id: "frames", symbol: "", title: "逐帧 · 查看前后单帧",
               detail: "轻点胶片箭头按钮，暂停并查看上一帧或下一帧。长按按钮可连续逐帧。"),
         .init(id: "timeline", symbol: "slider.horizontal.3", title: "时间轴 · 精确定位",

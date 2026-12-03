@@ -34,13 +34,22 @@ final class PlaybackController: ObservableObject {
             if oldValue != isPlaying {
                 updateAutoLock()
                 updateNowPlaying()
+                scheduleInspection()
             }
         }
     }
     @Published private(set) var isReady = false
     @Published private(set) var isScrubbing = false {
-        didSet { if oldValue != isScrubbing { updateAutoLock() } }
+        didSet {
+            if oldValue != isScrubbing {
+                updateAutoLock()
+                scheduleInspection()
+            }
+        }
     }
+    /// 看清: stays on across videos and launches until it is turned off.
+    @Published private(set) var isClearViewOn = UserDefaults.standard.bool(forKey: PlaybackController.clearViewKey)
+    static let clearViewKey = "player.clearView"
     @Published private(set) var isScreenSeeking = false
     @Published private(set) var isScreenSeekTouchActive = false
     @Published private(set) var screenSeekDelta: Double = 0
@@ -106,6 +115,12 @@ final class PlaybackController: ObservableObject {
     private var idleGrace: Task<Void, Never>?
     private var isInBackground = false
     private var zoom = VideoZoomState()
+    /// The paused frame shown from a still picture, as decoded and as displayed.
+    private var inspection: Inspection?
+    private var inspectionToken: UInt64 = 0
+    private var cropToken: UInt64 = 0
+    private var inspectionRefresh: Task<Void, Never>?
+    private static let inspectionQueue = DispatchQueue(label: "app.playit.inspection", qos: .userInitiated)
 
     init(url: URL, fileAccess: PlaybackFileAccess? = nil, resumePosition: Double? = nil, sourceLongSide: Double? = nil) {
         self.url = url
@@ -113,8 +128,12 @@ final class PlaybackController: ObservableObject {
         self.resumedFrom = resumePosition.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
         renderView.videoLayer.sourceLongSide = sourceLongSide
         renderView.onDrawableReady = { [weak self] in self?.attachIfReady() }
-        renderView.onViewportSizeChange = { [weak self] in self?.cancelScreenSeeking() }
+        renderView.onViewportSizeChange = { [weak self] in
+            self?.cancelScreenSeeking()
+            self?.scheduleInspection()
+        }
         observeApplication()
+        engine.setClearView(isClearViewOn)
     }
 
     deinit {
@@ -433,7 +452,152 @@ final class PlaybackController: ObservableObject {
         renderView.zoom = zoom
         renderView.layoutIfNeeded()
         if isVideoZoomed != zoom.isZoomed { isVideoZoomed = zoom.isZoomed }
+        // While the fingers move the still picture follows the zoom; the sharp
+        // crop is redrawn once they rest.
+        scheduleInspection(delay: 0.12)
     }
+
+    // MARK: Inspection picture and 看清
+
+    private struct Inspection {
+        let raw: CGImage
+        let picture: CGImage
+        let clearView: Bool
+        let time: Double
+    }
+
+    /// Hands an immutable image between the processing queue and the main actor.
+    private struct ImageBox: @unchecked Sendable {
+        let image: CGImage?
+    }
+
+    /// A paused, settled frame is shown from a full-resolution still when it is
+    /// magnified or 看清 is on; otherwise, and whenever the picture moves, the
+    /// video itself is shown.
+    private var wantsInspection: Bool {
+        isReady && didPresentFrame && !isPlaying && !isScrubbing && !isScreenSeeking && !stopped
+            && !isTemporaryFastPlayback && (isClearViewOn || zoom.isZoomed)
+    }
+
+    func toggleClearView() {
+        isClearViewOn.toggle()
+        UserDefaults.standard.set(isClearViewOn, forKey: Self.clearViewKey)
+        engine.setClearView(isClearViewOn)
+        recordUserInteraction()
+        scheduleInspection(delay: 0)
+    }
+
+    /// Debounced: frame steps, pauses and zoom changes arrive in bursts.
+    private func scheduleInspection(delay: Double = 0.06) {
+        inspectionRefresh?.cancel()
+        guard wantsInspection else {
+            clearInspection()
+            return
+        }
+        inspectionRefresh = Task { [weak self] in
+            if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+            guard !Task.isCancelled else { return }
+            self?.refreshInspection()
+        }
+    }
+
+    private func refreshInspection() {
+        guard wantsInspection else {
+            clearInspection()
+            return
+        }
+        if let inspection, abs(inspection.time - renderedTime) < 0.000_5 {
+            if inspection.clearView == isClearViewOn {
+                renderCrop()
+            } else {
+                process(raw: inspection.raw, frame: nil, time: inspection.time)
+            }
+            return
+        }
+        inspectionToken &+= 1
+        engine.captureInspectionFrame(token: inspectionToken)
+    }
+
+    private func receiveInspectionFrame(token: UInt64, frame: MPVRawFrame?) {
+        guard token == inspectionToken, wantsInspection else { return }
+        guard let frame else {
+            clearInspection()
+            return
+        }
+        process(raw: nil, frame: frame, time: renderedTime)
+    }
+
+    /// Applies 看清 off the main thread. The picture on screen stays until the
+    /// new one is ready, so stepping through frames does not flicker.
+    private func process(raw: CGImage?, frame: MPVRawFrame?, time: Double) {
+        let clearView = isClearViewOn
+        let token = inspectionToken
+        let stored = ImageBox(image: raw)
+        Self.inspectionQueue.async { [weak self] in
+            let decoded = stored.image ?? frame?.image(fitting: InspectionRenderer.maxFramePixels)
+            let picture = decoded.flatMap { InspectionRenderer.shared.picture(from: $0, clearView: clearView) }
+            let rawBox = ImageBox(image: decoded)
+            let pictureBox = ImageBox(image: picture)
+            DispatchQueue.main.async { [weak self] in
+                self?.showInspection(raw: rawBox, picture: pictureBox, clearView: clearView, time: time, token: token)
+            }
+        }
+    }
+
+    private func showInspection(raw: ImageBox, picture: ImageBox, clearView: Bool, time: Double, token: UInt64) {
+        guard token == inspectionToken, wantsInspection, clearView == isClearViewOn else { return }
+        guard let raw = raw.image, let picture = picture.image else {
+            clearInspection()
+            return
+        }
+        inspection = Inspection(raw: raw, picture: picture, clearView: clearView, time: time)
+        renderView.inspectionPicture = picture
+        renderCrop()
+    }
+
+    /// Redraws the visible part of a magnified picture at the screen's resolution.
+    private func renderCrop() {
+        cropToken &+= 1
+        let token = cropToken
+        let bounds = renderView.bounds.size
+        guard zoom.isZoomed, let inspection,
+              let layout = VideoSurfaceLayout(viewportWidth: Double(bounds.width), viewportHeight: Double(bounds.height),
+                                              geometry: displayGeometry, zoomScale: zoom.scale,
+                                              offsetX: zoom.offsetX, offsetY: zoom.offsetY),
+              let image = layout.videoFrame,
+              let region = InspectionCrop(viewportWidth: Double(bounds.width), viewportHeight: Double(bounds.height),
+                                          videoFrame: image, frameWidth: inspection.picture.width,
+                                          frameHeight: inspection.picture.height,
+                                          displayScale: Double(renderView.traitCollection.displayScale)) else {
+            renderView.inspectionCrop = nil
+            return
+        }
+        let zoomState = zoom
+        let source = ImageBox(image: inspection.picture)
+        let rect = CGRect(x: region.viewRect.x, y: region.viewRect.y,
+                          width: region.viewRect.width, height: region.viewRect.height)
+        Self.inspectionQueue.async { [weak self] in
+            let crop = ImageBox(image: source.image.flatMap { InspectionRenderer.shared.crop($0, region: region) })
+            DispatchQueue.main.async { [weak self] in
+                guard let self, token == self.cropToken, let image = crop.image,
+                      self.zoom == zoomState, self.renderView.bounds.size == bounds else { return }
+                self.renderView.inspectionCrop = MPVRenderView.InspectionCropPicture(image: image, zoom: zoomState,
+                                                                                    viewport: bounds, rect: rect)
+            }
+        }
+    }
+
+    private func clearInspection() {
+        inspectionRefresh?.cancel()
+        inspectionRefresh = nil
+        // Results still being processed are dropped when they arrive.
+        inspectionToken &+= 1
+        cropToken &+= 1
+        inspection = nil
+        if renderView.inspectionPicture != nil { renderView.inspectionPicture = nil }
+        if renderView.inspectionCrop != nil { renderView.inspectionCrop = nil }
+    }
+
 
     // MARK: A–B loop
 
@@ -541,6 +705,7 @@ final class PlaybackController: ObservableObject {
         isReady = false
         isScrubbing = false
         clearScreenSeeking()
+        clearInspection()
         scrubSession = nil
         renderView.onDrawableReady = nil
         renderView.onViewportSizeChange = nil
@@ -618,12 +783,16 @@ final class PlaybackController: ObservableObject {
             guard seconds.isFinite else { return }
             renderedTime = seconds
             if !isScrubbing { currentTime = seconds }
+            // A frame step or a finished seek while paused: show that frame.
+            if !isPlaying { scheduleInspection() }
         case .firstFrameReady:
             didPresentFrame = true
+            scheduleInspection()
         case .duration(let seconds):
             if seconds.isFinite { duration = max(0, seconds) }
         case .paused(let paused):
             isPlaying = !paused && !isScrubbing
+            if paused { scheduleInspection() }
         case .playbackEnded:
             reachedEnd = true
             isPlaying = false
@@ -653,6 +822,8 @@ final class PlaybackController: ObservableObject {
         case .frameExportFailed(let message):
             isExportingFrame = false
             errorMessage = message
+        case .inspectionFrame(let token, let frame):
+            receiveInspectionFrame(token: token, frame: frame)
         case .error(let message):
             // Invalidate any in-flight commit's saved resume intent too.
             pause()

@@ -664,6 +664,45 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 15)
     }
 
+    /// 看清 survives a frame step and a switch to the next video, and a
+    /// second tap turns it off. It is remembered, so a previous run may have
+    /// left it on.
+    func testClearViewStaysOnUntilTurnedOff() {
+        let search = searchField
+        search.tap()
+        search.typeText("sample-")
+        let motion = app.buttons["media.sample-motion.mp4"]
+        XCTAssertTrue(motion.waitForExistence(timeout: 10))
+        motion.tap()
+        let next = app.buttons["player.nextFrame"]
+        XCTAssertTrue(next.waitForExistence(timeout: 15))
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: next)
+        waitForExpectations(timeout: 20)
+        next.tap() // Paused: the frame is shown from the inspection picture.
+        let clear = app.buttons["player.clearView"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        if clear.isSelected { clear.tap() }
+        XCTAssertFalse(clear.isSelected)
+        clear.tap()
+        XCTAssertTrue(clear.isSelected)
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("clear-view-on")
+
+        let filename = app.staticTexts["player.filename"]
+        let first = filename.label
+        let video = app.descendants(matching: .any)["player.video"]
+        video.swipeUp()
+        if app.staticTexts["player.notice"].waitForExistence(timeout: 2) { video.swipeDown() }
+        expectation(for: NSPredicate(format: "label != %@", first), evaluatedWith: filename)
+        waitForExpectations(timeout: 15)
+        let switched = app.buttons["player.clearView"]
+        if !switched.waitForExistence(timeout: 3) { app.descendants(matching: .any)["player.video"].tap() }
+        XCTAssertTrue(switched.waitForExistence(timeout: 5))
+        XCTAssertTrue(switched.isSelected, "看清 stays on in the next video")
+        switched.tap()
+        XCTAssertFalse(switched.isSelected)
+    }
+
     private var searchField: XCUIElement { app.searchFields.firstMatch }
 
     /// iOS 26 shows a confirmation dialog as a popover without its cancel

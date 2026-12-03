@@ -371,6 +371,7 @@ struct VideoPlayerScreen: View {
                     .allowsHitTesting(false)
                     .accessibilityIdentifier("player.filename")
                 Spacer(minLength: 8)
+                clearViewButton
                 Button {
                     refreshChrome(reveal: true)
                     showsRatePicker = false
@@ -760,6 +761,39 @@ struct VideoPlayerScreen: View {
     }
 
     // MARK: Notices
+
+    /// 看清: one tap brightens shadows, adds contrast, reduces noise and
+    /// sharpens. It stays on, across videos, until tapped again.
+    private var clearViewButton: some View {
+        Button {
+            controller.toggleClearView()
+            refreshChrome(reveal: true)
+            showNotice(controller.isClearViewOn ? tr("看清已开启：提亮暗部、降噪和锐化") : tr("看清已关闭"))
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: controller.isClearViewOn ? "eye.fill" : "eye")
+                Text("看清")
+            }
+            .font(AppTypography.footnote.weight(.semibold))
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 36)
+            .foregroundStyle(controller.isClearViewOn ? Theme.onAccent : Theme.text)
+            .background {
+                if controller.isClearViewOn {
+                    AccentFillBackground(shape: Capsule())
+                } else {
+                    GlassBackground(shape: Capsule(), darkness: 0.2)
+                }
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(controller.isClearViewOn ? .isSelected : [])
+        .accessibilityHint(tr("提亮暗部、增强对比、降噪和锐化，只用于观看，不改变原视频，也不影响保存的帧。"))
+        .accessibilityIdentifier("player.clearView")
+    }
 
     private func showNotice(_ text: String) {
         noticeTask?.cancel()

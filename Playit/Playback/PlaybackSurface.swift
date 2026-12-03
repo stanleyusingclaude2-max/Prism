@@ -354,6 +354,40 @@ final class MPVRenderView: UIView {
         didSet { if oldValue != zoom { setNeedsLayout() } }
     }
 
+    /// A sharp redraw of the magnified region, valid only for the zoom and
+    /// view size it was drawn for.
+    struct InspectionCropPicture {
+        let image: CGImage
+        let zoom: VideoZoomState
+        let viewport: CGSize
+        let rect: CGRect
+    }
+
+    /// While paused: the frame at its full resolution (with 看清 when on),
+    /// placed exactly over the video. Nil hides it and shows the video itself.
+    var inspectionPicture: CGImage? {
+        didSet {
+            guard oldValue !== inspectionPicture else { return }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            if oldValue == nil, inspectionPicture != nil {
+                // Appearing after a pause: a short fade instead of a jump in tone.
+                let fade = CATransition()
+                fade.type = .fade
+                fade.duration = 0.15
+                pictureLayer.add(fade, forKey: "appear")
+            }
+            pictureLayer.contents = inspectionPicture
+            CATransaction.commit()
+            setNeedsLayout()
+        }
+    }
+    var inspectionCrop: InspectionCropPicture? {
+        didSet { setNeedsLayout() }
+    }
+    private let pictureLayer = CALayer()
+    private let cropLayer = CALayer()
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .black
@@ -367,6 +401,14 @@ final class MPVRenderView: UIView {
         videoLayer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         videoLayer.backgroundColor = UIColor.black.cgColor
         layer.addSublayer(videoLayer)
+        for overlay in [pictureLayer, cropLayer] {
+            overlay.contentsGravity = .resize
+            overlay.isHidden = true
+            overlay.minificationFilter = .trilinear
+            overlay.magnificationFilter = .linear
+            overlay.actions = ["contents": NSNull(), "bounds": NSNull(), "position": NSNull(), "hidden": NSNull()]
+            layer.addSublayer(overlay)
+        }
         accessibilityLabel = tr("视频画面")
         isAccessibilityElement = true
         accessibilityHint = tr("左右拖动快进或快退，上下滑动切换视频，轻点显示或隐藏控件，双指捏合放大，长按临时以2倍速播放。")
@@ -398,6 +440,23 @@ final class MPVRenderView: UIView {
         // swapchain prevents cached p->dst from becoming stale on rotation,
         // fullscreen transitions, and paused-frame resizing.
         videoLayer.drawableSize = videoLayer.sessionDrawableSize
+        // The inspection picture follows the image exactly, including while a
+        // pinch is in progress; the sharp crop only matches the zoom it was drawn for.
+        if inspectionPicture != nil, let image = layout.videoFrame {
+            pictureLayer.frame = CGRect(x: bounds.minX + CGFloat(image.x), y: bounds.minY + CGFloat(image.y),
+                                        width: CGFloat(image.width), height: CGFloat(image.height))
+            pictureLayer.isHidden = false
+        } else {
+            pictureLayer.isHidden = true
+        }
+        if inspectionPicture != nil, let crop = inspectionCrop, crop.zoom == zoom, crop.viewport == bounds.size {
+            cropLayer.contents = crop.image
+            cropLayer.frame = crop.rect.offsetBy(dx: bounds.minX, dy: bounds.minY)
+            cropLayer.isHidden = false
+        } else {
+            cropLayer.isHidden = true
+            cropLayer.contents = nil
+        }
         CATransaction.commit()
         if window != nil, bounds.width > 1, bounds.height > 1 { onDrawableReady?() }
     }

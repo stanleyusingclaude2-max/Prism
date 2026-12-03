@@ -5536,109 +5536,109 @@
         }
       }
     },
-    "两指张开放大，最多 4 倍，放大的是手指所在的位置。放大后单指拖动查看其他区域；捏回原大小或点“还原画面”恢复完整画面。播放状态保持不变。" : {
+    "两指张开放大，最多 8 倍，放大的是手指所在的位置。放大后单指拖动查看其他区域；捏回原大小或点“还原画面”恢复完整画面。播放状态保持不变。暂停时，放大的部分按原片的完整清晰度重新绘制。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "باعد بين إصبعين للتكبير حتى ×4 في موضع إصبعيك. أثناء التكبير، اسحب بإصبع واحد للتنقل في الصورة؛ قرّب إصبعيك للعودة أو اضغط على «الإطار كاملًا» لرؤيته بالكامل. يستمر التشغيل دون تغيير."
+            "value" : "باعد بين إصبعين للتكبير حتى ×8 في موضع إصبعيك. أثناء التكبير، اسحب بإصبع واحد للتنقل في الصورة؛ قرّب إصبعيك للعودة أو اضغط على «الإطار كاملًا» لرؤيته بالكامل. يستمر التشغيل دون تغيير. عند الإيقاف المؤقت، يُعاد رسم الجزء المكبّر بالدقة الكاملة للأصل."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ziehe zwei Finger auseinander, um bis zu 4-fach an der Stelle deiner Finger zu vergrößern. Vergrößert kannst du mit einem Finger ziehen, um dich umzusehen; ziehe die Finger zusammen oder tippe auf „Ganzes Bild“, um alles zu sehen. Die Wiedergabe läuft unverändert weiter."
+            "value" : "Ziehe zwei Finger auseinander, um bis zu 8-fach an der Stelle deiner Finger zu vergrößern. Vergrößert kannst du mit einem Finger ziehen, um dich umzusehen; ziehe die Finger zusammen oder tippe auf „Ganzes Bild“, um alles zu sehen. Die Wiedergabe läuft unverändert weiter. Im Pausezustand wird der vergrößerte Teil in der vollen Auflösung des Originals neu gezeichnet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spread two fingers to zoom in up to 4× where your fingers are. While zoomed, drag with one finger to look around; pinch back or tap “Reset Zoom” to see the full frame. Playback continues unchanged."
+            "value" : "Spread two fingers to zoom in up to 8× where your fingers are. While zoomed, drag with one finger to look around; pinch back or tap “Reset Zoom” to see the full frame. Playback continues unchanged. While paused, the magnified part is redrawn at the original’s full resolution."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Separa dos dedos para ampliar hasta 4× donde están tus dedos. Con la imagen ampliada, arrastra con un dedo para moverte; pellizca para volver o toca “Fotograma completo” para verlo entero. La reproducción continúa igual."
+            "value" : "Separa dos dedos para ampliar hasta 8× donde están tus dedos. Con la imagen ampliada, arrastra con un dedo para moverte; pellizca para volver o toca “Fotograma completo” para verlo entero. La reproducción continúa igual. En pausa, la parte ampliada se vuelve a dibujar con la resolución completa del original."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écartez deux doigts pour zoomer jusqu’à 4× à l’endroit où se trouvent vos doigts. Une fois zoomé, faites glisser un doigt pour explorer l’image ; pincez pour revenir ou touchez « Image entière » pour tout afficher. La lecture n’est pas interrompue."
+            "value" : "Écartez deux doigts pour zoomer jusqu’à 8× à l’endroit où se trouvent vos doigts. Une fois zoomé, faites glisser un doigt pour explorer l’image ; pincez pour revenir ou touchez « Image entière » pour tout afficher. La lecture n’est pas interrompue. En pause, la partie agrandie est redessinée à la pleine résolution de l’original."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जहाँ आपकी उँगलियाँ हैं वहाँ 4× तक ज़ूम करने के लिए दो उँगलियाँ फैलाएँ। ज़ूम होने पर इधर-उधर देखने के लिए एक उँगली से ड्रैग करें; वापस आने के लिए पिंच करें या पूरा देखने के लिए “पूरा फ़्रेम” पर टैप करें। प्लेबैक वैसे ही चलता रहता है।"
+            "value" : "जहाँ आपकी उँगलियाँ हैं वहाँ 8× तक ज़ूम करने के लिए दो उँगलियाँ फैलाएँ। ज़ूम होने पर इधर-उधर देखने के लिए एक उँगली से ड्रैग करें; वापस आने के लिए पिंच करें या पूरा देखने के लिए “पूरा फ़्रेम” पर टैप करें। प्लेबैक वैसे ही चलता रहता है। रोकने पर ज़ूम किया गया हिस्सा मूल वीडियो के पूरे रिज़ॉल्यूशन में दोबारा बनाया जाता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rentangkan dua jari untuk memperbesar hingga 4× di posisi jari Anda. Saat diperbesar, seret dengan satu jari untuk melihat bagian lain; cubit kembali atau ketuk “Atur Ulang Zoom” untuk melihat bingkai penuh. Pemutaran tetap berlanjut seperti biasa."
+            "value" : "Rentangkan dua jari untuk memperbesar hingga 8× di posisi jari Anda. Saat diperbesar, seret dengan satu jari untuk melihat bagian lain; cubit kembali atau ketuk “Atur Ulang Zoom” untuk melihat bingkai penuh. Pemutaran tetap berlanjut seperti biasa. Saat dijeda, bagian yang diperbesar digambar ulang dengan resolusi penuh dari aslinya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allarga due dita per ingrandire fino a 4× nel punto in cui si trovano. Con l’immagine ingrandita, trascina con un dito per esplorarla; pizzica per tornare indietro o tocca “Fotogramma intero” per vederla tutta. La riproduzione continua invariata."
+            "value" : "Allarga due dita per ingrandire fino a 8× nel punto in cui si trovano. Con l’immagine ingrandita, trascina con un dito per esplorarla; pizzica per tornare indietro o tocca “Fotogramma intero” per vederla tutta. La riproduzione continua invariata. In pausa, la parte ingrandita viene ridisegnata alla piena risoluzione dell’originale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2 本の指を広げると最大 4 倍まで拡大し、指のある位置が拡大されます。拡大中は 1 本の指でドラッグして別の部分を見られます。元の大きさまでピンチするか「全体表示」をタップすると全体表示に戻ります。再生状態は変わりません。"
+            "value" : "2 本の指を広げると最大 8 倍まで拡大し、指のある位置が拡大されます。拡大中は 1 本の指でドラッグして別の部分を見られます。元の大きさまでピンチするか「全体表示」をタップすると全体表示に戻ります。再生状態は変わりません。一時停止中は、拡大した部分を元の映像の解像度で描き直します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "두 손가락을 벌려 최대 4배까지 확대하며, 손가락이 있는 위치가 확대됩니다. 확대한 상태에서 한 손가락으로 드래그하여 다른 부분을 볼 수 있습니다. 원래 크기로 핀치하거나 '전체 화면'을 탭하면 전체 화면으로 돌아갑니다. 재생 상태는 그대로 유지됩니다."
+            "value" : "두 손가락을 벌려 최대 8배까지 확대하며, 손가락이 있는 위치가 확대됩니다. 확대한 상태에서 한 손가락으로 드래그하여 다른 부분을 볼 수 있습니다. 원래 크기로 핀치하거나 '전체 화면'을 탭하면 전체 화면으로 돌아갑니다. 재생 상태는 그대로 유지됩니다. 일시 정지하면 확대한 부분을 원본의 전체 해상도로 다시 그립니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afaste dois dedos para ampliar até 4× onde seus dedos estão. Com a imagem ampliada, arraste com um dedo para explorar; faça a pinça de volta ou toque em “Quadro inteiro” para ver tudo. A reprodução continua igual."
+            "value" : "Afaste dois dedos para ampliar até 8× onde seus dedos estão. Com a imagem ampliada, arraste com um dedo para explorar; faça a pinça de volta ou toque em “Quadro inteiro” para ver tudo. A reprodução continua igual. Em pausa, a parte ampliada é redesenhada na resolução completa do original."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разведите два пальца, чтобы увеличить изображение до 4× там, где находятся пальцы. При увеличении перетаскивайте одним пальцем, чтобы осмотреться; сведите пальцы или коснитесь «Весь кадр», чтобы увидеть кадр целиком. Воспроизведение не меняется."
+            "value" : "Разведите два пальца, чтобы увеличить изображение до 8× там, где находятся пальцы. При увеличении перетаскивайте одним пальцем, чтобы осмотреться; сведите пальцы или коснитесь «Весь кадр», чтобы увидеть кадр целиком. Воспроизведение не меняется. На паузе увеличенная часть перерисовывается в полном разрешении оригинала."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กางสองนิ้วออกเพื่อซูมได้สูงสุด 4× ตรงตำแหน่งที่นิ้วอยู่ ขณะซูม ให้ลากด้วยนิ้วเดียวเพื่อดูส่วนอื่น จีบนิ้วกลับหรือแตะ “รีเซ็ตการซูม” เพื่อดูทั้งภาพ การเล่นจะดำเนินต่อไปตามเดิม"
+            "value" : "กางสองนิ้วออกเพื่อซูมได้สูงสุด 8× ตรงตำแหน่งที่นิ้วอยู่ ขณะซูม ให้ลากด้วยนิ้วเดียวเพื่อดูส่วนอื่น จีบนิ้วกลับหรือแตะ “รีเซ็ตการซูม” เพื่อดูทั้งภาพ การเล่นจะดำเนินต่อไปตามเดิม เมื่อหยุดชั่วคราว ส่วนที่ซูมจะถูกวาดใหม่ที่ความละเอียดเต็มของต้นฉบับ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parmaklarınızın bulunduğu yerde 4×’e kadar büyütmek için iki parmağınızı açın. Büyütülmüşken etrafa bakmak için tek parmakla sürükleyin; geri dönmek için kıstırın veya tamamını görmek için “Tam Kare”ye dokunun. Oynatma değişmeden sürer."
+            "value" : "Parmaklarınızın bulunduğu yerde 8×’e kadar büyütmek için iki parmağınızı açın. Büyütülmüşken etrafa bakmak için tek parmakla sürükleyin; geri dönmek için kıstırın veya tamamını görmek için “Tam Kare”ye dokunun. Oynatma değişmeden sürer. Duraklatıldığında büyütülen kısım, orijinalin tam çözünürlüğünde yeniden çizilir."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở rộng hai ngón tay để phóng to tối đa 4× tại vị trí ngón tay. Khi đã phóng to, kéo một ngón tay để xem quanh; chụm lại để quay về hoặc chạm “Toàn khung hình” để xem toàn bộ. Việc phát vẫn tiếp tục như cũ."
+            "value" : "Mở rộng hai ngón tay để phóng to tối đa 8× tại vị trí ngón tay. Khi đã phóng to, kéo một ngón tay để xem quanh; chụm lại để quay về hoặc chạm “Toàn khung hình” để xem toàn bộ. Việc phát vẫn tiếp tục như cũ. Khi tạm dừng, phần phóng to được vẽ lại ở độ phân giải đầy đủ của bản gốc."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "两指张开放大，最多 4 倍，放大的是手指所在的位置。放大后单指拖动查看其他区域；捏回原大小或点“还原画面”恢复完整画面。播放状态保持不变。"
+            "value" : "两指张开放大，最多 8 倍，放大的是手指所在的位置。放大后单指拖动查看其他区域；捏回原大小或点“还原画面”恢复完整画面。播放状态保持不变。暂停时，放大的部分按原片的完整清晰度重新绘制。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "兩指張開即可放大，最多 4 倍，放大的是手指所在的位置。放大後以單指拖移查看其他區域；捏回原大小或點一下「還原畫面」即可恢復完整畫面。播放狀態保持不變。"
+            "value" : "兩指張開即可放大，最多 8 倍，放大的是手指所在的位置。放大後以單指拖移查看其他區域；捏回原大小或點一下「還原畫面」即可恢復完整畫面。播放狀態保持不變。暫停時，放大的部分會按原片的完整清晰度重新繪製。"
           }
         }
       }
@@ -21307,6 +21307,113 @@
         }
       }
     },
+    "提亮暗部、增强对比、降噪和锐化，只用于观看，不改变原视频，也不影响保存的帧。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتّح الظلال ويزيد التباين ويقلل التشويش ويزيد الحدة. للعرض فقط: لا يتغير الفيديو ولا الإطارات المحفوظة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hellt Schatten auf, verstärkt den Kontrast, reduziert Rauschen und schärft. Nur für die Anzeige: Video und gesicherte Bilder bleiben unverändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brightens shadows, adds contrast, reduces noise and sharpens. For viewing only: the video and saved frames are not changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aclara las sombras, aumenta el contraste, reduce el ruido y enfoca. Solo para ver: el vídeo y los fotogramas guardados no cambian."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éclaircit les ombres, renforce le contraste, réduit le bruit et accentue la netteté. Pour l’affichage seulement : la vidéo et les images enregistrées ne changent pas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंधेरे हिस्सों को उजला करता है, कंट्रास्ट बढ़ाता है, नॉइज़ कम करता है और शार्प करता है। सिर्फ़ देखने के लिए: वीडियो और सहेजे गए फ़्रेम नहीं बदलते।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mencerahkan bayangan, meningkatkan kontras, mengurangi derau, dan mempertajam. Hanya untuk tampilan: video dan bingkai yang disimpan tidak berubah."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiarisce le ombre, aumenta il contrasto, riduce il rumore e rende più nitido. Solo per la visione: il video e i fotogrammi salvati non cambiano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗部を明るくし、コントラストを高め、ノイズを減らしてシャープにします。表示のみの調整で、ビデオや保存するフレームは変わりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어두운 부분을 밝게 하고 대비를 높이며 노이즈를 줄이고 선명하게 합니다. 보기 전용이며 비디오와 저장하는 프레임은 바뀌지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clareia as sombras, aumenta o contraste, reduz o ruído e aumenta a nitidez. Só para visualização: o vídeo e os quadros salvos não mudam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осветляет тени, повышает контраст, уменьшает шум и повышает резкость. Только для просмотра: видео и сохранённые кадры не меняются."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทำให้ส่วนมืดสว่างขึ้น เพิ่มคอนทราสต์ ลดสัญญาณรบกวน และเพิ่มความคมชัด ใช้สำหรับดูเท่านั้น วิดีโอและเฟรมที่บันทึกจะไม่เปลี่ยนแปลง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gölgeleri aydınlatır, kontrastı artırır, gürültüyü azaltır ve keskinleştirir. Yalnızca görüntüleme içindir: video ve kaydedilen kareler değişmez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Làm sáng vùng tối, tăng độ tương phản, giảm nhiễu và làm sắc nét. Chỉ để xem: video và khung hình đã lưu không thay đổi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提亮暗部、增强对比、降噪和锐化，只用于观看，不改变原视频，也不影响保存的帧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提亮暗部、增強對比、降噪和銳化，只用於觀看，不改變原影片，也不影響儲存的畫面。"
+          }
+        }
+      }
+    },
     "搜索图片名称" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31686,6 +31793,113 @@
         }
       }
     },
+    "点右上角的“看清”，提亮暗部、增强对比、降噪和锐化，再点一次关闭。它会一直开着，切换视频也不变。暂停时按原片的完整清晰度处理，放大后也更清楚。只改变显示，不改变视频，保存的帧仍是原画面。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على «وضوح» في أعلى اليمين لتفتيح الظلال وزيادة التباين وتقليل التشويش وزيادة الحدة، واضغط مرة أخرى لإيقافه. يبقى مفعّلًا حتى عند التبديل إلى فيديو آخر. عند الإيقاف المؤقت تُعالَج الصورة بالدقة الكاملة للأصل، لذا تبدو الأجزاء المكبّرة أوضح أيضًا. يتغير العرض فقط: لا يتغير الفيديو، وتبقى الإطارات المحفوظة بالصورة الأصلية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe oben rechts auf „Klarheit“, um Schatten aufzuhellen, den Kontrast zu verstärken, Rauschen zu reduzieren und zu schärfen; tippe erneut, um sie auszuschalten. Sie bleibt an, auch wenn du das Video wechselst. Im Pausezustand wird das Bild in der vollen Auflösung des Originals bearbeitet, daher sind auch Vergrößerungen schärfer. Nur die Anzeige ändert sich: Das Video bleibt unverändert, gesicherte Bilder zeigen das Original."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Clarity” at the top right to brighten shadows, add contrast, reduce noise and sharpen; tap again to turn it off. It stays on, even when you switch videos. When paused, the frame is processed at the original’s full resolution, so magnified views are clearer too. Only the display changes: the video is untouched and saved frames show the original picture."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca “Claridad” arriba a la derecha para aclarar las sombras, aumentar el contraste, reducir el ruido y enfocar; vuelve a tocar para desactivarla. Se mantiene activada aunque cambies de vídeo. En pausa, el fotograma se procesa con la resolución completa del original, así que las ampliaciones también se ven más nítidas. Solo cambia lo que se muestra: el vídeo no se modifica y los fotogramas guardados son los originales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez « Clarté » en haut à droite pour éclaircir les ombres, renforcer le contraste, réduire le bruit et accentuer la netteté ; touchez à nouveau pour la désactiver. Elle reste active, même quand vous changez de vidéo. En pause, l’image est traitée à la pleine résolution de l’original, les agrandissements sont donc plus nets eux aussi. Seul l’affichage change : la vidéo n’est pas modifiée et les images enregistrées restent l’original."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंधेरे हिस्सों को उजला करने, कंट्रास्ट बढ़ाने, नॉइज़ कम करने और शार्प करने के लिए ऊपर दाईं ओर “स्पष्टता” पर टैप करें; बंद करने के लिए फिर से टैप करें। वीडियो बदलने पर भी यह चालू रहता है। रोकने पर फ़्रेम को मूल वीडियो के पूरे रिज़ॉल्यूशन में प्रोसेस किया जाता है, इसलिए ज़ूम करने पर भी तस्वीर ज़्यादा साफ़ दिखती है। सिर्फ़ दिखावट बदलती है: वीडियो नहीं बदलता और सहेजे गए फ़्रेम मूल तस्वीर ही रहते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk “Perjelas” di kanan atas untuk mencerahkan bayangan, meningkatkan kontras, mengurangi derau, dan mempertajam; ketuk lagi untuk menonaktifkannya. Fitur ini tetap aktif meskipun Anda beralih video. Saat dijeda, bingkai diproses dengan resolusi penuh dari aslinya, sehingga tampilan yang diperbesar juga lebih jelas. Hanya tampilan yang berubah: video tidak diubah dan bingkai yang disimpan tetap gambar asli."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca “Chiarezza” in alto a destra per schiarire le ombre, aumentare il contrasto, ridurre il rumore e rendere più nitido; tocca di nuovo per disattivarla. Resta attiva anche quando cambi video. In pausa, il fotogramma viene elaborato alla piena risoluzione dell’originale, quindi anche gli ingrandimenti sono più nitidi. Cambia solo la visualizzazione: il video non viene modificato e i fotogrammi salvati mostrano l’immagine originale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右上の「鮮明化」をタップすると、暗部を明るくし、コントラストを高め、ノイズを減らしてシャープにします。もう一度タップするとオフになります。ビデオを切り替えてもオンのままです。一時停止中は元の映像の解像度のまま処理するため、拡大しても鮮明です。変わるのは表示だけで、ビデオは変更されず、保存するフレームも元の画像です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 위의 '선명하게'를 탭하면 어두운 부분을 밝게 하고 대비를 높이며 노이즈를 줄이고 선명하게 합니다. 다시 탭하면 꺼집니다. 비디오를 바꿔도 계속 켜져 있습니다. 일시 정지하면 원본의 전체 해상도로 처리하므로 확대해도 더 선명합니다. 화면 표시만 바뀌며, 비디오는 그대로이고 저장하는 프레임도 원본 화면입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em “Clareza” no canto superior direito para clarear as sombras, aumentar o contraste, reduzir o ruído e aumentar a nitidez; toque de novo para desativar. Ela continua ativada mesmo ao trocar de vídeo. Em pausa, o quadro é processado na resolução completa do original, então as ampliações também ficam mais nítidas. Só a exibição muda: o vídeo não é alterado e os quadros salvos mostram a imagem original."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь «Чёткость» в правом верхнем углу, чтобы осветлить тени, повысить контраст, уменьшить шум и повысить резкость; коснитесь ещё раз, чтобы выключить. Режим остаётся включённым, даже если переключить видео. На паузе кадр обрабатывается в полном разрешении оригинала, поэтому при увеличении он тоже чётче. Меняется только отображение: видео не изменяется, а сохранённые кадры остаются оригинальными."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แตะ “ชัดขึ้น” ที่มุมขวาบนเพื่อทำให้ส่วนมืดสว่างขึ้น เพิ่มคอนทราสต์ ลดสัญญาณรบกวน และเพิ่มความคมชัด แตะอีกครั้งเพื่อปิด โหมดนี้จะเปิดอยู่ตลอดแม้เปลี่ยนวิดีโอ เมื่อหยุดชั่วคราว เฟรมจะถูกประมวลผลที่ความละเอียดเต็มของต้นฉบับ ภาพที่ซูมจึงคมชัดขึ้นด้วย เปลี่ยนแค่การแสดงผลเท่านั้น วิดีโอไม่ถูกแก้ไข และเฟรมที่บันทึกยังคงเป็นภาพต้นฉบับ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gölgeleri aydınlatmak, kontrastı artırmak, gürültüyü azaltmak ve keskinleştirmek için sağ üstteki “Netlik”e dokunun; kapatmak için yeniden dokunun. Video değiştirseniz bile açık kalır. Duraklatıldığında kare, orijinalin tam çözünürlüğünde işlenir; bu nedenle büyütülmüş görünümler de daha nettir. Yalnızca görüntü değişir: video değiştirilmez ve kaydedilen kareler orijinal görüntüdür."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm vào “Rõ nét” ở góc trên bên phải để làm sáng vùng tối, tăng độ tương phản, giảm nhiễu và làm sắc nét; chạm lần nữa để tắt. Tính năng này vẫn bật kể cả khi bạn chuyển video. Khi tạm dừng, khung hình được xử lý ở độ phân giải đầy đủ của bản gốc nên phần phóng to cũng rõ hơn. Chỉ phần hiển thị thay đổi: video không bị sửa và khung hình đã lưu vẫn là hình gốc."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点右上角的“看清”，提亮暗部、增强对比、降噪和锐化，再点一次关闭。它会一直开着，切换视频也不变。暂停时按原片的完整清晰度处理，放大后也更清楚。只改变显示，不改变视频，保存的帧仍是原画面。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下右上角的「看清」，即可提亮暗部、增強對比、降噪和銳化，再點一下即可關閉。它會一直開著，切換影片也不變。暫停時會按原片的完整清晰度處理，放大後也更清楚。只改變顯示，不改變影片，儲存的畫面仍是原畫面。"
+          }
+        }
+      }
+    },
     "版本" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -32752,6 +32966,434 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "相簿素材"
+          }
+        }
+      }
+    },
+    "看清" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضوح"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klarheit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clarity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claridad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clarté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पष्टता"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perjelas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiarezza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮮明化"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선명하게"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clareza"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чёткость"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชัดขึ้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netlik"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rõ nét"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看清"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看清"
+          }
+        }
+      }
+    },
+    "看清 · 暗处和细节" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوضوح · المناطق الداكنة والتفاصيل"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klarheit · Dunkle Bereiche und Details"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clarity · Dark Areas and Detail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claridad · Zonas oscuras y detalles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clarté · Zones sombres et détails"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पष्टता · अंधेरे हिस्से और बारीकियाँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perjelas · Area gelap dan detail"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiarezza · Zone scure e dettagli"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮮明化 · 暗い部分と細部"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선명하게 · 어두운 부분과 세부"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clareza · Áreas escuras e detalhes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чёткость · Тёмные места и детали"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชัดขึ้น · ส่วนมืดและรายละเอียด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netlik · Karanlık alanlar ve ayrıntılar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rõ nét · Vùng tối và chi tiết"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看清 · 暗处和细节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看清 · 暗處和細節"
+          }
+        }
+      }
+    },
+    "看清已关闭" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إيقاف الوضوح"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klarheit aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clarity off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claridad desactivada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clarté désactivée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पष्टता बंद"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perjelas nonaktif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiarezza disattivata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮮明化オフ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선명하게 끔"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clareza desativada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чёткость выключена"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ปิด “ชัดขึ้น” แล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netlik kapalı"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tắt Rõ nét"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看清已关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看清已關閉"
+          }
+        }
+      }
+    },
+    "看清已开启：提亮暗部、降噪和锐化" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تشغيل الوضوح: ظلال أفتح، تشويش أقل، تفاصيل أوضح"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klarheit an: hellere Schatten, weniger Rauschen, schärfere Details"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clarity on: brighter shadows, less noise, sharper detail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claridad activada: sombras más claras, menos ruido, más nitidez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clarté activée : ombres éclaircies, moins de bruit, plus de netteté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पष्टता चालू: उजले अंधेरे हिस्से, कम नॉइज़, ज़्यादा शार्प बारीकियाँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perjelas aktif: bayangan lebih terang, derau berkurang, detail lebih tajam"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiarezza attiva: ombre più chiare, meno rumore, più nitidezza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮮明化オン：暗部を明るく、ノイズを抑えてシャープに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선명하게 켬: 어두운 부분은 밝게, 노이즈는 적게, 세부는 선명하게"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clareza ativada: sombras mais claras, menos ruído, mais nitidez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чёткость включена: светлее тени, меньше шума, резче детали"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด “ชัดขึ้น” แล้ว: ส่วนมืดสว่างขึ้น สัญญาณรบกวนลดลง รายละเอียดคมขึ้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netlik açık: daha aydınlık gölgeler, daha az gürültü, daha keskin ayrıntılar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã bật Rõ nét: vùng tối sáng hơn, ít nhiễu, chi tiết sắc nét hơn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看清已开启：提亮暗部、降噪和锐化"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看清已開啟：提亮暗部、降噪和銳化"
           }
         }
       }
