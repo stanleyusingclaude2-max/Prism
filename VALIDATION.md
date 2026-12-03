@@ -174,3 +174,27 @@ GitHub Actions（`macos-26-intel`，iOS 26 模拟器，提交 `90fac69`）：
 - 字符串检查：367 条文案 17 种语言齐全，代码里的中文都在目录中。
 - Apple 芯片运行机仍然排不上（排队 14 分钟无人接手），播放器里的看清和清晰放大没能在模拟器上运行，需要在 iPhone 上按 [真机验收](docs/DEVICE-ACCEPTANCE.md)“看清与清晰放大”检查。新增的 UI 测试 `testClearViewStaysOnUntilTurnedOff`（开启后逐帧、切到下一个视频仍开着，再点关闭）需要在 Apple 芯片 Mac 上运行。
 
+后续修正（提交 `276842b`、`6be3385`）：
+- 看清开着时保存当前帧：mpv 的 `screenshot-raw video` 会带上播放时的 gamma、对比度和去色带调整，所以保存前暂时关掉这些调整，保存完再打开；这段时间清晰的静态画面盖在视频上，屏幕上看不出变化。静态画面还没出来时，先等它（最多 1 秒）再保存。
+- 长按逐帧时不再停在某一张清晰画面上：两次逐帧间隔不到 0.35 秒时不生成清晰画面，松手后再生成；每张清晰画面按发出请求时的帧时间标注，不会把上一帧的画面当成当前帧。
+- 先把解码出的画面转成 CGImage 再做看清处理（`6be3385` 修正了 `276842b` 的一处编译错误）。
+- GitHub Actions（`macos-26-intel`，Xcode 26.6）：`9085357` 和 `6be3385` 构建成功，UI 测试 `testUSBTransferInstructionsAreReachable` 通过。打开播放器的用例仍因 Intel 模拟器的 Metal 驱动崩溃无法运行。
+
+## 帧号、步长与精细拖动
+
+改动：
+- 帧号：PlayitCore 新增 `FrameNumbering`。帧号 = ⌊时间 × 帧率 − 相位 + 0.5⌋ + 1。相位取自第一次显示的帧，范围 −0.2～0.8 个帧间隔（偏早不到 0.2 个间隔的时间戳算下一帧）；之后任何一帧离这个网格超过 0.2 个帧间隔，就把帧号标为“约”。帧率是容器报告的平均帧率（mpv `container-fps`），不在 1～1000 之间视为未知，此时不显示帧号和步长按钮。
+- 只用屏幕上实际显示的帧学习：引擎新增 `frameShown` 事件，只在暂停或逐帧时、而且不在 mpv 定位途中（从 SEEK 事件到 PLAYBACK_RESTART）发出；定位完成时，在开始下一次定位之前读取时间。原因是 mpv 定位期间的 `time-pos` 是目标时间（`get_current_time` 返回 `last_seek_pts`），拖动和跳转的目标都不在帧网格上，会被误判为变帧率。文件最后 1.5 帧以内也不计入：视频轨先结束时，mpv 报告的是音频的时间。
+- 步长：`PlaybackController.frameStepSize`（1、5、10、30，存在 `UserDefaults` 的 `player.frameStepSize`）。多帧跳转由 `MPVEngine.stepFrames` 精确定位到 `FrameNumbering.seekTarget`：该帧预计位置之前半个帧间隔再加 5 毫秒。按 mpv 精确定位的规则（显示时间不早于目标前 5 毫秒的第一帧），会落在这一帧上，时间戳取整到毫秒或略早时也一样；终点限制在第一帧和最后一帧之间。跳转解码期间再按无效，长按不会堆积。单帧仍用 mpv 的 `frame-step`／`frame-back-step`。
+- 精细拖动：PlayitCore 新增 `FineScrubbing`，`PrecisionTimeline` 用它把手指位置换算成时间。在进度条上按绝对位置；手指离进度条中线 48、96、144 点时依次变为 ½、¼、⅛。换档时以当前位置为起点改成相对移动，所以位置不跳；降档有 8 点回差；拖到头尾后以边界为新起点。
+- 文案：新增 8 条、改写 3 条（手势说明的“逐帧”和“时间轴”），17 种语言；俄语、阿拉伯语按各自的复数规则给出每种形式。
+
+检查：
+- PlayitCore 单元测试（GitHub Actions Linux，Swift 6.0.3，提交 `f9f220b`）：200 个测试，1 个跳过（与之前相同），0 失败。
+  - 新增 `FrameNumberingTests` 10 个：恒定 25 帧/秒；29.97 帧/秒、毫秒时间戳连续一小时（108000 帧）帧号不漂移；60 帧/秒、时间戳截断到毫秒；音轨先开始（相位 0.639）；变帧率标“约”；标称帧率错误（标 25、实为 30）；无效时间；跳转目标在 24、29.97、30、60、240 帧/秒和四种相位下都按 mpv 的规则落在目标帧；开头之前的目标。
+  - 新增 `FineScrubbingTests` 7 个：绝对位置；½→¼→⅛ 不跳；回到全速不跳；回差；快速上移直接到 ⅛；在边界反向立即移动；无效输入。
+  - 提交前用 Python 按同样算法核对了预期值。
+- 字符串检查：375 条文案 17 种语言齐全，代码里的中文都在目录中。
+- iOS（GitHub Actions `macos-26-intel`，Xcode 26.6，提交 `f9f220b`）：模拟器 Debug 构建通过，构建后的字符串检查通过。这次运行没有只选不打开播放器的用例，32 个 UI 测试全部运行了：9 个通过，包括 `testUSBTransferInstructionsAreReachable`、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`、`testCaptureLanguages`、`testSelectionModeSelectsFoldersAndSelectAllDeletesThem`；20 个打开播放器的用例失败。结果包里 App 的崩溃报告全部是上面记录过的 Intel 模拟器 Metal 驱动崩溃（`MTLSimDriver` → `MVKPhysicalDevice::initMetalFeatures` → `vkCreateInstance` → mpv 的 `vo_thread`），另有一份是模拟器系统进程 `searchd` 的崩溃，没有一份出在本次改动的代码里。其余 3 个失败是已知的环境或用例问题：`testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent`（见上，用例待改写）、`testEmptyFolderDeletionCanBeCancelledAndConfirmed` 卡在确认框上、`testPrismMarkFollowsTilt` 打开“关于”时卡住（在 `4b266ce` 上通过），卡住后下一个用例无法结束 App，一并失败。
+- 播放器里的帧号、跳转落点、长按和精细拖动的手感需要在 iPhone 上按 [真机验收](docs/DEVICE-ACCEPTANCE.md)“帧号、步长与精细拖动”检查；验收步骤里给出了生成帧计数测试视频的 FFmpeg 命令。
+
