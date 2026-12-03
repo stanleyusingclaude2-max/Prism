@@ -196,5 +196,6 @@ GitHub Actions（`macos-26-intel`，iOS 26 模拟器，提交 `90fac69`）：
   - 提交前用 Python 按同样算法核对了预期值。
 - 字符串检查：375 条文案 17 种语言齐全，代码里的中文都在目录中。
 - iOS（GitHub Actions `macos-26-intel`，Xcode 26.6，提交 `f9f220b`）：模拟器 Debug 构建通过，构建后的字符串检查通过。这次运行没有只选不打开播放器的用例，32 个 UI 测试全部运行了：9 个通过，包括 `testUSBTransferInstructionsAreReachable`、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`、`testCaptureLanguages`、`testSelectionModeSelectsFoldersAndSelectAllDeletesThem`；20 个打开播放器的用例失败。结果包里 App 的崩溃报告全部是上面记录过的 Intel 模拟器 Metal 驱动崩溃（`MTLSimDriver` → `MVKPhysicalDevice::initMetalFeatures` → `vkCreateInstance` → mpv 的 `vo_thread`），另有一份是模拟器系统进程 `searchd` 的崩溃，没有一份出在本次改动的代码里。其余 3 个失败是已知的环境或用例问题：`testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent`（见上，用例待改写）、`testEmptyFolderDeletionCanBeCancelledAndConfirmed` 卡在确认框上、`testPrismMarkFollowsTilt` 打开“关于”时卡住（在 `4b266ce` 上通过），卡住后下一个用例无法结束 App，一并失败。
+- Release 构建（“Build installable IPA”，main `193284a`，`macos-26-intel`）：生成未签名 IPA（16 MB）；构建后的检查确认 Release 版 App 包内 375 条文案 17 种语言齐全，代码里的中文都在目录中。
 - 播放器里的帧号、跳转落点、长按和精细拖动的手感需要在 iPhone 上按 [真机验收](docs/DEVICE-ACCEPTANCE.md)“帧号、步长与精细拖动”检查；验收步骤里给出了生成帧计数测试视频的 FFmpeg 命令。
 
