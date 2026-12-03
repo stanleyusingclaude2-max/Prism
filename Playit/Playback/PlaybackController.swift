@@ -115,12 +115,23 @@ final class PlaybackController: ObservableObject {
     private var idleGrace: Task<Void, Never>?
     private var isInBackground = false
     private var zoom = VideoZoomState()
-    /// The paused frame shown from a still picture, as decoded and as displayed.
+    /// The paused frame shown from a still picture.
     private var inspection: Inspection?
     private var inspectionToken: UInt64 = 0
+    /// The frame on screen when the latest still was requested.
+    private var inspectionRequestTime: Double = 0
     private var cropToken: UInt64 = 0
+    /// The still the sharp crop on screen was drawn from.
+    private var cropInspectionID: UInt64?
     private var inspectionRefresh: Task<Void, Never>?
     private static let inspectionQueue = DispatchQueue(label: "app.playit.inspection", qos: .userInitiated)
+    /// When the latest frame step was asked for, and whether it followed another closely.
+    private var lastFrameStep: Double = -.infinity
+    private var isQuickStepping = false
+    /// With 看清 on, a frame save waits until the still covers the video: the
+    /// engine switches 看清's playback adjustments off while it reads the frame.
+    private var pendingFrameExport: URL?
+    private var pendingFrameExportTimeout: Task<Void, Never>?
 
     init(url: URL, fileAccess: PlaybackFileAccess? = nil, resumePosition: Double? = nil, sourceLongSide: Double? = nil) {
         self.url = url
@@ -373,7 +384,17 @@ final class PlaybackController: ObservableObject {
         cancelTemporaryFastPlayback()
         reachedEnd = false
         isPlaying = false
+        noteFrameStep()
         engine.stepFrame(direction < 0 ? -1 : 1)
+    }
+
+    /// A held button or quick taps step faster than a still can be prepared:
+    /// the frames then show as decoded, and the still returns once steps stop.
+    private func noteFrameStep() {
+        let now = ProcessInfo.processInfo.systemUptime
+        isQuickStepping = now - lastFrameStep < Self.quickStepInterval
+        lastFrameStep = now
+        if isQuickStepping { clearInspection() }
     }
 
     func setRate(_ rate: Float) {
@@ -460,7 +481,7 @@ final class PlaybackController: ObservableObject {
     // MARK: Inspection picture and 看清
 
     private struct Inspection {
-        let raw: CGImage
+        let id: UInt64
         let picture: CGImage
         let clearView: Bool
         let time: Double
@@ -470,6 +491,9 @@ final class PlaybackController: ObservableObject {
     private struct ImageBox: @unchecked Sendable {
         let image: CGImage?
     }
+
+    /// Frame steps closer together than this come from a held button or quick taps.
+    private static let quickStepInterval: Double = 0.35
 
     /// A paused, settled frame is shown from a full-resolution still when it is
     /// magnified or 看清 is on; otherwise, and whenever the picture moves, the
@@ -506,15 +530,23 @@ final class PlaybackController: ObservableObject {
             clearInspection()
             return
         }
-        if let inspection, abs(inspection.time - renderedTime) < 0.000_5 {
-            if inspection.clearView == isClearViewOn {
-                renderCrop()
-            } else {
-                process(raw: inspection.raw, frame: nil, time: inspection.time)
+        if isQuickStepping {
+            // Wait until the steps stop rather than prepare stills nobody sees.
+            let elapsed = ProcessInfo.processInfo.systemUptime - lastFrameStep
+            if elapsed < Self.quickStepInterval {
+                scheduleInspection(delay: Self.quickStepInterval - elapsed)
+                return
             }
+            isQuickStepping = false
+        }
+        if let inspection, inspection.clearView == isClearViewOn, abs(inspection.time - renderedTime) < 0.000_5 {
+            renderCrop()
             return
         }
         inspectionToken &+= 1
+        // Labelled with the frame on screen now: if a step lands meanwhile, its
+        // new time no longer matches and the still is requested again.
+        inspectionRequestTime = renderedTime
         engine.captureInspectionFrame(token: inspectionToken)
     }
 
@@ -524,42 +556,45 @@ final class PlaybackController: ObservableObject {
             clearInspection()
             return
         }
-        process(raw: nil, frame: frame, time: renderedTime)
+        process(frame, time: inspectionRequestTime)
     }
 
     /// Applies 看清 off the main thread. The picture on screen stays until the
-    /// new one is ready, so stepping through frames does not flicker.
-    private func process(raw: CGImage?, frame: MPVRawFrame?, time: Double) {
+    /// new one is ready, so single frame steps do not flicker.
+    private func process(_ frame: MPVRawFrame, time: Double) {
         let clearView = isClearViewOn
         let token = inspectionToken
-        let stored = ImageBox(image: raw)
         Self.inspectionQueue.async { [weak self] in
-            let decoded = stored.image ?? frame?.image(fitting: InspectionRenderer.maxFramePixels)
-            let picture = decoded.flatMap { InspectionRenderer.shared.picture(from: $0, clearView: clearView) }
-            let rawBox = ImageBox(image: decoded)
-            let pictureBox = ImageBox(image: picture)
+            let picture = ImageBox(image: frame.image(fitting: InspectionRenderer.maxFramePixels).flatMap {
+                InspectionRenderer.shared.picture(from: $0, clearView: clearView)
+            })
             DispatchQueue.main.async { [weak self] in
-                self?.showInspection(raw: rawBox, picture: pictureBox, clearView: clearView, time: time, token: token)
+                self?.showInspection(picture, clearView: clearView, time: time, token: token)
             }
         }
     }
 
-    private func showInspection(raw: ImageBox, picture: ImageBox, clearView: Bool, time: Double, token: UInt64) {
+    private func showInspection(_ picture: ImageBox, clearView: Bool, time: Double, token: UInt64) {
         guard token == inspectionToken, wantsInspection, clearView == isClearViewOn else { return }
-        guard let raw = raw.image, let picture = picture.image else {
+        guard let picture = picture.image else {
             clearInspection()
             return
         }
-        inspection = Inspection(raw: raw, picture: picture, clearView: clearView, time: time)
+        inspection = Inspection(id: token, picture: picture, clearView: clearView, time: time)
         renderView.inspectionPicture = picture
         renderCrop()
+        startPendingFrameExport()
     }
 
     /// Redraws the visible part of a magnified picture at the screen's resolution.
     private func renderCrop() {
+        let bounds = renderView.bounds.size
+        if let inspection, let crop = renderView.inspectionCrop, cropInspectionID == inspection.id,
+           crop.zoom == zoom, crop.viewport == bounds {
+            return
+        }
         cropToken &+= 1
         let token = cropToken
-        let bounds = renderView.bounds.size
         guard zoom.isZoomed, let inspection,
               let layout = VideoSurfaceLayout(viewportWidth: Double(bounds.width), viewportHeight: Double(bounds.height),
                                               geometry: displayGeometry, zoomScale: zoom.scale,
@@ -570,9 +605,11 @@ final class PlaybackController: ObservableObject {
                                           frameHeight: inspection.picture.height,
                                           displayScale: Double(renderView.traitCollection.displayScale)) else {
             renderView.inspectionCrop = nil
+            cropInspectionID = nil
             return
         }
         let zoomState = zoom
+        let inspectionID = inspection.id
         let source = ImageBox(image: inspection.picture)
         let rect = CGRect(x: region.viewRect.x, y: region.viewRect.y,
                           width: region.viewRect.width, height: region.viewRect.height)
@@ -581,6 +618,7 @@ final class PlaybackController: ObservableObject {
             DispatchQueue.main.async { [weak self] in
                 guard let self, token == self.cropToken, let image = crop.image,
                       self.zoom == zoomState, self.renderView.bounds.size == bounds else { return }
+                self.cropInspectionID = inspectionID
                 self.renderView.inspectionCrop = MPVRenderView.InspectionCropPicture(image: image, zoom: zoomState,
                                                                                     viewport: bounds, rect: rect)
             }
@@ -594,10 +632,18 @@ final class PlaybackController: ObservableObject {
         inspectionToken &+= 1
         cropToken &+= 1
         inspection = nil
+        cropInspectionID = nil
         if renderView.inspectionPicture != nil { renderView.inspectionPicture = nil }
         if renderView.inspectionCrop != nil { renderView.inspectionCrop = nil }
     }
 
+    private func startPendingFrameExport() {
+        pendingFrameExportTimeout?.cancel()
+        pendingFrameExportTimeout = nil
+        guard let url = pendingFrameExport else { return }
+        pendingFrameExport = nil
+        engine.exportCurrentFrame(to: url)
+    }
 
     // MARK: A–B loop
 
@@ -654,8 +700,22 @@ final class PlaybackController: ObservableObject {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             removeExpiredPrismFrames(in: directory)
             let name = "Prism-" + UUID().uuidString.prefix(8) + ".png"
+            let url = directory.appendingPathComponent(name)
             isExportingFrame = true
-            engine.exportCurrentFrame(to: directory.appendingPathComponent(name))
+            if isClearViewOn && renderView.inspectionPicture == nil {
+                // Saved after the still appears (see pendingFrameExport); a
+                // still that cannot be made does not hold the save back.
+                pendingFrameExport = url
+                scheduleInspection(delay: 0)
+                pendingFrameExportTimeout?.cancel()
+                pendingFrameExportTimeout = Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(1))
+                    guard !Task.isCancelled else { return }
+                    self?.startPendingFrameExport()
+                }
+            } else {
+                engine.exportCurrentFrame(to: url)
+            }
         } catch {
             errorMessage = tr("无法创建图片文件：%@", userMessage(for: error))
         }
@@ -706,6 +766,9 @@ final class PlaybackController: ObservableObject {
         isScrubbing = false
         clearScreenSeeking()
         clearInspection()
+        pendingFrameExport = nil
+        pendingFrameExportTimeout?.cancel()
+        pendingFrameExportTimeout = nil
         scrubSession = nil
         renderView.onDrawableReady = nil
         renderView.onViewportSizeChange = nil

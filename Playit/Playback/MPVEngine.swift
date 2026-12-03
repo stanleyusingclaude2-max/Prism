@@ -313,6 +313,10 @@ final class MPVEngine {
             commandID &+= 1
             let id = commandID
             frameExports[id] = url
+            // mpv draws screenshots with the picture adjustments, and a saved
+            // frame is the original: 看清's are off while it is read. The
+            // controller has the still picture covering the video meanwhile.
+            if desiredClearView { setPictureAdjustments(false) }
             // Raw pixels: MPVKit's FFmpeg has no PNG or JPEG encoder, so
             // `screenshot-to-file` fails for every image format.
             if command(["screenshot-raw", "video"], userData: id) < 0 {
@@ -350,7 +354,10 @@ final class MPVEngine {
     }
 
     private func applyClearView() {
-        let on = desiredClearView
+        setPictureAdjustments(desiredClearView)
+    }
+
+    private func setPictureAdjustments(_ on: Bool) {
         setString("gamma", on ? "18" : "0")
         setString("contrast", on ? "8" : "0")
         setString("brightness", on ? "3" : "0")
@@ -359,6 +366,7 @@ final class MPVEngine {
 
     private func finishFrameExport(id: UInt64, frame: MPVRawFrame?) {
         guard let url = frameExports.removeValue(forKey: id) else { return }
+        if desiredClearView { applyClearView() }
         let onEvent = self.onEvent
         // Encoding a 4K frame as PNG takes a moment; keep it off the decoder's queue.
         DispatchQueue.global(qos: .userInitiated).async {

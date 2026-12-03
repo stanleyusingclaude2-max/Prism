@@ -1,3 +1,4 @@
+import Foundation
 import CoreGraphics
 import CoreImage
 import Metal
@@ -15,9 +16,10 @@ import PlayitCore
 final class InspectionRenderer: @unchecked Sendable {
     static let shared = InspectionRenderer()
 
-    /// Frames larger than this (8K) are scaled down first; the screen cannot
-    /// show more, and memory stays bounded.
-    static let maxFramePixels = 4096
+    /// The longest side a still is kept at; larger frames (8K) are scaled down
+    /// first, so memory stays bounded. 4K stays whole. Devices with less than
+    /// 3 GB keep smaller stills, as they keep a smaller render target.
+    static let maxFramePixels = ProcessInfo.processInfo.physicalMemory < 3 * 1_024 * 1_024 * 1_024 ? 3072 : 4096
 
     private let context: CIContext
 
