@@ -12,6 +12,7 @@
 - **减少无效刷新**　解码器重复报告未变化的暂停、缓冲、时长和视频信息时，不再触发整页刷新。逐帧长按时，每一步原本会多刷新数次。
 - **ProMotion 高刷**　Info.plist 加入 `CADisableMinimumFrameDurationOnPhone`。支持 120Hz 的 iPhone 不再限制在 60Hz：24/25 帧影片的帧间隔更均匀，界面滑动和拖动更跟手。
 - **解码与丢帧显示**　播放器「更多」→「文件信息」新增一行，例如“硬件解码 · 丢帧 0”，打开期间每秒刷新。只统计 1× 速度、帧率不超过屏幕刷新率的正常播放。开始、继续、拖动定位或改变速度后的 1 秒不计入。数字一直为 0 说明播放没有掉帧。显示“软件解码”或“硬件解码（拷贝）”时，4K 视频更容易卡顿。
+- **Xcode 编译**　上传的 0.3.5 源码在 Xcode 中无法编译：`PhotoLayout.swift` 使用 `CGSize.zero`，在 iOS 上需要导入 CoreGraphics。Linux 的 Foundation 自带这些类型，所以 0.3.4、0.3.5 在 Linux 上检查时没有发现。已补上导入，App 和 UI 测试现在可以用 Xcode 26.6 编译。
 
 审查结论与真机核对方法见 [验证记录](VALIDATION.md) 和 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md)。
 

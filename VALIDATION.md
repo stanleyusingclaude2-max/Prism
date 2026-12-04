@@ -36,6 +36,15 @@
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.6（20） |
 | iOS 构建与测试 | 见下节 GitHub Actions 结果 |
 
+## GitHub Actions 结果
+
+| 运行 | 提交 | 结果 |
+| --- | --- | --- |
+| [47331600593](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47331600593) | 372f03e | 失败。iOS 编译报错 `PhotoLayout.swift:6:105: error: type 'CGSize' has no member 'zero'`。该文件来自上传的 0.3.5 源码，本版没有改动它。也就是说，0.3.5 源码本身无法在 Xcode 中编译。0.3.4、0.3.5 只在 Linux 上检查过，而 Linux 的 Foundation 自带 `CGSize` 等几何类型，所以当时没有发现 |
+| [47332387329](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47332387329) | 1906374 | 给 `PhotoLayout.swift` 补上 `import CoreGraphics` 后重跑。本地化检查、PlayitCore、PlayitTransferCore 通过。iOS 任务在 macos-26-intel 上用 Xcode 编译 App 和 UI 测试，编译通过。{{UI_TEST_RESULT}} |
+
+编译通过说明 0.3.4、0.3.5 新增的界面代码（媒体库多选、视频网格、照片查看、Wi-Fi 传输会话、步长菜单等）和本版改动都通过了 iOS SDK 的类型检查。CI 的 Intel 模拟器一打开播放器就崩溃（之前的版本也是这样，与本版改动无关），所以播放相关的 UI 测试没有在 CI 上运行，需要在 Mac 的 Apple 芯片模拟器或 iPhone 上运行。
+
 ## 0.3.5（Build 19）历史验证记录
 
 基于 0.3.4 完整源码。Linux 环境已完成下列检查。没有运行 Xcode、iOS 模拟器或 iPhone，无法据此确认 iOS SDK 类型检查、签名、设备内存、手势表现或真实 Wi-Fi 传输。
