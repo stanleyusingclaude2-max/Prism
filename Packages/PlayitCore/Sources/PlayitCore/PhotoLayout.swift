@@ -1,3 +1,8 @@
+#if canImport(CoreGraphics)
+// On Apple platforms `CGSize.zero` and the other geometry helpers come from
+// CoreGraphics; Foundation alone provides them only on Linux.
+import CoreGraphics
+#endif
 import Foundation
 
 /// Geometry of the actual photo, excluding letterbox margins.
