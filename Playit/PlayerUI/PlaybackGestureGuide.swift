@@ -116,7 +116,7 @@ struct PlaybackGestureGuide: View {
         .init(id: "clear", symbol: "eye", title: "看清 · 暗处和细节",
               detail: "点右上角的“看清”，提亮暗部、增强对比、降噪和锐化，再点一次关闭。它会一直开着，切换视频也不变。暂停时按原片的完整清晰度处理，放大后也更清楚。只改变显示，不改变视频，保存的帧仍是原画面。"),
         .init(id: "frames", symbol: "", title: "逐帧 · 帧号和步长",
-              detail: "轻点胶片箭头按钮，暂停并移到上一帧或下一帧，长按可连续移动。旁边的“1 帧”按钮可切换每次移动 1、5、10 或 30 帧，设好后一直保留。暂停时，时间旁显示当前是第几帧；帧率不固定的视频，帧号前标“约”。"),
+              detail: "暂停后点步长菜单。单帧按实际画面移动，多帧和帧号按帧率估算。长按箭头可连续移动。"),
         .init(id: "timeline", symbol: "slider.horizontal.3", title: "时间轴 · 精确定位",
               detail: "拖动底部时间轴，实时查看目标画面。按住时手指向上移开，拖动会逐级变慢到 ½、¼、⅛，便于在长视频里找到某一帧。松手后精确定位，并恢复拖动前的播放或暂停状态。播放时只显示到秒，暂停后显示到毫秒。"),
         .init(id: "speed", symbol: "speedometer", title: "倍速 · 左下角",
@@ -136,7 +136,7 @@ struct PlaybackGestureGuide: View {
               detail: "在“更多”中选择“A–B 区间循环”，播放器底部会出现 A、B 按钮。拖动或逐帧到起点点 A，再到终点点 B，就会循环这一段，进度条上会标出区间。"),
         .init(id: "queue", symbol: "list.bullet", title: "当前列表",
               detail: "按媒体库中看到的顺序选择上一个、下一个或任意一个视频。"),
-        .init(id: "capture", symbol: "camera", title: "保存当前帧",
+        .init(id: "capture", symbol: "camera", title: "保存原帧",
               detail: "暂停在当前画面，可将 PNG 存到相册、文件或分享。")
     ]
 }

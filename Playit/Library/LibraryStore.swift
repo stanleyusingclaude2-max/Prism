@@ -43,16 +43,35 @@ private actor LibraryWorker {
     let repository: MediaLibraryRepository
 
     init(rootURL: URL) { repository = MediaLibraryRepository(rootURL: rootURL) }
-    func scan() throws -> [MediaItem] { try repository.scan() }
+    private var directoryIndex: MediaFolderIndex?
+
+    func scan() throws -> [MediaItem] {
+        let snapshot = try repository.scanSnapshot()
+        directoryIndex = snapshot.folders
+        return snapshot.items
+    }
+
+    private func currentFolders() throws -> MediaFolderIndex {
+        if let directoryIndex { return directoryIndex }
+        let fresh = try repository.folderIndex()
+        directoryIndex = fresh
+        return fresh
+    }
     func importItem(_ source: LibraryImportSource, into folder: String?) async throws {
         switch source {
         case .file(let url):
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            try repository.importFile(from: url, into: folder)
+            try repository.importBatchItem(from: url, into: folder)
         case .photo(let provider):
             try await provider.importPhotoSelection(into: repository, folder: folder)
         }
+    }
+
+    func flushImports() throws { try repository.flushImports() }
+
+    func openedMediaPath(for url: URL) throws -> String? {
+        try repository.openedMediaPath(for: url)
     }
 
     func importOpenedVideo(_ url: URL) throws {
@@ -84,7 +103,14 @@ private actor LibraryWorker {
         return missingFolders(in: ancestorFolders(of: folders + items.map(\.folderPath)))
     }
     func cleanupEmptyFolders() throws -> Set<String> { Set(try repository.cleanupEmptyFolders()) }
-    func folders(in folder: String?) throws -> [MediaFolder] { try repository.folders(in: folder) }
+    func folders(in folder: String?) throws -> [MediaFolder] {
+        let index = try currentFolders()
+        if let folder, !index.contains(folder) {
+            // Preserve the browser's missing-folder handling after an external removal.
+            return try repository.folders(in: folder)
+        }
+        return index.children(in: folder)
+    }
 
     func missingFolders(in candidates: Set<String>) -> Set<String> {
         // These paths come from the repository-validated sources of a committed
@@ -99,14 +125,7 @@ private actor LibraryWorker {
     }
 
     func allFolders() throws -> [MediaFolder] {
-        var queue: [String?] = [nil]
-        var result: [MediaFolder] = []
-        while !queue.isEmpty {
-            let children = try repository.folders(in: queue.removeFirst())
-            result.append(contentsOf: children)
-            queue.append(contentsOf: children.map { Optional($0.path) })
-        }
-        return result
+        try currentFolders().all
     }
 
     func saveMetadata(_ item: MediaItem) throws {
@@ -255,15 +274,47 @@ final class LibraryStore: ObservableObject {
 
     private func performImport(_ sources: [LibraryImportSource], into folder: String?) async {
         var failures: [String] = []
+        var lastPublish = ContinuousClock.now
+        var pending = 0
+        var unpublished = false
         for (index, source) in sources.enumerated() {
             let waiting = queuedImportBatches - 1
             importProgress = tr("正在导入 %lld / %lld", index + 1, sources.count)
                 + (waiting > 0 ? tr("，另有 %lld 批等待", waiting) : "")
-            do { try await worker.importItem(source, into: folder) }
+            do {
+                try await worker.importItem(source, into: folder)
+                pending += 1
+                unpublished = true
+            }
             catch { failures.append(tr("%@：%@", source.displayName, userMessage(for: error))) }
+            // Keep Photos' temporary URL lifetime local to the provider callback.
+            // A failed checkpoint keeps all copied media and retries on scan.
+            // Publishing a snapshot scans the entire library. Checkpoint fast
+            // batches without running a full scan after every 32 tiny files.
+            if unpublished && lastPublish.duration(to: .now) >= .seconds(2) {
+                await refresh()
+                unpublished = false
+                pending = 0
+                lastPublish = .now
+            } else if pending >= 32 {
+                try? await worker.flushImports()
+                pending = 0
+            }
         }
-        await refresh()
+        if unpublished { await refresh() }
+        do { try await worker.flushImports() }
+        catch { failures.append(userMessage(for: error)) }
         if !failures.isEmpty { errorMessage = failures.joined(separator: "\n") }
+    }
+
+    /// A Files handoff can arrive before the launch scan finishes. A missing
+    /// internal item must never fall through to the external copy path.
+    func openedLibraryItem(at url: URL) async throws -> MediaItem? {
+        guard let path = try await worker.openedMediaPath(for: url) else { return nil }
+        if let item = items.first(where: { $0.id == path }) { return item }
+        await refresh()
+        guard let item = items.first(where: { $0.id == path }) else { throw MediaLibraryError.fileNotFound }
+        return item
     }
 
     /// The player already holds the file provider's access scope.
@@ -280,23 +331,31 @@ final class LibraryStore: ObservableObject {
 
     func rename(_ item: MediaItem, to name: String) async {
         do { try await worker.rename(item, to: name); await refresh() }
-        catch { errorMessage = userMessage(for: error) }
+        catch { errorMessage = userMessage(for: error); await refresh() }
     }
 
-    func move(_ items: [MediaItem], to folder: String?) async {
+    func move(_ items: [MediaItem], to folder: String?) async -> Bool {
         do {
             recordRemovedFolders(try await worker.move(items, to: folder))
             await refresh()
+            return true
+        } catch {
+            errorMessage = userMessage(for: error)
+            await refresh()
+            return false
         }
-        catch { errorMessage = userMessage(for: error) }
     }
 
-    func delete(_ items: [MediaItem]) async {
+    func delete(_ items: [MediaItem]) async -> Bool {
         do {
             recordRemovedFolders(try await worker.delete(items))
             await refresh()
+            return true
+        } catch {
+            errorMessage = userMessage(for: error)
+            await refresh()
+            return false
         }
-        catch { errorMessage = userMessage(for: error); await refresh() }
     }
 
     @discardableResult
@@ -394,7 +453,7 @@ final class LibraryStore: ObservableObject {
     /// The playback decoder can supply metadata for containers AVFoundation
     /// cannot inspect. This updates future searches/sorts and persists it.
     func recordMetadata(for original: MediaItem, duration: Double?, width: Int? = nil, height: Int? = nil) async {
-        guard let index = items.firstIndex(where: { $0.id == original.id && $0.modifiedAt == original.modifiedAt }) else { return }
+        guard let index = items.firstIndex(where: { $0.matchesVersion(of: original) }) else { return }
         var item = items[index]
         if let duration, duration.isFinite, duration > 0 { item.duration = duration }
         if let width, width > 0 { item.pixelWidth = width }
@@ -409,7 +468,7 @@ final class LibraryStore: ObservableObject {
     /// to the end. The next playback of the same file starts from that position.
     func recordPlaybackPosition(for original: MediaItem, position: Double, duration: Double) async {
         guard let index = items.firstIndex(where: {
-            $0.id == original.id && $0.modifiedAt == original.modifiedAt && $0.byteCount == original.byteCount
+            $0.matchesVersion(of: original)
         }) else { return }
         var item = items[index]
         item.playbackPosition = PlaybackResumePolicy.storedPosition(position: position, duration: duration)
@@ -423,7 +482,7 @@ final class LibraryStore: ObservableObject {
 
     /// The latest remembered position for a library item, validated for resuming.
     func resumePosition(for original: MediaItem) -> Double? {
-        let latest = items.first { $0.id == original.id && $0.modifiedAt == original.modifiedAt } ?? original
+        let latest = items.first { $0.matchesVersion(of: original) } ?? original
         return PlaybackResumePolicy.resumePosition(stored: latest.playbackPosition, duration: latest.duration)
     }
 
@@ -434,7 +493,7 @@ final class LibraryStore: ObservableObject {
     private static let metadataBatchSize = 64
 
     private static func metadataKey(_ item: MediaItem) -> String {
-        item.relativePath + ":" + String(item.modifiedAt.timeIntervalSince1970) + ":" + String(item.byteCount)
+        "\(item.relativePath):\(item.modifiedAt.timeIntervalSince1970):\(item.byteCount):\(item.fileNumber ?? 0)"
     }
 
     private static func needsMetadata(_ item: MediaItem) -> Bool {
@@ -506,8 +565,7 @@ final class LibraryStore: ObservableObject {
         for read in enriched {
             // The file may have been replaced or removed while it was being read.
             guard let index = positions[read.id],
-                  updated[index].modifiedAt == read.modifiedAt,
-                  updated[index].byteCount == read.byteCount else { continue }
+                  updated[index].matchesVersion(of: read) else { continue }
             var merged = updated[index]
             if (merged.duration ?? 0) <= 0 { merged.duration = read.duration }
             if (merged.pixelWidth ?? 0) <= 0 { merged.pixelWidth = read.pixelWidth }

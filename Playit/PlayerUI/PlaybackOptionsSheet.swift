@@ -104,7 +104,7 @@ struct PlaybackOptionsSheet: View {
 
     private var frameSection: some View {
         Section {
-            actionRow("保存当前帧", systemImage: "camera", identifier: "player.captureFrame",
+            actionRow("保存原帧", systemImage: "camera", identifier: "player.captureFrame",
                       enabled: controller.canExportFrame, action: onCapture)
             if entry.isExternal {
                 actionRow(externalSaveState.title, systemImage: externalSaveState.icon,

@@ -6,9 +6,11 @@ import PlayitTransferCore
 /// One private queue owns every mutable socket, reservation and file handle.
 final class TransferReceiver: @unchecked Sendable {
     enum Event: Sendable {
-        case ready(String)
+        case ready(String, Date)
         case waiting(String)
         case upload(TransferUpload)
+        case draining
+        case expired
         case failed(String)
     }
 
@@ -16,10 +18,12 @@ final class TransferReceiver: @unchecked Sendable {
     private let rootURL: URL
     private let address: String
     private let token = TransferFilePolicy.makeSessionToken()
-    private let expiresAt = Date().addingTimeInterval(60 * 60)
+    private var lifetime = TransferLifetime()
+    private var expiryTimer: DispatchSourceTimer?
     private let onEvent: @Sendable (Event) -> Void
     private var listener: NWListener?
     private var monitor: NWPathMonitor?
+    private var receipts = UploadReceipts()
     private var connections: [UUID: TransferConnection] = [:]
     private var authority: String?
     private var stopped = false
@@ -60,6 +64,11 @@ final class TransferReceiver: @unchecked Sendable {
     func start() {
         queue.async { [self] in
             guard !stopped, listener == nil else { return }
+            let timer = DispatchSource.makeTimerSource(queue: queue)
+            timer.setEventHandler { [weak self] in self?.checkExpiry() }
+            expiryTimer = timer
+            timer.schedule(wallDeadline: .now() + max(0, lifetime.expiresAt.timeIntervalSinceNow))
+            timer.resume()
             startListener(on: Self.preferredPort)
             guard !stopped else { return }
             #if !targetEnvironment(simulator)
@@ -95,7 +104,7 @@ final class TransferReceiver: @unchecked Sendable {
                         return
                     }
                     self.authority = "\(self.address):\(boundPort)"
-                    self.onEvent(.ready("http://\(self.address):\(boundPort)/"))
+                    self.onEvent(.ready("http://\(self.address):\(boundPort)/", self.lifetime.expiresAt))
                 case .failed(let error):
                     if requestedPort != .any, case .posix(let code) = error, code == .EADDRINUSE {
                         self.retryOnAnyPort(replacing: listener)
@@ -110,7 +119,7 @@ final class TransferReceiver: @unchecked Sendable {
                 }
             }
             listener.newConnectionHandler = { [weak self] connection in
-                guard let self, !self.stopped, self.connections.count < 8 else {
+                guard let self, !self.stopped, self.lifetime.phase == .accepting, self.connections.count < 8 else {
                     connection.cancel()
                     return
                 }
@@ -139,13 +148,40 @@ final class TransferReceiver: @unchecked Sendable {
 
     func stop() { queue.async { [self] in stopOnQueue() } }
 
-    private func stopOnQueue() {
-        guard !stopped else { return }
-        stopped = true
+    private func closeListener() {
+        expiryTimer?.cancel()
+        expiryTimer = nil
         listener?.newConnectionHandler = nil
         listener?.stateUpdateHandler = nil
         listener?.cancel()
         listener = nil
+    }
+
+    /// All calls run on the receiver queue. Keep the file handles and network
+    /// monitor alive until the final upload reply has been sent.
+    private func checkExpiry() {
+        guard !stopped else { return }
+        let previous = lifetime.phase
+        let inFlight = connections.values.contains { $0.hasUpload }
+        switch lifetime.update(now: Date(), hasUploads: inFlight) {
+        case .accepting:
+            // Account for a wall clock adjustment close to the timer deadline.
+            expiryTimer?.schedule(wallDeadline: .now() + max(0.01, lifetime.expiresAt.timeIntervalSinceNow))
+        case .draining:
+            if previous == .accepting {
+                closeListener()
+                onEvent(.draining)
+            }
+        case .expired:
+            stopOnQueue()
+            onEvent(.expired)
+        }
+    }
+
+    private func stopOnQueue() {
+        guard !stopped else { return }
+        stopped = true
+        closeListener()
         monitor?.cancel()
         monitor = nil
         let clients = Array(connections.values)
@@ -158,7 +194,10 @@ final class TransferReceiver: @unchecked Sendable {
         onEvent(.failed(message))
     }
 
-    fileprivate func disconnected(_ id: UUID) { connections.removeValue(forKey: id) }
+    fileprivate func disconnected(_ id: UUID) {
+        connections.removeValue(forKey: id)
+        if lifetime.phase == .draining { checkExpiry() }
+    }
     fileprivate func publish(_ upload: TransferUpload) { onEvent(.upload(upload)) }
 
     fileprivate func handle(_ head: TransferRequestHead, client: TransferConnection) {
@@ -166,7 +205,7 @@ final class TransferReceiver: @unchecked Sendable {
             client.reject(403, tr("接收地址不匹配，请使用手机显示的完整地址。"))
             return
         }
-        guard Date() < expiresAt else {
+        guard lifetime.phase == .accepting, Date() < lifetime.expiresAt else {
             client.reject(403, tr("会话已过期，请在手机中重新开启 Wi-Fi 传输。"))
             return
         }
@@ -185,7 +224,13 @@ final class TransferReceiver: @unchecked Sendable {
             case .page:
                 client.respond(200, body: Data(UploadPage.html().utf8), type: "text/html; charset=utf-8", headOnly: head.method == "HEAD")
             case .status:
-                client.respondJSON(200, ["freeBytes": Self.availableBytes(at: rootURL), "expiresAt": expiresAt.timeIntervalSince1970], headOnly: head.method == "HEAD")
+                var result: [String: Any] = ["freeBytes": Self.availableBytes(at: rootURL),
+                                             "expiresAt": lifetime.expiresAt.timeIntervalSince1970,
+                                             "serverTime": Date().timeIntervalSince1970]
+                if let raw = head.headers["x-prism-upload-id"], let id = UUID(uuidString: raw) {
+                    result["filename"] = receipts[id]?.savedName
+                }
+                client.respondJSON(200, result, headOnly: head.method == "HEAD")
             case .font(let resourceName):
                 guard let fontURL = Bundle.main.url(forResource: resourceName, withExtension: "otf"),
                       let fontData = try? Data(contentsOf: fontURL, options: .mappedIfSafe) else {
@@ -222,6 +267,27 @@ final class TransferReceiver: @unchecked Sendable {
                 return
             }
             let active = connections.values.filter { $0.isUploading }
+            // Admission and commit run on the same serial queue. A retry can
+            // never be admitted while its predecessor is still writing.
+            if let raw = head.headers["x-prism-upload-id"] {
+                guard let id = UUID(uuidString: raw) else {
+                    client.reject(400, tr("请求格式无效。"))
+                    return
+                }
+                if let receipt = receipts[id] {
+                    guard receipt.originalName == filename, receipt.byteCount == length else {
+                        client.reject(400, tr("请求格式无效。"))
+                        return
+                    }
+                    client.respondJSON(201, ["message": tr("已存入媒体库"), "filename": receipt.savedName])
+                    return
+                }
+                guard !active.contains(where: { $0.requestID == id }) else {
+                    client.reject(429, tr("同时接收的文件过多，请稍后重试。"))
+                    return
+                }
+                client.requestID = id
+            }
             guard active.count < 2 else {
                 client.reject(429, tr("同时接收的文件过多，请稍后重试。"))
                 return
@@ -257,7 +323,7 @@ final class TransferReceiver: @unchecked Sendable {
         }
     }
 
-    fileprivate func commit(temporaryURL: URL, filename: String) throws -> String {
+    fileprivate func commit(temporaryURL: URL, filename: String, byteCount: Int64, requestID: UUID?) throws -> String {
         let fileManager = FileManager.default
         let stem = (filename as NSString).deletingPathExtension
         let fileExtension = (filename as NSString).pathExtension
@@ -266,6 +332,9 @@ final class TransferReceiver: @unchecked Sendable {
             let destination = rootURL.appendingPathComponent(candidate, isDirectory: false)
             do {
                 try fileManager.moveItem(at: temporaryURL, to: destination)
+                if let requestID {
+                    receipts.record(id: requestID, originalName: filename, byteCount: byteCount, savedName: candidate)
+                }
                 return candidate
             } catch let error as NSError where error.domain == NSCocoaErrorDomain && error.code == NSFileWriteFileExistsError {
                 continue
@@ -286,9 +355,11 @@ fileprivate final class TransferConnection {
     private var finished = false
     private var temporaryURL: URL?
     private var file: FileHandle?
+    var requestID: UUID?
     private var upload: TransferUpload?
     private var lastPublication = 0.0
 
+    var hasUpload: Bool { upload != nil }
     var isUploading: Bool { upload?.state == .receiving }
     var remainingBytes: Int64 {
         guard let upload, upload.state == .receiving else { return 0 }
@@ -386,7 +457,8 @@ fileprivate final class TransferConnection {
             try file?.synchronize()
             try file?.close()
             file = nil
-            current.name = try owner.commit(temporaryURL: temporaryURL, filename: current.name)
+            current.name = try owner.commit(temporaryURL: temporaryURL, filename: current.name,
+                                            byteCount: current.totalBytes, requestID: requestID)
             self.temporaryURL = nil
             current.state = .completed
             upload = current
@@ -420,8 +492,8 @@ fileprivate final class TransferConnection {
     func respond(_ status: Int, body: Data, type: String, headOnly: Bool = false, location: String? = nil) {
         guard !finished else { return }
         finished = true
-        timer?.cancel()
-        timer = nil
+        // A stalled final response must not hold an expired session forever.
+        timer?.schedule(deadline: .now() + 45)
         let reasons = [200: "OK", 201: "Created", 302: "Found", 400: "Bad Request", 403: "Forbidden", 404: "Not Found", 411: "Length Required", 415: "Unsupported Media Type", 417: "Expectation Failed", 429: "Too Many Requests", 431: "Request Header Fields Too Large", 500: "Internal Server Error", 507: "Insufficient Storage"]
         let redirectHeader = location.map { "Location: \($0)\r\n" } ?? ""
         let headers = "HTTP/1.1 \(status) \(reasons[status] ?? "Error")\r\n\(redirectHeader)Content-Type: \(type)\r\nContent-Length: \(body.count)\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n\r\n"

@@ -5,6 +5,53 @@ import Darwin
 import Glibc
 #endif
 
+private func parentPath(of relative: String) -> String {
+    guard let slash = relative.lastIndex(of: "/") else { return "" }
+    return String(relative[..<slash])
+}
+
+/// Immutable directory counts and ordering for one filesystem snapshot.
+public struct MediaFolderIndex: Sendable {
+    private let childrenByParent: [String: [MediaFolder]]
+    private let knownPaths: Set<String>
+
+    fileprivate init(paths: Set<String>, directCounts: [String: (videos: Int, images: Int)]) {
+        var totals = directCounts
+        var children: [String: [MediaFolder]] = [:]
+        // A child path is always longer than its parent. Accumulate its counts
+        // once, even if many thousands of files share the same parent.
+        for path in paths.sorted(by: { $0.utf8.count > $1.utf8.count }) {
+            let parent = parentPath(of: path)
+            let count = totals[path] ?? (videos: 0, images: 0)
+            totals[parent, default: (0, 0)].videos += count.videos
+            totals[parent, default: (0, 0)].images += count.images
+            let name = path.lastIndex(of: "/").map { String(path[path.index(after: $0)...]) } ?? path
+            children[parent, default: []].append(MediaFolder(path: path, name: name, videoCount: count.videos, imageCount: count.images))
+        }
+        knownPaths = paths
+        childrenByParent = children.mapValues { siblings in
+            siblings.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        }
+    }
+
+    public func contains(_ path: String) -> Bool { path.isEmpty || knownPaths.contains(path) }
+
+    public func children(in path: String? = nil) -> [MediaFolder] {
+        childrenByParent[path ?? ""] ?? []
+    }
+
+    public var all: [MediaFolder] {
+        var result = children()
+        var cursor = 0
+        while cursor < result.count {
+            let path = result[cursor].path
+            result.append(contentsOf: children(in: path))
+            cursor += 1
+        }
+        return result
+    }
+}
+
 /// Owns files below a single app-controlled directory. All filesystem and index
 /// operations are serialized; callers should perform potentially large imports
 /// and scans away from the main actor.
@@ -14,13 +61,15 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     private let fileManager = FileManager()
     private let lock = NSRecursiveLock()
     private var catalog: [String: Record]?
+    private var hasPendingImports = false
     private let indexFilename = ".playit-index.json"
 
-    private struct Record: Codable {
+    private struct Record: Codable, Equatable {
         var importedAt: Date
         var duration: Double?
         var pixelWidth: Int?
         var pixelHeight: Int?
+        var fileNumber: UInt64?
         var byteCount: Int64?
         var modifiedAt: Date?
         // Optional keys added in 0.3.1; older catalogs decode them as nil.
@@ -37,10 +86,12 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         self.rootURL = rootURL.standardizedFileURL.resolvingSymlinksInPath()
     }
 
-    public func scan() throws -> [MediaItem] {
+    public func scan() throws -> [MediaItem] { try scanSnapshot().items }
+
+    public func scanSnapshot() throws -> (items: [MediaItem], folders: MediaFolderIndex) {
         try serialized {
             try prepare()
-            return try scanLocked()
+            return try scanLocked(includeItems: true)
         }
     }
 
@@ -54,6 +105,23 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     /// File providers may vend a temporary URL with a different name or no extension.
     @discardableResult
     public func importFile(from sourceURL: URL, named filename: String, into folder: String? = nil) throws -> MediaItem {
+        try copyImport(from: sourceURL, named: filename, into: folder, deferIndex: false)
+    }
+
+    /// Batch import commits the file immediately. Only the regenerable index is
+    /// deferred. Other writers may checkpoint it sooner under the same lock.
+    @discardableResult
+    public func importBatchItem(from sourceURL: URL, named filename: String? = nil, into folder: String? = nil) throws -> MediaItem {
+        try copyImport(from: sourceURL, named: filename ?? sourceURL.lastPathComponent, into: folder, deferIndex: true)
+    }
+
+    public func flushImports() throws {
+        try serialized {
+            if hasPendingImports { try saveCatalog() }
+        }
+    }
+
+    private func copyImport(from sourceURL: URL, named filename: String, into folder: String?, deferIndex: Bool) throws -> MediaItem {
         try serialized {
             try prepare()
             guard sourceURL.isFileURL,
@@ -78,14 +146,14 @@ public final class MediaLibraryRepository: @unchecked Sendable {
                 throw error
             }
             let relative = try relativePath(of: destination)
-            let before = catalog ?? [:]
+            let before = catalog?[relative]
             catalog?[relative] = Record(importedAt: Date())
             do {
                 let item = try item(at: destination, relativePath: relative, kind: kind)
-                try saveCatalog()
+                if deferIndex { hasPendingImports = true } else { try saveCatalog() }
                 return item
             } catch {
-                catalog = before
+                catalog?[relative] = before
                 try? fileManager.removeItem(at: destination)
                 throw error
             }
@@ -111,7 +179,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     public func rename(item original: MediaItem, to newName: String) throws -> MediaItem {
         try serialized {
             try prepare()
-            let source = try existingMediaURL(for: original)
+            let source = try mutationURL(for: original)
             var filename = try validatedName(newName)
             if (filename as NSString).pathExtension.isEmpty, !source.pathExtension.isEmpty {
                 filename += "." + source.pathExtension
@@ -128,6 +196,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             let movedRecord = catalog?.removeValue(forKey: original.relativePath)
             catalog?[newRelative] = movedRecord
             do {
+                try verifyVersion(of: original, at: destination)
                 let renamed = try item(at: destination, relativePath: newRelative)
                 try saveCatalog()
                 return renamed
@@ -148,18 +217,18 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             let destinationFolder = try resolvedPath(folder ?? "", allowRoot: true)
             try requireDirectory(destinationFolder)
             var seen = Set<String>()
-            var planned: [(source: URL, destination: URL, oldPath: String, newPath: String)] = []
+            var planned: [(source: URL, destination: URL, original: MediaItem, newPath: String)] = []
             var unchanged: [MediaItem] = []
             for original in items {
                 guard seen.insert(original.relativePath).inserted else { continue }
-                let source = try existingMediaURL(for: original)
+                let source = try mutationURL(for: original)
                 let destination = destinationFolder.appendingPathComponent(source.lastPathComponent)
                 if source.path == destination.path { unchanged.append(original); continue }
                 let newPath = try relativePath(of: destination)
                 guard !entryExists(destination), !planned.contains(where: { $0.newPath == newPath }) else {
                     throw MediaLibraryError.destinationExists(destination.lastPathComponent)
                 }
-                planned.append((source, destination, original.relativePath, newPath))
+                planned.append((source, destination, original, newPath))
             }
 
             let oldCatalog = catalog ?? [:]
@@ -168,13 +237,14 @@ public final class MediaLibraryRepository: @unchecked Sendable {
                 for move in planned {
                     try fileManager.moveItem(at: move.source, to: move.destination)
                     completed.append((move.source, move.destination))
-                    let movedRecord = catalog?.removeValue(forKey: move.oldPath)
+                    try verifyVersion(of: move.original, at: move.destination)
+                    let movedRecord = catalog?.removeValue(forKey: move.original.relativePath)
                     catalog?[move.newPath] = movedRecord
                 }
                 let moved = try planned.map { try item(at: $0.destination, relativePath: $0.newPath) }
                 try saveCatalog()
                 let result = Dictionary(uniqueKeysWithValues: (unchanged + moved).map { ($0.id, $0) })
-                let destinations = Dictionary(uniqueKeysWithValues: planned.map { ($0.oldPath, $0.newPath) })
+                let destinations = Dictionary(uniqueKeysWithValues: planned.map { ($0.original.relativePath, $0.newPath) })
                 pruneEmptyAncestors(startingAt: planned.map { $0.source.deletingLastPathComponent() },
                                     protecting: [destinationFolder.path])
                 return items.compactMap { original in
@@ -191,74 +261,19 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     /// Moves the selection into a hidden staging directory before committing
     /// its removal. Files are recoverable if a filesystem move fails mid-batch.
     public func delete(items: [MediaItem]) throws {
-        try serialized {
-            try prepare()
-            var seen = Set<String>()
-            let sources = try items.filter { seen.insert($0.relativePath).inserted }.map {
-                (item: $0, url: try existingMediaURL(for: $0))
-            }
-            guard !sources.isEmpty else { return }
-            let staging = rootURL.appendingPathComponent(".playit-delete-" + UUID().uuidString, isDirectory: true)
-            try fileManager.createDirectory(at: staging, withIntermediateDirectories: false)
-            let oldCatalog = catalog ?? [:]
-            var completed: [(source: URL, staged: URL)] = []
-            do {
-                for (index, source) in sources.enumerated() {
-                    let staged = staging.appendingPathComponent(String(index))
-                    try fileManager.moveItem(at: source.url, to: staged)
-                    completed.append((source.url, staged))
-                    catalog?.removeValue(forKey: source.item.relativePath)
-                }
-                try saveCatalog()
-            } catch {
-                for move in completed.reversed() { try? fileManager.moveItem(at: move.staged, to: move.source) }
-                catalog = oldCatalog
-                if (try? fileManager.contentsOfDirectory(atPath: staging.path).isEmpty) == true {
-                    try? fileManager.removeItem(at: staging)
-                }
-                throw error
-            }
-            // After commit, cleanup cannot turn a successful deletion into a
-            // misleading failure. Mark residual files for retry on next open.
-            try? Data().write(to: staging.appendingPathComponent(".committed"), options: .atomic)
-            try? fileManager.removeItem(at: staging)
-            pruneEmptyAncestors(startingAt: sources.map { $0.url.deletingLastPathComponent() })
-        }
+        try delete(folders: [], items: items)
     }
 
-    /// Explicitly removes a folder and all its contents, then removes any
-    /// ancestors that become truly empty after the deletion has committed.
-    /// The directory is staged as a single item, so an index failure can
-    /// restore the original tree without partially deleting its contents.
     public func deleteFolder(at path: String) throws {
-        try serialized {
-            try prepare()
-            let source = try resolvedPath(path, allowRoot: false)
-            guard entryExists(source) else { throw MediaLibraryError.fileNotFound }
-            try requireDirectory(source)
-            let staging = rootURL.appendingPathComponent(".playit-delete-" + UUID().uuidString, isDirectory: true)
-            try fileManager.createDirectory(at: staging, withIntermediateDirectories: false)
-            let staged = staging.appendingPathComponent("0", isDirectory: true)
-            let oldCatalog = catalog ?? [:]
-            var moved = false
-            do {
-                try fileManager.moveItem(at: source, to: staged)
-                moved = true
-                let prefix = path + "/"
-                catalog = catalog?.filter { !$0.key.hasPrefix(prefix) }
-                try saveCatalog()
-            } catch {
-                if moved { try? fileManager.moveItem(at: staged, to: source) }
-                catalog = oldCatalog
-                if (try? fileManager.contentsOfDirectory(atPath: staging.path).isEmpty) == true {
-                    try? fileManager.removeItem(at: staging)
-                }
-                throw error
-            }
-            try? Data().write(to: staging.appendingPathComponent(".committed"), options: .atomic)
-            try? fileManager.removeItem(at: staging)
-            pruneEmptyAncestors(startingAt: [source.deletingLastPathComponent()])
-        }
+        try delete(folders: [path], items: [])
+    }
+
+    /// Slot names are derived from the position in this list. Original paths
+    /// and the affected index records are durable before the first file moves.
+    private struct DeleteJournal: Codable {
+        let version: Int
+        var paths: [String]
+        var records: [String: Record]
     }
 
     /// Removes a mixed selection of folders and files as one operation. The
@@ -287,38 +302,47 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             var seen = Set<String>()
             let files = try items
                 .filter { seen.insert($0.relativePath).inserted && !isInsideSelectedFolder($0.relativePath) }
-                .map { (item: $0, url: try existingMediaURL(for: $0)) }
+                .map { (item: $0, url: try mutationURL(for: $0)) }
             guard !folders.isEmpty || !files.isEmpty else { return }
 
-            let staging = rootURL.appendingPathComponent(".playit-delete-" + UUID().uuidString, isDirectory: true)
-            try fileManager.createDirectory(at: staging, withIntermediateDirectories: false)
+            let id = UUID().uuidString
+            let staging = rootURL.appendingPathComponent(".playit-delete-" + id, isDirectory: true)
+            let purge = rootURL.appendingPathComponent(".playit-purge-" + id, isDirectory: true)
             let oldCatalog = catalog ?? [:]
-            var completed: [(source: URL, staged: URL)] = []
+            let sources = folders + files.map(\.url)
+            let paths = try sources.map { try relativePath(of: $0) }
+            let deletedFiles = Set(files.map { $0.item.relativePath })
+            let records = oldCatalog.filter { deletedFiles.contains($0.key) || isInsideSelectedFolder($0.key) }
+            let journal = DeleteJournal(version: 1, paths: paths, records: records)
+            let data = try JSONEncoder().encode(journal)
+            try fileManager.createDirectory(at: staging, withIntermediateDirectories: false)
+            var indexWritten = false
             do {
-                for (index, folder) in folders.enumerated() {
-                    let staged = staging.appendingPathComponent("folder-\(index)", isDirectory: true)
-                    try fileManager.moveItem(at: folder, to: staged)
-                    completed.append((folder, staged))
+                try data.write(to: staging.appendingPathComponent("journal.json"), options: .atomic)
+                for (slot, source) in sources.enumerated() {
+                    let staged = staging.appendingPathComponent(String(slot))
+                    try fileManager.moveItem(at: source, to: staged)
+                    // Another app can replace a path while a large batch is being
+                    // prepared. Verify the staged file before committing deletion.
+                    if slot >= folders.count {
+                        try verifyVersion(of: files[slot - folders.count].item, at: staged)
+                    }
                 }
-                for (index, file) in files.enumerated() {
-                    let staged = staging.appendingPathComponent(String(index))
-                    try fileManager.moveItem(at: file.url, to: staged)
-                    completed.append((file.url, staged))
-                    catalog?.removeValue(forKey: file.item.relativePath)
-                }
-                catalog = catalog?.filter { !isInsideSelectedFolder($0.key) }
+                for path in records.keys { catalog?.removeValue(forKey: path) }
                 try saveCatalog()
+                indexWritten = true
+                // The rename on this volume is the commit point. Even if purging
+                // stops halfway through, the directory name still records the decision.
+                try fileManager.moveItem(at: staging, to: purge)
             } catch {
-                for move in completed.reversed() { try? fileManager.moveItem(at: move.staged, to: move.source) }
                 catalog = oldCatalog
-                if (try? fileManager.contentsOfDirectory(atPath: staging.path).isEmpty) == true {
-                    try? fileManager.removeItem(at: staging)
+                if restoreFiles(journal, from: staging), !indexWritten || (try? saveCatalog()) != nil {
+                    discardRestoredJournal(in: staging)
                 }
                 throw error
             }
-            try? Data().write(to: staging.appendingPathComponent(".committed"), options: .atomic)
-            try? fileManager.removeItem(at: staging)
-            pruneEmptyAncestors(startingAt: (folders + files.map(\.url)).map { $0.deletingLastPathComponent() })
+            try? fileManager.removeItem(at: purge)
+            pruneEmptyAncestors(startingAt: sources.map { $0.deletingLastPathComponent() })
         }
     }
 
@@ -355,23 +379,25 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             try prepare()
             let directory = try resolvedPath(folder ?? "", allowRoot: true)
             try requireDirectory(directory)
-            let allMedia = try scanLocked()
-            return try fileManager.contentsOfDirectory(
-                at: directory,
-                includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isHiddenKey],
-                options: [.skipsHiddenFiles]
-            ).compactMap { url -> MediaFolder? in
-                guard let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isHiddenKey]) else { return nil }
-                guard values.isDirectory == true, values.isSymbolicLink != true, values.isHidden != true else { return nil }
-                guard let path = try? relativePath(of: url) else { return nil }
-                let contained = allMedia.filter { $0.folderPath == path || $0.folderPath.hasPrefix(path + "/") }
-                return MediaFolder(
-                    path: path,
-                    name: url.lastPathComponent,
-                    videoCount: contained.filter { $0.kind == .video }.count,
-                    imageCount: contained.filter { $0.kind == .image }.count
-                )
-            }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            return try scanLocked(includeItems: false).folders.children(in: folder)
+        }
+    }
+
+    public func folderIndex() throws -> MediaFolderIndex {
+        try serialized {
+            try prepare()
+            return try scanLocked(includeItems: false).folders
+        }
+    }
+
+    /// A file already under Documents should be opened in place. Resolve the
+    /// same system aliases (e.g. /var and /private/var) as the library root.
+    public func openedMediaPath(for url: URL) throws -> String? {
+        try serialized {
+            guard url.isFileURL else { throw MediaLibraryError.invalidPath }
+            let canonical = url.standardizedFileURL.resolvingSymlinksInPath()
+            guard canonical.path.hasPrefix(rootURL.path + "/") else { return nil }
+            return try relativePath(of: canonical)
         }
     }
 
@@ -430,7 +456,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         let current = try item(at: source, relativePath: original.relativePath)
         // The decoder may have been reading while USB replaced the file.
         // Never attach results from an old version to a new fingerprint.
-        guard current.byteCount == original.byteCount, current.modifiedAt == original.modifiedAt else { return false }
+        guard current.matchesVersion(of: original) else { return false }
         var record = catalog?[original.relativePath] ?? Record(importedAt: current.importedAt)
         record.duration = duration.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
         record.pixelWidth = pixelWidth.flatMap { $0 > 0 ? $0 : nil }
@@ -448,7 +474,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             try prepare()
             let source = try existingMediaURL(for: original)
             let current = try item(at: source, relativePath: original.relativePath)
-            guard current.byteCount == original.byteCount, current.modifiedAt == original.modifiedAt else { return }
+            guard current.matchesVersion(of: original) else { return }
             var record = catalog?[original.relativePath] ?? Record(importedAt: current.importedAt)
             record.playbackPosition = position.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
             record.lastPlayedAt = playedAt
@@ -470,18 +496,17 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         try fileManager.createDirectory(at: rootURL, withIntermediateDirectories: true)
         try requireDirectory(rootURL)
         if catalog == nil {
-            cleanupCommittedDeletions()
             let index = rootURL.appendingPathComponent(indexFilename)
-            guard fileManager.fileExists(atPath: index.path) else { catalog = [:]; return }
             // The catalog is a regenerable cache. A corrupt cache never hides
             // otherwise valid media files from the user.
             catalog = (try? Data(contentsOf: index)).flatMap {
                 try? JSONDecoder().decode([String: Record].self, from: $0)
             } ?? [:]
+            recoverDeletions()
         }
     }
 
-    private func scanLocked() throws -> [MediaItem] {
+    private func scanLocked(includeItems: Bool) throws -> (items: [MediaItem], folders: MediaFolderIndex) {
         var enumerationError: Error?
         guard let enumerator = fileManager.enumerator(
             at: rootURL,
@@ -495,6 +520,9 @@ public final class MediaLibraryRepository: @unchecked Sendable {
 
         var results: [MediaItem] = []
         var discovered = Set<String>()
+        var folders = Set<String>()
+        var counts: [String: (videos: Int, images: Int)] = [:]
+        let previous = catalog
         for case let url as URL in enumerator {
             do {
                 let values = try url.resourceValues(forKeys: resourceKeys)
@@ -502,12 +530,23 @@ public final class MediaLibraryRepository: @unchecked Sendable {
                     enumerator.skipDescendants()
                     continue
                 }
+                if values.isDirectory == true {
+                    folders.insert(try relativePath(of: url))
+                    continue
+                }
                 guard values.isRegularFile == true,
                       let kind = MediaKind.classify(fileExtension: url.pathExtension)
                 else { continue }
                 let relative = try relativePath(of: url)
-                results.append(try item(at: url, relativePath: relative, kind: kind))
-                discovered.insert(relative)
+                if includeItems {
+                    results.append(try item(at: url, relativePath: relative, kind: kind))
+                    discovered.insert(relative)
+                }
+                let parent = parentPath(of: relative)
+                switch kind {
+                case .video: counts[parent, default: (0, 0)].videos += 1
+                case .image: counts[parent, default: (0, 0)].images += 1
+                }
             } catch {
                 // Files can disappear or be replaced during a Finder transfer.
                 // One unavailable item must not blank the entire media library.
@@ -515,11 +554,12 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             }
         }
         if let enumerationError { throw enumerationError }
-        catalog = catalog?.filter { discovered.contains($0.key) }
-        // Scanning remains useful when the optional metadata cache is damaged
-        // or temporarily unwritable. Mutations still require index commits.
-        try? saveCatalog()
-        return results.sorted { $0.relativePath.localizedStandardCompare($1.relativePath) == .orderedAscending }
+        if includeItems {
+            catalog = catalog?.filter { discovered.contains($0.key) }
+            if previous != catalog || hasPendingImports { try? saveCatalog() }
+            results.sort { $0.relativePath.localizedStandardCompare($1.relativePath) == .orderedAscending }
+        }
+        return (results, MediaFolderIndex(paths: folders, directCounts: counts))
     }
 
     private func item(at url: URL, relativePath: String, kind: MediaKind? = nil) throws -> MediaItem {
@@ -529,15 +569,19 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         else { throw MediaLibraryError.unsupportedFile }
         let modifiedAt = values.contentModificationDate ?? Date.distantPast
         let size = Int64(values.fileSize ?? 0)
+        let number = fileNumber(at: url)
         var record = catalog?[relativePath] ?? Record(importedAt: values.creationDate ?? modifiedAt)
         if let previousSize = record.byteCount, let previousModified = record.modifiedAt,
-           previousSize != size || previousModified != modifiedAt {
+           previousSize != size || previousModified != modifiedAt ||
+            (record.fileNumber != nil && record.fileNumber != number) {
             record.duration = nil
             record.pixelWidth = nil
             record.pixelHeight = nil
             // A replaced file is a different video; its old resume point is meaningless.
             record.playbackPosition = nil
+            record.lastPlayedAt = nil
         }
+        record.fileNumber = number
         record.byteCount = size
         record.modifiedAt = modifiedAt
         catalog?[relativePath] = record
@@ -552,8 +596,31 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             pixelWidth: record.pixelWidth,
             pixelHeight: record.pixelHeight,
             playbackPosition: record.playbackPosition,
-            lastPlayedAt: record.lastPlayedAt
+            lastPlayedAt: record.lastPlayedAt,
+            fileNumber: number
         )
+    }
+
+    private func fileNumber(at url: URL) -> UInt64? {
+        var info = stat()
+        return url.withUnsafeFileSystemRepresentation { path in
+            guard let path, lstat(path, &info) == 0 else { return nil }
+            return UInt64(info.st_ino)
+        }
+    }
+
+    private func mutationURL(for original: MediaItem) throws -> URL {
+        let url = try existingMediaURL(for: original)
+        try verifyVersion(of: original, at: url)
+        return url
+    }
+
+    private func verifyVersion(of original: MediaItem, at url: URL) throws {
+        let values = try url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+        guard Int64(values.fileSize ?? -1) == original.byteCount,
+              values.contentModificationDate == original.modifiedAt,
+              original.fileNumber == nil || fileNumber(at: url) == original.fileNumber
+        else { throw MediaLibraryError.fileChanged }
     }
 
     private func existingMediaURL(for item: MediaItem) throws -> URL {
@@ -571,18 +638,99 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         encoder.outputFormatting = [.sortedKeys]
         let data = try encoder.encode(catalog ?? [:])
         try data.write(to: rootURL.appendingPathComponent(indexFilename), options: .atomic)
+        hasPendingImports = false
     }
 
-    private func cleanupCommittedDeletions() {
-        let prefix = ".playit-delete-"
+    /// Idempotent after an interruption midway through rollback. A newly
+    /// created file at the original location is never overwritten.
+    private func restoreFiles(_ journal: DeleteJournal, from staging: URL) -> Bool {
+        var restored = true
+        for (slot, path) in journal.paths.enumerated().reversed() {
+            let staged = staging.appendingPathComponent(String(slot))
+            guard entryExists(staged) else { continue }
+            do {
+                let destination = try resolvedPath(path, allowRoot: false)
+                guard !entryExists(destination) else { restored = false; continue }
+                let parent = destination.deletingLastPathComponent()
+                try fileManager.createDirectory(at: parent, withIntermediateDirectories: true)
+                try requireDirectory(parent)
+                // Never restore a link as a user-visible staged root.
+                let values = try staged.resourceValues(forKeys: [.isSymbolicLinkKey])
+                guard values.isSymbolicLink != true else { restored = false; continue }
+                try fileManager.moveItem(at: staged, to: destination)
+            } catch { restored = false }
+        }
+        return restored
+    }
+
+    private func discardRestoredJournal(in directory: URL) {
+        // Never recursively remove unexpected entries in an uncommitted transaction.
+        let names = try? fileManager.contentsOfDirectory(atPath: directory.path)
+        guard let names, names.allSatisfy({ $0 == "journal.json" }) else { return }
+        if !names.isEmpty { try? fileManager.removeItem(at: directory.appendingPathComponent("journal.json")) }
+        _ = removeEmptyDirectory(at: directory)
+    }
+
+    /// When another file has taken the original name, recover both. Persist the
+    /// revised slot and record paths before moving, so a second interruption
+    /// cannot produce a duplicate or attach a resume point to the replacement.
+    private func recoverableJournal(_ original: DeleteJournal, in directory: URL) throws -> DeleteJournal {
+        var result = original
+        var reserved = Set(original.paths)
+        for (slot, path) in original.paths.enumerated() {
+            guard entryExists(directory.appendingPathComponent(String(slot))) else { continue }
+            let destination = try resolvedPath(path, allowRoot: false)
+            guard entryExists(destination) else { continue }
+            let alternate = uniqueDestination(name: destination.lastPathComponent,
+                                              in: destination.deletingLastPathComponent(),
+                                              excluding: reserved)
+            let newPath = try relativePath(of: alternate)
+            reserved.insert(newPath)
+            result.paths[slot] = newPath
+            for (key, record) in original.records where key == path || key.hasPrefix(path + "/") {
+                result.records.removeValue(forKey: key)
+                result.records[newPath + String(key.dropFirst(path.count))] = record
+            }
+        }
+        if result.paths != original.paths {
+            try JSONEncoder().encode(result).write(to: directory.appendingPathComponent("journal.json"), options: .atomic)
+        }
+        return result
+    }
+
+    private func recoverDeletions() {
+        let deletePrefix = ".playit-delete-", purgePrefix = ".playit-purge-"
         let candidates = (try? fileManager.contentsOfDirectory(at: rootURL, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey])) ?? []
-        for directory in candidates where directory.lastPathComponent.hasPrefix(prefix) {
-            guard UUID(uuidString: String(directory.lastPathComponent.dropFirst(prefix.count))) != nil,
+        for directory in candidates {
+            let name = directory.lastPathComponent
+            let prefix = name.hasPrefix(purgePrefix) ? purgePrefix : deletePrefix
+            guard name.hasPrefix(prefix), UUID(uuidString: String(name.dropFirst(prefix.count))) != nil,
                   let values = try? directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
-                  values.isDirectory == true, values.isSymbolicLink != true,
-                  fileManager.fileExists(atPath: directory.appendingPathComponent(".committed").path)
-            else { continue }
-            try? fileManager.removeItem(at: directory)
+                  values.isDirectory == true, values.isSymbolicLink != true else { continue }
+            let marker = directory.appendingPathComponent(".committed")
+            if prefix == purgePrefix || fileManager.fileExists(atPath: marker.path) {
+                try? fileManager.removeItem(at: directory)
+                continue
+            }
+            // Old builds did not record the original names. Keep those bytes intact.
+            let manifest = directory.appendingPathComponent("journal.json")
+            guard let info = try? manifest.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
+                  info.isRegularFile == true, info.isSymbolicLink != true,
+                  let data = try? Data(contentsOf: manifest),
+                  let original = try? JSONDecoder().decode(DeleteJournal.self, from: data),
+                  original.version == 1,
+                  let journal = try? recoverableJournal(original, in: directory),
+                  restoreFiles(journal, from: directory) else { continue }
+            // A crash between writing the index and the commit rename must also
+            // restore resume positions. Never overwrite newer catalog entries.
+            for (path, record) in journal.records where catalog?[path] == nil {
+                guard let url = try? resolvedPath(path, allowRoot: false),
+                      let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
+                      record.byteCount == values.fileSize.map({ Int64($0) }),
+                      record.modifiedAt == values.contentModificationDate else { continue }
+                catalog?[path] = record
+            }
+            if (try? saveCatalog()) != nil { discardRestoredJournal(in: directory) }
         }
     }
 
@@ -680,12 +828,13 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         fileManager.fileExists(atPath: url.path) || (try? fileManager.attributesOfItem(atPath: url.path)) != nil
     }
 
-    private func uniqueDestination(name: String, in directory: URL) -> URL {
+    private func uniqueDestination(name: String, in directory: URL, excluding reserved: Set<String> = []) -> URL {
         var candidate = directory.appendingPathComponent(name)
         let ext = (name as NSString).pathExtension
         let stem = (name as NSString).deletingPathExtension
         var suffix = 2
-        while entryExists(candidate) {
+        let rootPrefix = rootURL.path.count + 1
+        while entryExists(candidate) || (!reserved.isEmpty && reserved.contains(String(candidate.path.dropFirst(rootPrefix)))) {
             let renamed = stem + " (\(suffix))" + (ext.isEmpty ? "" : "." + ext)
             candidate = directory.appendingPathComponent(renamed)
             suffix += 1

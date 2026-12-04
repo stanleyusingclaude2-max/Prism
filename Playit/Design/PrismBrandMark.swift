@@ -148,7 +148,7 @@ enum PrismMarkDrawing {
 
 extension View {
     /// Shows the mark in the top-left corner of the library's root screen.
-    /// Tapping it opens "About Prism", the same page as "+ → 关于与开源许可".
+    /// Tapping it opens "About Prism", the same page as "设置 → 关于与开源许可".
     @ViewBuilder
     func prismBrandToolbar(isVisible: Bool, onTap: @escaping () -> Void) -> some View {
         if isVisible {

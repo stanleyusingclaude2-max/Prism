@@ -35,6 +35,13 @@ public struct MediaItem: Identifiable, Codable, Hashable, Sendable {
     /// Where playback stopped last time. Nil means the next playback starts at 0.
     public var playbackPosition: Double?
     public var lastPlayedAt: Date?
+    public var fileNumber: UInt64?
+
+    /// Paths alone cannot distinguish a replacement from the selected file.
+    public func matchesVersion(of other: MediaItem) -> Bool {
+        relativePath == other.relativePath && byteCount == other.byteCount &&
+            modifiedAt == other.modifiedAt && fileNumber == other.fileNumber
+    }
 
     public init(
         relativePath: String,
@@ -47,7 +54,8 @@ public struct MediaItem: Identifiable, Codable, Hashable, Sendable {
         pixelWidth: Int? = nil,
         pixelHeight: Int? = nil,
         playbackPosition: Double? = nil,
-        lastPlayedAt: Date? = nil
+        lastPlayedAt: Date? = nil,
+        fileNumber: UInt64? = nil
     ) {
         self.relativePath = relativePath
         self.filename = filename ?? (relativePath as NSString).lastPathComponent
@@ -60,6 +68,7 @@ public struct MediaItem: Identifiable, Codable, Hashable, Sendable {
         self.pixelHeight = pixelHeight
         self.playbackPosition = playbackPosition
         self.lastPlayedAt = lastPlayedAt
+        self.fileNumber = fileNumber
     }
 
     /// The watched share of a remembered position, for a progress line on thumbnails.
@@ -105,6 +114,7 @@ public enum MediaLibraryError: LocalizedError, Equatable {
     case invalidPath
     case invalidName
     case unsupportedFile
+    case fileChanged
     case fileNotFound
     case destinationExists(String)
     case sourceIsDestination
@@ -115,6 +125,7 @@ public enum MediaLibraryError: LocalizedError, Equatable {
         case .invalidPath: return "文件路径无效，无法访问媒体库之外的位置。"
         case .invalidName: return "名称不能为空，也不能包含斜杠或使用隐藏文件名称。"
         case .unsupportedFile: return "此文件不是支持导入的视频或图片。"
+        case .fileChanged: return "文件已更改，请重新选择。"
         case .fileNotFound: return "文件已被移动或删除，请刷新媒体库。"
         case .destinationExists(let name): return "目标位置已存在“\(name)”，请使用其他名称。"
         case .sourceIsDestination: return "文件已经在此位置。"

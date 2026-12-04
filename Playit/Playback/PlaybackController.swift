@@ -226,6 +226,7 @@ final class PlaybackController: ObservableObject {
         wasPlayingBeforeScrub = false
         resumeAfterInterruption = false
         if isScrubbing {
+            timelineCommitPending = false
             isScrubbing = false
             scrubSession = nil
             currentTime = renderedTime
@@ -271,15 +272,20 @@ final class PlaybackController: ObservableObject {
         isPlaying = false
     }
 
+    private var timelineCommitPending = false
+
     func beginScrubbing() {
-        guard isReady, !stopped, !isScrubbing, !isLocked, !isExportingFrame, !isAudioInterrupted else { return }
+        guard isReady, !stopped, !isScreenSeeking, (!isScrubbing || timelineCommitPending), !isLocked, !isExportingFrame, !isAudioInterrupted else { return }
         recordUserInteraction()
         cancelTemporaryFastPlayback()
         reachedEnd = false
         let session = UUID()
         scrubSession = session
         scrubAtEdge = false
-        wasPlayingBeforeScrub = isPlaying
+        // A second drag can start before the previous exact seek finishes.
+        // Supersede its session and preserve the original playback intent.
+        if !isScrubbing { wasPlayingBeforeScrub = isPlaying }
+        timelineCommitPending = false
         isScrubbing = true
         isPlaying = false
         engine.beginScrubbing(session: session)
@@ -301,6 +307,7 @@ final class PlaybackController: ObservableObject {
         recordUserInteraction()
         let target = clamped(seconds)
         currentTime = target
+        timelineCommitPending = true
         // isScrubbing stays true until PLAYBACK_RESTART confirms the selected frame is ready.
         engine.seek(to: target, session: session, commit: true, resume: wasPlayingBeforeScrub)
     }
@@ -391,8 +398,8 @@ final class PlaybackController: ObservableObject {
         guard isReady, frameStepAvailable, !isScrubbing, !isExportingFrame, !stopped else { return }
         recordUserInteraction()
         cancelTemporaryFastPlayback()
+        // The engine acknowledges pause even when the target is clamped to this frame.
         reachedEnd = false
-        isPlaying = false
         noteFrameStep()
         let count = direction < 0 ? -frameStepCount : frameStepCount
         if abs(count) > 1, let frameNumbering {
@@ -413,9 +420,9 @@ final class PlaybackController: ObservableObject {
         frameNumbering = numbering
     }
 
-    func cycleFrameStepSize() {
-        let sizes = Self.frameStepSizes
-        frameStepSize = sizes[((sizes.firstIndex(of: frameStepSize) ?? 0) + 1) % sizes.count]
+    func setFrameStepSize(_ value: Int) {
+        guard Self.frameStepSizes.contains(value) else { return }
+        frameStepSize = value
         UserDefaults.standard.set(frameStepSize, forKey: Self.frameStepSizeKey)
         recordUserInteraction()
     }
@@ -453,6 +460,15 @@ final class PlaybackController: ObservableObject {
     func setSubtitleScale(_ scale: Double) {
         guard scale.isFinite, scale > 0 else { return }
         engine.setSubtitleScale(scale)
+        invalidateSubtitlePicture()
+    }
+
+    /// Inspection screenshots include subtitles. A track or scale change
+    /// changes their pixels even if the presentation timestamp is unchanged.
+    private func invalidateSubtitlePicture() {
+        guard wantsInspection else { return }
+        clearInspection()
+        scheduleInspection(delay: 0.1)
     }
 
     // MARK: Zoom
@@ -907,10 +923,14 @@ final class PlaybackController: ObservableObject {
             audioTracks = audio
             subtitleTracks = subtitles
             selectedAudioTrackID = audioID
-            selectedSubtitleTrackID = subtitleID
+            if selectedSubtitleTrackID != subtitleID {
+                selectedSubtitleTrackID = subtitleID
+                invalidateSubtitlePicture()
+            }
         case .seekCommitted(let session, let position, let resumed):
             guard session == scrubSession else { return }
             if isScreenSeeking, !screenSeekSession.complete(session: session) { return }
+            timelineCommitPending = false
             isScrubbing = false
             clearScreenSeeking()
             scrubSession = nil

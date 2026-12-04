@@ -55,7 +55,7 @@ extension NSItemProvider {
                     if let error { throw error }
                     guard let url else { throw MediaLibraryError.fileNotFound }
                     let name = try Self.libraryFilename(for: url, suggestion: suggestion, type: type)
-                    try repository.importFile(from: url, named: name, into: folder)
+                    try repository.importBatchItem(from: url, named: name, into: folder)
                 }
                 continuation.resume(with: result)
             }

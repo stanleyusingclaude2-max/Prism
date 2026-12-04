@@ -7,6 +7,9 @@ struct PhotoViewer: View {
     /// observed store re-rendered every page whenever background metadata arrived.
     let store: LibraryStore
     let items: [MediaItem]
+    // Reuse the inverse index for toolbar updates and each swipe.
+    private let positions: [String: Int]
+    private let snapshotID = UUID()
     @Environment(\.dismiss) private var dismiss
     @State private var selectedID: String
     @State private var chromeHidden = false
@@ -14,10 +17,11 @@ struct PhotoViewer: View {
     init(store: LibraryStore, items: [MediaItem], initialID: String) {
         self.store = store
         self.items = items
+        positions = Dictionary(items.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
         _selectedID = State(initialValue: initialID)
     }
 
-    private var index: Int? { items.firstIndex { $0.id == selectedID } }
+    private var index: Int? { positions[selectedID] }
     private var current: MediaItem? { index.map { items[$0] } }
 
     var body: some View {
@@ -25,7 +29,7 @@ struct PhotoViewer: View {
             ZStack(alignment: .bottom) {
                 // Pages always fill the screen, so hiding the bars never resizes
                 // (and so never resets the zoom of) the current photo.
-                PhotoPager(store: store, items: items, selectedID: $selectedID, onSingleTap: toggleChrome)
+                PhotoPager(store: store, items: items, positions: positions, snapshotID: snapshotID, selectedID: $selectedID, onSingleTap: toggleChrome)
                     .ignoresSafeArea()
                 if !chromeHidden, let index {
                     VStack(spacing: 4) {
@@ -83,6 +87,8 @@ struct PhotoViewer: View {
 private struct PhotoPager: UIViewControllerRepresentable {
     let store: LibraryStore
     let items: [MediaItem]
+    let positions: [String: Int]
+    let snapshotID: UUID
     @Binding var selectedID: String
     let onSingleTap: () -> Void
 
@@ -127,25 +133,17 @@ private struct PhotoPager: UIViewControllerRepresentable {
         }
 
         func update(parent: PhotoPager) {
+            let changed = self.parent.snapshotID != parent.snapshotID
             self.parent = parent
+            guard changed else { return }
             let previous = items
-            guard parent.items.map(\.id) != previous.map(\.id) else {
-                // Same files in the same order; keep the newest metadata only.
-                items = parent.items
-                return
-            }
             setItems(parent.items)
             reloadPages(previous: previous)
         }
 
         private func setItems(_ newItems: [MediaItem]) {
             items = newItems
-            var map: [String: Int] = [:]
-            map.reserveCapacity(newItems.count)
-            for (index, item) in newItems.enumerated() where map[item.id] == nil {
-                map[item.id] = index
-            }
-            positions = map
+            positions = parent.positions
         }
 
         /// The library changed while the viewer is open, for example when a Wi-Fi
@@ -161,7 +159,7 @@ private struct PhotoPager: UIViewControllerRepresentable {
                let index = positions[page.itemID] {
                 currentIndex = index
                 let oldIndex = previous.firstIndex { $0.id == page.itemID }
-                guard neighbours(of: oldIndex, in: previous) != neighbours(of: index, in: items) else { return }
+                guard versions(around: oldIndex, in: previous) != versions(around: index, in: items) else { return }
                 // A new page instance drops the pager's cached neighbours.
                 pager.setViewControllers([makePage(at: index)], direction: .forward, animated: false)
                 return
@@ -171,9 +169,20 @@ private struct PhotoPager: UIViewControllerRepresentable {
             select(items[currentIndex].id)
         }
 
-        private func neighbours(of index: Int?, in list: [MediaItem]) -> [String?] {
-            guard let index else { return [nil, nil] }
-            return [index > 0 ? list[index - 1].id : nil, index + 1 < list.count ? list[index + 1].id : nil]
+        private struct FileVersion: Equatable {
+            let path: String
+            let modified: Date
+            let size: Int64
+            let fileNumber: UInt64?
+        }
+
+        private func versions(around index: Int?, in list: [MediaItem]) -> [FileVersion?] {
+            guard let index else { return [] }
+            return [index - 1, index, index + 1].map { offset in
+                guard list.indices.contains(offset) else { return nil }
+                let item = list[offset]
+                return FileVersion(path: item.id, modified: item.modifiedAt, size: item.byteCount, fileNumber: item.fileNumber)
+            }
         }
 
         /// Writes the selection back to SwiftUI after the current view update.
@@ -248,13 +257,16 @@ private struct PhotoPager: UIViewControllerRepresentable {
 private final class PageLoadingTasks {
     var tasks: [Task<Void, Never>] = []
 
-    deinit {
+    func cancel() {
         for task in tasks { task.cancel() }
+        tasks.removeAll()
     }
+
+    deinit { cancel() }
 }
 
 /// One photo page. The grid's thumbnail, when it is still in memory, appears
-/// at once and the full-resolution image replaces it, as in Photos.
+/// at once. A larger decode is requested only after zooming in.
 private final class PhotoPageController: UIViewController {
     let itemID: String
     var onSingleTap: () -> Void = {}
@@ -264,9 +276,10 @@ private final class PhotoPageController: UIViewController {
     private let url: URL
     private let photo = ZoomablePhotoContainer()
     private let spinner = UIActivityIndicatorView(style: .medium)
-    private let failure = UILabel()
+    private let failure = UIButton(type: .system)
     private let loading = PageLoadingTasks()
-    private var hasFullImage = false
+    private var requestedDimension = MediaThumbnailLoader.photoDimension
+    private var canLoadDetail = false
 
     init(item: MediaItem, url: URL) {
         self.item = item
@@ -293,6 +306,7 @@ private final class PhotoPageController: UIViewController {
         photo.frame = view.bounds
         photo.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         photo.onSingleTap = { [weak self] in self?.onSingleTap() }
+        photo.onZoom = { [weak self] in self?.loadDetailIfNeeded() }
         view.addSubview(photo)
 
         spinner.color = Theme.uiAccent
@@ -300,11 +314,18 @@ private final class PhotoPageController: UIViewController {
         spinner.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(spinner)
 
-        failure.text = tr("无法预览此图片\n文件可能损坏，或图片编码暂不受系统支持。")
-        failure.numberOfLines = 0
-        failure.textAlignment = .center
-        failure.textColor = UIColor(named: "Muted") ?? .secondaryLabel
-        failure.font = AppTypography.uiFont(for: .subheadline)
+        var config = UIButton.Configuration.filled()
+        config.baseBackgroundColor = UIColor.black.withAlphaComponent(0.82)
+        config.baseForegroundColor = .white
+        config.cornerStyle = .medium
+        config.titleAlignment = .center
+        config.titleLineBreakMode = .byWordWrapping
+        config.image = UIImage(systemName: "arrow.clockwise")
+        config.imagePadding = 8
+        config.contentInsets = .init(top: 12, leading: 16, bottom: 12, trailing: 16)
+        failure.configuration = config
+        failure.addTarget(self, action: #selector(retry), for: .touchUpInside)
+        failure.accessibilityIdentifier = "photo.retry"
         failure.isHidden = true
         failure.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(failure)
@@ -313,8 +334,10 @@ private final class PhotoPageController: UIViewController {
             spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             failure.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            failure.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
-            failure.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor)
+            failure.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            failure.leadingAnchor.constraint(greaterThanOrEqualTo: view.layoutMarginsGuide.leadingAnchor),
+            failure.trailingAnchor.constraint(lessThanOrEqualTo: view.layoutMarginsGuide.trailingAnchor),
+            failure.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
         ])
 
         let thumbnail = MediaThumbnailLoader.thumbnailDimension
@@ -322,36 +345,56 @@ private final class PhotoPageController: UIViewController {
         if let preview = ThumbnailStore.shared.memoryImage(forKey: previewKey, maxDimension: thumbnail) {
             photo.setImage(preview)
         }
-        load()
+        load(dimension: MediaThumbnailLoader.photoDimension)
     }
 
-    private func load() {
+    @objc private func retry() { load(dimension: requestedDimension) }
+
+    private func loadDetailIfNeeded() {
+        guard canLoadDetail, photo.isMagnified else { return }
+        canLoadDetail = false
+        load(dimension: MediaThumbnailLoader.detailDimension)
+    }
+
+    private func load(dimension: Int) {
+        loading.cancel()
+        requestedDimension = dimension
+        failure.isHidden = true
+        view.isAccessibilityElement = true
+        view.accessibilityLabel = item.filename
         let item = item
         let url = url
         loading.tasks.append(Task { [weak self] in
-            let image = await MediaThumbnailLoader.image(for: item, at: url,
-                                                         maxDimension: MediaThumbnailLoader.photoDimension)
-            guard !Task.isCancelled, let self else { return }
-            self.show(image)
+            let image = await MediaThumbnailLoader.image(for: item, at: url, maxDimension: dimension)
+            guard !Task.isCancelled else { return }
+            self?.show(image)
         })
-        // Most photos decode quickly; a spinner only appears when one does not.
         loading.tasks.append(Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(300))
-            guard !Task.isCancelled, let self, !self.hasFullImage, !self.photo.hasImage else { return }
-            self.spinner.startAnimating()
+            do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+            guard !Task.isCancelled else { return }
+            self?.spinner.startAnimating()
         })
     }
 
     private func show(_ image: UIImage?) {
+        loading.cancel()
         spinner.stopAnimating()
-        if let image {
-            hasFullImage = true
-            // The same picture at full resolution: a zoom on the preview is kept.
-            photo.setImage(image, resetZoom: false)
-        } else if !photo.hasImage {
+        guard let image else {
+            view.isAccessibilityElement = false
+            failure.configuration?.title = photo.hasImage ? tr("高清加载失败，点此重试") : tr("无法预览此图片\n文件可能损坏，或图片编码暂不受系统支持。")
+            failure.configuration?.subtitle = photo.hasImage ? nil : tr("重试")
+            failure.accessibilityLabel = photo.hasImage ? tr("高清加载失败，点此重试")
+                : tr("%@，无法预览", item.filename) + " " + tr("重试")
             failure.isHidden = false
-            view.accessibilityLabel = tr("%@，无法预览", item.filename)
+            if view.window != nil { UIAccessibility.post(notification: .layoutChanged, argument: failure) }
+            return
         }
+        photo.setImage(image, resetZoom: false)
+        let sourceSize = max(item.pixelWidth ?? 0, item.pixelHeight ?? 0)
+        let decodedSize = max(image.size.width, image.size.height) * image.scale
+        canLoadDetail = requestedDimension == MediaThumbnailLoader.photoDimension &&
+            decodedSize >= CGFloat(requestedDimension) && (sourceSize == 0 || sourceSize > requestedDimension)
+        loadDetailIfNeeded()
     }
 }
 
@@ -368,6 +411,10 @@ private final class ZoomablePhotoContainer: UIView, UIScrollViewDelegate {
     private let scroll = UIScrollView()
     private let imageView = UIImageView()
     private var lastSize = CGSize.zero
+    private var needsFit = true
+    private var fitting = false
+    var onZoom: () -> Void = {}
+    var isMagnified: Bool { scroll.zoomScale >= 1.5 }
     var onSingleTap: () -> Void = {}
     var hasImage: Bool { imageView.image != nil }
 
@@ -403,24 +450,40 @@ private final class ZoomablePhotoContainer: UIView, UIScrollViewDelegate {
     func setImage(_ image: UIImage, resetZoom: Bool = true) {
         guard imageView.image !== image else { return }
         imageView.image = image
+        needsFit = true
         if resetZoom { scroll.setZoomScale(1, animated: false) }
         setNeedsLayout()
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        guard !fitting, bounds.width > 0, bounds.height > 0,
+              lastSize != bounds.size || needsFit else { return }
+        // A sharper decode must not interrupt an active pinch.
+        if scroll.isZooming && lastSize == bounds.size { return }
+        fitting = true
+        defer { fitting = false }
+        let zoom = scroll.zoomScale
+        let focus = PhotoLayout.focus(offset: scroll.contentOffset, content: scroll.contentSize, viewport: lastSize)
+        scroll.zoomScale = 1
         scroll.frame = bounds
-        if lastSize != bounds.size {
-            scroll.zoomScale = 1
-            imageView.frame = bounds
-            scroll.contentSize = bounds.size
-            lastSize = bounds.size
-        }
+        let size = PhotoLayout.fittedSize(image: imageView.image?.size ?? .zero, viewport: bounds.size)
+        imageView.frame = CGRect(origin: .zero, size: size)
+        scroll.contentSize = size
+        lastSize = bounds.size
+        needsFit = false
+        scroll.zoomScale = zoom
         centerImage()
+        scroll.contentOffset = PhotoLayout.offset(focus: focus, content: scroll.contentSize, viewport: bounds.size)
     }
 
     func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }
-    func scrollViewDidZoom(_ scrollView: UIScrollView) { centerImage() }
+    func scrollViewDidZoom(_ scrollView: UIScrollView) { if !fitting { centerImage() } }
+
+    func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) {
+        if needsFit { setNeedsLayout() }
+        if !fitting && isMagnified { onZoom() }
+    }
 
     private func centerImage() {
         let x = max(0, (scroll.bounds.width - scroll.contentSize.width) / 2)
@@ -432,7 +495,10 @@ private final class ZoomablePhotoContainer: UIView, UIScrollViewDelegate {
         if scroll.zoomScale > 1.01 {
             scroll.setZoomScale(1, animated: true)
         } else {
-            let point = recognizer.location(in: imageView)
+            guard hasImage else { return }
+            let tap = recognizer.location(in: imageView)
+            let point = CGPoint(x: min(max(0, tap.x), imageView.bounds.width),
+                                y: min(max(0, tap.y), imageView.bounds.height))
             let scale: CGFloat = 2.5
             let size = CGSize(width: scroll.bounds.width / scale, height: scroll.bounds.height / scale)
             scroll.zoom(to: CGRect(x: point.x - size.width / 2, y: point.y - size.height / 2, width: size.width, height: size.height), animated: true)

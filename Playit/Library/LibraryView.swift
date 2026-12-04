@@ -44,7 +44,6 @@ struct LibraryView: View {
         }
         .tint(Theme.accent)
         .font(AppTypography.body)
-        .task { await store.refresh() }
         .onChange(of: store.folderRemoval) { _, removal in
             if let index = routes.firstIndex(where: { removal.paths.contains($0.path) }) {
                 routes.removeSubrange(index...)
@@ -75,6 +74,8 @@ private struct LibraryBrowser: View {
     let onPlay: (MediaItem, [MediaItem]) -> Void
     let onTransfer: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage("library.videoGrid") private var videoGrid = false
     @AppStorage("library.sort") private var sortRaw = MediaSort.importedAt.rawValue
     @AppStorage("library.direction") private var directionRaw = SortDirection.descending.rawValue
     @State private var query = ""
@@ -93,7 +94,7 @@ private struct LibraryBrowser: View {
     @State private var moveItems: [MediaItem] = []
     @State private var isSelecting = false
     /// Selected files by id, and selected folders by path.
-    @State private var selection = Set<String>()
+    @State private var selectedFiles = [String: MediaItem]()
     @State private var selectedFolders = Set<String>()
     @State private var selectionDeletion: SelectionDeletion?
     @State private var selectedPhoto: PhotoSelection?
@@ -101,13 +102,33 @@ private struct LibraryBrowser: View {
     @State private var resultsCategory: LibraryCategory = .videos
     @State private var resultsFolder: String?
     @State private var isSearching = true
+    @State private var completedRequest: LibraryQueryRequest?
+    @State private var folderRevision = -1
+    @State private var reviewingSelection = false
+    @State private var choosingScope = false
+    @State private var pendingMove = false
+
+    private var selectionReady: Bool {
+        completedRequest == request && !isSearching &&
+            (effectiveCategory != .folders || folderRevision == store.revision)
+    }
+
+    @State private var resultIDs = Set<String>()
+    private var marked: MediaSelection { MediaSelection(files: Set(selectedFiles.keys), folders: selectedFolders) }
+    private var visibleScope: MediaSelection {
+        MediaSelection(files: resultIDs, folders: Set(filteredFolders.map(\.path)))
+    }
+    private var hiddenCount: Int {
+        guard selectionReady, selectionCount > 0 else { return 0 }
+        return selectionCount - marked.restricted(to: visibleScope).count
+    }
 
     private var sort: MediaSort {
         let saved = MediaSort(rawValue: sortRaw) ?? .importedAt
-        return effectiveCategory == .images && saved == .duration ? .importedAt : saved
+        return effectiveCategory == .images && [.duration, .lastPlayedAt].contains(saved) ? .importedAt : saved
     }
     private var availableSorts: [MediaSort] {
-        MediaSort.allCases.filter { effectiveCategory != .images || $0 != .duration }
+        MediaSort.allCases.filter { effectiveCategory != .images || ![.duration, .lastPlayedAt].contains($0) }
     }
     private var direction: SortDirection { SortDirection(rawValue: directionRaw) ?? .descending }
     /// Inside a folder the browser always shows that folder's own contents; the
@@ -124,14 +145,13 @@ private struct LibraryBrowser: View {
         guard effectiveCategory == .folders else { return [] }
         return folders.filter { query.isEmpty || $0.name.localizedStandardContains(query) }
     }
-    private var selectedItems: [MediaItem] { store.items.filter { selection.contains($0.id) } }
-    private var selectedFolderList: [MediaFolder] { folders.filter { selectedFolders.contains($0.path) } }
-    private var selectionCount: Int { selection.count + selectedFolders.count }
-    private var canSelect: Bool { !filteredItems.isEmpty || !filteredFolders.isEmpty }
-    private var allVisibleSelected: Bool {
-        canSelect && filteredItems.allSatisfy { selection.contains($0.id) } &&
-            filteredFolders.allSatisfy { selectedFolders.contains($0.path) }
+    private var selectedItems: [MediaItem] {
+        selectedFiles.values.sorted { $0.id.localizedStandardCompare($1.id) == .orderedAscending }
     }
+    private var selectedFolderList: [MediaFolder] { folders.filter { selectedFolders.contains($0.path) } }
+    private var selectionCount: Int { selectedFiles.count + selectedFolders.count }
+    private var canSelect: Bool { selectionReady && hasResults }
+    private var allVisibleSelected: Bool { canSelect && marked.covers(visibleScope) }
     private var photoItems: [MediaItem] { filteredItems.filter { $0.kind == .image } }
     private var hasResults: Bool { !filteredItems.isEmpty || !filteredFolders.isEmpty }
     private var countText: String {
@@ -163,7 +183,7 @@ private struct LibraryBrowser: View {
 
     @ViewBuilder private var resultsContent: some View {
         if hasResults {
-            if effectiveCategory == .images { photoGrid }
+            if effectiveCategory == .images || (effectiveCategory == .videos && videoGrid) { mediaGrid }
             else { mediaList }
         } else {
             GeometryReader { geometry in
@@ -195,7 +215,7 @@ private struct LibraryBrowser: View {
 
     private var browserWithTasks: some View {
         browserLayout
-            .task(id: "\(folderPath ?? ""): \(store.revision): \(isDeletingFolder)") { await reloadFolders() }
+            .task(id: "\(folderPath ?? ""): \(store.revision): \(isDeletingFolder): \(effectiveCategory.rawValue)") { await reloadFolders() }
             .task(id: request) { await updateResults() }
             .onChange(of: store.items.isEmpty) { wasEmpty, isEmpty in
                 guard wasEmpty, !isEmpty, folderPath == nil, query.isEmpty, category != .folders,
@@ -206,7 +226,16 @@ private struct LibraryBrowser: View {
             // Files only disappear through a rescan or a folder deletion, and both
             // bump the revision. Comparing the whole item list on every update did not scale.
             .onChange(of: store.revision) { _, _ in
-                selection.formIntersection(Set(store.items.map(\.id)))
+                guard !selectedFiles.isEmpty else { return }
+                var surviving = [String: MediaItem]()
+                var changed = false
+                for item in store.items {
+                    guard let original = selectedFiles[item.id] else { continue }
+                    if original.matchesVersion(of: item) { surviving[item.id] = original }
+                    else { changed = true }
+                }
+                selectedFiles = surviving
+                if changed { store.errorMessage = tr("文件已更改，请重新选择。") }
             }
     }
 
@@ -226,6 +255,7 @@ private struct LibraryBrowser: View {
                 }
                 .ignoresSafeArea()
             }
+            .sheet(isPresented: $reviewingSelection) { selectionReview }
             .sheet(isPresented: movePresented) {
                 MoveDestinationSheet(store: store, onMove: moveSelectedItems)
             }
@@ -347,10 +377,12 @@ private struct LibraryBrowser: View {
     }
 
     private func reloadFolders() async {
-        guard !isDeletingFolder, !Task.isCancelled else { return }
+        guard effectiveCategory == .folders, store.revision > 0, !isDeletingFolder, !Task.isCancelled else { return }
+        let revision = store.revision
         let snapshot = await store.folders(in: folderPath)
         guard !Task.isCancelled else { return }
         folders = snapshot
+        folderRevision = revision
         selectedFolders.formIntersection(Set(snapshot.map(\.path)))
     }
 
@@ -365,8 +397,7 @@ private struct LibraryBrowser: View {
         let items = moveItems
         moveItems = []
         Task {
-            await store.move(items, to: folder)
-            endSelection()
+            if await store.move(items, to: folder) { endSelection() }
         }
     }
 
@@ -390,8 +421,7 @@ private struct LibraryBrowser: View {
         let items = deleteItems
         deleteItems = []
         Task {
-            await store.delete(items)
-            endSelection()
+            if await store.delete(items) { endSelection() }
         }
     }
 
@@ -415,8 +445,21 @@ private struct LibraryBrowser: View {
         HStack {
             Text(countText).font(AppTypography.caption).foregroundStyle(Theme.subtle)
             Spacer()
+            if effectiveCategory == .videos {
+                Button { videoGrid.toggle() } label: {
+                    Image(systemName: videoGrid ? "list.bullet" : "square.grid.2x2")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(Theme.subtle).frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(videoGrid ? "列表视图" : "网格视图")
+                .accessibilityIdentifier("library.toggleLayout")
+            }
             Menu {
-                Picker("排序方式", selection: Binding(get: { sort.rawValue }, set: { sortRaw = $0 })) {
+                Picker("排序方式", selection: Binding(get: { sort.rawValue }, set: { value in
+                    if value == MediaSort.lastPlayedAt.rawValue { directionRaw = SortDirection.descending.rawValue }
+                    sortRaw = value
+                })) {
                     ForEach(availableSorts, id: \.self) { value in
                         Text(value.title).tag(value.rawValue)
                     }
@@ -462,9 +505,11 @@ private struct LibraryBrowser: View {
                     .listRowBackground(Theme.bg)
                     .listRowSeparatorTint(Theme.hairline)
                     .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 12))
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) { deleteItems = [item] } label: { Label("删除", systemImage: "trash") }
-                        Button { moveItems = [item] } label: { Label("移动", systemImage: "folder") }.tint(Theme.raised)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        if !isSelecting {
+                            Button(role: .destructive) { deleteItems = [item] } label: { Label("删除", systemImage: "trash") }
+                            Button { moveItems = [item] } label: { Label("移动", systemImage: "folder") }.tint(Theme.raised)
+                        }
                     }
             }
         }
@@ -479,7 +524,10 @@ private struct LibraryBrowser: View {
         return HStack(spacing: 8) {
             // In selection mode a tap marks the folder instead of opening it.
             Button {
-                if isSelecting { toggleSelection(of: folder) } else { onNavigate(folder.path) }
+                if isSelecting {
+                    guard selectionReady else { return }
+                    toggleSelection(of: folder)
+                } else { onNavigate(folder.path) }
             } label: {
                 HStack(spacing: 12) {
                     if isSelecting {
@@ -520,8 +568,8 @@ private struct LibraryBrowser: View {
             }
         }
         .disabled(isDeletingFolder)
-        .contextMenu { folderMenuActions(folder) }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) { folderActions(folder) }
+        .contextMenu { if !isSelecting { folderMenuActions(folder) } }
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) { if !isSelecting { folderActions(folder) } }
         .listRowBackground(Theme.bg)
         .listRowSeparatorTint(Theme.hairline)
         .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 12))
@@ -552,14 +600,30 @@ private struct LibraryBrowser: View {
         }
     }
 
-    private func requestSelectionDeletion() {
-        let chosenFolders = selectedFolderList
+    private func requestBulkAction(move: Bool) {
+        guard selectionReady else { return }
+        pendingMove = move
+        if hiddenCount > 0 { choosingScope = true }
+        else { performBulkAction(includeHidden: false) }
+    }
+
+    private func performBulkAction(includeHidden: Bool) {
+        guard selectionReady else { return }
+        let scope = includeHidden ? marked : marked.restricted(to: visibleScope)
+        let chosenFolders = folders.filter { scope.folders.contains($0.path) }
+        let chosenItems = selectedItems.filter { scope.files.contains($0.id) }
+        guard !chosenFolders.isEmpty || !chosenItems.isEmpty else { return }
+        if pendingMove {
+            guard chosenFolders.isEmpty else { return }
+            moveItems = chosenItems
+            return
+        }
         guard !chosenFolders.isEmpty else {
-            deleteItems = selectedItems
+            deleteItems = chosenItems
             return
         }
         // Files inside a selected folder go with it and are not counted twice.
-        let files = selectedItems.filter { item in
+        let files = chosenItems.filter { item in
             !chosenFolders.contains { item.folderPath == $0.path || item.folderPath.hasPrefix($0.path + "/") }
         }
         selectionDeletion = SelectionDeletion(folders: chosenFolders, files: files)
@@ -581,14 +645,14 @@ private struct LibraryBrowser: View {
         }
     }
 
-    private func beginSelection(files: Set<String> = [], folderPaths: Set<String> = []) {
-        selection = files
+    private func beginSelection(files: [MediaItem] = [], folderPaths: Set<String> = []) {
+        selectedFiles = Dictionary(uniqueKeysWithValues: files.map { ($0.id, $0) })
         selectedFolders = folderPaths
         isSelecting = true
     }
 
     private func endSelection() {
-        selection.removeAll()
+        selectedFiles.removeAll()
         selectedFolders.removeAll()
         isSelecting = false
     }
@@ -597,16 +661,45 @@ private struct LibraryBrowser: View {
         if selectedFolders.contains(folder.path) { selectedFolders.remove(folder.path) } else { selectedFolders.insert(folder.path) }
     }
 
-    /// Selects every folder and file shown, or clears the selection when all of
-    /// them already are.
+    /// Bulk selection affects this result only. Other searches keep their marks.
     private func toggleSelectAll() {
-        if allVisibleSelected {
-            selection.removeAll()
-            selectedFolders.removeAll()
-        } else {
-            selection = Set(filteredItems.map(\.id))
-            selectedFolders = Set(filteredFolders.map(\.path))
+        guard canSelect else { return }
+        let updated = marked.togglingAll(in: visibleScope)
+        var next = selectedFiles.filter { updated.files.contains($0.key) }
+        for item in filteredItems where updated.files.contains(item.id) && next[item.id] == nil {
+            next[item.id] = item
         }
+        selectedFiles = next
+        selectedFolders = updated.folders
+    }
+
+    private var selectionReview: some View {
+        NavigationStack {
+            List {
+                if selectionCount > 0 {
+                    LabeledContent("文件大小", value: ByteCountFormatter.string(
+                        fromByteCount: marked.mediaBytes(in: store.items), countStyle: .file))
+                }
+                ForEach(selectedFolderList) { folder in
+                    Button { selectedFolders.remove(folder.path) } label: {
+                        Label(folder.path, systemImage: "checkmark.circle.fill")
+                    }
+                }
+                ForEach(selectedItems) { item in
+                    Button { selectedFiles.removeValue(forKey: item.id) } label: {
+                        Label(item.relativePath, systemImage: "checkmark.circle.fill")
+                    }
+                }
+            }
+            .navigationTitle(tr("已选 %lld 项", selectionCount))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { reviewingSelection = false }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
     }
 
     private func mediaRow(_ item: MediaItem) -> some View {
@@ -614,7 +707,7 @@ private struct LibraryBrowser: View {
             Button { open(item) } label: {
                 HStack(alignment: .center, spacing: 12) {
                     if isSelecting {
-                        Image(systemName: selection.contains(item.id) ? "checkmark.circle.fill" : "circle")
+                        Image(systemName: selectedFiles[item.id] != nil ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(Theme.accent)
                             .frame(width: 20, height: 44)
                     }
@@ -624,18 +717,18 @@ private struct LibraryBrowser: View {
                         .fixedSize()
                     MediaRowDetails(item: item, showsFolder: item.folderPath != (folderPath ?? ""))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .frame(height: 64, alignment: .center)
+                        .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 64, alignment: .center)
                         // The separator starts under the text, not the thumbnail.
                         .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: 64)
+                .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 64)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityLabel(rowAccessibilityLabel(for: item))
-            .accessibilityAddTraits(isSelecting && selection.contains(item.id) ? .isSelected : [])
+            .accessibilityAddTraits(isSelecting && selectedFiles[item.id] != nil ? .isSelected : [])
             .accessibilityIdentifier("media.\(item.filename)")
             if !isSelecting {
                 Menu { fileActions(item) } label: {
@@ -647,8 +740,8 @@ private struct LibraryBrowser: View {
                 .accessibilityIdentifier("file.options.\(item.relativePath)")
             }
         }
-        .frame(height: 64)
-        .contextMenu { fileActions(item) }
+        .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 64)
+        .contextMenu { if !isSelecting { fileActions(item) } }
     }
 
     private func rowAccessibilityLabel(for item: MediaItem) -> String {
@@ -667,53 +760,65 @@ private struct LibraryBrowser: View {
         Button { moveItems = [item] } label: { Label("移动到文件夹", systemImage: "folder") }
             .accessibilityIdentifier("file.move.\(item.relativePath)")
         ShareLink(item: store.url(for: item)) { Label("分享文件", systemImage: "square.and.arrow.up") }
-        Button { beginSelection(files: [item.id]) } label: { Label("多选", systemImage: "checkmark.circle") }
+        Button { beginSelection(files: [item]) } label: { Label("多选", systemImage: "checkmark.circle") }
         Button(role: .destructive) { deleteItems = [item] } label: { Label("删除", systemImage: "trash") }
             .accessibilityIdentifier("file.delete.\(item.relativePath)")
     }
 
-    /// A Photos-style grid: square cells, no captions. Names stay in the context
-    /// menu and in VoiceOver.
-    private var photoGrid: some View {
-        ScrollView {
+    private var mediaGrid: some View {
+        let videos = effectiveCategory == .videos
+        let columns = [GridItem(.adaptive(minimum: videos ? 150 : 104), spacing: videos ? 12 : 2)]
+        return ScrollView {
             listHeader
                 .padding(.horizontal, 20)
                 .padding(.vertical, 6)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 2)], spacing: 2) {
+            LazyVGrid(columns: columns, spacing: videos ? 16 : 2) {
                 ForEach(filteredItems) { item in
-                    Button { open(item) } label: {
-                        Color.clear
-                            .aspectRatio(1, contentMode: .fit)
-                            .overlay {
-                                MediaThumbnail(item: item, url: store.url(for: item), showsDuration: false)
-                            }
-                            .clipped()
-                            .overlay(alignment: .topTrailing) {
-                                if isSelecting {
-                                    Image(systemName: selection.contains(item.id) ? "checkmark.circle.fill" : "circle")
-                                        .symbolRenderingMode(.palette)
-                                        .foregroundStyle(selection.contains(item.id) ? Theme.onAccent : .white, Theme.accent)
-                                        .font(.system(size: 23, weight: .semibold))
-                                        .background(selection.contains(item.id) ? Theme.accent : .black.opacity(0.6), in: Circle())
-                                        .padding(6)
-                                        .allowsHitTesting(false)
-                                        .accessibilityHidden(true)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu { if !isSelecting { fileActions(item) } }
-                    .accessibilityAddTraits(isSelecting && selection.contains(item.id) ? .isSelected : [])
-                    .accessibilityLabel("\(item.filename)，\(item.displaySize)")
-                    .accessibilityIdentifier("media.\(item.filename)")
+                    Button { open(item) } label: { gridTile(item) }
+                        .buttonStyle(.plain)
+                        .contextMenu { if !isSelecting { fileActions(item) } }
+                        .accessibilityAddTraits(isSelecting && selectedFiles[item.id] != nil ? .isSelected : [])
+                        .accessibilityLabel(rowAccessibilityLabel(for: item))
+                        .accessibilityIdentifier("media.\(item.filename)")
                 }
             }
+            .padding(.horizontal, videos ? 16 : 0)
             .padding(.bottom)
         }
-        .accessibilityIdentifier("library.photoGrid")
+        .accessibilityIdentifier(videos ? "library.videoGrid" : "library.photoGrid")
         .refreshable { await store.refresh() }
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func gridTile(_ item: MediaItem) -> some View {
+        let video = item.kind == .video
+        let selected = selectedFiles[item.id] != nil
+        return VStack(alignment: .leading, spacing: 6) {
+            Color.clear
+                .aspectRatio(video ? 1.6 : 1, contentMode: .fit)
+                .overlay { MediaThumbnail(item: item, url: store.url(for: item), showsDuration: video) }
+                .clipShape(RoundedRectangle(cornerRadius: video ? 10 : 0, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    if isSelecting {
+                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(selected ? Theme.onAccent : .white, Theme.accent)
+                            .font(.system(size: 23, weight: .semibold))
+                            .background(selected ? Theme.accent : .black.opacity(0.6), in: Circle())
+                            .padding(6)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
+            if video {
+                Text(item.displayTitle)
+                    .font(AppTypography.caption.weight(.medium))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                    .truncationMode(.middle)
+            }
+        }
+        .contentShape(Rectangle())
     }
 
     private var emptyState: some View {
@@ -774,30 +879,37 @@ private struct LibraryBrowser: View {
             .accessibilityLabel(isSelecting ? "完成选择" : effectiveCategory == .folders ? "选择文件夹或文件" : "选择文件")
             .accessibilityIdentifier("library.select")
         }
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Button { showPhotoPicker = true } label: { Label("从相册导入", systemImage: "photo.on.rectangle") }
-                    .accessibilityIdentifier("library.importPhotos")
-                Button { showImporter = true } label: { Label("从文件导入", systemImage: "doc.badge.plus") }
-                Button { newFolderName = ""; showCreateFolder = true } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
-                    .accessibilityIdentifier("folder.new")
-                Button(action: onTransfer) { Label("从电脑传入", systemImage: "desktopcomputer") }
-                if let folderPath {
-                    Divider()
-                    Button(role: .destructive) { folderToDelete = MediaFolder(path: folderPath) } label: {
-                        Label("删除当前文件夹", systemImage: "trash")
+        if !isSelecting {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if let folderPath {
+                        Button(role: .destructive) { folderToDelete = MediaFolder(path: folderPath) } label: {
+                            Label("删除当前文件夹", systemImage: "trash")
+                        }
+                        .disabled(isDeletingFolder)
+                        .accessibilityIdentifier("folder.deleteCurrent")
+                    } else {
+                        Button { showsLanguage = true } label: { Label("语言", systemImage: "globe") }
+                            .accessibilityIdentifier("library.language")
+                        Button { showsAbout = true } label: { Label("关于与开源许可", systemImage: "info.circle") }
+                            .accessibilityIdentifier("library.about")
                     }
-                    .disabled(isDeletingFolder)
-                    .accessibilityIdentifier("folder.deleteCurrent")
-                }
-                Divider()
-                Button { showsLanguage = true } label: { Label("语言", systemImage: "globe") }
-                    .accessibilityIdentifier("library.language")
-                Button { showsAbout = true } label: { Label("关于与开源许可", systemImage: "info.circle") }
-                    .accessibilityIdentifier("library.about")
-            } label: { DesignIcon(name: "IconPlus", size: 22) }
-            .modifier(ProminentToolbarButton())
-            .accessibilityLabel("导入和新建").accessibilityIdentifier("library.import")
+                } label: { Image(systemName: folderPath == nil ? "gearshape" : "ellipsis.circle") }
+                .accessibilityLabel(folderPath == nil ? "设置" : "更多")
+                .accessibilityIdentifier("library.settings")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button { showPhotoPicker = true } label: { Label("从相册导入", systemImage: "photo.on.rectangle") }
+                        .accessibilityIdentifier("library.importPhotos")
+                    Button { showImporter = true } label: { Label("从文件导入", systemImage: "doc.badge.plus") }
+                    Button { newFolderName = ""; showCreateFolder = true } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
+                        .accessibilityIdentifier("folder.new")
+                    Button(action: onTransfer) { Label("从电脑传入", systemImage: "desktopcomputer") }
+                } label: { DesignIcon(name: "IconPlus", size: 22) }
+                .modifier(ProminentToolbarButton())
+                .accessibilityLabel("导入和新建").accessibilityIdentifier("library.import")
+            }
         }
     }
 
@@ -808,26 +920,56 @@ private struct LibraryBrowser: View {
         } else if isSelecting {
             // Shown before the import status: these buttons are what the
             // person is working with, and an import can take a while.
-            HStack {
-                Text("已选 \(selectionCount) 项").font(AppTypography.subheadline).foregroundStyle(Theme.text)
+            let outside = hiddenCount
+            HStack(spacing: 8) {
+                Button { reviewingSelection = true } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 4) {
+                            Text("已选 \(selectionCount) 项").font(AppTypography.subheadline)
+                            if selectionCount > 0 { Image(systemName: "chevron.up").font(.caption2) }
+                        }
+                        if outside > 0 {
+                            Text(tr("%lld 项不在当前结果中", outside))
+                                .font(AppTypography.caption).foregroundStyle(Theme.muted)
+                        } else if !selectedFiles.isEmpty && selectedFolders.isEmpty {
+                            Text(ByteCountFormatter.string(fromByteCount: selectedFiles.values.reduce(0) { $0 + $1.byteCount },
+                                                           countStyle: .file))
+                                .font(AppTypography.caption).foregroundStyle(Theme.muted)
+                        }
+                    }.frame(minHeight: 44)
+                }
+                .accessibilityLabel(tr("已选 %lld 项", selectionCount))
+                .accessibilityValue(outside > 0 ? tr("%lld 项不在当前结果中", outside) : "")
+                .accessibilityHint("查看已选")
+                .accessibilityIdentifier("selection.review")
+                .disabled(selectionCount == 0)
                 Spacer()
                 Button(allVisibleSelected ? "取消全选" : "全选", action: toggleSelectAll)
                     .font(AppTypography.subheadline)
                     .disabled(!canSelect)
                     .accessibilityIdentifier("selection.all")
                 // Only files can be moved; the button waits until no folder is selected.
-                Button { moveItems = selectedItems } label: { Image(systemName: "folder").frame(width: 44, height: 44) }
-                    .disabled(selection.isEmpty || !selectedFolders.isEmpty)
+                Button { requestBulkAction(move: true) } label: { Image(systemName: "folder").frame(width: 44, height: 44) }
+                    .disabled(!selectionReady || selectedFiles.isEmpty || !selectedFolders.isEmpty)
                     .accessibilityLabel(selectedFolders.isEmpty ? "移动所选文件" : "移动所选文件，文件夹不能移动")
                     .accessibilityIdentifier("selection.move")
-                Button(role: .destructive, action: requestSelectionDeletion) {
+                Button(role: .destructive, action: { requestBulkAction(move: false) }) {
                     Image(systemName: "trash").frame(width: 44, height: 44)
                 }
-                .disabled(selectionCount == 0)
+                .disabled(!selectionReady || selectionCount == 0)
                 .accessibilityLabel("删除所选项目")
                 .accessibilityIdentifier("selection.delete")
             }
-            .padding(.horizontal, 20).background(Theme.surface)
+            .padding(.horizontal, 16).background(Theme.surface)
+            .confirmationDialog(tr("%lld 项不在当前结果中", outside), isPresented: $choosingScope, titleVisibility: .visible) {
+                if selectionCount > outside {
+                    Button("仅当前结果") { performBulkAction(includeHidden: false) }
+                        .accessibilityIdentifier("selection.visibleOnly")
+                }
+                Button(tr("全部已选（%lld 项）", selectionCount)) { performBulkAction(includeHidden: true) }
+                    .accessibilityIdentifier("selection.includeHidden")
+                Button("取消", role: .cancel) {}
+            }
         } else if store.isImporting {
             HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text(store.importProgress).font(AppTypography.caption); Spacer() }
                 .padding().background(Theme.surface)
@@ -838,7 +980,8 @@ private struct LibraryBrowser: View {
         // Leave the search field so the keyboard does not return over the player.
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         if isSelecting {
-            if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id) }
+            guard selectionReady else { return }
+            if selectedFiles.removeValue(forKey: item.id) == nil { selectedFiles[item.id] = item }
         } else if item.kind == .video {
             onPlay(item, filteredItems.filter { $0.kind == .video })
         }
@@ -853,15 +996,17 @@ private struct LibraryBrowser: View {
             catch { return }
         }
         let snapshot = store.items
-        let result = await Task.detached(priority: .userInitiated) {
-            let filtered = MediaQuery(kind: request.category.kind, search: request.search, folderPath: request.folder, sort: request.sort, direction: request.direction).apply(to: snapshot)
+        let (result, ids) = await Task.detached(priority: .userInitiated) {
+            var filtered = MediaQuery(kind: request.category.kind, search: request.search, folderPath: request.folder, sort: request.sort, direction: request.direction).apply(to: snapshot)
             if request.category == .folders && request.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return filtered.filter { $0.folderPath == (request.folder ?? "") }
+                filtered = filtered.filter { $0.folderPath == (request.folder ?? "") }
             }
-            return filtered
+            return (filtered, Set(filtered.map(\.id)))
         }.value
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, self.request == request else { return }
         results = result
+        resultIDs = ids
+        completedRequest = request
         resultsCategory = request.category
         resultsFolder = request.folder
         isSearching = false
@@ -975,7 +1120,13 @@ private struct MoveDestinationSheet: View {
 
 private extension MediaSort {
     var title: String {
-        switch self { case .name: return tr("名称"); case .importedAt: return tr("导入时间"); case .duration: return tr("时长"); case .fileSize: return tr("文件大小") }
+        switch self {
+        case .name: return tr("名称")
+        case .importedAt: return tr("导入时间")
+        case .duration: return tr("时长")
+        case .lastPlayedAt: return tr("最近播放")
+        case .fileSize: return tr("文件大小")
+        }
     }
 }
 

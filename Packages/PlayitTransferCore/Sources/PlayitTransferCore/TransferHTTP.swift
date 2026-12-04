@@ -153,3 +153,24 @@ public enum TransferFilePolicy {
         return origin == "http://\(authority)"
     }
 }
+
+/// Once a deadline passes only previously admitted uploads and their final
+/// replies can outlive the session. Moving the wall clock back cannot reopen it.
+public struct TransferLifetime: Sendable {
+    public enum Phase: Equatable, Sendable { case accepting, draining, expired }
+    public let expiresAt: Date
+    public private(set) var phase: Phase = .accepting
+
+    public init(start: Date = Date(), duration: TimeInterval = 3600) {
+        expiresAt = start.addingTimeInterval(duration)
+    }
+
+    @discardableResult
+    public mutating func update(now: Date, hasUploads: Bool) -> Phase {
+        guard phase != .expired else { return .expired }
+        if phase == .draining || now >= expiresAt {
+            phase = hasUploads ? .draining : .expired
+        }
+        return phase
+    }
+}

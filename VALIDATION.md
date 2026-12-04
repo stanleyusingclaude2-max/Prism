@@ -1,4 +1,67 @@
-# Prism 0.3.3（Build 17）验证记录
+# Prism 0.3.5（Build 19）验证记录
+
+基于 0.3.4 完整源码。Linux 环境已完成下列检查。没有运行 Xcode、iOS 模拟器或 iPhone，无法据此确认 iOS SDK 类型检查、签名、设备内存、手势表现或真实 Wi-Fi 传输。
+
+| 检查 | 结果 |
+| --- | --- |
+| PlayitCore | Swift 6.0.3 下 219 项通过。覆盖文件替换、旧索引升级、最近播放排序、选择大小去重、图片适配及旋转焦点 |
+| PlayitTransferCore | 20 项通过。覆盖上传任务标识在请求头中的传递、独立会话和重复提交记录 |
+| 上传网页 | Node.js 执行实际队列脚本，8 项通过。可运行 `node --test scripts/test-upload-page.cjs` |
+| Chromium | 实际 Swift 模板配合模拟接收端。1280 像素宽度下模拟第一次保存后回执丢失，2 个文件仅发送 2 次 POST。390 像素下模拟空间不足，768 像素下模拟首次断线，重试后均完成 2 个文件。三组均无水平溢出 |
+| 接收逻辑 | 在临时目录中运行接收端请求处理和文件提交方法，模拟连接和可用空间。并发重复任务暂停，重试返回已保存文件名，用户再次选取同名文件可独立保存 |
+| 工程与语法 | 检查生成工程、资源、字体、样片、依赖版本与脚本。Swift 前端解析 App 和 UI 测试源码，另用语法检查器解析 75 个 Swift 文件 |
+| 本地化 | 17 种语言，387 个界面键和 3 个 Info.plist 键通过覆盖和格式检查 |
+| 待执行 | 已添加切换视频网格时保留选择的 XCUITest。请参阅 [iPhone 验收步骤](docs/DEVICE-ACCEPTANCE.md) |
+
+## 0.3.4（Build 18）历史验证记录
+
+本轮基于 0.3.3 修订版。在 Linux 运行 Swift 6.0.3、Node.js 和 Chromium。没有 Xcode、iOS SDK、模拟器或 iPhone。下面是本轮的实际结果，文末的历史构建不代表本版本已通过 iOS 编译。
+
+| 检查 | 结果 |
+| --- | --- |
+| PlayitCore | 213 项通过。新增选择范围、批量索引、写入失败及重启恢复等 6 个用例 |
+| PlayitTransferCore | 18 项通过 |
+| 上传网页 | 使用页面实际 JavaScript，5 项离线队列测试通过。运行 `node --test scripts/test-upload-page.cjs` |
+| Chromium | 用真实上传页和模拟响应测试 8 个文件。首次中断后只发 1 次请求，其余 7 个等待。重连后重试首项，共 9 次请求完成 8 个文件。批量重试仅重发失败项，过期地址停止上传 |
+| 网页布局 | 在宽度 320、390、760、1280 像素下检查无水平溢出，断线时容量仍可见 |
+| 工程与资源 | 重新生成 Xcode 工程，校验版本、工程引用、资源、字体、样片、MPVKit 锁定版本、上传脚本及 Shell 脚本 |
+| 本地化 | 17 种语言，382 个界面键和 3 个 Info.plist 字符串通过格式与覆盖检查。未逐语言真机排版 |
+| Swift 源码 | Swift 前端语法解析和树结构语法检查。已补充三项 XCUITest，需在 Xcode 运行 |
+
+### 导入开销对照
+
+在临时文件夹预置 1,000 个一字节文件，每轮再复制 100 个一字节文件，使用 Release 优化编译仓库代码。对照组每次入库写索引，批量组每 32 个文件写入，最后各扫描一次。两轮对照耗时 0.767 和 0.773 秒，两轮批量耗时 0.277 和 0.322 秒。按保存后索引文件大小累加，约从 9.7 MB 降至 0.40 MB。该数值不包含实际视频解码和相册提供程序耗时，也不等同于硬件写入量。
+
+### 后续验收
+
+见 [设备验收](docs/DEVICE-ACCEPTANCE.md)。尤其需要检查 SwiftUI 类型检查、横竖屏与大字、字幕刷新、连续拖动、真机相册和局域网传输。多帧依据标称帧率换算，不能保证变帧率视频每次精确跳过指定帧数。单帧仍使用解码器逐帧命令。
+
+---
+
+## 以下为 0.3.3（Build 17）及更早版本的历史记录
+
+
+## 193284a 源码修订版
+
+本次验证在 Linux x86_64 使用 Swift 6.0.3 完成。项目版本仍为 0.3.3（Build 17）。
+
+| 检查 | 结果 |
+| --- | --- |
+| PlayitCore | 207 项通过，0 失败 |
+| PlayitTransferCore | 18 项通过，0 失败 |
+| 文件夹索引 | 临时目录包含 100 个文件夹和 1,000 个媒体文件。复用同一份快照生成 100 次移动列表，每个文件夹计数均正确，索引内容不变 |
+| 工程与资源 | 140 个 PBX 对象、36 个 Swift 文件目标归属、6 个样片和 MPVKit 版本锁定检查通过 |
+| 本地化 | 17 种语言、375 个界面键和 3 个 Info.plist 字符串通过静态检查 |
+| 语法 | 69 个 Swift 文件通过语法解析，上传页面 JavaScript 与 Shell 脚本通过检查 |
+
+新增回归测试覆盖变帧率时间戳、删除中断后的文件和播放记录恢复、同名冲突、已提交删除清理、目录快照、库内外路径识别及传输到期。删除恢复测试通过构造各中断阶段的真实文件和索引状态验证。
+
+本次未编译或签名 iOS App。新增的 `testVariableFrameRateUsesEstimatedNumberFromFirstPause` 需要 Xcode 模拟器。设备上的解码、系统文件打开、Wi-Fi 传输以及屏幕自动锁定仍需按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 检查。
+
+## 以下为修订前的历史验证记录
+
+历史记录中的工程数量、测试数量和帧号显示条件对应当时的源码。
+
 
 本次交付为 Xcode 源码工程。已重新生成并检查工程，包括 128 个 PBX 对象、32 个 App/UI 测试 Swift 源文件归属、字体、颜色、图标、6 个测试素材和 MPVKit 依赖锁定。工程检查使用系统 libplist 解析 OpenStep；网页 JavaScript 与 shell 脚本也通过语法检查。
 
@@ -196,6 +259,5 @@ GitHub Actions（`macos-26-intel`，iOS 26 模拟器，提交 `90fac69`）：
   - 提交前用 Python 按同样算法核对了预期值。
 - 字符串检查：375 条文案 17 种语言齐全，代码里的中文都在目录中。
 - iOS（GitHub Actions `macos-26-intel`，Xcode 26.6，提交 `f9f220b`）：模拟器 Debug 构建通过，构建后的字符串检查通过。这次运行没有只选不打开播放器的用例，32 个 UI 测试全部运行了：9 个通过，包括 `testUSBTransferInstructionsAreReachable`、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`、`testCaptureLanguages`、`testSelectionModeSelectsFoldersAndSelectAllDeletesThem`；20 个打开播放器的用例失败。结果包里 App 的崩溃报告全部是上面记录过的 Intel 模拟器 Metal 驱动崩溃（`MTLSimDriver` → `MVKPhysicalDevice::initMetalFeatures` → `vkCreateInstance` → mpv 的 `vo_thread`），另有一份是模拟器系统进程 `searchd` 的崩溃，没有一份出在本次改动的代码里。其余 3 个失败是已知的环境或用例问题：`testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent`（见上，用例待改写）、`testEmptyFolderDeletionCanBeCancelledAndConfirmed` 卡在确认框上、`testPrismMarkFollowsTilt` 打开“关于”时卡住（在 `4b266ce` 上通过），卡住后下一个用例无法结束 App，一并失败。
-- Release 构建（“Build installable IPA”，main `193284a`，`macos-26-intel`）：生成未签名 IPA（16 MB）；构建后的检查确认 Release 版 App 包内 375 条文案 17 种语言齐全，代码里的中文都在目录中。
 - 播放器里的帧号、跳转落点、长按和精细拖动的手感需要在 iPhone 上按 [真机验收](docs/DEVICE-ACCEPTANCE.md)“帧号、步长与精细拖动”检查；验收步骤里给出了生成帧计数测试视频的 FFmpeg 命令。
 

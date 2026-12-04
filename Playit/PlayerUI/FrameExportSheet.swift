@@ -29,6 +29,10 @@ struct FrameExportSheet: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                             .accessibilityLabel("保存的画面")
                     }
+                    Text("原始完整画面，不含显示增强和外挂字幕。")
+                        .font(AppTypography.caption)
+                        .foregroundStyle(Theme.muted)
+                        .multilineTextAlignment(.center)
                     // Saving to Photos is the common case, so it is the primary action.
                     Button(action: saveToPhotos) {
                         Label(savedPhoto ? "已保存到相册" : savingPhoto ? "正在保存…" : "保存到相册",
@@ -59,7 +63,7 @@ struct FrameExportSheet: View {
                 .padding(20)
             }
             .background(Theme.bg)
-            .navigationTitle("当前帧")
+            .navigationTitle("保存原帧")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.bg, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)

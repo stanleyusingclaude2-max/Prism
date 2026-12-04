@@ -26,6 +26,45 @@ final class MediaLibraryRepositoryTests: XCTestCase {
         return url
     }
 
+    func testBatchFlushKeepsDuplicatesAndOtherWriters() throws {
+        let url = try source("x.mp4")
+        let seed = try repository.importFile(from: url)
+        let index = root.appendingPathComponent(".playit-index.json")
+        let original = try Data(contentsOf: index)
+        for _ in 0..<32 { try repository.importBatchItem(from: url) }
+        XCTAssertEqual(try Data(contentsOf: index), original)
+        XCTAssertThrowsError(try repository.importBatchItem(from: url, named: "bad.txt"))
+        try repository.flushImports()
+        let saved = try Data(contentsOf: index)
+        XCTAssertEqual(try XCTUnwrap(JSONSerialization.jsonObject(with: saved) as? [String: Any]).count, 33)
+        try repository.importBatchItem(from: url, named: "next.mov")
+        try repository.setPlaybackPosition(for: seed, position: 9, playedAt: Date())
+        try repository.flushImports()
+        let reopened = try MediaLibraryRepository(rootURL: root).scan()
+        XCTAssertEqual(reopened.count, 34)
+        XCTAssertEqual(reopened.first { $0.id == seed.id }?.playbackPosition, 9)
+    }
+
+    func testInterruptedBatchRecoveredByFreshScan() throws {
+        let url = try source("source.png")
+        try repository.importBatchItem(from: url, named: "image.png", into: nil)
+        let reopened = MediaLibraryRepository(rootURL: root)
+        XCTAssertEqual(try reopened.scan().map(\.id), ["image.png"])
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("image.png")), Data([1,2,3,4]))
+    }
+
+    func testCheckpointFailurePreservesCopiesAndCanRetry() throws {
+        let url = try source("source.png")
+        let index = root.appendingPathComponent(".playit-index.json")
+        try repository.importBatchItem(from: url)
+        try FileManager.default.createDirectory(at: index, withIntermediateDirectories: true)
+        XCTAssertThrowsError(try repository.flushImports())
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("source.png").path))
+        try FileManager.default.removeItem(at: index)
+        try repository.flushImports()
+        XCTAssertFalse(try Data(contentsOf: index).isEmpty)
+    }
+
     func testImportCopiesOriginalAndDisambiguatesNames() throws {
         let input = try source("海边.mp4")
         let first = try repository.importFile(from: input)
@@ -612,6 +651,105 @@ final class MediaLibraryRepositoryTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: uncommitted.appendingPathComponent("0").path))
     }
 
+    private func stageDeletion(paths: [String], moving slots: [Int], clearIndex: Bool = false) throws -> URL {
+        let directory = root.appendingPathComponent(".playit-delete-" + UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        let index = root.appendingPathComponent(".playit-index.json")
+        let records = try JSONSerialization.jsonObject(with: Data(contentsOf: index))
+        let data = try JSONSerialization.data(withJSONObject: ["version": 1, "paths": paths, "records": records] as [String: Any])
+        try data.write(to: directory.appendingPathComponent("journal.json"), options: .atomic)
+        for slot in slots {
+            try FileManager.default.moveItem(at: root.appendingPathComponent(paths[slot]),
+                                             to: directory.appendingPathComponent(String(slot)))
+        }
+        if clearIndex { try Data("{}".utf8).write(to: index, options: .atomic) }
+        return directory
+    }
+
+    func testInterruptedMixedDeleteRestoresOnlyStagedEntriesBeforeStartupCleanup() throws {
+        _ = try repository.createFolder(named: "Trip")
+        _ = try repository.createFolder(named: "Source")
+        let video = try repository.importFile(from: source("ride.mp4"), into: "Trip")
+        let photo = try repository.importFile(from: source("still.jpg"), into: "Source")
+        let untouched = try repository.importFile(from: source("kept.mov"))
+        let stage = try stageDeletion(paths: ["Trip", photo.id, untouched.id], moving: [0, 1])
+        let reopened = MediaLibraryRepository(rootURL: root)
+        _ = try reopened.cleanupEmptyFolders()
+        XCTAssertEqual(Set(try reopened.scan().map(\.id)), [video.id, photo.id, untouched.id])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: stage.path))
+        XCTAssertEqual(try MediaLibraryRepository(rootURL: root).scan().count, 3)
+    }
+
+    func testDeleteInterruptedAfterIndexWriteRestoresResumeRecord() throws {
+        let item = try repository.importFile(from: source("ride.mp4"))
+        try repository.setPlaybackPosition(for: item, position: 38)
+        _ = try stageDeletion(paths: [item.id], moving: [0], clearIndex: true)
+        let reopened = MediaLibraryRepository(rootURL: root)
+        XCTAssertEqual(try reopened.scan().first?.playbackPosition, 38)
+        XCTAssertEqual(try MediaLibraryRepository(rootURL: root).scan().first?.playbackPosition, 38)
+    }
+
+    func testInterruptedDeleteKeepsBothFilesWhenOriginalNameIsTaken() throws {
+        let item = try repository.importFile(from: source("ride.mp4"))
+        try repository.setPlaybackPosition(for: item, position: 42)
+        let stage = try stageDeletion(paths: [item.id], moving: [0], clearIndex: true)
+        let destination = root.appendingPathComponent(item.id)
+        try Data([9]).write(to: destination)
+        let media = try MediaLibraryRepository(rootURL: root).scan()
+        XCTAssertEqual(try Data(contentsOf: destination), Data([9]))
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("ride (2).mp4")), Data([1, 2, 3, 4]))
+        XCTAssertEqual(media.first { $0.filename == "ride (2).mp4" }?.playbackPosition, 42)
+        XCTAssertNil(media.first { $0.filename == "ride.mp4" }?.playbackPosition)
+        XCTAssertEqual(try MediaLibraryRepository(rootURL: root).scan().count, 2)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: stage.path))
+    }
+
+    func testCommittedPurgeIsNeverUndoneEvenWithAnIntactJournal() throws {
+        let item = try repository.importFile(from: source("done.mp4"))
+        let stage = try stageDeletion(paths: [item.id], moving: [0], clearIndex: true)
+        let committed = root.appendingPathComponent(".playit-purge-" + UUID().uuidString)
+        try FileManager.default.moveItem(at: stage, to: committed)
+        XCTAssertTrue(try MediaLibraryRepository(rootURL: root).scan().isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: committed.path))
+    }
+
+    func testDirectorySnapshotIsReusableAndFolderReadsDoNotRewriteTheCatalog() throws {
+        _ = try repository.createFolder(named: "A")
+        _ = try repository.createFolder(named: "B")
+        _ = try repository.createFolder(named: "A1", in: "A")
+        _ = try repository.createFolder(named: "Empty", in: "B")
+        _ = try repository.importFile(from: source("trip.mov"), into: "A/A1")
+        _ = try repository.importFile(from: source("photo.jpg"), into: "A")
+        let snapshot = try repository.scanSnapshot()
+        let index = root.appendingPathComponent(".playit-index.json")
+        let sentinel = Date(timeIntervalSince1970: 1_600_000_000)
+        try FileManager.default.setAttributes([.modificationDate: sentinel], ofItemAtPath: index.path)
+        XCTAssertEqual(snapshot.items.count, 2)
+        XCTAssertEqual(snapshot.folders.all.map(\.path), ["A", "B", "A/A1", "B/Empty"])
+        XCTAssertEqual(snapshot.folders.children().first?.mediaCount, 2)
+        XCTAssertEqual(snapshot.folders.children(in: "A").first?.videoCount, 1)
+        XCTAssertEqual(snapshot.folders.children(in: "B").first?.mediaCount, 0)
+        _ = try repository.createFolder(named: "C")
+        XCTAssertFalse(snapshot.folders.contains("C"))
+        XCTAssertTrue(try repository.folderIndex().contains("C"))
+        XCTAssertEqual(try repository.folders().count, 3)
+        let attrs = try FileManager.default.attributesOfItem(atPath: index.path)
+        XCTAssertEqual(attrs[.modificationDate] as? Date, sentinel)
+    }
+
+    func testFilesHandoffDistinguishesExistingPhotosAndVideosFromExternalItems() throws {
+        _ = try repository.createFolder(named: "Images")
+        let input = try source("photo.jpg")
+        let item = try repository.importFile(from: input, into: "Images")
+        let clip = try repository.importFile(from: source("ride.mov"))
+        XCTAssertEqual(try repository.openedMediaPath(for: repository.url(for: item)), item.id)
+        XCTAssertEqual(try repository.openedMediaPath(for: repository.url(for: clip)), clip.id)
+        XCTAssertNil(try repository.openedMediaPath(for: input))
+        let sibling = fixture.appendingPathComponent("Library2/photo.jpg")
+        XCTAssertNil(try repository.openedMediaPath(for: sibling))
+        XCTAssertEqual(try repository.scan().count, 2)
+    }
+
     func testConcurrentDuplicateImportsNeverOverwriteEachOther() throws {
         let input = try source("clip.mp4")
         let errorsLock = NSLock()
@@ -629,5 +767,50 @@ final class MediaLibraryRepositoryTests: XCTestCase {
         XCTAssertEqual(result.count, 12)
         XCTAssertEqual(Set(result.map(\.filename)).count, 12)
         XCTAssertTrue(try result.allSatisfy { try Data(contentsOf: repository.url(for: $0)) == Data([1, 2, 3, 4]) })
+    }
+}
+
+extension MediaLibraryRepositoryTests {
+    func testReplacedFileStopsWholeBatchAndDropsOldPlayback() throws {
+        let first = try repository.importFile(from: source("first.mp4"))
+        let stale = try repository.importFile(from: source("second.mp4"))
+        try repository.setPlaybackPosition(for: stale, position: 25)
+        let destination = try repository.createFolder(named: "out")
+        let url = root.appendingPathComponent(stale.relativePath)
+        try Data([9, 8, 7, 6]).write(to: url, options: .atomic)
+        try FileManager.default.setAttributes([.modificationDate: stale.modifiedAt], ofItemAtPath: url.path)
+        XCTAssertNotNil(stale.fileNumber)
+        for operation in [
+            { _ = try self.repository.rename(item: stale, to: "other.mp4") },
+            { _ = try self.repository.move(items: [first, stale], to: "out") },
+            { _ = try self.repository.delete(items: [first, stale]) }
+        ] {
+            XCTAssertThrowsError(try operation()) { XCTAssertEqual($0 as? MediaLibraryError, .fileChanged) }
+        }
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: destination.path).isEmpty)
+        XCTAssertEqual(try Data(contentsOf: url), Data([9, 8, 7, 6]))
+        try repository.setPlaybackPosition(for: stale, position: 42)
+        let items = try repository.scan()
+        XCTAssertEqual(items.count, 2)
+        let fresh = try XCTUnwrap(items.first { $0.id == stale.id })
+        XCTAssertNotEqual(stale.fileNumber, fresh.fileNumber)
+        XCTAssertFalse(fresh.matchesVersion(of: stale))
+        XCTAssertNil(fresh.playbackPosition)
+        XCTAssertNil(fresh.lastPlayedAt)
+    }
+
+    func testCatalogWithoutFileNumbersRetainsProgressDuringUpgrade() throws {
+        let item = try repository.importFile(from: source("from-034.mp4"))
+        let date = Date(timeIntervalSince1970: 12345)
+        try repository.setPlaybackPosition(for: item, position: 12, playedAt: date)
+        let index = root.appendingPathComponent(".playit-index.json")
+        var previous = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: index)) as? [String: [String: Any]])
+        previous[item.id]?.removeValue(forKey: "fileNumber")
+        try JSONSerialization.data(withJSONObject: previous).write(to: index)
+        let upgraded = try XCTUnwrap(MediaLibraryRepository(rootURL: root).scan().first)
+        XCTAssertNotNil(upgraded.fileNumber)
+        XCTAssertEqual(upgraded.playbackPosition, 12)
+        XCTAssertEqual(upgraded.lastPlayedAt, date)
+        XCTAssertEqual(upgraded.importedAt, item.importedAt)
     }
 }

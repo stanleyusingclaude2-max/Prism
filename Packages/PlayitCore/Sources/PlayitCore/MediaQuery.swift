@@ -3,6 +3,7 @@ import Foundation
 public enum MediaSort: String, CaseIterable, Codable, Sendable {
     case name
     case importedAt
+    case lastPlayedAt
     case duration
     case fileSize
 }
@@ -59,6 +60,10 @@ public struct MediaQuery: Sendable {
             }
             return true
         }.sorted { left, right in
+            // Keep unplayed items at the end even when sorting oldest first.
+            if sort == .lastPlayedAt, (left.element.lastPlayedAt == nil) != (right.element.lastPlayedAt == nil) {
+                return left.element.lastPlayedAt != nil
+            }
             // Unknown durations stay at the end in both sort directions.
             if sort == .duration {
                 let leftDuration = validDuration(left.element.duration)
@@ -88,6 +93,9 @@ public struct MediaQuery: Sendable {
             )
         case .importedAt:
             return left.importedAt.compare(right.importedAt)
+        case .lastPlayedAt:
+            guard let lhs = left.lastPlayedAt, let rhs = right.lastPlayedAt else { return .orderedSame }
+            return lhs.compare(rhs)
         case .fileSize:
             return scalarComparison(left.byteCount, right.byteCount)
         case .duration:

@@ -402,14 +402,21 @@ struct VideoPlayerScreen: View {
                 if showsRatePicker {
                     ratePicker.padding(.bottom, 12)
                 }
+                // Grow upward when paused, keeping the play button and timeline
+                // in place when an inspection starts or a drag ends.
+                if showsQuickCapture || showsStepMenu {
+                    HStack(spacing: 8) {
+                        if showsStepMenu { frameStepSizeButton }
+                        Spacer(minLength: 0)
+                        if showsQuickCapture { captureButton }
+                    }
+                }
                 PlaybackTimeRow(clock: controller.clock, duration: controller.duration,
                                 // Milliseconds only for paused inspection; a drag reads to the second.
                                 showsMilliseconds: !controller.isPlaying && !controller.isScrubbing,
                                 frameNumbering: controller.isPlaying || controller.isScrubbing || controller.isScreenSeeking
                                     ? nil : controller.frameNumbering,
-                                highlighted: controller.isScrubbing,
-                                showsCapture: showsQuickCapture,
-                                onCapture: { controller.captureCurrentFrame() })
+                                highlighted: controller.isScrubbing)
                 timeline
                 transportRow(isLandscapeInterface: isLandscapeInterface)
             }
@@ -462,50 +469,69 @@ struct VideoPlayerScreen: View {
                 .accessibilityIdentifier("player.playPause")
                 frameButton(1)
             }
-            HStack(spacing: 6) {
-                if controller.frameNumbering != nil {
-                    frameStepSizeButton
-                        .padding(.leading, 8)
-                }
-                Spacer(minLength: 0)
-                rotateButton(isLandscapeInterface: isLandscapeInterface)
-            }
-            .frame(maxWidth: .infinity)
+            rotateButton(isLandscapeInterface: isLandscapeInterface)
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.top, 2)
     }
 
-    /// How many frames the frame-step buttons move: 1, 5, 10 or 30. Each tap
-    /// goes to the next size; it stays as set, across videos, until changed.
+    private var showsStepMenu: Bool {
+        !controller.isPlaying && !controller.isScrubbing && !controller.isScreenSeeking &&
+            controller.frameNumbering != nil && !showsABEditor && !showsRatePicker && !isPresentingOptions
+    }
+
+    private func stepTitle(_ count: Int) -> String {
+        count == 1 ? tr("%lld 帧", count) : tr("约 %lld 帧", count)
+    }
+
     private var frameStepSizeButton: some View {
         let size = controller.frameStepSize
-        return Button {
-            controller.cycleFrameStepSize()
-            Haptics.selection()
-            refreshChrome(reveal: true)
-            showNotice(tr("逐帧步长：%lld 帧", controller.frameStepSize))
+        return Menu {
+            Picker("逐帧步长", selection: Binding(get: { controller.frameStepSize }, set: { value in
+                controller.setFrameStepSize(value)
+                Haptics.selection()
+                refreshChrome(reveal: true)
+            })) {
+                ForEach(PlaybackController.frameStepSizes, id: \.self) { step in
+                    Text(stepTitle(step)).tag(step)
+                }
+            }
         } label: {
-            ViewThatFits(in: .horizontal) {
-                Text(tr("%lld 帧", size)).fixedSize()
-                Text(size, format: .number).fixedSize()
+            HStack(spacing: 6) {
+                Text(stepTitle(size)).lineLimit(1).minimumScaleFactor(0.8)
+                Image(systemName: "chevron.down").font(.caption2)
             }
             .font(AppTypography.numeric(.footnote, weight: .semibold))
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .frame(minWidth: 36, minHeight: 32)
-            .foregroundStyle(size == 1 ? Theme.text : Theme.onAccent)
-            .background {
-                if size == 1 { GlassBackground(shape: Capsule()) } else { AccentFillBackground(shape: Capsule()) }
+            .padding(.horizontal, 12)
+            .frame(minWidth: 44, minHeight: 32)
+            .foregroundStyle(size == 1 ? Theme.text : Theme.accent)
+            .glass(Capsule(), darkness: 0.5)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .disabled(!controller.frameStepAvailable || controller.isExportingFrame)
+        .accessibilityLabel("逐帧步长")
+        .accessibilityValue(stepTitle(size))
+        .accessibilityIdentifier("player.frameStepSize")
+    }
+
+    private var captureButton: some View {
+        Button { controller.captureCurrentFrame() } label: {
+            ViewThatFits(in: .horizontal) {
+                Label("保存原帧", systemImage: "camera").fixedSize()
+                Image(systemName: "camera")
             }
+            .font(AppTypography.footnote)
+            .padding(.horizontal, 12)
+            .frame(minWidth: 44, minHeight: 32)
+            .glass(Capsule(), darkness: 0.5)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!controller.frameStepAvailable)
-        .accessibilityLabel("逐帧步长")
-        .accessibilityValue(tr("%lld 帧", size))
-        .accessibilityHint("轻点在 1、5、10、30 帧之间切换。")
-        .accessibilityIdentifier("player.frameStepSize")
+        .foregroundStyle(Theme.accent)
+        .accessibilityLabel("保存原帧")
+        .accessibilityIdentifier("player.quickCapture")
     }
 
     private var rateButton: some View {
@@ -656,13 +682,28 @@ struct VideoPlayerScreen: View {
             Haptics.selection()
             controller.stepFrame(direction)
             refreshChrome(reveal: true)
-        } label: { DesignIcon(name: direction < 0 ? "IconFrameprev" : "IconFramenext") }
-            .buttonStyle(ChromeIconButtonStyle())
+        } label: {
+            DesignIcon(name: direction < 0 ? "IconFrameprev" : "IconFramenext")
+                .overlay(alignment: .bottomTrailing) {
+                    if controller.frameStepCount > 1 && !showsStepMenu {
+                        Text("≈\(controller.frameStepCount)")
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .monospacedDigit().fixedSize()
+                            .foregroundStyle(Theme.onAccent)
+                            .padding(.horizontal, 4).padding(.vertical, 1)
+                            .background(Theme.accent, in: Capsule())
+                            .offset(x: 9, y: 9).accessibilityHidden(true)
+                    }
+                }
+        }
+            .buttonStyle(ChromeIconButtonStyle(quiet: controller.isPlaying))
             .buttonRepeatBehavior(.enabled)
             .disabled(!controller.frameStepAvailable || controller.isScrubbing || controller.isExportingFrame)
-            .accessibilityLabel(direction < 0 ? "上一帧" : "下一帧")
-            .accessibilityHint(controller.frameStepCount == 1 ? tr("暂停并移动一帧，长按可连续逐帧。")
-                                                              : tr("暂停并移动 %lld 帧，长按可连续移动。", controller.frameStepCount))
+            .accessibilityLabel(controller.frameStepCount == 1
+                                ? (direction < 0 ? tr("上一帧") : tr("下一帧"))
+                                : (direction < 0 ? tr("快退") : tr("快进")))
+            .accessibilityValue(controller.frameStepCount == 1 ? "" : stepTitle(controller.frameStepCount))
+            .accessibilityHint(controller.frameStepCount == 1 ? tr("暂停并移动一帧，长按可连续逐帧。") : "")
             .accessibilityIdentifier(direction < 0 ? "player.previousFrame" : "player.nextFrame")
     }
 
@@ -1062,52 +1103,44 @@ private struct PlaybackTimeRow: View {
     /// Set while paused: the frame on screen is numbered (“第 N 帧”).
     let frameNumbering: FrameNumbering?
     let highlighted: Bool
-    /// A ternary of a main-actor method and nil made the type checker give up
-    /// (Xcode 26: "failed to produce diagnostic"), so visibility is separate.
-    let showsCapture: Bool
-    let onCapture: @MainActor () -> Void
+    private var time: some View {
+        Text(MediaFormatting.time(clock.time, milliseconds: showsMilliseconds))
+            .foregroundStyle(highlighted ? Theme.accent : Theme.text)
+            .accessibilityIdentifier("player.currentTime")
+    }
+
+    private var total: some View {
+        Text(MediaFormatting.time(duration))
+            .foregroundStyle(Theme.muted)
+            .accessibilityIdentifier("player.duration")
+    }
+
+    @ViewBuilder private var estimate: some View {
+        if let number = frameNumbering?.estimatedNumber(at: clock.time) {
+            Text(tr("约第 %lld 帧", number))
+                .foregroundStyle(Theme.muted)
+                .accessibilityIdentifier("player.frameNumber")
+        }
+    }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(MediaFormatting.time(clock.time, milliseconds: showsMilliseconds))
-                .foregroundStyle(highlighted ? Theme.accent : Theme.text)
-                .accessibilityIdentifier("player.currentTime")
-                .allowsHitTesting(false)
-            if let frameNumbering, let number = frameNumbering.number(at: clock.time) {
-                // Exact for constant frame rate video; 约 once frames show the rate varies.
-                Text(frameNumbering.isApproximate ? tr("约第 %lld 帧", number) : tr("第 %lld 帧", number))
-                    .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .accessibilityIdentifier("player.frameNumber")
-                    .allowsHitTesting(false)
-            }
-            Spacer(minLength: 0)
-            if showsCapture {
-                Button(action: onCapture) {
-                    ViewThatFits(in: .horizontal) {
-                        Label("保存此帧", systemImage: "camera").fixedSize()
-                        Image(systemName: "camera")
-                    }
-                    .font(AppTypography.footnote)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .glass(Capsule(), darkness: 0.35)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.accent)
-                .accessibilityLabel("保存此帧")
-                .accessibilityIdentifier("player.quickCapture")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                time.fixedSize()
+                estimate.fixedSize()
                 Spacer(minLength: 0)
+                total.fixedSize()
             }
-            Text(MediaFormatting.time(duration))
-                .foregroundStyle(Theme.muted)
-                .accessibilityIdentifier("player.duration")
-                .allowsHitTesting(false)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack { time; Spacer(minLength: 4); total }
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                estimate
+            }
         }
         .font(AppTypography.numeric(.footnote))
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 9))
+        .allowsHitTesting(false)
     }
 }
 
@@ -1191,6 +1224,7 @@ private struct ScreenSeekPreview: View {
 private struct ChromeIconButtonStyle: ButtonStyle {
     var prominent = false
     var diameter: CGFloat = 44
+    var quiet = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -1198,7 +1232,7 @@ private struct ChromeIconButtonStyle: ButtonStyle {
             .frame(width: diameter, height: diameter)
             .foregroundStyle(prominent ? Theme.onAccent : Theme.text)
             .background {
-                if prominent { AccentFillBackground(shape: Circle()) } else { GlassBackground(shape: Circle(), darkness: 0.2) }
+                if prominent { AccentFillBackground(shape: Circle()) } else if !quiet { GlassBackground(shape: Circle(), darkness: 0.2) }
             }
             .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
             .contentShape(Circle())

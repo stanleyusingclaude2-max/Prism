@@ -11,9 +11,23 @@ struct PlayitApp: App {
     @StateObject private var transfer: TransferStore
     @StateObject private var language = LanguageSettings.shared
     @State private var selectedTab: AppTab = .library
-    @State private var activeSession: PlaybackSession?
-    @State private var pendingSession: PlaybackSession?
+    private enum OpenedMedia: Identifiable {
+        case video(PlaybackSession)
+        case image(UUID, MediaItem)
+
+        var id: UUID {
+            switch self {
+            case .video(let session): return session.id
+            case .image(let id, _): return id
+            }
+        }
+    }
+
+    @State private var activeSession: OpenedMedia?
+    @State private var pendingSession: OpenedMedia?
     @State private var playerKeepsScreenOn = false
+    @State private var initialLoadStarted = false
+    @State private var initialLoadFinished = false
     @State private var openingFile = false
     @State private var openError: String?
     @State private var openTask: Task<Void, Never>?
@@ -38,13 +52,16 @@ struct PlayitApp: App {
             // and the selected tab stay.
             .id(language.interfaceLanguage)
             .task {
+                guard !initialLoadStarted else { return }
+                initialLoadStarted = true
                 await library.cleanupEmptyFoldersOnLaunch()
                 let arguments = ProcessInfo.processInfo.arguments
                 if arguments.contains("-prism-sample-media") || arguments.contains("-playit-sample-media") {
                     let missing = SampleMedia.urls.filter { !FileManager.default.fileExists(atPath: library.rootURL.appendingPathComponent($0.lastPathComponent).path) }
                     if !missing.isEmpty { await library.importFiles(missing) }
                 }
-                await library.refresh()
+                if library.revision == 0 { await library.refresh() }
+                initialLoadFinished = true
             }
             .onOpenURL(perform: openFromFiles)
             .overlay {
@@ -67,7 +84,7 @@ struct PlayitApp: App {
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { transfer.stop() }
-                if phase == .active { Task { await library.refresh() } }
+                if phase == .active && initialLoadFinished { Task { await library.refresh() } }
                 updateIdleTimer()
             }
             .onChange(of: transfer.isRunning) { _, _ in updateIdleTimer() }
@@ -91,11 +108,16 @@ struct PlayitApp: App {
         .preferredColorScheme(.dark)
         .background(Theme.bg)
         .background(AppWindowTint().allowsHitTesting(false))
-        .fullScreenCover(item: $activeSession, onDismiss: playbackDismissed) { session in
-            PlaybackSessionView(session: session, library: library, onAutoLockChange: { keepAwake in
-                playerKeepsScreenOn = keepAwake
-                updateIdleTimer()
-            })
+        .fullScreenCover(item: $activeSession, onDismiss: playbackDismissed) { media in
+            switch media {
+            case .video(let session):
+                PlaybackSessionView(session: session, library: library, onAutoLockChange: { keepAwake in
+                    playerKeepsScreenOn = keepAwake
+                    updateIdleTimer()
+                })
+            case .image(_, let item):
+                PhotoViewer(store: library, items: [item], initialID: item.id)
+            }
         }
     }
 
@@ -107,10 +129,10 @@ struct PlayitApp: App {
         let entries = orderedVideos.map { PlaybackEntry(item: $0, url: library.url(for: $0)) }
         guard let index = entries.firstIndex(where: { $0.id == selected.id }) else { return }
         cancelOpen()
-        present(PlaybackSession(entries: entries, initialIndex: index))
+        present(.video(PlaybackSession(entries: entries, initialIndex: index)))
     }
 
-    private func present(_ session: PlaybackSession) {
+    private func present(_ session: OpenedMedia) {
         if activeSession != nil || pendingSession != nil {
             pendingSession = session
             activeSession = nil
@@ -138,34 +160,37 @@ struct PlayitApp: App {
         }
         let access = PlaybackFileAccess(source: url)
         selectedTab = .library
-        if kind == .image {
-            openTask = Task {
-                guard !Task.isCancelled else { return }
-                await library.importFiles([url])
-                withExtendedLifetime(access) {}
-            }
-            return
-        }
-        openingFile = true
+        openingFile = kind == .video
         openTask = Task {
-            let result = await Task.detached(priority: .userInitiated) { Result { try access.prepare() } }.value
-            guard !Task.isCancelled else { return }
-            openingFile = false
-            switch result {
-            case .failure(let error):
-                openError = userMessage(for: error)
-            case .success(let external):
-                let path = external.url.standardizedFileURL.path
-                if path.hasPrefix(library.rootURL.standardizedFileURL.path + "/") {
-                    if !library.items.contains(where: { library.url(for: $0).standardizedFileURL.path == path }) {
-                        await library.refresh()
-                    }
-                    guard !Task.isCancelled else { return }
-                    let existing = library.items.first(where: { library.url(for: $0).standardizedFileURL.path == path })
-                    present(PlaybackSession(entries: [PlaybackEntry(item: existing ?? external.item, url: external.url)], initialIndex: 0))
-                    return
+            defer {
+                withExtendedLifetime(access) {}
+                if !Task.isCancelled { openingFile = false }
+            }
+            do {
+                let prepared: PlaybackEntry?
+                if kind == .video {
+                    prepared = try await Task.detached(priority: .userInitiated) { try access.prepare() }.value
+                } else {
+                    prepared = nil
                 }
-                present(PlaybackSession(entries: [external], initialIndex: 0))
+                try Task.checkCancellation()
+                let existing = try await library.openedLibraryItem(at: prepared?.url ?? url)
+                try Task.checkCancellation()
+                if let existing {
+                    switch existing.kind {
+                    case .image:
+                        present(.image(UUID(), existing))
+                    case .video:
+                        let entry = PlaybackEntry(item: existing, url: library.url(for: existing))
+                        present(.video(PlaybackSession(entries: [entry], initialIndex: 0)))
+                    }
+                } else if let prepared {
+                    present(.video(PlaybackSession(entries: [prepared], initialIndex: 0)))
+                } else {
+                    await library.importFiles([url])
+                }
+            } catch {
+                if !Task.isCancelled { openError = userMessage(for: error) }
             }
         }
     }

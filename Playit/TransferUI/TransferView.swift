@@ -19,8 +19,6 @@ struct TransferView: View {
                     receiverCard
                     if !store.uploads.isEmpty { transferQueue }
                     otherMethods
-                    Text(tr("手机可用空间 %@", MediaFormatting.bytes(store.freeBytes)))
-                        .font(AppTypography.numeric(.caption)).foregroundStyle(Theme.subtle)
                     if library.isImporting {
                         ProgressView(library.importProgress).font(AppTypography.caption).tint(Theme.accent)
                     }
@@ -88,12 +86,29 @@ struct TransferView: View {
                 .padding(.horizontal, 14).padding(.vertical, 12)
                 .surfaceCard(cornerRadius: 12, fill: Theme.raised)
                 .onChange(of: address) { _, _ in copiedAddress = false }
+            } else if store.status == .draining {
+                ProgressView("正在接收").font(AppTypography.caption).tint(Theme.accent)
             } else if store.isRunning {
                 ProgressView("正在开启接收…").font(AppTypography.caption).tint(Theme.accent)
             } else {
                 Text("开启后，在电脑浏览器输入这里显示的地址，把视频或图片拖进网页即可上传。")
                     .font(AppTypography.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
+            HStack {
+                Text(tr("手机可用空间 %@", MediaFormatting.bytes(store.freeBytes)))
+                    .foregroundStyle(Theme.muted)
+                Spacer(minLength: 6)
+                if let expiry = store.expiresAt, store.address != nil {
+                    TimelineView(.periodic(from: .now, by: 1)) { tick in
+                        let seconds = max(0, Int(ceil(expiry.timeIntervalSince(tick.date))))
+                        Label(tr("剩余 %@", MediaFormatting.time(Double(seconds))), systemImage: "timer")
+                            .foregroundStyle(seconds <= 300 ? Theme.danger : Theme.accent)
+                            .monospacedDigit()
+                            .accessibilityIdentifier("transfer.expiry")
+                    }
+                }
+            }
+            .font(AppTypography.caption)
             if store.isRunning || store.status != .idle {
                 HStack(alignment: .top, spacing: 8) {
                     Circle().fill(store.isRunning ? Theme.accent : Theme.subtle).frame(width: 6, height: 6).padding(.top, 5)

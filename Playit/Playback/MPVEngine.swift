@@ -257,13 +257,22 @@ final class MPVEngine {
         }
     }
 
+    /// Pausing is part of the button action, including a step clamped to the
+    /// current frame. Confirm the decoder state even if no seek event follows.
+    private func pauseForStep() -> Bool {
+        guard loaded, !stopping else { return false }
+        pauseRevision &+= 1
+        seeks.pictureMoved()
+        setFlag("pause", true)
+        let paused = flag("pause")
+        onEvent(.paused(paused))
+        return paused
+    }
+
     func stepFrame(_ direction: Int) {
         queue.async { [self] in
-            guard loaded, seeks.running == nil, stepSeekID == nil, !stopping else { return }
-            pauseRevision &+= 1
+            guard pauseForStep(), seeks.running == nil, stepSeekID == nil else { return }
             stepping = true
-            seeks.pictureMoved()
-            setFlag("pause", true)
             // These commands use decoded video frames / real presentation timestamps,
             // including VFR. There is deliberately no seconds-per-frame approximation.
             let result = command(direction < 0 ? ["frame-back-step"] : ["frame-step"])
@@ -281,18 +290,15 @@ final class MPVEngine {
     func stepFrames(by count: Int, numbering: FrameNumbering) {
         queue.async { [self] in
             // While mpv seeks, its position is the target, not the frame on screen.
-            guard loaded, seeks.running == nil, stepSeekID == nil, !mpvSeeking, !stopping,
-                  let current = numbering.index(at: latestPosition) else { return }
+            guard pauseForStep(), seeks.running == nil, stepSeekID == nil, !mpvSeeking,
+                  let current = numbering.index(at: double("time-pos") ?? latestPosition) else { return }
             var target = max(0, current + count)
             if let duration = double("duration"), duration > 0,
                let last = numbering.index(at: max(0, duration - 1 / numbering.fps)) {
                 target = min(target, last)
             }
             guard target != current else { return }
-            pauseRevision &+= 1
             stepping = true
-            seeks.pictureMoved()
-            setFlag("pause", true)
             commandID &+= 1
             let id = commandID
             stepSeekID = id

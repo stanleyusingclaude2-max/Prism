@@ -35,6 +35,8 @@ enum TransferStatus: Equatable, Sendable {
     case saved(String)
     case interrupted
     case notRunning
+    case draining
+    case expired
 
     var message: String {
         switch self {
@@ -49,6 +51,8 @@ enum TransferStatus: Equatable, Sendable {
         case .saved(let name): return tr("%@ 已存入媒体库", name)
         case .interrupted: return tr("传输中断，可在电脑浏览器中重试")
         case .notRunning: return tr("Wi-Fi 传输未开启")
+        case .draining: return tr("会话已到期，当前文件传完后将自动关闭接收。")
+        case .expired: return tr("会话已过期，请在手机中重新开启 Wi-Fi 传输。")
         }
     }
 }
@@ -59,6 +63,7 @@ enum TransferStatus: Equatable, Sendable {
 final class TransferStore: ObservableObject {
     @Published private(set) var isRunning = false
     @Published private(set) var address: String?
+    @Published private(set) var expiresAt: Date?
     /// `.idle` is the resting state; the page hides the status line for it.
     @Published private(set) var status = TransferStatus.idle
     @Published private(set) var uploads: [TransferUpload] = []
@@ -129,6 +134,7 @@ final class TransferStore: ObservableObject {
         receiver?.stop()
         receiver = nil
         isRunning = false
+        expiresAt = nil
         address = nil
         status = .stopped
         for index in uploads.indices where uploads[index].state == .receiving {
@@ -144,13 +150,21 @@ final class TransferStore: ObservableObject {
 
     private func receive(_ event: TransferReceiver.Event) {
         switch event {
-        case .ready(let address):
+        case .ready(let address, let expiresAt):
+            self.expiresAt = expiresAt
             self.address = address
             status = .waitingForUpload
         case .waiting(let message):
             address = nil
             status = .waitingForNetwork(message)
+        case .draining:
+            address = nil
+            status = .draining
+        case .expired:
+            stop()
+            status = .expired
         case .upload(let upload):
+            let draining = status == .draining
             if let index = uploads.firstIndex(where: { $0.id == upload.id }) {
                 uploads[index] = upload
             } else {
@@ -174,6 +188,7 @@ final class TransferStore: ObservableObject {
                 status = .interrupted
                 refreshCapacity()
             }
+            if draining { status = .draining }
         case .failed(let message):
             stop()
             errorMessage = message

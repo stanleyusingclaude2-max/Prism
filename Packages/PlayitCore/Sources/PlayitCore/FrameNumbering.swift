@@ -1,13 +1,8 @@
 import Foundation
 
-/// Numbers the frame on screen (“第 N 帧”) from its presentation time and the
-/// stream's nominal frame rate, and finds where a jump of several frames lands.
-///
-/// Constant frame rate video has its frames on a grid of 1/fps, so its numbers
-/// are exact. The grid's phase is taken from the first frame seen: an audio
-/// track that starts first shifts every video frame by the same amount. A frame
-/// off that grid (variable frame rate, dropped or repeated frames, a wrong
-/// nominal rate) makes every number approximate, shown as “约”.
+/// Estimates the frame ordinal and multi-step seek time on a nominal FPS grid.
+/// A timestamp may lie exactly on that grid even when entire frames are missing.
+/// Grid alignment alone can never establish a verified presentation ordinal.
 public struct FrameNumbering: Equatable, Sendable {
     /// How far, in frame periods, a frame may sit from the grid and still be on
     /// it: containers round timestamps (Matroska to 1 ms, 0.12 of a period at 120 fps).
@@ -19,7 +14,8 @@ public struct FrameNumbering: Equatable, Sendable {
     static let seekTolerance = 0.005
 
     public let fps: Double
-    public private(set) var isApproximate = false
+    /// Diagnostic only. False does not prove a constant frame rate.
+    public private(set) var hasOffGridSamples = false
     /// Where frames sit within a period, in [-0.2, 0.8); 0 until a frame is seen.
     public private(set) var phase: Double = 0
     private var hasPhase = false
@@ -30,7 +26,7 @@ public struct FrameNumbering: Equatable, Sendable {
         self.fps = fps
     }
 
-    /// The frame shown at `time`, counted from 0.
+    /// Estimated grid index at `time`, counted from 0.
     public func index(at time: Double) -> Int? {
         guard time.isFinite, time >= 0 else { return nil }
         // Rounds halfway between grid points, so rounded timestamps keep their frame.
@@ -39,8 +35,8 @@ public struct FrameNumbering: Equatable, Sendable {
         return max(0, Int(position.rounded(.down)))
     }
 
-    /// The number shown for the frame at `time`, counted from 1.
-    public func number(at time: Double) -> Int? {
+    /// Estimated 1-based number. Always label this as an estimate in the UI.
+    public func estimatedNumber(at time: Double) -> Int? {
         index(at: time).map { $0 + 1 }
     }
 
@@ -53,11 +49,10 @@ public struct FrameNumbering: Equatable, Sendable {
     }
 
     /// Records a frame shown at `time`. Returns true when numbering changed:
-    /// the first frame fixes the grid's phase, and a frame off the grid makes
-    /// the numbers approximate.
+    /// the first frame fixes the phase. Later observations can disprove the grid.
     @discardableResult
     public mutating func observe(frameAt time: Double) -> Bool {
-        guard !isApproximate, time.isFinite, time >= 0 else { return false }
+        guard !hasOffGridSamples, time.isFinite, time >= 0 else { return false }
         let position = time * fps
         guard position < 1e12 else { return false }
         var offset = position - position.rounded(.down)
@@ -69,7 +64,7 @@ public struct FrameNumbering: Equatable, Sendable {
         }
         let distance = abs(offset - phase)
         guard min(distance, 1 - distance) > Self.tolerance else { return false }
-        isApproximate = true
+        hasOffGridSamples = true
         return true
     }
 }

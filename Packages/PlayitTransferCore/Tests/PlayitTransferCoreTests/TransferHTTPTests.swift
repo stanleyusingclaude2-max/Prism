@@ -3,6 +3,18 @@ import XCTest
 @testable import PlayitTransferCore
 
 final class TransferHTTPTests: XCTestCase {
+    func testExpiryWithAndWithoutAnUpload() {
+        let start = Date(timeIntervalSince1970: 1234)
+        var idle = TransferLifetime(start: start)
+        XCTAssertEqual(idle.update(now: start.addingTimeInterval(3599), hasUploads: false), .accepting)
+        XCTAssertEqual(idle.update(now: start.addingTimeInterval(3600), hasUploads: false), .expired)
+        XCTAssertEqual(idle.update(now: start, hasUploads: true), .expired)
+        var busy = TransferLifetime(start: start)
+        XCTAssertEqual(busy.update(now: start.addingTimeInterval(3600), hasUploads: true), .draining)
+        XCTAssertEqual(busy.update(now: start, hasUploads: true), .draining)
+        XCTAssertEqual(busy.update(now: start, hasUploads: false), .expired)
+    }
+
     func testGeneratedSessionTokenIsEightLowercaseHexDigits() {
         for _ in 0..<100 {
             let token = TransferFilePolicy.makeSessionToken()

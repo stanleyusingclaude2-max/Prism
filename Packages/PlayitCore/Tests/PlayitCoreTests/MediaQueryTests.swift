@@ -80,7 +80,7 @@ final class MediaQueryTests: XCTestCase {
     func testEquivalentSortKeysPreserveOriginalOrder() {
         let input = [item("b/a.mp4"), item("a/A.mp4"), item("c/a.mp4")]
         for direction in SortDirection.allCases {
-            for sort in [MediaSort.name, .importedAt, .duration, .fileSize] {
+            for sort in MediaSort.allCases {
                 XCTAssertEqual(MediaQuery(sort: sort, direction: direction).apply(to: input).map(\.id), input.map(\.id))
             }
         }
@@ -110,5 +110,18 @@ final class MediaQueryTests: XCTestCase {
         XCTAssertEqual(MediaQuery(sort: .importedAt, direction: .descending).apply(to: input).first?.filename, "small-new.mp4")
         XCTAssertEqual(MediaQuery(sort: .fileSize, direction: .descending).apply(to: input).first?.filename, "large-old.mp4")
         XCTAssertEqual(MediaQuery(sort: .fileSize, direction: .ascending).apply(to: input).first?.filename, "small-new.mp4")
+    }
+}
+
+extension MediaQueryTests {
+    func testLastPlayedSortKeepsTiesStableAndUnplayedLast() {
+        let old = Date(timeIntervalSince1970: 10)
+        let recent = Date(timeIntervalSince1970: 20)
+        let items = [nil, old, recent, old, nil].enumerated().map {
+            MediaItem(relativePath: String($0.offset), kind: .video, lastPlayedAt: $0.element)
+        }
+        XCTAssertEqual(MediaQuery(sort: .lastPlayedAt).apply(to: items).map(\.id), ["2", "1", "3", "0", "4"])
+        XCTAssertEqual(MediaQuery(sort: .lastPlayedAt, direction: .ascending).apply(to: items).map(\.id),
+                       ["1", "3", "2", "0", "4"])
     }
 }

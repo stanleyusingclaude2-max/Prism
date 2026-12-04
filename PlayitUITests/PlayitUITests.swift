@@ -15,6 +15,51 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
     }
 
+    func testHiddenSelectionRequiresScopeBeforeDeleting() {
+        let first = app.buttons["media.sample-motion.mp4"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        app.buttons["library.select"].tap()
+        first.tap()
+        XCTAssertFalse(app.buttons["library.import"].exists)
+        searchField.tap()
+        searchField.typeText("variable")
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: first)
+        waitForExpectations(timeout: 8)
+        let second = app.buttons["media.sample-variable.mkv"]
+        second.tap()
+        let review = app.buttons["selection.review"]
+        XCTAssertEqual(review.label, "已选 2 项")
+        XCTAssertEqual(review.value as? String, "1 项不在当前结果中")
+        app.buttons["selection.delete"].tap()
+        let visible = app.buttons["selection.visibleOnly"]
+        XCTAssertTrue(visible.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["file.confirmDelete"].exists)
+        visible.tap()
+        XCTAssertTrue(app.buttons["file.confirmDelete"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["删除 1 个文件？"].firstMatch.exists)
+        // Never confirm a destructive action in this scope regression test.
+    }
+
+    func testImportAndSettingsAreSeparate() {
+        app.buttons["library.settings"].tap()
+        XCTAssertTrue(app.buttons["library.language"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["library.about"].exists)
+        XCTAssertFalse(app.buttons["folder.new"].exists)
+    }
+
+    func testDirectStepSizeSelection() {
+        openVideo("sample-motion.mp4")
+        app.buttons["player.nextFrame"].tap()
+        let menu = app.buttons["player.frameStepSize"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        menu.tap()
+        app.buttons["约 10 帧"].firstMatch.tap()
+        XCTAssertEqual(menu.value as? String, "约 10 帧")
+        menu.tap()
+        app.buttons["1 帧"].firstMatch.tap()
+        XCTAssertEqual(menu.value as? String, "1 帧")
+    }
+
     func testGlobalMediaFiltersAndSearch() {
         app.buttons["所有图片"].tap()
         XCTAssertTrue(app.buttons["media.sample-still.png"].waitForExistence(timeout: 5))
@@ -60,6 +105,24 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 5))
     }
 
+    func testVideoSelectionSurvivesGridToggle() {
+        let toggle = app.buttons["library.toggleLayout"]
+        let movie = app.buttons["media.sample-motion.mp4"]
+        XCTAssertTrue(movie.waitForExistence(timeout: 10))
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        if app.scrollViews["library.videoGrid"].exists { toggle.tap() }
+        app.buttons["library.select"].tap()
+        movie.tap()
+        XCTAssertTrue(movie.isSelected)
+        toggle.tap()
+        XCTAssertTrue(app.scrollViews["library.videoGrid"].waitForExistence(timeout: 5))
+        XCTAssertTrue(movie.isSelected)
+        XCTAssertEqual(app.buttons["selection.review"].label, "已选 1 项")
+        toggle.tap()
+        XCTAssertTrue(movie.isSelected)
+        app.buttons["library.select"].tap()
+    }
+
     func testPhotoGridStaysVisibleWhileSelecting() {
         app.buttons["所有图片"].tap()
         let photo = app.buttons["media.sample-still.png"]
@@ -68,7 +131,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.scrollViews["library.photoGrid"].exists)
         photo.tap()
         XCTAssertTrue(photo.isSelected)
-        XCTAssertTrue(app.staticTexts["已选 1 项"].exists)
+        XCTAssertEqual(app.buttons["selection.review"].label, "已选 1 项")
         XCTAssertFalse(app.buttons["photo.close"].exists)
         app.buttons["library.select"].tap()
         XCTAssertFalse(photo.isSelected)
@@ -225,7 +288,7 @@ final class PlayitUITests: XCTestCase {
         folder.tap()
         XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["文件夹是空的"].waitForExistence(timeout: 10))
-        app.buttons["library.import"].tap()
+        app.buttons["library.settings"].tap()
         app.buttons["folder.deleteCurrent"].tap()
         XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
         app.buttons["folder.confirmDelete"].firstMatch.tap()
@@ -252,15 +315,15 @@ final class PlayitUITests: XCTestCase {
         select.tap()
         let first = app.buttons["folder.\(parent)/A"]
         first.tap()
-        XCTAssertTrue(app.staticTexts["已选 1 项"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["selection.review"].label, "已选 1 项")
         XCTAssertTrue(app.navigationBars[parent].exists)
         XCTAssertTrue(first.isSelected)
         first.tap()
-        XCTAssertTrue(app.staticTexts["已选 0 项"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["selection.review"].label, "已选 0 项")
         XCTAssertFalse(app.buttons["selection.delete"].isEnabled)
 
         app.buttons["selection.all"].tap()
-        XCTAssertTrue(app.staticTexts["已选 2 项"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
         XCTAssertFalse(app.buttons["selection.move"].isEnabled, "Folders cannot be moved.")
         app.buttons["selection.delete"].tap()
         let confirm = app.buttons["selection.confirmDelete"]
@@ -319,6 +382,17 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 10)
         XCTAssertFalse(app.navigationBars[name].exists)
         XCTAssertFalse(app.alerts["操作未完成"].exists)
+    }
+
+    func testVariableFrameRateUsesEstimatedNumberFromFirstPause() {
+        openVideo("sample-variable.mkv")
+        let playPause = app.buttons["player.playPause"]
+        if playPause.label == "暂停" { playPause.tap() }
+        let frame = app.staticTexts["player.frameNumber"]
+        XCTAssertTrue(frame.waitForExistence(timeout: 5))
+        XCTAssertTrue(frame.label.hasPrefix("约"), frame.label)
+        app.buttons["player.previousFrame"].tap()
+        XCTAssertTrue(frame.label.hasPrefix("约"), frame.label)
     }
 
     func testAccurateFrameStepAndScrubKeepsPausedState() {
@@ -783,7 +857,7 @@ final class PlayitUITests: XCTestCase {
 
     private func createEmptyFolder(named name: String, in parent: String? = nil) {
         app.buttons["library.import"].tap()
-        XCTAssertTrue(app.buttons["library.language"].waitForExistence(timeout: 5), "The + menu lists Language.")
+        XCTAssertTrue(app.buttons["folder.new"].waitForExistence(timeout: 5))
         app.buttons["folder.new"].tap()
         let prompt = app.alerts["新建文件夹"]
         XCTAssertTrue(prompt.waitForExistence(timeout: 5))

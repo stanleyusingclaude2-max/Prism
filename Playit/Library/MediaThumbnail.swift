@@ -43,7 +43,7 @@ final class ThumbnailStore: @unchecked Sendable {
     /// every file, so all thumbnails were decoded again after each update.
     static func key(for item: MediaItem, url: URL, maxDimension: Int) -> String {
         let identity = url.path.hasSuffix("/" + item.relativePath) ? item.relativePath : url.path
-        return "\(identity):\(item.modifiedAt.timeIntervalSince1970):\(item.byteCount):\(maxDimension)"
+        return "\(identity):\(item.modifiedAt.timeIntervalSince1970):\(item.byteCount):\(item.fileNumber ?? 0):\(maxDimension)"
     }
 
     /// Thumbnails of deleted, renamed or replaced files are never read again.
@@ -82,7 +82,7 @@ final class ThumbnailStore: @unchecked Sendable {
         cache(for: maxDimension).setObject(image, forKey: key as NSString, cost: cost)
     }
 
-    /// Images that could not be decoded are not retried while the app runs.
+    /// Avoid repeatedly decoding broken grid thumbnails during scrolling.
     func isUnreadable(_ key: String) -> Bool {
         lock.lock()
         defer { lock.unlock() }
@@ -181,9 +181,11 @@ enum MediaThumbnailLoader {
     static let thumbnailDimension = 320
     /// Full-screen photo pages.
     static let photoDimension = 2560
+    static let detailDimension = 4096
 
     private static let diskSlots = ImageWorkLimiter(width: 2)
     private static let thumbnailSlots = ImageWorkLimiter(width: 3)
+    private static let detailSlots = ImageWorkLimiter(width: 1)
     private static let photoSlots = ImageWorkLimiter(width: 2)
 
     static func image(for item: MediaItem, at url: URL, maxDimension: Int = thumbnailDimension) async -> UIImage? {
@@ -192,7 +194,7 @@ enum MediaThumbnailLoader {
         if let image = store.memoryImage(forKey: key, maxDimension: maxDimension) { return image }
         if store.isUnreadable(key) || Task.isCancelled { return nil }
         let usesDisk = maxDimension <= ThumbnailStore.diskDimensionLimit
-        let decodeSlots = usesDisk ? MediaThumbnailLoader.thumbnailSlots : MediaThumbnailLoader.photoSlots
+        let decodeSlots = usesDisk ? thumbnailSlots : (maxDimension > photoDimension ? detailSlots : photoSlots)
         let diskSlots = MediaThumbnailLoader.diskSlots
         let work = Task.detached(priority: .userInitiated) { () -> UIImage? in
             if usesDisk {
@@ -219,7 +221,7 @@ enum MediaThumbnailLoader {
         }
         if let image {
             store.storeInMemory(image, forKey: key, maxDimension: maxDimension)
-        } else if item.kind == .image, !work.isCancelled {
+        } else if usesDisk, item.kind == .image, !work.isCancelled {
             store.markUnreadable(key)
         }
         return image
