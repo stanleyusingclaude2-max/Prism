@@ -1,4 +1,42 @@
-# Prism 0.3.5（Build 19）验证记录
+# Prism 0.3.6（Build 20）验证记录
+
+基于 0.3.5（Build 19）完整源码，审查播放和拖动快进的流畅度并修改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 上测量帧率、卡顿或功耗，流畅度改善需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 审查结论
+
+已经合理、未改动的部分：
+
+- 解码、定位、截图都在 mpv 的专用队列执行，主线程只接收事件。
+- 播放时间由独立的 `PlaybackClock` 发布，只有时间、进度条和拖动预览随之刷新。控件隐藏后停止发布，播放中整个界面基本不刷新。
+- 拖动定位由 `PlaybackSeekCoordinator` 管理：同一时间只解码一个定位，最多排队一个最新目标，不会因手指事件堆积。精确定位平均超过 0.2 秒的文件自动改用关键帧预览，手指停 0.12 秒后补精确帧。松手时总是精确定位。
+- 硬件解码优先使用 `videotoolbox`，失败时退回 `videotoolbox-copy`。
+
+发现并已修改：
+
+1. **画面上左右拖动**　`screenSeekDelta` 原是控制器的 `@Published` 属性，每次手指移动（每秒 60～120 次）都会让整个 `VideoPlayerScreen` 重新计算，包括全部控件和 `PlaybackSurface.updateUIView`。这和 `PlaybackClock` 的设计初衷相悖。现在改由 `PlaybackClock` 发布，只有预览框重新计算。
+2. **重复赋值**　`@Published` 属性即使被赋相同的值也会触发整页刷新。解码器在每次逐帧时都会再确认一次暂停，解码器重新配置时也会重复报告时长、尺寸等信息。现在只在值变化时赋值（`PlaybackController.update(_:to:)`）。
+3. **ProMotion**　Info.plist 缺少 `CADisableMinimumFrameDurationOnPhone`，120Hz iPhone 上的 App 画面最高 60Hz。
+4. **可核对的指标**　新增「更多」→「文件信息」中的“硬件解码 · 丢帧 N”。统计逻辑 `FrameDropTally` 在 PlayitCore，有单元测试。
+
+需要真机数据后再决定，本版未改：
+
+- **渲染负载**　mpv 0.37 起默认使用高质量缩放：lanczos 放大、hermite 缩小、线性光缩小和 sigmoid 放大。画面固定渲染到正方形画布，边长约为屏幕长边的 1.25 倍，并参考视频尺寸，较新机型最大约 3584。4K 或 HDR 视频在较旧 iPhone 上可能因此掉帧。如果 1× 播放时丢帧数持续增加，下一步可以在播放时改用轻量缩放（类似 mpv 的 `profile=fast`），暂停时恢复高质量，或者缩小画布。
+- **外部文件的画布**　从「文件」打开的视频没有预先读取尺寸，画布按屏幕取上限。720p 视频也会渲染到约 3328×3328（iPhone 15 Pro）。
+- **长按 2×**　长按固定为 2 倍速。已设 2× 时长按不会更快，设 3× 或 4× 时长按反而变慢。
+- **长 GOP 文件**　关键帧间隔长的文件在播放中拖动时，预览停在目标之前的关键帧，手指停下后才补精确帧。这是 mpv 关键帧定位的固有行为。
+
+## 检查结果
+
+| 检查 | 结果 |
+| --- | --- |
+| PlayitCore | Linux Swift 6.1.2 下 225 项通过，含新增的 6 项丢帧统计测试。另有 1 项跳过，与 0.3.5 相同 |
+| PlayitTransferCore | 20 项通过（未改动） |
+| Swift 语法 | 语法检查器解析 77 个 Swift 文件，无语法错误 |
+| 本地化 | 17 种语言，391 个界面键和 3 个 Info.plist 键通过检查。新增 4 个键：硬件解码、硬件解码（拷贝）、软件解码、丢帧 %lld |
+| 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.6（20） |
+| iOS 构建与测试 | 见下节 GitHub Actions 结果 |
+
+## 0.3.5（Build 19）历史验证记录
 
 基于 0.3.4 完整源码。Linux 环境已完成下列检查。没有运行 Xcode、iOS 模拟器或 iPhone，无法据此确认 iOS SDK 类型检查、签名、设备内存、手势表现或真实 Wi-Fi 传输。
 
