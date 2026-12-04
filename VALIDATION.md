@@ -34,14 +34,14 @@
 | Swift 语法 | 语法检查器解析 77 个 Swift 文件，无语法错误 |
 | 本地化 | 17 种语言，391 个界面键和 3 个 Info.plist 键通过检查。新增 4 个键：硬件解码、硬件解码（拷贝）、软件解码、丢帧 %lld |
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.6（20） |
-| iOS 构建与测试 | 见下节 GitHub Actions 结果 |
+| iOS 构建与测试 | Xcode 26.6 编译 App 和 UI 测试通过，模拟器运行 1 项 UI 测试通过。详见下节 |
 
 ## GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
-| [47331600593](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47331600593) | 372f03e | 失败。iOS 编译报错 `PhotoLayout.swift:6:105: error: type 'CGSize' has no member 'zero'`。该文件来自上传的 0.3.5 源码，本版没有改动它。也就是说，0.3.5 源码本身无法在 Xcode 中编译。0.3.4、0.3.5 只在 Linux 上检查过，而 Linux 的 Foundation 自带 `CGSize` 等几何类型，所以当时没有发现 |
-| [47332387329](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47332387329) | 1906374 | 给 `PhotoLayout.swift` 补上 `import CoreGraphics` 后重跑。本地化检查、PlayitCore、PlayitTransferCore 通过。iOS 任务在 macos-26-intel 上用 Xcode 编译 App 和 UI 测试，编译通过。 |
+| [47331600593](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47331600593) | 372f03e | 失败。iOS 编译报错 `PhotoLayout.swift:6:105: error: type 'CGSize' has no member 'zero'`。该文件来自上传的 0.3.5 源码，此前的提交都没有改动它。也就是说，0.3.5 源码本身无法在 Xcode 中编译。0.3.4、0.3.5 只在 Linux 上检查过，而 Linux 的 Foundation 自带 `CGSize` 等几何类型，所以当时没有发现 |
+| [47332387329](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47332387329) | 1906374 | 给 `PhotoLayout.swift` 补上 `import CoreGraphics` 后重跑。本地化检查、PlayitCore、PlayitTransferCore 通过。iOS 任务在 macos-26-intel 上用 Xcode 26.6（17F113）和 iPhoneSimulator 26.5 SDK 编译 App 和 UI 测试，编译通过。唯一的 Swift 警告来自加入多语言时的 `LanguageOverrideBundle`（Sendable 声明），本版没有改动该文件。在 iPhone 17 Pro 模拟器上运行 `testUSBTransferInstructionsAreReachable`，通过（108 秒） |
 
 编译通过说明 0.3.4、0.3.5 新增的界面代码（媒体库多选、视频网格、照片查看、Wi-Fi 传输会话、步长菜单等）和本版改动都通过了 iOS SDK 的类型检查。CI 的 Intel 模拟器一打开播放器就崩溃（之前的版本也是这样，与本版改动无关），所以播放相关的 UI 测试没有在 CI 上运行，需要在 Mac 的 Apple 芯片模拟器或 iPhone 上运行。
 
