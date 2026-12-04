@@ -42,6 +42,7 @@
 | --- | --- | --- |
 | [47331600593](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47331600593) | 372f03e | 失败。iOS 编译报错 `PhotoLayout.swift:6:105: error: type 'CGSize' has no member 'zero'`。该文件来自上传的 0.3.5 源码，此前的提交都没有改动它。也就是说，0.3.5 源码本身无法在 Xcode 中编译。0.3.4、0.3.5 只在 Linux 上检查过，而 Linux 的 Foundation 自带 `CGSize` 等几何类型，所以当时没有发现 |
 | [47332387329](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47332387329) | 1906374 | 给 `PhotoLayout.swift` 补上 `import CoreGraphics` 后重跑。本地化检查、PlayitCore、PlayitTransferCore 通过。iOS 任务在 macos-26-intel 上用 Xcode 26.6（17F113）和 iPhoneSimulator 26.5 SDK 编译 App 和 UI 测试，编译通过。唯一的 Swift 警告来自加入多语言时的 `LanguageOverrideBundle`（Sendable 声明），本版没有改动该文件。在 iPhone 17 Pro 模拟器上运行 `testUSBTransferInstructionsAreReachable`，通过（108 秒） |
+| [47337564654](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47337564654) | 8937534 | 推送 `main` 后自动触发的 IPA 构建（[47335100958](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47335100958)）等了 15 分钟没有分到 Apple 芯片的 macOS 机器（GitHub 提示容量不足），被取消，与代码无关。改用 macos-26-intel 手动重跑：Xcode 26.6 Release 构建成功，生成 `Prism-0.3.6-20-unsigned.ipa`（15 MB）。构建后检查本地化：17 种语言的 391 个界面键和 3 个 Info.plist 键齐全，App 包内 6647 条编译后的字符串与目录一致。安装包在该运行页面的 Artifacts 中（Prism-unsigned-ipa） |
 
 编译通过说明 0.3.4、0.3.5 新增的界面代码（媒体库多选、视频网格、照片查看、Wi-Fi 传输会话、步长菜单等）和本版改动都通过了 iOS SDK 的类型检查。CI 的 Intel 模拟器一打开播放器就崩溃（之前的版本也是这样，与本版改动无关），所以播放相关的 UI 测试没有在 CI 上运行，需要在 Mac 的 Apple 芯片模拟器或 iPhone 上运行。
 
