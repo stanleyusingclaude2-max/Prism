@@ -16,11 +16,11 @@
 1. **画面上左右拖动**　`screenSeekDelta` 原是控制器的 `@Published` 属性，每次手指移动（每秒 60～120 次）都会让整个 `VideoPlayerScreen` 重新计算，包括全部控件和 `PlaybackSurface.updateUIView`。这和 `PlaybackClock` 的设计初衷相悖。现在改由 `PlaybackClock` 发布，只有预览框重新计算。
 2. **重复赋值**　`@Published` 属性即使被赋相同的值也会触发整页刷新。解码器在每次逐帧时都会再确认一次暂停，解码器重新配置时也会重复报告时长、尺寸等信息。现在只在值变化时赋值（`PlaybackController.update(_:to:)`）。
 3. **ProMotion**　Info.plist 缺少 `CADisableMinimumFrameDurationOnPhone`，120Hz iPhone 上的 App 画面最高 60Hz。
-4. **可核对的指标**　新增「更多」→「文件信息」中的“硬件解码 · 丢帧 N”。统计逻辑 `FrameDropTally` 在 PlayitCore，有单元测试。
+4. **可核对的指标**　新增「更多」→「文件信息」中的“硬件解码 · 丢帧 N”。mpv 的 `frame-drop-count` 每帧随播放进度一起通知（已对照 mpv 0.41 `player/command.c`）。统计逻辑 `FrameDropTally` 在 PlayitCore，有单元测试。
 
 需要真机数据后再决定，本版未改：
 
-- **渲染负载**　mpv 0.37 起默认使用高质量缩放：lanczos 放大、hermite 缩小、线性光缩小和 sigmoid 放大。画面固定渲染到正方形画布，边长约为屏幕长边的 1.25 倍，并参考视频尺寸，较新机型最大约 3584。4K 或 HDR 视频在较旧 iPhone 上可能因此掉帧。如果 1× 播放时丢帧数持续增加，下一步可以在播放时改用轻量缩放（类似 mpv 的 `profile=fast`），暂停时恢复高质量，或者缩小画布。
+- **渲染负载**　MPVKit 所用的 mpv 0.41 默认使用高质量缩放（已对照 mpv 源码 `video/out/gpu/video.c`）：lanczos 放大、hermite 缩小、线性光缩小和 sigmoid 放大。画面固定渲染到正方形画布，边长约为屏幕长边的 1.25 倍，并参考视频尺寸，较新机型最大约 3584。4K 或 HDR 视频在较旧 iPhone 上可能因此掉帧。如果 1× 播放时丢帧数持续增加，下一步可以在播放时改用轻量缩放（类似 mpv 的 `profile=fast`），暂停时恢复高质量，或者缩小画布。
 - **外部文件的画布**　从「文件」打开的视频没有预先读取尺寸，画布按屏幕取上限。720p 视频也会渲染到约 3328×3328（iPhone 15 Pro）。
 - **长按 2×**　长按固定为 2 倍速。已设 2× 时长按不会更快，设 3× 或 4× 时长按反而变慢。
 - **长 GOP 文件**　关键帧间隔长的文件在播放中拖动时，预览停在目标之前的关键帧，手指停下后才补精确帧。这是 mpv 关键帧定位的固有行为。
