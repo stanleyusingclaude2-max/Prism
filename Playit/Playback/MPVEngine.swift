@@ -16,6 +16,15 @@ final class MPVEngine {
         let canStepFrames: Bool
     }
 
+    /// What the decoder reports about smooth playback, for the 更多 sheet.
+    struct Diagnostics: Sendable, Equatable {
+        /// mpv's hardware decoder in use, such as `videotoolbox` or
+        /// `videotoolbox-copy`; nil when the video is decoded in software.
+        let hardwareDecoder: String?
+        /// Frames dropped while playback should have been smooth (see FrameDropTally).
+        let droppedFrames: Int
+    }
+
     enum Event: Sendable {
         case loaded(Metadata)
         case time(Double)
@@ -77,6 +86,10 @@ final class MPVEngine {
     private var desiredClearView = false
     private var startupTime: TimeInterval?
     private var latestPosition = Double.nan
+    private var drops = FrameDropTally()
+    /// The most frames per second the screen shows, and the video's nominal rate.
+    private var displayRate: Double = 60
+    private var nominalFrameRate: Double = 0
     private let metrics = Logger(subsystem: "com.playit.app", category: "PlaybackTiming")
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {
@@ -88,9 +101,11 @@ final class MPVEngine {
     /// - Parameter startPosition: a remembered position. mpv's `start` option seeks
     ///   before the first frame is shown, so a resumed video never flashes frame 0.
     ///   Looping still returns to the file's real start.
-    func start(url: URL, layer: CAMetalLayer, fileAccess: PlaybackFileAccess? = nil, startPosition: Double? = nil) {
+    func start(url: URL, layer: CAMetalLayer, fileAccess: PlaybackFileAccess? = nil, startPosition: Double? = nil,
+               displayRate: Double = 60) {
         queue.async { [self] in
             guard handle == nil, !stopping else { return }
+            if displayRate.isFinite, displayRate > 0 { self.displayRate = displayRate }
             retainedLayer = layer
             self.fileAccess = fileAccess
             startupTime = ProcessInfo.processInfo.systemUptime
@@ -136,7 +151,8 @@ final class MPVEngine {
                     ("dwidth", MPV_FORMAT_INT64), ("dheight", MPV_FORMAT_INT64),
                     ("video-out-params/rotate", MPV_FORMAT_INT64),
                     ("video-params/rotate", MPV_FORMAT_INT64),
-                    ("aid", MPV_FORMAT_NONE), ("sid", MPV_FORMAT_NONE)
+                    ("aid", MPV_FORMAT_NONE), ("sid", MPV_FORMAT_NONE),
+                    ("frame-drop-count", MPV_FORMAT_INT64)
                 ]
                 for (index, observation) in observations.enumerated() {
                     mpv_observe_property(context, UInt64(index + 1), observation.0, observation.1)
@@ -316,6 +332,19 @@ final class MPVEngine {
         queue.async { [self] in
             desiredRate = rate
             setDouble("speed", rate)
+            drops.restart(at: ProcessInfo.processInfo.systemUptime)
+        }
+    }
+
+    /// Read on demand, so that playback itself sends the interface nothing more.
+    func readDiagnostics(_ completion: @escaping @Sendable (Diagnostics?) -> Void) {
+        queue.async { [self] in
+            guard handle != nil, loaded, !stopping else {
+                completion(nil)
+                return
+            }
+            let decoder = string("hwdec-current").flatMap { $0.isEmpty || $0 == "no" ? nil : $0 }
+            completion(Diagnostics(hardwareDecoder: decoder, droppedFrames: drops.dropped))
         }
     }
 
@@ -571,7 +600,7 @@ final class MPVEngine {
                     if property.format == MPV_FORMAT_FLAG, let data = property.data {
                         let paused = data.assumingMemoryBound(to: CInt.self).pointee != 0
                         mpvPaused = paused
-                        if paused { stepping = false }
+                        if paused { stepping = false } else { drops.restart(at: ProcessInfo.processInfo.systemUptime) }
                         onEvent(.paused(paused || stepping))
                     }
                 case "paused-for-cache":
@@ -583,6 +612,12 @@ final class MPVEngine {
                        data.assumingMemoryBound(to: CInt.self).pointee != 0 {
                         // Looping naturally crosses EOF; only a real final stop ends a hold.
                         if !desiredLooping { onEvent(.playbackEnded) }
+                    }
+                case "frame-drop-count":
+                    if property.format == MPV_FORMAT_INT64, let data = property.data {
+                        drops.record(total: data.assumingMemoryBound(to: Int64.self).pointee,
+                                     at: ProcessInfo.processInfo.systemUptime, playing: !mpvPaused,
+                                     rate: desiredRate, frameRate: nominalFrameRate, displayRate: displayRate)
                     }
                 case "track-list", "aid", "sid": publishTracks()
                 case "dwidth", "dheight", "video-out-params/rotate", "video-params/rotate":
@@ -601,6 +636,7 @@ final class MPVEngine {
                     onEvent(.firstFrameReady)
                 }
                 mpvSeeking = false
+                drops.restart(at: ProcessInfo.processInfo.systemUptime)
                 // Read before finishSeek, which may start the next seek.
                 if mpvPaused || stepping, let shown = double("time-pos"), shown.isFinite {
                     onEvent(.frameShown(max(0, shown)))
@@ -668,8 +704,10 @@ final class MPVEngine {
             sourceRotation: integer("video-params/rotate").map(Double.init),
             sourceDisplayAspect: double("video-params/aspect")
         )
+        let fps = double("container-fps") ?? 0
+        nominalFrameRate = fps.isFinite ? fps : 0
         onEvent(.loaded(Metadata(duration: max(0, double("duration") ?? 0),
-                                 fps: double("container-fps") ?? 0,
+                                 fps: fps,
                                  width: Int(integer("video-params/w") ?? 0),
                                  height: Int(integer("video-params/h") ?? 0),
                                  displayGeometry: geometry,

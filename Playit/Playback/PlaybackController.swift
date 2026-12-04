@@ -11,6 +11,10 @@ import UIKit
 @MainActor
 final class PlaybackClock: ObservableObject {
     @Published fileprivate(set) var time: Double = 0
+    /// How far a drag across the picture has moved from where it began. It
+    /// changes with every finger movement, so it lives here too: on the
+    /// controller it would re-render the whole player for each touch sample.
+    @Published fileprivate(set) var screenSeekDelta: Double = 0
 }
 
 /// UI-facing playback state. All libmpv access is isolated on MPVEngine's serial queue.
@@ -52,7 +56,6 @@ final class PlaybackController: ObservableObject {
     static let clearViewKey = "player.clearView"
     @Published private(set) var isScreenSeeking = false
     @Published private(set) var isScreenSeekTouchActive = false
-    @Published private(set) var screenSeekDelta: Double = 0
     @Published private(set) var isBuffering = false
     @Published private(set) var isLooping = false
     @Published private(set) var loopStart: Double?
@@ -182,7 +185,18 @@ final class PlaybackController: ObservableObject {
         guard loadRequested, !engineStarted, !stopped,
               renderView.window != nil, renderView.bounds.width > 1, renderView.bounds.height > 1 else { return }
         engineStarted = true
-        engine.start(url: url, layer: renderView.videoLayer, fileAccess: fileAccess, startPosition: resumedFrom)
+        let displayRate = Double(renderView.window?.screen.maximumFramesPerSecond ?? 60)
+        engine.start(url: url, layer: renderView.videoLayer, fileAccess: fileAccess, startPosition: resumedFrom,
+                     displayRate: displayRate)
+    }
+
+    /// The decoder in use and the frames dropped so far, read when asked: playing
+    /// publishes nothing for them.
+    func readDiagnostics() async -> MPVEngine.Diagnostics? {
+        guard engineStarted, !stopped else { return nil }
+        return await withCheckedContinuation { continuation in
+            engine.readDiagnostics { continuation.resume(returning: $0) }
+        }
     }
 
     func recordUserInteraction() {
@@ -339,7 +353,7 @@ final class PlaybackController: ObservableObject {
               let session = screenSeekSession.begin(wasPlaying: isPlaying) else { return false }
         recordUserInteraction()
         screenSeek = state
-        screenSeekDelta = 0
+        setScreenSeekDelta(0)
         isScreenSeeking = true
         isScreenSeekTouchActive = true
         reachedEnd = false
@@ -359,7 +373,7 @@ final class PlaybackController: ObservableObject {
     func updateScreenSeeking(horizontalTranslation: Double) {
         guard isScreenSeekTouchActive, let state = screenSeek,
               let target = state.target(horizontalTranslation: horizontalTranslation) else { return }
-        screenSeekDelta = target - state.startTime
+        setScreenSeekDelta(target - state.startTime)
         scrub(to: target)
     }
 
@@ -370,7 +384,7 @@ final class PlaybackController: ObservableObject {
             cancelScreenSeeking()
             return
         }
-        screenSeekDelta = target - state.startTime
+        setScreenSeekDelta(target - state.startTime)
         screenSeekSession.endTouch()
         // A second drag may start while the final exact frame is still decoding.
         // The preview remains visible, but it no longer owns the user's finger.
@@ -391,7 +405,11 @@ final class PlaybackController: ObservableObject {
         screenSeekSession.cancel()
         isScreenSeekTouchActive = false
         isScreenSeeking = false
-        screenSeekDelta = 0
+        setScreenSeekDelta(0)
+    }
+
+    private func setScreenSeekDelta(_ delta: Double) {
+        if clock.screenSeekDelta != delta { clock.screenSeekDelta = delta }
     }
 
     func stepFrame(_ direction: Int) {
@@ -879,21 +897,22 @@ final class PlaybackController: ObservableObject {
         switch event {
         case .loaded(let metadata):
             if !isReady { reachedEnd = false }
-            duration = metadata.duration
-            nominalFPS = metadata.fps
-            if frameNumbering?.fps != metadata.fps { frameNumbering = FrameNumbering(fps: metadata.fps) }
-            videoWidth = metadata.width
-            videoHeight = metadata.height
+            update(\.duration, to: metadata.duration)
+            update(\.nominalFPS, to: metadata.fps)
+            let numbering = FrameNumbering(fps: metadata.fps)
+            if frameNumbering?.fps != numbering?.fps { frameNumbering = numbering }
+            update(\.videoWidth, to: metadata.width)
+            update(\.videoHeight, to: metadata.height)
             if let geometry = metadata.displayGeometry {
-                displayGeometry = geometry
+                update(\.displayGeometry, to: Optional(geometry))
                 renderView.displayGeometry = geometry
                 // Metadata and bounds may change while the decoder is paused.
                 // Relayout the existing drawable without waiting for another video frame.
                 renderView.setNeedsLayout()
                 renderView.layoutIfNeeded()
             }
-            frameStepAvailable = metadata.canStepFrames
-            isReady = true
+            update(\.frameStepAvailable, to: metadata.canStepFrames)
+            update(\.isReady, to: true)
             activateNowPlayingIfNeeded()
         case .time(let seconds):
             guard seconds.isFinite else { return }
@@ -907,9 +926,10 @@ final class PlaybackController: ObservableObject {
             didPresentFrame = true
             scheduleInspection()
         case .duration(let seconds):
-            if seconds.isFinite { duration = max(0, seconds) }
+            if seconds.isFinite { update(\.duration, to: max(0, seconds)) }
         case .paused(let paused):
-            isPlaying = !paused && !isScrubbing
+            // Every frame step confirms the pause; most confirm what is known.
+            update(\.isPlaying, to: !paused && !isScrubbing)
             if paused { scheduleInspection() }
         case .playbackEnded:
             reachedEnd = true
@@ -918,7 +938,7 @@ final class PlaybackController: ObservableObject {
             endTemporaryFastPlayback()
             playbackEndCount &+= 1
         case .buffering(let buffering):
-            isBuffering = buffering
+            update(\.isBuffering, to: buffering)
         case .tracks(let audio, let subtitles, let audioID, let subtitleID):
             audioTracks = audio
             subtitleTracks = subtitles
@@ -956,6 +976,13 @@ final class PlaybackController: ObservableObject {
             isReady = false
             frameStepAvailable = false
         }
+    }
+
+    /// Assigns only real changes. Any assignment to a published property, even
+    /// of the value it already holds, re-renders the whole player.
+    private func update<Value: Equatable>(_ property: ReferenceWritableKeyPath<PlaybackController, Value>,
+                                          to value: Value) {
+        if self[keyPath: property] != value { self[keyPath: property] = value }
     }
 
     private func observeApplication() {

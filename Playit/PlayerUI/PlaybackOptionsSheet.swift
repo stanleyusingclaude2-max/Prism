@@ -20,6 +20,7 @@ struct PlaybackOptionsSheet: View {
     let onLock: () -> Void
     let onShowGestureGuide: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var diagnostics: MPVEngine.Diagnostics?
 
     private var item: MediaItem { entry.item }
 
@@ -42,6 +43,13 @@ struct PlaybackOptionsSheet: View {
                 Section {
                     actionRow("操作手势", systemImage: "hand.draw", identifier: "player.openGestureGuide",
                               action: onShowGestureGuide)
+                }
+            }
+            .task {
+                // Refreshed while the sheet is open, so a stutter can be checked as it happens.
+                while !Task.isCancelled {
+                    diagnostics = await controller.readDiagnostics()
+                    try? await Task.sleep(for: .seconds(1))
                 }
             }
             .font(AppTypography.body)
@@ -190,6 +198,13 @@ struct PlaybackOptionsSheet: View {
                     .font(AppTypography.numeric(.caption))
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
+                if let diagnostics {
+                    Text(decodingDetails(diagnostics))
+                        .font(AppTypography.numeric(.caption))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("player.decoding")
+                }
             }
             .padding(.vertical, 4)
             .surfaceRow()
@@ -262,6 +277,18 @@ struct PlaybackOptionsSheet: View {
         }
         parts.append(MediaFormatting.bytes(item.byteCount))
         return parts.joined(separator: " · ")
+    }
+
+    /// “硬件解码 · 丢帧 0”: whether the phone's video decoder is in use, and the
+    /// frames dropped at 1× so far. Smooth playback keeps the count at 0.
+    private func decodingDetails(_ diagnostics: MPVEngine.Diagnostics) -> String {
+        let decoder: String
+        switch diagnostics.hardwareDecoder {
+        case nil: decoder = tr("软件解码")
+        case let name? where name.hasSuffix("-copy"): decoder = tr("硬件解码（拷贝）")
+        default: decoder = tr("硬件解码")
+        }
+        return decoder + " · " + tr("丢帧 %lld", diagnostics.droppedFrames)
     }
 }
 

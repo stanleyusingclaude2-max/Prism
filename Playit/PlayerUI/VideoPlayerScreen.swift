@@ -337,7 +337,7 @@ struct VideoPlayerScreen: View {
                 .accessibilityHidden(!controlsAreVisible)
             statusPills(safeArea: safeArea)
             if controller.isScreenSeeking {
-                ScreenSeekPreview(clock: controller.clock, delta: controller.screenSeekDelta)
+                ScreenSeekPreview(clock: controller.clock)
             }
             if controller.isLocked { lockOverlay(safeArea: safeArea) }
             if let loadFailure {
@@ -1193,9 +1193,11 @@ private struct FineScrubPill: View {
     }
 }
 
+/// Follows the finger through the clock alone, like the time readout: the
+/// rest of the player does not re-render for each touch sample.
 private struct ScreenSeekPreview: View {
     @ObservedObject var clock: PlaybackClock
-    let delta: Double
+    private var delta: Double { clock.screenSeekDelta }
 
     var body: some View {
         VStack(spacing: 10) {
