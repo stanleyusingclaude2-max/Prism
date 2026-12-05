@@ -9,7 +9,7 @@ final class PlayitUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-prism-sample-media", "-prism-diagnose"] + Self.chinese
+        app.launchArguments = ["-prism-sample-media"] + Self.chinese
         XCUIDevice.shared.orientation = .portrait
         app.launch()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
@@ -49,7 +49,7 @@ final class PlayitUITests: XCTestCase {
 
     func testDirectStepSizeSelection() {
         openVideo("sample-motion.mp4")
-        app.buttons["player.nextFrame"].tap()
+        stepToPause()
         let menu = app.buttons["player.frameStepSize"]
         XCTAssertTrue(menu.waitForExistence(timeout: 5))
         menu.tap()
@@ -182,8 +182,7 @@ final class PlayitUITests: XCTestCase {
         app.buttons["所有视频"].tap()
         XCTAssertTrue(motion.waitForExistence(timeout: 5))
         motion.tap()
-        let next = app.buttons["player.nextFrame"]
-        XCTAssertTrue(next.waitForExistence(timeout: 15))
+        waitForPlayer()
         pausePlayback()
         Thread.sleep(forTimeInterval: 1)
         capture("06-player-paused")
@@ -404,9 +403,6 @@ final class PlayitUITests: XCTestCase {
     func testAccurateFrameStepAndScrubKeepsPausedState() {
         openVideo("sample-motion.mp4")
         let next = app.buttons["player.nextFrame"]
-        XCTAssertTrue(next.waitForExistence(timeout: 15))
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: next)
-        waitForExpectations(timeout: 20)
         let playPause = app.buttons["player.playPause"]
         pausePlayback()
         let clock = app.staticTexts["player.currentTime"]
@@ -456,10 +452,8 @@ final class PlayitUITests: XCTestCase {
 
     func testPinchZoomAndResetKeepPausedVideo() {
         openVideo("sample-motion.mp4")
-        app.buttons["player.nextFrame"].tap()
+        stepToPause()
         let playPause = app.buttons["player.playPause"]
-        expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
-        waitForExpectations(timeout: 5)
         let video = app.descendants(matching: .any)["player.video"]
         video.pinch(withScale: 2.5, velocity: 2)
         expectation(for: NSPredicate { _, _ in
@@ -479,10 +473,8 @@ final class PlayitUITests: XCTestCase {
 
     func testScreenSwipeSeeksBothWaysAndPreservesPause() {
         openVideo("sample-motion.mp4")
-        app.buttons["player.nextFrame"].tap()
+        stepToPause()
         let playPause = app.buttons["player.playPause"]
-        expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
-        waitForExpectations(timeout: 5)
         let clock = app.staticTexts["player.currentTime"]
         let before = seconds(clock.label)
         let video = app.descendants(matching: .any)["player.video"]
@@ -505,10 +497,8 @@ final class PlayitUITests: XCTestCase {
 
     func testSlowDiagonalDragAndHoldTransitionKeepPausedState() {
         openVideo("sample-motion.mp4")
-        app.buttons["player.nextFrame"].tap()
+        stepToPause()
         let playPause = app.buttons["player.playPause"]
-        expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
-        waitForExpectations(timeout: 5)
         let clock = app.staticTexts["player.currentTime"]
         let before = seconds(clock.label)
         let video = app.descendants(matching: .any)["player.video"]
@@ -535,17 +525,15 @@ final class PlayitUITests: XCTestCase {
         openVideo("sample-motion.mp4")
         enableLooping()
         let playPause = app.buttons["player.playPause"]
-        if playPause.label == "播放" { playPause.tap() }
+        if playPause.label == "播放" { tapControl(playPause) { playPause.label == "暂停" } }
         let close = app.buttons["player.close"]
-        expectation(for: NSPredicate { _, _ in !close.isHittable }, evaluatedWith: nil)
+        expectation(for: NSPredicate(format: "isEnabled == false"), evaluatedWith: close)
         waitForExpectations(timeout: 6)
         let video = app.descendants(matching: .any)["player.video"]
         let start = video.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.43))
         let end = video.coordinate(withNormalizedOffset: CGVector(dx: 0.60, dy: 0.43))
         start.press(forDuration: 0.05, thenDragTo: end)
-        expectation(for: NSPredicate { _, _ in
-            playPause.isEnabled && playPause.label == "暂停" && close.isHittable
-        }, evaluatedWith: nil)
+        expectation(for: NSPredicate(format: "label == %@", "暂停"), evaluatedWith: playPause)
         waitForExpectations(timeout: 15)
         XCTAssertFalse(app.descendants(matching: .any)["player.screenSeekPreview"].exists)
         XCTAssertFalse(app.staticTexts["player.fastPlayback"].exists)
@@ -595,7 +583,7 @@ final class PlayitUITests: XCTestCase {
         var lines: [String] = []
         for (name, argument) in [("no cache", "-prism-no-shader-cache"), ("cache", "-prism-fresh-shader-cache")] {
             app.terminate()
-            app.launchArguments = ["-prism-sample-media", "-prism-diagnose", argument] + Self.chinese
+            app.launchArguments = ["-prism-sample-media", argument] + Self.chinese
             app.launch()
             XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
             for player in 1...2 {
@@ -610,9 +598,7 @@ final class PlayitUITests: XCTestCase {
                 }
                 lines.append("\(name), player \(player): \(firstFrameSeconds()) s")
                 let close = app.buttons["player.close"]
-                close.tap()
-                expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: close)
-                waitForExpectations(timeout: 10)
+                tapControl(close) { !close.exists }
             }
         }
         let report = lines.joined(separator: "\n")
@@ -625,10 +611,8 @@ final class PlayitUITests: XCTestCase {
 
     func testLongPressTemporarilyPlaysThenRestoresPauseAndRate() {
         openVideo("sample-motion.mp4")
-        app.buttons["player.nextFrame"].tap()
+        stepToPause()
         let playPause = app.buttons["player.playPause"]
-        expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
-        waitForExpectations(timeout: 5)
         rewindToStart()
         let clock = app.staticTexts["player.currentTime"]
         let before = seconds(clock.label)
@@ -659,28 +643,26 @@ final class PlayitUITests: XCTestCase {
         openVideo("sample-motion.mp4")
         enableLooping()
         let playPause = app.buttons["player.playPause"]
-        if playPause.label == "播放" { playPause.tap() }
+        if playPause.label == "播放" { tapControl(playPause) { playPause.label == "暂停" } }
         let close = app.buttons["player.close"]
-        expectation(for: NSPredicate { _, _ in !close.isHittable }, evaluatedWith: nil)
+        expectation(for: NSPredicate(format: "isEnabled == false"), evaluatedWith: close)
         waitForExpectations(timeout: 6)
         let video = app.descendants(matching: .any)["player.video"]
         video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        expectation(for: NSPredicate { _, _ in close.isHittable }, evaluatedWith: nil)
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: close)
         waitForExpectations(timeout: 5)
         XCTAssertEqual(playPause.label, "暂停")
     }
 
     func testPausedControlsRemainVisibleBeyondAutoHideDelay() {
         openVideo("sample-motion.mp4")
-        app.buttons["player.nextFrame"].tap()
+        stepToPause()
         let playPause = app.buttons["player.playPause"]
-        expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
-        waitForExpectations(timeout: 5)
         let close = app.buttons["player.close"]
-        let hidden = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !close.isHittable }, object: nil)
+        let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == false"), object: close)
         hidden.isInverted = true
         wait(for: [hidden], timeout: 3.5)
-        XCTAssertTrue(app.buttons["player.nextFrame"].isHittable)
+        XCTAssertTrue(app.buttons["player.nextFrame"].isEnabled)
     }
 
     func testCurrentListSwitchesVideosAndKeepsSearch() {
@@ -690,25 +672,25 @@ final class PlayitUITests: XCTestCase {
         let motion = app.buttons["media.sample-motion.mp4"]
         XCTAssertTrue(motion.waitForExistence(timeout: 10))
         motion.tap()
-        XCTAssertTrue(app.buttons["player.options"].waitForExistence(timeout: 10))
-        app.buttons["player.options"].tap()
-        app.buttons["player.queue"].tap()
+        let queue = app.buttons["player.queue"]
+        tapControl(app.buttons["player.options"]) { queue.exists }
+        queue.tap()
         XCTAssertTrue(app.navigationBars["当前列表"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["player.queue.sample-still.png"].exists)
         app.buttons["player.queue.sample-portrait.mov"].tap()
         let filename = app.staticTexts["player.filename"]
         expectation(for: NSPredicate(format: "label == %@", "sample-portrait"), evaluatedWith: filename)
         waitForExpectations(timeout: 15)
-        app.buttons["player.close"].tap()
+        let close = app.buttons["player.close"]
+        tapControl(close) { !close.exists }
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         XCTAssertEqual(search.value as? String, "sample-")
     }
 
     func testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo() {
         openVideo("sample-motion.mp4")
-        app.buttons["player.options"].tap()
         let capture = app.buttons["player.captureFrame"]
-        XCTAssertTrue(capture.waitForExistence(timeout: 10))
+        tapControl(app.buttons["player.options"]) { capture.exists }
         capture.tap()
         XCTAssertTrue(app.buttons["player.frame.saveFiles"].waitForExistence(timeout: 15))
         app.buttons["player.frame.done"].tap()
@@ -717,64 +699,31 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
-    // Temporary diagnostics: what the app and XCUITest see while the controls hide.
-    private func relaunchForDiagnosis(_ name: String, arguments: [String] = []) {
-        print("PRISM-DIAG \(name) start")
-        app.terminate()
-        app.launchArguments = ["-prism-sample-media", "-prism-diagnose"] + arguments + Self.chinese
-        app.launch()
-        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
-    }
-
-    private static func stamp() -> String {
-        let now = Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 86_400)
-        return String(format: "%02d:%02d:%06.3f", Int(now / 3_600), Int(now.truncatingRemainder(dividingBy: 3_600) / 60),
-                      now.truncatingRemainder(dividingBy: 60))
-    }
-
-    func testDiagnoseChrome() {
-        relaunchForDiagnosis("chrome")
-        openVideo("sample-motion.mp4")
-        enableLooping()
-        let playPause = app.buttons["player.playPause"]
-        if playPause.label == "播放" { playPause.tap() }
-        let close = app.buttons["player.close"]
-        let timeline = app.descendants(matching: .any)["player.timeline"]
-        for _ in 0..<16 {
-            let exists = close.exists
-            let hittable = exists && close.isHittable
-            let value = timeline.exists ? ((timeline.value as? String) ?? "?") : "missing"
-            print("PRISM-DIAG test \(Self.stamp()) close exists \(exists) hittable \(hittable) timeline \(value)")
-            Thread.sleep(forTimeInterval: 0.4)
-        }
-        let video = app.descendants(matching: .any)["player.video"]
-        print("PRISM-DIAG test \(Self.stamp()) tapping the video")
-        video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        for _ in 0..<6 {
-            let exists = close.exists
-            let hittable = exists && close.isHittable
-            let value = timeline.exists ? ((timeline.value as? String) ?? "?") : "missing"
-            print("PRISM-DIAG test \(Self.stamp()) close exists \(exists) hittable \(hittable) timeline \(value)")
-            Thread.sleep(forTimeInterval: 0.4)
-        }
-    }
-
-    /// The Simulator reads frames from the decoder; they must come out upright.
-    func testDiagnoseRotatedFrame() {
-        relaunchForDiagnosis("rotated", arguments: ["-prism-diagnose-mpv"])
+    /// A portrait video stored sideways: 看清 and a saved frame are upright.
+    /// The Simulator reads these frames from the decoder and turns them itself
+    /// (devices read the GPU's picture, already turned). The 看清 screenshot is
+    /// kept for checking by eye.
+    func testRotatedVideoGivesUprightFrames() {
         openVideo("sample-rotated.mov")
         pausePlayback()
         let clear = app.buttons["player.clearView"]
         XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        // 看清 is remembered, so a previous run may have left it on.
+        if clear.isSelected { clear.tap() }
         clear.tap()
+        XCTAssertTrue(clear.isSelected)
         Thread.sleep(forTimeInterval: 2)
         keepScreenshot("rotated-clear-view")
         clear.tap()
+        XCTAssertFalse(clear.isSelected)
         let quickCapture = app.buttons["player.quickCapture"]
         XCTAssertTrue(quickCapture.waitForExistence(timeout: 10))
         quickCapture.tap()
-        XCTAssertTrue(app.buttons["player.frame.saveFiles"].waitForExistence(timeout: 15))
-        keepScreenshot("rotated-frame-sheet")
+        let picture = app.images["保存的画面"]
+        XCTAssertTrue(picture.waitForExistence(timeout: 15))
+        XCTAssertGreaterThan(picture.frame.height, picture.frame.width, "The saved frame is upright")
+        app.buttons["player.frame.done"].tap()
+        XCTAssertTrue(quickCapture.waitForExistence(timeout: 5))
     }
 
     func testPausedQuickCaptureOpensFrameSheet() {
@@ -794,9 +743,8 @@ final class PlayitUITests: XCTestCase {
         let rate = app.buttons["player.rate"]
         XCTAssertTrue(rate.waitForExistence(timeout: 5))
         XCTAssertEqual(rate.value as? String, "1×")
-        rate.tap()
         let faster = app.buttons["player.rate.1.5×"]
-        XCTAssertTrue(faster.waitForExistence(timeout: 5))
+        tapControl(rate) { faster.exists }
         faster.tap()
         expectation(for: NSPredicate(format: "value == %@", "1.5×"), evaluatedWith: rate)
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: faster)
@@ -805,10 +753,8 @@ final class PlayitUITests: XCTestCase {
 
     func testABEditorSetsAnIntervalWithoutReopeningTheSheet() {
         openVideo("sample-motion.mp4")
-        app.buttons["player.nextFrame"].tap()
+        stepToPause()
         let playPause = app.buttons["player.playPause"]
-        expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
-        waitForExpectations(timeout: 5)
         app.buttons["player.options"].tap()
         let entry = app.buttons["player.abLoop"]
         XCTAssertTrue(entry.waitForExistence(timeout: 5))
@@ -837,10 +783,7 @@ final class PlayitUITests: XCTestCase {
         let motion = app.buttons["media.sample-motion.mp4"]
         XCTAssertTrue(motion.waitForExistence(timeout: 10))
         motion.tap()
-        let ready = app.buttons["player.nextFrame"]
-        XCTAssertTrue(ready.waitForExistence(timeout: 15))
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: ready)
-        waitForExpectations(timeout: 20)
+        waitForPlayer()
         let filename = app.staticTexts["player.filename"]
         let first = filename.label
         let video = app.descendants(matching: .any)["player.video"]
@@ -863,12 +806,9 @@ final class PlayitUITests: XCTestCase {
         let motion = app.buttons["media.sample-motion.mp4"]
         XCTAssertTrue(motion.waitForExistence(timeout: 10))
         motion.tap()
-        let next = app.buttons["player.nextFrame"]
-        XCTAssertTrue(next.waitForExistence(timeout: 15))
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: next)
-        waitForExpectations(timeout: 20)
+        waitForPlayer()
         pausePlayback()
-        next.tap() // Paused: the frame is shown from the inspection picture.
+        app.buttons["player.nextFrame"].tap() // Paused: the frame is shown from the inspection picture.
         let clear = app.buttons["player.clearView"]
         XCTAssertTrue(clear.waitForExistence(timeout: 5))
         if clear.isSelected { clear.tap() }
@@ -951,9 +891,8 @@ final class PlayitUITests: XCTestCase {
     }
 
     private func enableLooping() {
-        app.buttons["player.options"].tap()
         let endAction = app.buttons["player.endAction"]
-        XCTAssertTrue(endAction.waitForExistence(timeout: 5))
+        tapControl(app.buttons["player.options"]) { endAction.exists }
         endAction.tap()
         let loop = app.buttons["单条循环"]
         XCTAssertTrue(loop.waitForExistence(timeout: 5))
@@ -961,29 +900,59 @@ final class PlayitUITests: XCTestCase {
         app.buttons["player.settingsDone"].tap()
     }
 
-    /// Playing, the controls hide after 3 seconds, and on a slow Simulator a tap
-    /// aimed at a control just before that lands just after it: it then only
-    /// shows the controls again. Taps go to the button's place on the screen,
-    /// which never fails, until the button itself says 播放. Paused, the
-    /// controls stay up.
+    /// Pauses, and leaves the controls showing. Playing, the controls hide 3
+    /// seconds after the last touch, and on a slow Simulator a tap aimed at 暂停
+    /// can land just after that: it then only shows them again.
     private func pausePlayback() {
         let playPause = app.buttons["player.playPause"]
-        let video = app.descendants(matching: .any)["player.video"]
-        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
-        for _ in 0..<5 {
-            if let button = try? playPause.snapshot() {
-                if button.label == "播放" { return }
-                origin.withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY)).tap()
-                _ = waitForLabel(playPause, "播放", timeout: 2)
-            } else if let picture = try? video.snapshot() {
-                // Hidden controls: a tap on the picture shows them.
-                origin.withOffset(CGVector(dx: picture.frame.midX, dy: picture.frame.midY)).tap()
-                _ = playPause.waitForExistence(timeout: 2)
-            } else {
-                break
-            }
+        for _ in 0..<4 {
+            if playPause.label == "播放" { break }
+            showControls()
+            playPause.tap()
+            _ = waitForLabel(playPause, "播放", timeout: 3)
         }
-        XCTAssertEqual((try? playPause.snapshot())?.label, "播放", "The video did not pause")
+        XCTAssertEqual(playPause.label, "播放", "The video did not pause")
+        showControls()
+    }
+
+    /// Pauses with a step to the next frame, repeated like `tapControl`.
+    private func stepToPause() {
+        let playPause = app.buttons["player.playPause"]
+        let next = app.buttons["player.nextFrame"]
+        for _ in 0..<3 {
+            showControls()
+            next.tap()
+            if waitForLabel(playPause, "播放", timeout: 5) { return }
+        }
+        XCTFail("The frame step did not pause the video")
+    }
+
+    /// Taps a player control until `done`: a tap that lands just after the
+    /// controls hide only shows them again.
+    private func tapControl(_ control: XCUIElement, until done: @escaping () -> Bool) {
+        for _ in 0..<3 {
+            showControls()
+            control.tap()
+            let effect = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in done() }, object: nil)
+            if XCTWaiter().wait(for: [effect], timeout: 8) == .completed { return }
+        }
+        XCTFail("Tapping \(control) had no effect")
+    }
+
+    /// Shows the player controls if they have hidden. Hidden, they are
+    /// disabled: XCUITest still lists them, and as hittable, but a tap on one
+    /// lands on the picture, which only shows them.
+    private func showControls() {
+        let close = app.buttons["player.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        let picture = app.descendants(matching: .any)["player.video"]
+        for _ in 0..<3 {
+            if close.isEnabled { return }
+            picture.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: close)
+            _ = XCTWaiter().wait(for: [shown], timeout: 3)
+        }
+        XCTAssertTrue(close.isEnabled, "The player controls did not show")
     }
 
     private func waitForLabel(_ element: XCUIElement, _ label: String, timeout: TimeInterval) -> Bool {
@@ -1042,10 +1011,14 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 10)
     }
 
+    /// Waits until the video can be stepped. The controls hide 3 seconds after
+    /// the first frame and are disabled while hidden, so hidden controls count
+    /// as ready too.
     private func waitForPlayer() {
         let ready = app.buttons["player.nextFrame"]
+        let close = app.buttons["player.close"]
         XCTAssertTrue(ready.waitForExistence(timeout: 15))
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: ready)
+        expectation(for: NSPredicate { _, _ in ready.isEnabled || !close.isEnabled }, evaluatedWith: nil)
         waitForExpectations(timeout: 20)
     }
 
@@ -1084,19 +1057,15 @@ final class PlayitUITests: XCTestCase {
             return
         }
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-        toggle.tap()
         let fullscreen = app.descendants(matching: .any)["player.fullscreen"]
-        XCTAssertTrue(fullscreen.waitForExistence(timeout: 5))
+        tapControl(toggle) { fullscreen.exists }
         let video = app.descendants(matching: .any)["player.video"]
         expectation(for: NSPredicate { _, _ in
             let frame = self.app.frame
             return frame.width > frame.height && video.frame.height > frame.height * 0.7
         }, evaluatedWith: nil)
         waitForExpectations(timeout: 10)
-        if !app.buttons["player.fullscreenToggle"].isHittable {
-            video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        }
-        app.buttons["player.fullscreenToggle"].tap()
+        tapControl(app.buttons["player.fullscreenToggle"]) { !fullscreen.exists }
         expectation(for: NSPredicate { _, _ in self.app.frame.height > self.app.frame.width }, evaluatedWith: nil)
         waitForExpectations(timeout: 10)
         XCTAssertFalse(app.descendants(matching: .any)["player.fullscreen"].exists)

@@ -207,16 +207,6 @@ final class MPVEngine {
                 #if targetEnvironment(simulator)
                 softwareScreenshots = mpv_set_option_string(context, "screenshot-sw", "yes") >= 0
                 #endif
-                if ProcessInfo.processInfo.arguments.contains("-prism-diagnose-mpv") {
-                    // Temporary diagnostics: mpv and libplacebo log to stderr.
-                    for (name, value) in [("terminal", "yes"), ("input-terminal", "no"), ("msg-time", "yes"),
-                                          ("msg-level", "all=v,vo=debug,screenshot=debug")] {
-                        _ = mpv_set_option_string(context, name, value)
-                    }
-                    if ProcessInfo.processInfo.arguments.contains("-prism-diagnose-no-audio") {
-                        _ = mpv_set_option_string(context, "aid", "no")
-                    }
-                }
                 if let directory = Self.shaderCacheDirectory {
                     // Optional: without it shaders are compiled for each player, as before.
                     _ = mpv_set_option_string(context, "gpu-shader-cache-dir", directory)
@@ -574,9 +564,7 @@ final class MPVEngine {
     private func rawFrame(from event: mpv_event) -> MPVRawFrame? {
         guard event.error >= 0, let data = event.data else { return nil }
         let rotation = softwareScreenshots ? Int(integer("video-out-params/rotate") ?? 0) : 0
-        let frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result, rotation: rotation)
-        PrismDiagnostics.log("raw frame \(frame.map { "\($0.image.width)x\($0.image.height)" } ?? "nil") rotation \(rotation) sw \(softwareScreenshots)")
-        return frame
+        return MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result, rotation: rotation)
     }
 
     private func finishFrameExport(id: UInt64, frame: MPVRawFrame?) {

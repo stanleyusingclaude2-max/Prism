@@ -48,9 +48,6 @@ struct PlayitApp: App {
             // chosen in one test would otherwise loop the next test's video.
             UserDefaults.standard.removeObject(forKey: "player.endAction")
         }
-        #if DEBUG
-        if arguments.contains("-prism-diagnose-mpv") { SignalBacktrace.install() }
-        #endif
     }
 
     var body: some Scene {
@@ -221,36 +218,3 @@ enum SampleMedia {
     }
 }
 
-/// Temporary diagnostics for UI tests: timestamped lines on standard error.
-enum PrismDiagnostics {
-    static let enabled = ProcessInfo.processInfo.arguments.contains("-prism-diagnose")
-
-    static func log(_ message: @autoclosure () -> String) {
-        guard enabled else { return }
-        let now = Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 86_400)
-        let stamp = String(format: "%02d:%02d:%06.3f", Int(now / 3_600), Int(now.truncatingRemainder(dividingBy: 3_600) / 60),
-                           now.truncatingRemainder(dividingBy: 60))
-        FileHandle.standardError.write(Data("PRISM-DIAG \(stamp) \(message())\n".utf8))
-    }
-}
-
-#if DEBUG
-/// Temporary diagnostics for a UI test: prints the stack of a thread that traps.
-enum SignalBacktrace {
-    nonisolated(unsafe) static let frames = UnsafeMutablePointer<UnsafeMutableRawPointer?>.allocate(capacity: 256)
-
-    static func install() {
-        for number in [SIGTRAP, SIGABRT, SIGSEGV, SIGBUS, SIGILL] {
-            signal(number) { received in
-                let count = backtrace(SignalBacktrace.frames, 256)
-                var header: (CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar) =
-                    (80, 82, 73, 83, 77, 45, 83, 73, 71, 78, 65, 76, 32, 10)  // "PRISM-SIGNAL \n"
-                _ = withUnsafePointer(to: &header) { write(STDERR_FILENO, $0, 14) }
-                backtrace_symbols_fd(SignalBacktrace.frames, count, STDERR_FILENO)
-                signal(received, SIG_DFL)
-                raise(received)
-            }
-        }
-    }
-}
-#endif

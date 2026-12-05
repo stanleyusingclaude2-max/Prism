@@ -165,14 +165,8 @@ struct VideoPlayerScreen: View {
             }
             refreshChrome(reveal: true)
         }
-        .onChange(of: chromeContext, initial: true) { _, context in
-            PrismDiagnostics.log("chrome context ready \(context.isReady) playing \(context.isPlaying) scrubbing \(context.isScrubbing) options \(context.isPresentingOptions) error \(context.hasError) active \(context.isSceneActive) voiceover \(context.isVoiceOverRunning)")
-            refreshChrome()
-        }
-        .onChange(of: controlsAreVisible, initial: true) { _, visible in
-            PrismDiagnostics.log("chrome visible \(visible) deadline \(chrome.deadline.map { String(format: "%.2f", $0 - ProcessInfo.processInfo.systemUptime) } ?? "none")")
-            controller.clockIsLive = visible
-        }
+        .onChange(of: chromeContext, initial: true) { _, _ in refreshChrome() }
+        .onChange(of: controlsAreVisible, initial: true) { _, visible in controller.clockIsLive = visible }
         .onChange(of: controller.preventsAutoLock, initial: true) { _, active in onAutoLockChange(active) }
     }
 
@@ -316,7 +310,9 @@ struct VideoPlayerScreen: View {
         loadFailure == nil && (!controller.isReady || controller.isExportingFrame)
     }
     private var chromeContext: PlaybackChromeState.Context {
-        .init(isReady: controller.isReady,
+        // The controls stay up until there is a picture: the 3 seconds before
+        // they hide start with the first frame, not when the file has opened.
+        .init(isReady: controller.isReady && controller.didPresentFrame,
               isPlaying: controller.isPlaying,
               isScrubbing: controller.isScrubbing,
               isLocked: controller.isLocked,
@@ -341,6 +337,10 @@ struct VideoPlayerScreen: View {
             playbackChrome(safeArea: safeArea, isLandscapeInterface: isLandscapeInterface)
                 .opacity(controlsAreVisible ? 1 : 0)
                 .allowsHitTesting(controlsAreVisible)
+                // Hidden controls are disabled too: keyboard focus cannot land on
+                // them, and UI automation, which still lists views hidden from
+                // VoiceOver (and reports them as hittable), can tell they are hidden.
+                .disabled(!controlsAreVisible)
                 .accessibilityHidden(!controlsAreVisible)
             statusPills(safeArea: safeArea)
             if controller.isScreenSeeking {
@@ -686,7 +686,6 @@ struct VideoPlayerScreen: View {
 
     private func frameButton(_ direction: Int) -> some View {
         Button {
-            PrismDiagnostics.log("frame button \(direction)")
             Haptics.selection()
             controller.stepFrame(direction)
             refreshChrome(reveal: true)
@@ -818,7 +817,6 @@ struct VideoPlayerScreen: View {
     }
 
     private func toggleControls() {
-        PrismDiagnostics.log("video tap visible \(chrome.isVisible)")
         if showsRatePicker {
             withAnimation(.easeOut(duration: 0.15)) { showsRatePicker = false }
             return
@@ -869,7 +867,6 @@ struct VideoPlayerScreen: View {
     /// sharpens. It stays on, across videos, until tapped again.
     private var clearViewButton: some View {
         Button {
-            PrismDiagnostics.log("clear view button, on \(controller.isClearViewOn)")
             controller.toggleClearView()
             refreshChrome(reveal: true)
             showNotice(controller.isClearViewOn ? tr("看清已开启：提亮暗部、降噪和锐化") : tr("看清已关闭"))

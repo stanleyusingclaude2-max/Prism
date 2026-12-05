@@ -33,7 +33,6 @@ final class PlaybackController: ObservableObject {
         didSet { publishClock() }
     }
     private(set) var renderedTime: Double = 0
-    private var diagnosedTime = -10.0
     @Published private(set) var isPlaying = false {
         didSet {
             if oldValue != isPlaying {
@@ -469,7 +468,6 @@ final class PlaybackController: ObservableObject {
     }
 
     func stepFrame(_ direction: Int) {
-        PrismDiagnostics.log("stepFrame \(direction) ready \(isReady) available \(frameStepAvailable) scrubbing \(isScrubbing) exporting \(isExportingFrame) stopped \(stopped)")
         guard isReady, frameStepAvailable, !isScrubbing, !isExportingFrame, !stopped else { return }
         recordUserInteraction()
         cancelTemporaryFastPlayback()
@@ -957,7 +955,6 @@ final class PlaybackController: ObservableObject {
         guard !stopped else { return }
         switch event {
         case .loaded(let metadata):
-            PrismDiagnostics.log("loaded, was ready \(isReady)")
             if !isReady { reachedEnd = false }
             update(\.duration, to: metadata.duration)
             update(\.nominalFPS, to: metadata.fps)
@@ -978,10 +975,6 @@ final class PlaybackController: ObservableObject {
             activateNowPlayingIfNeeded()
         case .time(let seconds):
             guard seconds.isFinite else { return }
-            if seconds < diagnosedTime - 0.3 || seconds >= diagnosedTime + 1 {
-                diagnosedTime = seconds
-                PrismDiagnostics.log("time \(String(format: "%.3f", seconds)) playing \(isPlaying) scrubbing \(isScrubbing) live \(clockIsLive)")
-            }
             renderedTime = seconds
             if !isScrubbing { currentTime = seconds }
             // A frame step or a finished seek while paused: show that frame.
@@ -989,7 +982,6 @@ final class PlaybackController: ObservableObject {
         case .frameShown(let seconds):
             observeFrame(at: seconds)
         case .firstFrameReady:
-            PrismDiagnostics.log("first frame")
             didPresentFrame = true
             if firstFrameDelay == nil {
                 firstFrameDelay = max(0, ProcessInfo.processInfo.systemUptime - openedAt)
@@ -999,12 +991,10 @@ final class PlaybackController: ObservableObject {
         case .duration(let seconds):
             if seconds.isFinite { update(\.duration, to: max(0, seconds)) }
         case .paused(let paused):
-            PrismDiagnostics.log("paused \(paused) scrubbing \(isScrubbing)")
             // Every frame step confirms the pause; most confirm what is known.
             update(\.isPlaying, to: !paused && !isScrubbing)
             if paused { scheduleInspection() }
         case .playbackEnded:
-            PrismDiagnostics.log("playback ended")
             reachedEnd = true
             isPlaying = false
             recordUserInteraction()
@@ -1040,12 +1030,10 @@ final class PlaybackController: ObservableObject {
         case .inspectionFrame(let token, let frame):
             receiveInspectionFrame(token: token, frame: frame)
         case .error(let message):
-            PrismDiagnostics.log("error \(message)")
             // Invalidate any in-flight commit's saved resume intent too.
             pause()
             errorMessage = message
         case .failed(let message):
-            PrismDiagnostics.log("failed \(message)")
             pause()
             errorMessage = message
             isReady = false
