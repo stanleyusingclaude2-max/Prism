@@ -625,14 +625,11 @@ final class PlayitUITests: XCTestCase {
 
     func testLongPressTemporarilyPlaysThenRestoresPauseAndRate() {
         openVideo("sample-motion.mp4")
-        let next = app.buttons["player.nextFrame"]
-        XCTAssertTrue(next.waitForExistence(timeout: 15))
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: next)
-        waitForExpectations(timeout: 20)
-        next.tap()
+        app.buttons["player.nextFrame"].tap()
         let playPause = app.buttons["player.playPause"]
         expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
         waitForExpectations(timeout: 5)
+        rewindToStart()
         let clock = app.staticTexts["player.currentTime"]
         let before = seconds(clock.label)
         let video = app.descendants(matching: .any)["player.video"]
@@ -1039,6 +1036,18 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 15))
         row.tap()
         waitForPlayer()
+    }
+
+    /// The 3-second sample can end while the Simulator opens the player and
+    /// the test waits for idle. Dragging the timeline to its start keeps the pause.
+    private func rewindToStart() {
+        let clock = app.staticTexts["player.currentTime"]
+        let timeline = app.descendants(matching: .any)["player.timeline"]
+        XCTAssertTrue(timeline.waitForExistence(timeout: 5))
+        let start = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: timeline.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)))
+        expectation(for: NSPredicate { _, _ in self.seconds(clock.label) < 1 }, evaluatedWith: nil)
+        waitForExpectations(timeout: 10)
     }
 
     private func waitForPlayer() {
