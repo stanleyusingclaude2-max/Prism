@@ -89,6 +89,17 @@ final class MPVEngine {
     private var frameExports: [UInt64: URL] = [:]
     /// Inspection captures in flight: mpv command id → the controller's token.
     private var inspectionCaptures: [UInt64: UInt64] = [:]
+    /// Frames for 看清 and 保存原帧 come from the decoder instead of the GPU.
+    /// Only in the iOS Simulator: there libplacebo's read-back stops the app.
+    /// `pl_tex_download_pbo` imports mpv's image memory as host memory
+    /// (VK_EXT_external_memory_host), MoltenVK wraps it with
+    /// `newBufferWithBytesNoCopy`, and the Simulator's Metal shares such a
+    /// buffer with the Mac over XPC, which traps when the memory is not a whole
+    /// region of its own (`_xpc_api_misuse` in `xpc_shmem_create_readonly`).
+    /// mpv's `screenshot-sw` copies the decoded frame and converts it with
+    /// swscale instead: display aspect applied, but no tone mapping for HDR and
+    /// no rotation, which MPVRawFrame applies. Devices read the GPU's frame.
+    private var softwareScreenshots = false
     private var desiredClearView = false
     private var startupTime: TimeInterval?
     private var latestPosition = Double.nan
@@ -147,24 +158,6 @@ final class MPVEngine {
         return folder.path
     }()
 
-    /// The iOS Simulator's Metal shares a buffer that wraps app memory with the
-    /// Mac over XPC, and stops the app when that memory is not a whole region of
-    /// its own (`_xpc_api_misuse` in `xpc_shmem_create_readonly`, called from
-    /// `-[MTLSimDevice newBufferWithLength:options:pointer:copyBytes:deallocator:]`).
-    /// libplacebo reads 看清 stills and saved frames back into mpv's image that
-    /// way: `pl_tex_download_pbo` imports it as host memory
-    /// (VK_EXT_external_memory_host), rounded out to whole pages, and MoltenVK
-    /// wraps it with `newBufferWithBytesNoCopy`. In the Simulator MoltenVK offers
-    /// only the window and portability extensions instead
-    /// (MVK_CONFIG_ADVERTISE_EXTENSIONS, WSI 2 + PORTABILITY 4), so libplacebo
-    /// copies through a buffer of its own. MoltenVK reads the variable once, when
-    /// the first player creates its Vulkan instance. Devices keep every extension.
-    private static let simulatorMetalWorkaround: Void = {
-        #if targetEnvironment(simulator)
-        setenv("MVK_CONFIG_ADVERTISE_EXTENSIONS", "6", 0)
-        #endif
-    }()
-
     init(onEvent: @escaping @Sendable (Event) -> Void) {
         self.onEvent = onEvent
     }
@@ -182,7 +175,6 @@ final class MPVEngine {
             retainedLayer = layer
             self.fileAccess = fileAccess
             startupTime = ProcessInfo.processInfo.systemUptime
-            _ = Self.simulatorMetalWorkaround
             guard let context = mpv_create() else {
                 onEvent(.failed(tr("无法创建视频解码器。")))
                 return
@@ -212,7 +204,10 @@ final class MPVEngine {
                 ] {
                     try check(mpv_set_option_string(context, name, value))
                 }
-                if ProcessInfo.processInfo.arguments.contains("-prism-diagnose") {
+                #if targetEnvironment(simulator)
+                softwareScreenshots = mpv_set_option_string(context, "screenshot-sw", "yes") >= 0
+                #endif
+                if ProcessInfo.processInfo.arguments.contains("-prism-diagnose-mpv") {
                     // Temporary diagnostics: mpv and libplacebo log to stderr.
                     for (name, value) in [("terminal", "yes"), ("input-terminal", "no"), ("msg-time", "yes"),
                                           ("msg-level", "all=v,vo=debug,screenshot=debug")] {
@@ -575,6 +570,15 @@ final class MPVEngine {
         setString("deband", on ? "yes" : "no")
     }
 
+    /// The frame a successful `screenshot-raw` returned, upright.
+    private func rawFrame(from event: mpv_event) -> MPVRawFrame? {
+        guard event.error >= 0, let data = event.data else { return nil }
+        let rotation = softwareScreenshots ? Int(integer("video-out-params/rotate") ?? 0) : 0
+        let frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result, rotation: rotation)
+        PrismDiagnostics.log("raw frame \(frame.map { "\($0.image.width)x\($0.image.height)" } ?? "nil") rotation \(rotation) sw \(softwareScreenshots)")
+        return frame
+    }
+
     private func finishFrameExport(id: UInt64, frame: MPVRawFrame?) {
         guard let url = frameExports.removeValue(forKey: id) else { return }
         if desiredClearView { applyClearView() }
@@ -800,17 +804,9 @@ final class MPVEngine {
                         onEvent(.error(tr("此文件暂时无法逐帧定位：%@", errorDescription(event.error))))
                     }
                 } else if let token = inspectionCaptures.removeValue(forKey: id) {
-                    var frame: MPVRawFrame?
-                    if event.error >= 0, let data = event.data {
-                        frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result)
-                    }
-                    onEvent(.inspectionFrame(token, frame))
+                    onEvent(.inspectionFrame(token, rawFrame(from: event)))
                 } else if frameExports[id] != nil {
-                    var frame: MPVRawFrame?
-                    if event.error >= 0, let data = event.data {
-                        frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result)
-                    }
-                    finishFrameExport(id: id, frame: frame)
+                    finishFrameExport(id: id, frame: rawFrame(from: event))
                 } else if event.error >= 0 {
                     // mpv has queued this seek; its own seek event follows.
                     _ = seeks.replied(id: id)

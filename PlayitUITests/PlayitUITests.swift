@@ -9,7 +9,7 @@ final class PlayitUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-prism-sample-media"] + Self.chinese
+        app.launchArguments = ["-prism-sample-media", "-prism-diagnose"] + Self.chinese
         XCUIDevice.shared.orientation = .portrait
         app.launch()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
@@ -595,7 +595,7 @@ final class PlayitUITests: XCTestCase {
         var lines: [String] = []
         for (name, argument) in [("no cache", "-prism-no-shader-cache"), ("cache", "-prism-fresh-shader-cache")] {
             app.terminate()
-            app.launchArguments = ["-prism-sample-media", argument] + Self.chinese
+            app.launchArguments = ["-prism-sample-media", "-prism-diagnose", argument] + Self.chinese
             app.launch()
             XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
             for player in 1...2 {
@@ -717,38 +717,64 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
-    // Temporary diagnostics: why saving a frame stops the app in the Simulator.
-    private func relaunchForDiagnosis(_ name: String, arguments: [String] = [], environment: [String: String] = [:]) {
+    // Temporary diagnostics: what the app and XCUITest see while the controls hide.
+    private func relaunchForDiagnosis(_ name: String, arguments: [String] = []) {
         print("PRISM-DIAG \(name) start")
         app.terminate()
         app.launchArguments = ["-prism-sample-media", "-prism-diagnose"] + arguments + Self.chinese
-        app.launchEnvironment = environment
         app.launch()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
     }
 
-    private func diagnoseLoop(_ name: String, arguments: [String] = []) {
-        relaunchForDiagnosis(name, arguments: arguments)
+    private static func stamp() -> String {
+        let now = Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 86_400)
+        return String(format: "%02d:%02d:%06.3f", Int(now / 3_600), Int(now.truncatingRemainder(dividingBy: 3_600) / 60),
+                      now.truncatingRemainder(dividingBy: 60))
+    }
+
+    func testDiagnoseChrome() {
+        relaunchForDiagnosis("chrome")
         openVideo("sample-motion.mp4")
         enableLooping()
         let playPause = app.buttons["player.playPause"]
         if playPause.label == "播放" { playPause.tap() }
+        let close = app.buttons["player.close"]
         let timeline = app.descendants(matching: .any)["player.timeline"]
-        var values: [String] = []
-        for _ in 0..<14 {
-            // Hidden controls mean time kept moving: they hide on progress.
-            values.append(timeline.exists ? ((timeline.value as? String) ?? "?") : "hidden")
-            Thread.sleep(forTimeInterval: 0.6)
+        for _ in 0..<16 {
+            let exists = close.exists
+            let hittable = exists && close.isHittable
+            let value = timeline.exists ? ((timeline.value as? String) ?? "?") : "missing"
+            print("PRISM-DIAG test \(Self.stamp()) close exists \(exists) hittable \(hittable) timeline \(value)")
+            Thread.sleep(forTimeInterval: 0.4)
         }
-        print("PRISM-DIAG \(name) values: " + values.joined(separator: " | "))
+        let video = app.descendants(matching: .any)["player.video"]
+        print("PRISM-DIAG test \(Self.stamp()) tapping the video")
+        video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        for _ in 0..<6 {
+            let exists = close.exists
+            let hittable = exists && close.isHittable
+            let value = timeline.exists ? ((timeline.value as? String) ?? "?") : "missing"
+            print("PRISM-DIAG test \(Self.stamp()) close exists \(exists) hittable \(hittable) timeline \(value)")
+            Thread.sleep(forTimeInterval: 0.4)
+        }
     }
 
-    func testDiagnoseLoopWrap() {
-        diagnoseLoop("loop")
-    }
-
-    func testDiagnoseLoopWrapWithoutAudio() {
-        diagnoseLoop("loop-no-audio", arguments: ["-prism-diagnose-no-audio"])
+    /// The Simulator reads frames from the decoder; they must come out upright.
+    func testDiagnoseRotatedFrame() {
+        relaunchForDiagnosis("rotated", arguments: ["-prism-diagnose-mpv"])
+        openVideo("sample-rotated.mov")
+        pausePlayback()
+        let clear = app.buttons["player.clearView"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        clear.tap()
+        Thread.sleep(forTimeInterval: 2)
+        keepScreenshot("rotated-clear-view")
+        clear.tap()
+        let quickCapture = app.buttons["player.quickCapture"]
+        XCTAssertTrue(quickCapture.waitForExistence(timeout: 10))
+        quickCapture.tap()
+        XCTAssertTrue(app.buttons["player.frame.saveFiles"].waitForExistence(timeout: 15))
+        keepScreenshot("rotated-frame-sheet")
     }
 
     func testPausedQuickCaptureOpensFrameSheet() {

@@ -165,8 +165,14 @@ struct VideoPlayerScreen: View {
             }
             refreshChrome(reveal: true)
         }
-        .onChange(of: chromeContext, initial: true) { _, _ in refreshChrome() }
-        .onChange(of: controlsAreVisible, initial: true) { _, visible in controller.clockIsLive = visible }
+        .onChange(of: chromeContext, initial: true) { _, context in
+            PrismDiagnostics.log("chrome context ready \(context.isReady) playing \(context.isPlaying) scrubbing \(context.isScrubbing) options \(context.isPresentingOptions) error \(context.hasError) active \(context.isSceneActive) voiceover \(context.isVoiceOverRunning)")
+            refreshChrome()
+        }
+        .onChange(of: controlsAreVisible, initial: true) { _, visible in
+            PrismDiagnostics.log("chrome visible \(visible) deadline \(chrome.deadline.map { String(format: "%.2f", $0 - ProcessInfo.processInfo.systemUptime) } ?? "none")")
+            controller.clockIsLive = visible
+        }
         .onChange(of: controller.preventsAutoLock, initial: true) { _, active in onAutoLockChange(active) }
     }
 
@@ -680,6 +686,7 @@ struct VideoPlayerScreen: View {
 
     private func frameButton(_ direction: Int) -> some View {
         Button {
+            PrismDiagnostics.log("frame button \(direction)")
             Haptics.selection()
             controller.stepFrame(direction)
             refreshChrome(reveal: true)
@@ -811,6 +818,7 @@ struct VideoPlayerScreen: View {
     }
 
     private func toggleControls() {
+        PrismDiagnostics.log("video tap visible \(chrome.isVisible)")
         if showsRatePicker {
             withAnimation(.easeOut(duration: 0.15)) { showsRatePicker = false }
             return
@@ -861,6 +869,7 @@ struct VideoPlayerScreen: View {
     /// sharpens. It stays on, across videos, until tapped again.
     private var clearViewButton: some View {
         Button {
+            PrismDiagnostics.log("clear view button, on \(controller.isClearViewOn)")
             controller.toggleClearView()
             refreshChrome(reveal: true)
             showNotice(controller.isClearViewOn ? tr("看清已开启：提亮暗部、降噪和锐化") : tr("看清已关闭"))

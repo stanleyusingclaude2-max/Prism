@@ -42,8 +42,14 @@ struct PlayitApp: App {
             Task { await store.refresh() }
         })
         AppAppearance.install()
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-prism-sample-media") || arguments.contains("-playit-sample-media") {
+            // UI tests start every launch from the default end action: 单条循环
+            // chosen in one test would otherwise loop the next test's video.
+            UserDefaults.standard.removeObject(forKey: "player.endAction")
+        }
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-prism-diagnose") { SignalBacktrace.install() }
+        if arguments.contains("-prism-diagnose-mpv") { SignalBacktrace.install() }
         #endif
     }
 
@@ -212,6 +218,19 @@ enum SampleMedia {
         [("sample-motion", "mp4"), ("sample-variable", "mkv"), ("sample-legacy", "avi"), ("sample-still", "png"),
          ("sample-portrait", "mov"), ("sample-rotated", "mov")]
             .compactMap { Bundle.main.url(forResource: $0.0, withExtension: $0.1, subdirectory: "Fixtures") }
+    }
+}
+
+/// Temporary diagnostics for UI tests: timestamped lines on standard error.
+enum PrismDiagnostics {
+    static let enabled = ProcessInfo.processInfo.arguments.contains("-prism-diagnose")
+
+    static func log(_ message: @autoclosure () -> String) {
+        guard enabled else { return }
+        let now = Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 86_400)
+        let stamp = String(format: "%02d:%02d:%06.3f", Int(now / 3_600), Int(now.truncatingRemainder(dividingBy: 3_600) / 60),
+                           now.truncatingRemainder(dividingBy: 60))
+        FileHandle.standardError.write(Data("PRISM-DIAG \(stamp) \(message())\n".utf8))
     }
 }
 

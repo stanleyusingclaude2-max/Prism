@@ -8,16 +8,20 @@ import Libmpv
 /// MPVKit builds FFmpeg without image encoders (no PNG, no MJPEG) and mpv
 /// without libjpeg, so `screenshot-to-file` cannot write any image format in
 /// this app. The raw pixels are turned into a `CGImage` here and written with
-/// ImageIO instead. mpv has already applied the video's rotation and display
-/// aspect to the frame.
+/// ImageIO instead. mpv has applied the display aspect, and the video's
+/// rotation to a frame it read from the GPU; a frame it took from the decoder
+/// (`screenshot-sw`, in the Simulator) is turned upright here.
 struct MPVRawFrame: @unchecked Sendable {
     /// Immutable, so a frame may be handed to another queue for encoding.
     let image: CGImage
 
-    /// - Parameter result: the result of a successful `screenshot-raw`: a map
-    ///   with `w`, `h`, `stride`, `format` and the pixels in `data`. The pixels
-    ///   are copied, so the node may be freed afterwards.
-    init?(_ result: mpv_node) {
+    /// - Parameters:
+    ///   - result: the result of a successful `screenshot-raw`: a map with `w`,
+    ///     `h`, `stride`, `format` and the pixels in `data`. The pixels are
+    ///     copied, so the node may be freed afterwards.
+    ///   - rotation: degrees clockwise the frame still needs to be upright: mpv's
+    ///     `video-out-params/rotate` for a frame from the decoder, otherwise 0.
+    init?(_ result: mpv_node, rotation: Int = 0) {
         guard result.format == MPV_FORMAT_NODE_MAP, let list = result.u.list?.pointee,
               let keys = list.keys, let values = list.values else { return nil }
         var width = 0, height = 0, stride = 0
@@ -51,8 +55,9 @@ struct MPVRawFrame: @unchecked Sendable {
                                   bytesPerRow: stride, space: space,
                                   bitmapInfo: CGBitmapInfo(rawValue: Self.pixelLayout),
                                   provider: provider, decode: nil, shouldInterpolate: true,
-                                  intent: .defaultIntent) else { return nil }
-        self.image = image
+                                  intent: .defaultIntent),
+              let upright = image.rotated(clockwise: rotation) else { return nil }
+        self.image = upright
     }
 
     fileprivate static let pixelLayout = CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
@@ -73,6 +78,29 @@ struct MPVRawFrame: @unchecked Sendable {
 }
 
 extension CGImage {
+    /// This image turned clockwise by `degrees`, a multiple of 90, or nil if it
+    /// could not be drawn. Pixels are moved, never resampled. Video frames only:
+    /// any alpha is dropped.
+    func rotated(clockwise degrees: Int) -> CGImage? {
+        let turns = ((degrees / 90) % 4 + 4) % 4
+        guard turns != 0 else { return self }
+        let sideways = turns % 2 == 1
+        let w = CGFloat(width), h = CGFloat(height)
+        guard let space = colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: sideways ? height : width, height: sideways ? width : height,
+                                      bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                      bitmapInfo: MPVRawFrame.pixelLayout) else { return nil }
+        // Core Graphics counts y upwards. Exact matrices keep every pixel whole.
+        switch turns {
+        case 1: context.concatenate(CGAffineTransform(a: 0, b: -1, c: 1, d: 0, tx: 0, ty: w))
+        case 2: context.concatenate(CGAffineTransform(a: -1, b: 0, c: 0, d: -1, tx: w, ty: h))
+        default: context.concatenate(CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: h, ty: 0))
+        }
+        context.interpolationQuality = .none
+        context.draw(self, in: CGRect(x: 0, y: 0, width: w, height: h))
+        return context.makeImage()
+    }
+
     /// An opaque copy scaled down so its longer side is at most `maxPixels`, or
     /// this image when it is already that small. Video frames only: any alpha
     /// is dropped.
