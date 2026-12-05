@@ -389,14 +389,22 @@ Lifecycle and options).
 ### Controls
 
 `PlaybackChromeState` owns visibility and a monotonic three-second deadline.
-Ready playback can auto-hide; tapping the video toggles controls. Pausing
+Ready playback can auto-hide; tapping the video toggles controls. The view
+counts the player as ready only once the first frame is on screen, so a slow
+open still leaves the controls up for three seconds of picture. Pausing
 reveals them once and disables auto-hide, while still allowing a manual toggle
 to inspect a frame. Scrubbing, settings, loading, errors, inactive scenes and
 VoiceOver retain controls. A temporary 2× hold preserves the previous visibility.
 Locked playback keeps only a separate unlock action.
 
 The top and bottom overlays remain mounted with zero opacity when hidden;
-their hit testing and accessibility are disabled at the same time. Their fade
+their hit testing and accessibility are turned off, and the controls are
+disabled, at the same time. XCUITest still lists views hidden from VoiceOver,
+and reports them as hittable: a tap on one lands on the video and only shows
+the controls. The UI tests therefore read a hidden control as disabled, show
+the controls before tapping one, and repeat a tap that landed as they hid.
+While hidden, the clock stops publishing (`clockIsLive`), so a hidden time
+label keeps its last value: it does not mean playback stopped. Their fade
 never resizes or remounts the video. The cancellable timer checks its generation
 and the current deadline, so an obsolete callback cannot hide a freshly used
 control. Speed is a chip on the player that opens an inline row of rates; the
