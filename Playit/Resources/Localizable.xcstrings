@@ -21760,6 +21760,113 @@
         }
       }
     },
+    "掉帧后已改用轻量渲染，暂停的画面仍为高质量" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض أخف بعد إسقاط إطارات؛ تبقى الإطارات المتوقفة مؤقتًا بجودة كاملة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leichtere Darstellung nach verworfenen Bildern; pausierte Bilder bleiben in voller Qualität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lighter rendering after dropped frames; paused frames stay at full quality"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renderizado más ligero tras perder fotogramas; los fotogramas en pausa conservan la calidad completa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendu allégé après des images perdues ; les images en pause restent en pleine qualité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़्रेम छूटने के बाद हल्की रेंडरिंग; रुके हुए फ़्रेम पूरी गुणवत्ता में रहते हैं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Render lebih ringan setelah bingkai terlewat; bingkai yang dijeda tetap berkualitas penuh"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendering più leggero dopo fotogrammi persi; i fotogrammi in pausa restano in piena qualità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フレーム落ちのため軽量レンダリングに切り替えました。一時停止中の画面は高画質のままです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프레임 드롭으로 가벼운 렌더링으로 전환했습니다. 일시정지 화면은 고화질로 유지됩니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renderização mais leve após quadros perdidos; quadros pausados mantêm a qualidade total"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Облегчённая отрисовка после пропуска кадров; кадр на паузе остаётся в полном качестве"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้การเรนเดอร์แบบเบาหลังเฟรมหลุด ภาพที่หยุดชั่วคราวยังคงคุณภาพเต็ม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kare atlandığı için daha hafif işleme; duraklatılan kareler tam kalitede kalır"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết xuất nhẹ hơn sau khi bị bỏ khung hình; khung hình tạm dừng vẫn giữ chất lượng đầy đủ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掉帧后已改用轻量渲染，暂停的画面仍为高质量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掉格後已改用輕量渲染，暫停的畫面仍維持高畫質"
+          }
+        }
+      }
+    },
     "排序方式" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -42621,6 +42728,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "順序"
+          }
+        }
+      }
+    },
+    "首帧 %@ 秒" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإطار الأول: %@ ث"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstes Bild: %@ s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First frame: %@ s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer fotograma: %@ s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première image : %@ s"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहला फ़्रेम: %@ सेकंड"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bingkai pertama: %@ dtk"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primo fotogramma: %@ s"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のフレーム %@ 秒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 프레임 %@초"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro quadro: %@ s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый кадр: %@ с"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เฟรมแรก: %@ วินาที"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk kare: %@ sn"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khung hình đầu: %@ giây"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首帧 %@ 秒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一格 %@ 秒"
           }
         }
       }

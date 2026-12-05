@@ -385,6 +385,42 @@ final class MPVRenderView: UIView {
     var inspectionCrop: InspectionCropPicture? {
         didSet { setNeedsLayout() }
     }
+    /// While the video opens slowly: its library thumbnail, dimmed, placed
+    /// where the picture will appear. It fades in, and fades out over the
+    /// first frame.
+    var posterPicture: CGImage? {
+        didSet {
+            guard oldValue !== posterPicture else { return }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = posterLayer.presentation()?.opacity ?? posterLayer.opacity
+            if let posterPicture {
+                if oldValue == nil { fade.fromValue = Float(0) }
+                posterSize = CGSize(width: posterPicture.width, height: posterPicture.height)
+                posterLayer.contents = posterPicture
+                posterLayer.isHidden = false
+                posterLayer.opacity = Self.posterOpacity
+                fade.duration = 0.15
+            } else {
+                posterLayer.opacity = 0
+                fade.duration = 0.2
+                CATransaction.setCompletionBlock { [weak self] in
+                    guard let self, self.posterPicture == nil else { return }
+                    self.posterLayer.contents = nil
+                    self.posterLayer.isHidden = true
+                }
+            }
+            fade.toValue = posterLayer.opacity
+            posterLayer.add(fade, forKey: "fade")
+            CATransaction.commit()
+            setNeedsLayout()
+        }
+    }
+    /// Dimmed, so the thumbnail reads as a stand-in rather than the paused video.
+    private static let posterOpacity: Float = 0.7
+    private var posterSize = CGSize.zero
+    private let posterLayer = CALayer()
     private let pictureLayer = CALayer()
     private let cropLayer = CALayer()
 
@@ -401,7 +437,7 @@ final class MPVRenderView: UIView {
         videoLayer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         videoLayer.backgroundColor = UIColor.black.cgColor
         layer.addSublayer(videoLayer)
-        for overlay in [pictureLayer, cropLayer] {
+        for overlay in [posterLayer, pictureLayer, cropLayer] {
             overlay.contentsGravity = .resize
             overlay.isHidden = true
             overlay.minificationFilter = .trilinear
@@ -440,6 +476,16 @@ final class MPVRenderView: UIView {
         // swapchain prevents cached p->dst from becoming stale on rotation,
         // fullscreen transitions, and paused-frame resizing.
         videoLayer.drawableSize = videoLayer.sessionDrawableSize
+        // Until mpv reports the video's shape, the thumbnail's own shape places it.
+        if !posterLayer.isHidden,
+           let poster = layout.videoFrame ?? VideoSurfaceLayout(
+               viewportWidth: Double(bounds.width), viewportHeight: Double(bounds.height),
+               geometry: VideoDisplayGeometry(width: Double(posterSize.width), height: Double(posterSize.height),
+                                              rotationDegrees: 0),
+               zoomScale: zoom.scale, offsetX: zoom.offsetX, offsetY: zoom.offsetY)?.videoFrame {
+            posterLayer.frame = CGRect(x: bounds.minX + CGFloat(poster.x), y: bounds.minY + CGFloat(poster.y),
+                                       width: CGFloat(poster.width), height: CGFloat(poster.height))
+        }
         // The inspection picture follows the image exactly, including while a
         // pinch is in progress; the sharp crop only matches the zoom it was drawn for.
         if inspectionPicture != nil, let image = layout.videoFrame {

@@ -574,6 +574,19 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["player.nextFrame"].isEnabled)
     }
 
+    /// 文件信息 lists the decoder, the dropped frames and how long the first
+    /// frame took after the player opened.
+    func testFileInfoShowsFirstFrameTime() {
+        openVideo("sample-motion.mp4")
+        app.buttons["player.options"].tap()
+        let decoding = app.staticTexts["player.decoding"]
+        revealByScrolling(decoding)
+        expectation(for: NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "丢帧", "首帧"),
+                    evaluatedWith: decoding)
+        waitForExpectations(timeout: 5)
+        app.buttons["player.settingsDone"].tap()
+    }
+
     func testLongPressTemporarilyPlaysThenRestoresPauseAndRate() {
         openVideo("sample-motion.mp4")
         let next = app.buttons["player.nextFrame"]

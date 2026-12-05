@@ -204,6 +204,13 @@ struct PlaybackOptionsSheet: View {
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("player.decoding")
+                    if diagnostics.lightRendering {
+                        Text("掉帧后已改用轻量渲染，暂停的画面仍为高质量")
+                            .font(AppTypography.caption)
+                            .foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("player.lightRendering")
+                    }
                 }
             }
             .padding(.vertical, 4)
@@ -279,8 +286,9 @@ struct PlaybackOptionsSheet: View {
         return parts.joined(separator: " · ")
     }
 
-    /// “硬件解码 · 丢帧 0”: whether the phone's video decoder is in use, and the
-    /// frames dropped at 1× so far. Smooth playback keeps the count at 0.
+    /// “硬件解码 · 丢帧 0 · 首帧 0.42 秒”: whether the phone's video decoder is in
+    /// use, the frames dropped at 1× so far (smooth playback keeps the count at
+    /// 0), and how long the first frame took to appear after the player opened.
     private func decodingDetails(_ diagnostics: MPVEngine.Diagnostics) -> String {
         let decoder: String
         switch diagnostics.hardwareDecoder {
@@ -288,7 +296,12 @@ struct PlaybackOptionsSheet: View {
         case let name? where name.hasSuffix("-copy"): decoder = tr("硬件解码（拷贝）")
         default: decoder = tr("硬件解码")
         }
-        return decoder + " · " + tr("丢帧 %lld", diagnostics.droppedFrames)
+        var parts = [decoder, tr("丢帧 %lld", diagnostics.droppedFrames)]
+        if let delay = diagnostics.firstFrameDelay, delay.isFinite {
+            let seconds = String(format: "%.2f", locale: Localizer.shared.formattingLocale, delay)
+            parts.append(tr("首帧 %@ 秒", seconds))
+        }
+        return parts.joined(separator: " · ")
     }
 }
 

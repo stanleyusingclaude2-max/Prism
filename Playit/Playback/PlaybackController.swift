@@ -144,6 +144,15 @@ final class PlaybackController: ObservableObject {
     /// engine switches 看清's playback adjustments off while it reads the frame.
     private var pendingFrameExport: URL?
     private var pendingFrameExportTimeout: Task<Void, Never>?
+    /// When the player opened. The engine starts later, once the view is on screen.
+    private let openedAt = ProcessInfo.processInfo.systemUptime
+    /// Seconds from opening the player to the first frame on screen.
+    private(set) var firstFrameDelay: Double?
+    private var posterTask: Task<Void, Never>?
+    /// The thumbnail appears only once opening takes this long, like the
+    /// loading indicator: a quicker first frame would replace it before it
+    /// could be seen, as a flash.
+    static let posterDelay: Double = 0.3
 
     init(url: URL, fileAccess: PlaybackFileAccess? = nil, resumePosition: Double? = nil, sourceLongSide: Double? = nil) {
         self.url = url
@@ -190,13 +199,33 @@ final class PlaybackController: ObservableObject {
                      displayRate: displayRate)
     }
 
-    /// The decoder in use and the frames dropped so far, read when asked: playing
-    /// publishes nothing for them.
+    /// The decoder in use, the frames dropped so far and how long the first
+    /// frame took, read when asked: playing publishes nothing for them.
     func readDiagnostics() async -> MPVEngine.Diagnostics? {
         guard engineStarted, !stopped else { return nil }
-        return await withCheckedContinuation { continuation in
+        var diagnostics: MPVEngine.Diagnostics? = await withCheckedContinuation { continuation in
             engine.readDiagnostics { continuation.resume(returning: $0) }
         }
+        diagnostics?.firstFrameDelay = firstFrameDelay
+        return diagnostics
+    }
+
+    /// While the video opens: the library's thumbnail of it, dimmed, where the
+    /// picture will appear, once opening takes long enough to notice. It fades
+    /// out over the first frame.
+    func showPosterIfSlow(_ poster: CGImage?) {
+        guard let poster, !didPresentFrame, !stopped, posterTask == nil else { return }
+        let wait = Self.posterDelay - (ProcessInfo.processInfo.systemUptime - openedAt)
+        posterTask = Task { @MainActor [weak self] in
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            guard let self, !Task.isCancelled, !self.didPresentFrame, !self.stopped, self.errorMessage == nil else { return }
+            self.renderView.posterPicture = poster
+        }
+    }
+
+    private func removePoster() {
+        posterTask?.cancel()
+        if renderView.posterPicture != nil { renderView.posterPicture = nil }
     }
 
     func recordUserInteraction() {
@@ -839,6 +868,8 @@ final class PlaybackController: ObservableObject {
         pendingFrameExport = nil
         pendingFrameExportTimeout?.cancel()
         pendingFrameExportTimeout = nil
+        // A thumbnail already shown stays while the player closes or switches.
+        posterTask?.cancel()
         scrubSession = nil
         renderView.onDrawableReady = nil
         renderView.onViewportSizeChange = nil
@@ -924,6 +955,10 @@ final class PlaybackController: ObservableObject {
             observeFrame(at: seconds)
         case .firstFrameReady:
             didPresentFrame = true
+            if firstFrameDelay == nil {
+                firstFrameDelay = max(0, ProcessInfo.processInfo.systemUptime - openedAt)
+            }
+            removePoster()
             scheduleInspection()
         case .duration(let seconds):
             if seconds.isFinite { update(\.duration, to: max(0, seconds)) }
@@ -975,6 +1010,8 @@ final class PlaybackController: ObservableObject {
             errorMessage = message
             isReady = false
             frameStepAvailable = false
+            // The error shows over black, not over a picture of the video.
+            removePoster()
         }
     }
 

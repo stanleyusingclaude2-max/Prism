@@ -193,6 +193,45 @@ the fixed natural Metal extent at both zoom levels.
 These are geometry tests, not a Metal runtime validation; play/pause transitions
 still need real-device confirmation.
 
+### Lighter rendering after dropped frames
+
+mpv 0.41 draws at full quality by default: Lanczos upscaling, Hermite
+downscaling widened to avoid aliasing (`correct-downscaling`), scaling in linear
+light, sigmoid upscaling, dithering and, for HDR video, per-frame peak
+detection. On a phone that cannot keep up, mpv drops frames (`frame-drop-count`).
+`FrameDropTally` counts only the drops that matter (1× playback, settled, frame
+rate no higher than the screen's). `PlayitCore.LightRenderingPolicy` chooses
+lighter rendering for the rest of the video once counted drops fall at three
+separate moments (at least 0.5 s apart) within 10 seconds; one stall or two
+isolated drops change nothing. The engine then applies mpv's `fast` profile
+values (`scale`/`dscale=bilinear`, `dither=no`, `correct-downscaling=no`,
+`linear-downscaling=no`, `sigmoid-upscaling=no`, `hdr-compute-peak=no`), but
+only while the video plays: pausing or stepping restores the values mpv
+reported at startup, so an inspected frame is always full quality, and resuming
+applies the lighter values again. These are `UPDATE_VIDEO` options: mpv applies
+a change with `VOCTRL_UPDATE_RENDER_OPTS` and a redraw of the current frame, with
+no seek, decoder change or swapchain change. The drawable size is deliberately
+not changed at runtime. 看清's deband stays on if the user turned it on. The
+更多 sheet's 文件信息 says when lighter rendering was chosen. Whether it removes
+the drops on a given phone is a real-device check.
+
+### Opening: thumbnail and first-frame time
+
+`PlaybackController` measures the seconds from its creation (the player
+opening) to the first `PLAYBACK_RESTART`, which mpv sends after the first video
+frame is shown; 文件信息 lists it as “首帧 … 秒”. The engine itself starts only
+once the view is in a window, so its own log line covers less.
+
+If no frame is shown 0.3 s after opening (the loading indicator's delay), the
+player shows the library's thumbnail of the video, dimmed to 70% over black, in
+the rectangle the video will occupy: the thumbnail's own shape places it until
+mpv reports the display geometry. It fades out over the first frame in 0.2 s.
+A quicker first frame never shows it, so nothing flashes. Only a thumbnail that
+already exists is used (memory, then the disk cache): decoding a new one would
+compete with the player for the decoder. The thumbnail is taken about a second
+into the video, so it is a stand-in, not the exact first frame, especially when
+playback resumes from a remembered position.
+
 ### Pinch zoom
 
 0.3.1 replaced double-tap zoom with pinch zoom. A double-tap recognizer forced

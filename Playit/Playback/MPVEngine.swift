@@ -23,6 +23,12 @@ final class MPVEngine {
         let hardwareDecoder: String?
         /// Frames dropped while playback should have been smooth (see FrameDropTally).
         let droppedFrames: Int
+        /// Dropped frames chose lighter rendering for the rest of the video
+        /// (see LightRenderingPolicy).
+        let lightRendering: Bool
+        /// Seconds from opening the player to the first frame on screen. The
+        /// controller measures it; the engine starts later than the player opens.
+        var firstFrameDelay: Double?
     }
 
     enum Event: Sendable {
@@ -90,7 +96,22 @@ final class MPVEngine {
     /// The most frames per second the screen shows, and the video's nominal rate.
     private var displayRate: Double = 60
     private var nominalFrameRate: Double = 0
+    private var lightRendering = LightRenderingPolicy()
+    /// The options lighter rendering changes: mpv's own value, read at start,
+    /// and the lighter one.
+    private var renderingOptions: [(name: String, full: String, light: String)] = []
+    private var rendersLight = false
     private let metrics = Logger(subsystem: "com.playit.app", category: "PlaybackTiming")
+
+    /// mpv's `fast` profile (etc/builtin.conf in mpv 0.41). Its
+    /// `allow-delayed-peak-detect` only matters while peak detection is on.
+    /// mpv applies a change to these by redrawing the frame: no seek, no new
+    /// decoder or swapchain.
+    private static let lightRenderingOptions: [(name: String, value: String)] = [
+        ("scale", "bilinear"), ("dscale", "bilinear"), ("dither", "no"),
+        ("correct-downscaling", "no"), ("linear-downscaling", "no"),
+        ("sigmoid-upscaling", "no"), ("hdr-compute-peak", "no")
+    ]
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {
         self.onEvent = onEvent
@@ -143,6 +164,11 @@ final class MPVEngine {
                 setString("loop-file", desiredLooping ? "inf" : "no")
                 setDouble("sub-scale", desiredSubtitleScale)
                 applyClearView()
+                // An option whose value cannot be read is never changed, so
+                // full quality can always be restored exactly.
+                renderingOptions = Self.lightRenderingOptions.compactMap { option in
+                    string(option.name).map { (name: option.name, full: $0, light: option.value) }
+                }
                 mpv_request_log_messages(context, "error")
                 let observations: [(String, mpv_format)] = [
                     ("time-pos", MPV_FORMAT_DOUBLE), ("duration", MPV_FORMAT_DOUBLE),
@@ -344,7 +370,21 @@ final class MPVEngine {
                 return
             }
             let decoder = string("hwdec-current").flatMap { $0.isEmpty || $0 == "no" ? nil : $0 }
-            completion(Diagnostics(hardwareDecoder: decoder, droppedFrames: drops.dropped))
+            completion(Diagnostics(hardwareDecoder: decoder, droppedFrames: drops.dropped,
+                                   lightRendering: lightRendering.isChosen))
+        }
+    }
+
+    /// Once chosen, lighter rendering applies only while the video plays: a
+    /// paused or stepped frame is redrawn at full quality, and resuming draws
+    /// lighter again. The drop tally ignores the second after a resume, while
+    /// mpv may still be preparing the other set of shaders.
+    private func updateRendering() {
+        let light = lightRendering.rendersLight(playing: !mpvPaused && !stepping)
+        guard light != rendersLight else { return }
+        rendersLight = light
+        for option in renderingOptions {
+            setString(option.name, light ? option.light : option.full)
         }
     }
 
@@ -601,6 +641,8 @@ final class MPVEngine {
                         let paused = data.assumingMemoryBound(to: CInt.self).pointee != 0
                         mpvPaused = paused
                         if paused { stepping = false } else { drops.restart(at: ProcessInfo.processInfo.systemUptime) }
+                        // A forward frame step plays one frame: still a stepped frame.
+                        updateRendering()
                         onEvent(.paused(paused || stepping))
                     }
                 case "paused-for-cache":
@@ -615,9 +657,15 @@ final class MPVEngine {
                     }
                 case "frame-drop-count":
                     if property.format == MPV_FORMAT_INT64, let data = property.data {
+                        let now = ProcessInfo.processInfo.systemUptime
+                        let counted = drops.dropped
                         drops.record(total: data.assumingMemoryBound(to: Int64.self).pointee,
-                                     at: ProcessInfo.processInfo.systemUptime, playing: !mpvPaused,
+                                     at: now, playing: !mpvPaused,
                                      rate: desiredRate, frameRate: nominalFrameRate, displayRate: displayRate)
+                        if drops.dropped > counted, lightRendering.recordDrops(at: now) {
+                            metrics.debug("Lighter rendering after \(self.drops.dropped) dropped frames")
+                            updateRendering()
+                        }
                     }
                 case "track-list", "aid", "sid": publishTracks()
                 case "dwidth", "dheight", "video-out-params/rotate", "video-params/rotate":

@@ -146,6 +146,7 @@ struct VideoPlayerScreen: View {
     private var playerWithTasks: some View {
         playerLayout
         .task { await controller.load() }
+        .task { controller.showPosterIfSlow(await openingPoster()) }
         .task(id: needsLoadingIndicator) {
             guard needsLoadingIndicator else {
                 showsLoadingIndicator = false
@@ -989,6 +990,26 @@ struct VideoPlayerScreen: View {
             guard isSwitchingVideo else { return }
             onSelect(target)
         }
+    }
+
+    /// The library's thumbnail of this video, if one was made: the grid's
+    /// picture, else the list's. Never decodes a new one, which would compete
+    /// with the player for the decoder while the video opens.
+    private func openingPoster() async -> CGImage? {
+        let store = ThumbnailStore.shared
+        let tiers = [MediaThumbnailLoader.gridDimension, MediaThumbnailLoader.thumbnailDimension].map {
+            (key: ThumbnailStore.key(for: item, url: entry.url, maxDimension: $0), dimension: $0)
+        }
+        for tier in tiers {
+            if let image = store.memoryImage(forKey: tier.key, maxDimension: tier.dimension)?.cgImage { return image }
+        }
+        let saved = await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            for tier in tiers {
+                if let image = store.diskImage(forKey: tier.key) { return image }
+            }
+            return nil
+        }.value
+        return saved?.cgImage
     }
 
     private func saveExternalVideo() {
