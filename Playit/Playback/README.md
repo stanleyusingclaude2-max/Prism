@@ -276,29 +276,51 @@ little about a phone, whose GPU and compilers differ.
 
 ### Reading frames back: 看清 and 保存原帧
 
-The 看清 still and a saved frame both come from mpv's `screenshot-raw`:
-vo_gpu_next draws the frame into a texture and libplacebo reads it back into
-mpv's image (`pl_tex_download`). When the device offers
+The 看清 still and a saved frame both come from mpv's `screenshot-raw`. On a
+device vo_gpu_next draws the frame into a texture and libplacebo reads it back
+into mpv's image (`pl_tex_download`), so the frame has the rotation, display
+aspect and HDR tone mapping of the picture on screen. When the device offers
 VK_EXT_external_memory_host, libplacebo imports that image as host memory,
-rounded out to whole 16 KB pages (`pl_buf_create`, which logs “Imported host
-pointer is not page-aligned”), and MoltenVK wraps the memory with
-`newBufferWithBytesNoCopy`. The iOS Simulator's Metal shares such a buffer with
-the Mac over XPC and stops the app with SIGTRAP when the memory is not a region
-of its own (`_xpc_api_misuse` in `xpc_shmem_create_readonly`). The stack, printed
-by a signal handler in a UI-test run: `-[MTLSimDevice
+rounded out to whole 16 KB pages (`pl_tex_download_pbo`, `pl_buf_create`), and
+MoltenVK wraps the memory with `newBufferWithBytesNoCopy`.
+
+The iOS Simulator's Metal shares such a buffer with the Mac over XPC and stops
+the app with SIGTRAP when the memory is not a region of its own
+(`_xpc_api_misuse` in `xpc_shmem_create_readonly`). The stack, printed by a
+signal handler in a UI-test run: `-[MTLSimDevice
 newBufferWithLength:options:pointer:copyBytes:deallocator:]` ←
 `MVKDeviceMemory::ensureMTLBuffer` ← `vkAllocateMemory` ← `vk_buf_create` ←
 `pl_buf_create` ← `pl_tex_download_pbo` ← `pl_tex_download` ← vo_gpu_next
 `control` (the screenshot) ← `vo_thread`. No crash report was written.
 
-In the Simulator the engine therefore sets `MVK_CONFIG_ADVERTISE_EXTENSIONS=6`
-(window and portability extensions only) before the first player starts.
-MoltenVK 1.4.2 reads it once, when the first Vulkan instance is created, and
-libplacebo then copies through a staging buffer of its own. Devices keep every
-extension: their Metal wraps the pages directly, without XPC. That path has
-not been run on a device yet (see the device checklist). Up to 0.3.8 the
-problem was hidden: the Intel Simulator crashed earlier, while MoltenVK created
-its Vulkan instance, and the Apple-silicon runs did not include these tests.
+In the Simulator the engine therefore sets mpv's `screenshot-sw`: mpv copies
+the decoded frame (`vo_get_current_frame`, downloading a VideoToolbox frame
+first) and converts it with swscale, and nothing is read back from the GPU.
+swscale applies the display aspect, but not the rotation, which the renderer
+applies while drawing, and no tone mapping. `MPVRawFrame` turns such a frame
+clockwise by `video-out-params/rotate`, with exact matrices so no pixel is
+resampled. Three differences remain, all only in the Simulator: an HDR frame
+looks flat; the 看清 still lacks the playback adjustments of 看清 (gamma,
+contrast, deband), which the renderer applies; and on a rotated video its
+subtitles turn with the picture, because mpv draws them before the turn.
+
+The first fix hid the extension instead (`MVK_CONFIG_ADVERTISE_EXTENSIONS=6`,
+window and portability extensions only). It stopped the trap, and closing the
+player then aborted: it also hid VK_KHR_swapchain_maintenance1, and without it
+libplacebo destroys a swapchain after `vkQueueWaitIdle` instead of waiting for
+its present fences (`swapchain_destroy` in vulkan/swapchain.c). MoltenVK 1.4.2
+answers `vkQueueWaitIdle` by committing an empty command buffer and waiting for
+it (`MVKQueue::waitIdle`), which does not wait for the completion handlers of
+earlier presents. One of them (`MVKQueuePresentSurfaceSubmission::finish`) ran
+after `vkDestroyDevice` and called a method of the freed device
+(`__cxa_pure_virtual`). MoltenVK 1.4.2 has no setting that hides a single
+extension.
+
+Devices keep the GPU path: their Metal wraps the pages directly, without XPC.
+That path has not been run on a device yet (see the device checklist). Up to
+0.3.8 the problem was hidden: the Intel Simulator crashed earlier, while
+MoltenVK created its Vulkan instance, and the Apple-silicon runs did not include
+these tests.
 
 ### Pinch zoom
 
