@@ -779,6 +779,7 @@ final class PlayitUITests: XCTestCase {
 
     func testPausedQuickCaptureOpensFrameSheet() {
         openVideo("sample-motion.mp4")
+        pausePlayback()
         app.buttons["player.nextFrame"].tap()
         let quickCapture = app.buttons["player.quickCapture"]
         XCTAssertTrue(quickCapture.waitForExistence(timeout: 10))
@@ -866,6 +867,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(next.waitForExistence(timeout: 15))
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: next)
         waitForExpectations(timeout: 20)
+        pausePlayback()
         next.tap() // Paused: the frame is shown from the inspection picture.
         let clear = app.buttons["player.clearView"]
         XCTAssertTrue(clear.waitForExistence(timeout: 5))
@@ -883,8 +885,9 @@ final class PlayitUITests: XCTestCase {
         if app.staticTexts["player.notice"].waitForExistence(timeout: 2) { video.swipeDown() }
         expectation(for: NSPredicate(format: "label != %@", first), evaluatedWith: filename)
         waitForExpectations(timeout: 15)
+        // The next video plays and its controls hide; paused, they stay.
+        pausePlayback()
         let switched = app.buttons["player.clearView"]
-        if !switched.waitForExistence(timeout: 3) { app.descendants(matching: .any)["player.video"].tap() }
         XCTAssertTrue(switched.waitForExistence(timeout: 5))
         XCTAssertTrue(switched.isSelected, "看清 stays on in the next video")
         switched.tap()
