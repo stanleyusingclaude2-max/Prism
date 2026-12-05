@@ -31,7 +31,8 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(review.label, "已选 2 项")
         XCTAssertEqual(review.value as? String, "1 项不在当前结果中")
         app.buttons["selection.delete"].tap()
-        let visible = app.buttons["selection.visibleOnly"]
+        // iOS 26 lists some dialog buttons twice, nested.
+        let visible = app.buttons["selection.visibleOnly"].firstMatch
         XCTAssertTrue(visible.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["file.confirmDelete"].exists)
         visible.tap()
@@ -362,10 +363,13 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(destination.waitForExistence(timeout: 10))
         destination.tap()
 
-        let clearSearch = app.buttons["清除搜索"].firstMatch
-        expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: clearSearch)
+        // 所有视频 lists the files of every folder, so the moved file stays in
+        // the results under its new path. The search is cleared by hand: a tap
+        // past the end of the text puts the cursor after it.
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: sourceOptions)
         waitForExpectations(timeout: 10)
-        clearSearch.tap()
+        search.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: filename.count))
         app.buttons["文件夹"].tap()
         let folder = app.buttons["folder.\(name)"]
         XCTAssertTrue(folder.waitForExistence(timeout: 10))
@@ -474,6 +478,7 @@ final class PlayitUITests: XCTestCase {
     func testScreenSwipeSeeksBothWaysAndPreservesPause() {
         openVideo("sample-motion.mp4")
         stepToPause()
+        rewindToStart()
         let playPause = app.buttons["player.playPause"]
         let clock = app.staticTexts["player.currentTime"]
         let before = seconds(clock.label)
@@ -498,6 +503,7 @@ final class PlayitUITests: XCTestCase {
     func testSlowDiagonalDragAndHoldTransitionKeepPausedState() {
         openVideo("sample-motion.mp4")
         stepToPause()
+        rewindToStart()
         let playPause = app.buttons["player.playPause"]
         let clock = app.staticTexts["player.currentTime"]
         let before = seconds(clock.label)
@@ -657,7 +663,6 @@ final class PlayitUITests: XCTestCase {
     func testPausedControlsRemainVisibleBeyondAutoHideDelay() {
         openVideo("sample-motion.mp4")
         stepToPause()
-        let playPause = app.buttons["player.playPause"]
         let close = app.buttons["player.close"]
         let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == false"), object: close)
         hidden.isInverted = true
@@ -754,7 +759,7 @@ final class PlayitUITests: XCTestCase {
     func testABEditorSetsAnIntervalWithoutReopeningTheSheet() {
         openVideo("sample-motion.mp4")
         stepToPause()
-        let playPause = app.buttons["player.playPause"]
+        rewindToStart()
         app.buttons["player.options"].tap()
         let entry = app.buttons["player.abLoop"]
         XCTAssertTrue(entry.waitForExistence(timeout: 5))
@@ -825,7 +830,9 @@ final class PlayitUITests: XCTestCase {
         if app.staticTexts["player.notice"].waitForExistence(timeout: 2) { video.swipeDown() }
         expectation(for: NSPredicate(format: "label != %@", first), evaluatedWith: filename)
         waitForExpectations(timeout: 15)
-        // The next video plays and its controls hide; paused, they stay.
+        // The next video plays and its controls hide; paused, they stay. Until
+        // it plays, its button already says 播放.
+        waitForPlayer()
         pausePlayback()
         let switched = app.buttons["player.clearView"]
         XCTAssertTrue(switched.waitForExistence(timeout: 5))
@@ -999,8 +1006,9 @@ final class PlayitUITests: XCTestCase {
         waitForPlayer()
     }
 
-    /// The 3-second sample can end while the Simulator opens the player and
-    /// the test waits for idle. Dragging the timeline to its start keeps the pause.
+    /// The 3-second sample can play to its end while the Simulator opens the
+    /// player and the test waits for idle and pauses it. Dragging the timeline
+    /// to its start keeps the pause.
     private func rewindToStart() {
         let clock = app.staticTexts["player.currentTime"]
         let timeline = app.descendants(matching: .any)["player.timeline"]
