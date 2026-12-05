@@ -55,21 +55,11 @@ struct MPVRawFrame: @unchecked Sendable {
         self.image = image
     }
 
-    private static let pixelLayout = CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+    fileprivate static let pixelLayout = CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
 
     /// The frame scaled down so its longer side is at most `maxPixels`.
     func image(fitting maxPixels: Int) -> CGImage {
-        let longest = max(image.width, image.height)
-        guard maxPixels > 0, longest > maxPixels else { return image }
-        let scale = Double(maxPixels) / Double(longest)
-        let width = max(1, Int((Double(image.width) * scale).rounded()))
-        let height = max(1, Int((Double(image.height) * scale).rounded()))
-        guard let space = image.colorSpace,
-              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                      bytesPerRow: 0, space: space, bitmapInfo: Self.pixelLayout) else { return image }
-        context.interpolationQuality = .high
-        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        return context.makeImage() ?? image
+        image.opaqueImage(fitting: maxPixels)
     }
 
     /// Writes the frame as a PNG file; false if the file could not be written.
@@ -79,5 +69,24 @@ struct MPVRawFrame: @unchecked Sendable {
         }
         CGImageDestinationAddImage(destination, image, nil)
         return CGImageDestinationFinalize(destination)
+    }
+}
+
+extension CGImage {
+    /// An opaque copy scaled down so its longer side is at most `maxPixels`, or
+    /// this image when it is already that small. Video frames only: any alpha
+    /// is dropped.
+    func opaqueImage(fitting maxPixels: Int) -> CGImage {
+        let longest = max(width, height)
+        guard maxPixels > 0, longest > maxPixels else { return self }
+        let scale = Double(maxPixels) / Double(longest)
+        let scaledWidth = max(1, Int((Double(width) * scale).rounded()))
+        let scaledHeight = max(1, Int((Double(height) * scale).rounded()))
+        guard let space = colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: scaledWidth, height: scaledHeight, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: space, bitmapInfo: MPVRawFrame.pixelLayout) else { return self }
+        context.interpolationQuality = .high
+        context.draw(self, in: CGRect(x: 0, y: 0, width: scaledWidth, height: scaledHeight))
+        return context.makeImage() ?? self
     }
 }

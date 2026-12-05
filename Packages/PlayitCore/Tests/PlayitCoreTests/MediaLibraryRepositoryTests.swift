@@ -737,6 +737,29 @@ final class MediaLibraryRepositoryTests: XCTestCase {
         XCTAssertEqual(attrs[.modificationDate] as? Date, sentinel)
     }
 
+    func testRescansOfAnUnchangedLibraryCompareEqual() throws {
+        _ = try repository.createFolder(named: "A")
+        _ = try repository.importFile(from: source("trip.mov"), into: "A")
+        _ = try repository.importFile(from: source("photo.jpg"))
+        let first = try repository.scanSnapshot()
+        let second = try repository.scanSnapshot()
+        XCTAssertEqual(first.items, second.items)
+        XCTAssertEqual(first.folders, second.folders)
+
+        // An empty folder changes no file but does change the folders.
+        _ = try repository.createFolder(named: "Empty", in: "A")
+        let withFolder = try repository.scanSnapshot()
+        XCTAssertEqual(withFolder.items, first.items)
+        XCTAssertNotEqual(withFolder.folders, first.folders)
+
+        // A file moved between folders changes the counts as well as the files.
+        _ = try repository.move(items: withFolder.items.filter { $0.kind == .image }, to: "A/Empty")
+        let moved = try repository.scanSnapshot()
+        XCTAssertNotEqual(moved.items, withFolder.items)
+        XCTAssertNotEqual(moved.folders, withFolder.folders)
+        XCTAssertEqual(moved.folders.children(in: "A").first?.imageCount, 1)
+    }
+
     func testFilesHandoffDistinguishesExistingPhotosAndVideosFromExternalItems() throws {
         _ = try repository.createFolder(named: "Images")
         let input = try source("photo.jpg")

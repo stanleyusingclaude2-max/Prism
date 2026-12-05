@@ -152,6 +152,14 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(motion.waitForExistence(timeout: 15))
         Thread.sleep(forTimeInterval: 1.5)
         capture("01-library-videos")
+        // The other video layout too, then back: the layout is remembered.
+        let toggle = app.buttons["library.toggleLayout"]
+        if toggle.waitForExistence(timeout: 5) {
+            toggle.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            capture(app.scrollViews["library.videoGrid"].exists ? "01b-library-video-grid" : "01b-library-video-list")
+            toggle.tap()
+        }
         app.buttons["所有图片"].tap()
         XCTAssertTrue(app.buttons["media.sample-still.png"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)

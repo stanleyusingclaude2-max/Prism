@@ -45,10 +45,13 @@ private actor LibraryWorker {
     init(rootURL: URL) { repository = MediaLibraryRepository(rootURL: rootURL) }
     private var directoryIndex: MediaFolderIndex?
 
-    func scan() throws -> [MediaItem] {
+    /// The library's files and folders, and whether either differs from what
+    /// the app shows. The comparison runs here, off the main actor.
+    func scan(comparingTo shown: [MediaItem], folders shownFolders: MediaFolderIndex?) throws
+        -> (items: [MediaItem], folders: MediaFolderIndex, changed: Bool) {
         let snapshot = try repository.scanSnapshot()
         directoryIndex = snapshot.folders
-        return snapshot.items
+        return (snapshot.items, snapshot.folders, snapshot.folders != shownFolders || snapshot.items != shown)
     }
 
     private func currentFolders() throws -> MediaFolderIndex {
@@ -157,6 +160,9 @@ final class LibraryStore: ObservableObject {
     private let worker: LibraryWorker
     private var refreshTask: Task<Void, Never>?
     private var refreshRequestedAgain = false
+    /// The folders as of the last scan the library published. A superseded
+    /// scan does not count: its changes are published by the scan after it.
+    private var shownFolders: MediaFolderIndex?
     private var importChain: Task<Void, Never>?
     private var queuedImportBatches = 0
     private var metadataTask: Task<Void, Never>?
@@ -199,21 +205,27 @@ final class LibraryStore: ObservableObject {
     }
 
     private func scanLibrary() async {
-        isLoading = true
+        // Only the first scan has nothing to show while it runs.
+        if revision == 0 { isLoading = true }
         await cleanupEmptyFoldersOnLaunch()
         do {
-            let snapshot = try await worker.scan()
+            let scan = try await worker.scan(comparingTo: items, folders: shownFolders)
             // A request that arrived during the scan may follow a delete or move
             // this scan missed. Its scan replaces this one, so stale rows never return.
             guard !refreshRequestedAgain else { return }
-            items = snapshot
+            if isLoading { isLoading = false }
+            // The app rescans each time it returns to the foreground. When no file
+            // or folder changed, the list, the search results and the selection
+            // stay as they are; each rescan used to rebuild all of them.
+            guard scan.changed || revision == 0 else { return }
+            items = scan.items
+            shownFolders = scan.folders
             revision += 1
             queryRevision += 1
-            isLoading = false
-            loadMissingMetadata(in: snapshot)
+            loadMissingMetadata(in: scan.items)
         } catch {
             guard !refreshRequestedAgain else { return }
-            isLoading = false
+            if isLoading { isLoading = false }
             errorMessage = userMessage(for: error)
         }
     }

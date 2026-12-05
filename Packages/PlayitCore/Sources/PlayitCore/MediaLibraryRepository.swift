@@ -10,8 +10,9 @@ private func parentPath(of relative: String) -> String {
     return String(relative[..<slash])
 }
 
-/// Immutable directory counts and ordering for one filesystem snapshot.
-public struct MediaFolderIndex: Sendable {
+/// Immutable directory counts and ordering for one filesystem snapshot. Two
+/// snapshots are equal when they hold the same folders with the same counts.
+public struct MediaFolderIndex: Sendable, Equatable {
     private let childrenByParent: [String: [MediaFolder]]
     private let knownPaths: Set<String>
 

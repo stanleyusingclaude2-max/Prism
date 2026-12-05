@@ -12,8 +12,8 @@ import UIKit
 /// Caches at any time.
 final class ThumbnailStore: @unchecked Sendable {
     static let shared = ThumbnailStore()
-    /// Images up to this size are also written to disk; the photo viewer's
-    /// 2560 px pages stay in memory only.
+    /// Sizes up to this one (list rows and grid cells) are also written to
+    /// disk; the photo viewer's 2560 px pages stay in memory only.
     static let diskDimensionLimit = 640
 
     private let thumbnails = NSCache<NSString, UIImage>()
@@ -23,7 +23,8 @@ final class ThumbnailStore: @unchecked Sendable {
     private var unreadable = Set<String>()
 
     init() {
-        thumbnails.totalCostLimit = 64 * 1024 * 1024
+        // Grid pictures are about 1 MB each: a few screens of them.
+        thumbnails.totalCostLimit = 96 * 1024 * 1024
         thumbnails.countLimit = 600
         // About six 2560 px photos: swiping back and forth does not decode again.
         largeImages.totalCostLimit = 128 * 1024 * 1024
@@ -177,8 +178,13 @@ actor ImageWorkLimiter {
 /// it starts. Previously every cell passed in a fast scroll started its own
 /// decode, which could not be cancelled and kept the screen's cells waiting.
 enum MediaThumbnailLoader {
-    /// Grid cells, list rows and the playback queue.
+    /// List rows and the playback queue: at most 320 px on the longer side.
     static let thumbnailDimension = 320
+    /// Photo and video grid cells. Not a pixel limit: a grid picture is decoded
+    /// just large enough to fill its cell without being enlarged, at most
+    /// 1120 px on the longer side (`ThumbnailSizing`). This number names the
+    /// size in cache keys.
+    static let gridDimension = 600
     /// Full-screen photo pages.
     static let photoDimension = 2560
     static let detailDimension = 4096
@@ -228,20 +234,44 @@ enum MediaThumbnailLoader {
     }
 
     private static func generate(item: MediaItem, url: URL, maxDimension: Int) async -> UIImage? {
+        let grid = maxDimension == gridDimension
         if item.kind == .image {
             // ImageIO scales while it decodes; the source keeps no full-size copy.
-            guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
-                  let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+            guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else {
+                return nil
+            }
+            var longSide = maxDimension
+            if grid {
+                var width = item.pixelWidth, height = item.pixelHeight
+                if (width ?? 0) <= 0 || (height ?? 0) <= 0,
+                   let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] {
+                    width = properties[kCGImagePropertyPixelWidth] as? Int
+                    height = properties[kCGImagePropertyPixelHeight] as? Int
+                }
+                longSide = ThumbnailSizing.gridPhotoLongSide(width: width, height: height)
+            }
+            guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                     kCGImageSourceCreateThumbnailFromImageAlways: true,
                     kCGImageSourceCreateThumbnailWithTransform: true,
-                    kCGImageSourceThumbnailMaxPixelSize: maxDimension,
+                    kCGImageSourceThumbnailMaxPixelSize: longSide,
                     kCGImageSourceShouldCacheImmediately: true
                   ] as CFDictionary) else { return nil }
             return UIImage(cgImage: cg)
         }
-        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        let asset = AVURLAsset(url: url)
+        var longSide = maxDimension
+        if grid {
+            var width = item.pixelWidth, height = item.pixelHeight
+            if (width ?? 0) <= 0 || (height ?? 0) <= 0, let shown = await displaySize(of: asset) {
+                width = shown.width
+                height = shown.height
+            }
+            longSide = ThumbnailSizing.gridVideoLongSide(width: width, height: height)
+        }
+        let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
-        generator.maximumSize = CGSize(width: maxDimension, height: maxDimension)
+        // A square box limits the longer side whichever way the frame is turned.
+        generator.maximumSize = CGSize(width: longSide, height: longSide)
         generator.requestedTimeToleranceBefore = CMTime(seconds: 0.25, preferredTimescale: 600)
         generator.requestedTimeToleranceAfter = CMTime(seconds: 0.25, preferredTimescale: 600)
         // Many clips open on a black fade; take the poster slightly after the start.
@@ -254,8 +284,22 @@ enum MediaThumbnailLoader {
             return UIImage(cgImage: result.image)
         }
         // The software decoder is slow; skip it for a cell that is already gone.
-        guard !Task.isCancelled else { return nil }
-        return await MPVMediaProbe.shared.inspect(item, at: url)?.image
+        guard !Task.isCancelled,
+              let frame = await MPVMediaProbe.shared.inspect(item, at: url)?.image?.cgImage else { return nil }
+        // The probe keeps one grid-sized frame per file.
+        return UIImage(cgImage: grid ? frame : frame.opaqueImage(fitting: maxDimension))
+    }
+
+    /// The size of a video's picture as shown, after rotation.
+    private static func displaySize(of asset: AVURLAsset) async -> (width: Int, height: Int)? {
+        guard let track = try? await asset.loadTracks(withMediaType: .video).first,
+              let size = try? await track.load(.naturalSize),
+              let transform = try? await track.load(.preferredTransform) else { return nil }
+        let shown = size.applying(transform)
+        guard shown.width.isFinite, shown.height.isFinite,
+              let width = Int(exactly: abs(shown.width).rounded()),
+              let height = Int(exactly: abs(shown.height).rounded()) else { return nil }
+        return (width, height)
     }
 }
 
@@ -263,30 +307,40 @@ struct MediaThumbnail: View {
     let item: MediaItem
     let url: URL
     var showsDuration = true
+    /// `MediaThumbnailLoader.thumbnailDimension` or `.gridDimension`.
+    var maxDimension = MediaThumbnailLoader.thumbnailDimension
     @State private var image: UIImage?
     @State private var loadedKey: String?
 
     private var key: String {
-        ThumbnailStore.key(for: item, url: url, maxDimension: MediaThumbnailLoader.thumbnailDimension)
+        ThumbnailStore.key(for: item, url: url, maxDimension: maxDimension)
+    }
+
+    /// While a grid picture loads, the list row's smaller one, if it is in memory.
+    private var standIn: UIImage? {
+        let small = MediaThumbnailLoader.thumbnailDimension
+        guard maxDimension != small else { return nil }
+        return ThumbnailStore.shared.memoryImage(forKey: ThumbnailStore.key(for: item, url: url, maxDimension: small),
+                                                 maxDimension: small)
     }
 
     var body: some View {
         let currentKey = key
         // A synchronous memory lookup keeps reappearing rows from flashing a placeholder.
         let shown = (loadedKey == currentKey ? image : nil)
-            ?? ThumbnailStore.shared.memoryImage(forKey: currentKey, maxDimension: MediaThumbnailLoader.thumbnailDimension)
+            ?? ThumbnailStore.shared.memoryImage(forKey: currentKey, maxDimension: maxDimension)
             ?? image
+            ?? standIn
         MediaThumbnailArtwork(item: item, image: shown, showsDuration: showsDuration)
             .task(id: currentKey) {
                 if loadedKey == currentKey, image != nil { return }
-                if let cached = ThumbnailStore.shared.memoryImage(forKey: currentKey,
-                                                                  maxDimension: MediaThumbnailLoader.thumbnailDimension) {
+                if let cached = ThumbnailStore.shared.memoryImage(forKey: currentKey, maxDimension: maxDimension) {
                     image = cached
                     loadedKey = currentKey
                     return
                 }
                 // Cancelled when the cell scrolls away; queued work for it is dropped.
-                let result = await MediaThumbnailLoader.image(for: item, at: url)
+                let result = await MediaThumbnailLoader.image(for: item, at: url, maxDimension: maxDimension)
                 guard !Task.isCancelled else { return }
                 image = result
                 loadedKey = currentKey

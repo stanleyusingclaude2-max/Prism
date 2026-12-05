@@ -27,7 +27,8 @@ actor MPVMediaProbe {
 
     init() {
         cache.countLimit = 96
-        cache.totalCostLimit = 24 * 1024 * 1024
+        // Frames are kept at grid size, about 1 MB for a 16:9 video.
+        cache.totalCostLimit = 64 * 1024 * 1024
     }
 
     func inspect(_ item: MediaItem, at url: URL) async -> Result? {
@@ -57,6 +58,14 @@ actor MPVMediaProbe {
         return result
     }
 
+    /// Scales frames to at most `ThumbnailSizing.maximumLongSide` on the longer
+    /// side, never up. Sides are even: with zimg, which MPVKit leaves out,
+    /// libmpv 0.37 read past the end of 4:2:0 frames with an odd height.
+    /// Tested with libmpv 0.37 on 16:9, 2.39:1, 9:16, rotated, anamorphic and
+    /// 4K files.
+    static let frameFilter = "lavfi=[scale=w='min(iw,\(ThumbnailSizing.maximumLongSide))':h='min(ih,\(ThumbnailSizing.maximumLongSide))'"
+        + ":force_original_aspect_ratio=decrease:force_divisible_by=2]"
+
     private static func probe(_ url: URL) -> Result? {
         guard url.isFileURL, let player = mpv_create() else { return nil }
         defer { mpv_terminate_destroy(player) }
@@ -79,9 +88,9 @@ actor MPVMediaProbe {
         for (key, value) in preferred {
             _ = mpv_set_option_string(player, key, value)
         }
-        // Let the decoder hand over a small frame; the final cap below also
-        // covers files with non-square sample pixels.
-        guard mpv_set_option_string(player, "vf", "lavfi=[scale=320:320:force_original_aspect_ratio=decrease]") >= 0,
+        // Let the decoder hand over a frame no larger than a grid cell needs;
+        // the final size below also covers files with non-square sample pixels.
+        guard mpv_set_option_string(player, "vf", Self.frameFilter) >= 0,
               mpv_initialize(player) >= 0,
               sendMPVCommand(player, ["loadfile", url.path, "replace"], id: 1) >= 0 else { return nil }
 
@@ -107,7 +116,9 @@ actor MPVMediaProbe {
                 if event.reply_userdata == 2 {
                     if event.error >= 0, let data = event.data,
                        let frame = MPVRawFrame(data.assumingMemoryBound(to: mpv_event_command.self).pointee.result) {
-                        result.image = UIImage(cgImage: frame.image(fitting: 320))
+                        // Large enough to fill a grid cell; list rows scale it down.
+                        let side = ThumbnailSizing.gridVideoLongSide(width: frame.image.width, height: frame.image.height)
+                        result.image = UIImage(cgImage: frame.image(fitting: side))
                     }
                     return result
                 }

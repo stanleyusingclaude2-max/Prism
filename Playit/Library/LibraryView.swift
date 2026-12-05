@@ -796,7 +796,10 @@ private struct LibraryBrowser: View {
         return VStack(alignment: .leading, spacing: 6) {
             Color.clear
                 .aspectRatio(video ? 1.6 : 1, contentMode: .fit)
-                .overlay { MediaThumbnail(item: item, url: store.url(for: item), showsDuration: video) }
+                .overlay {
+                    MediaThumbnail(item: item, url: store.url(for: item), showsDuration: video,
+                                   maxDimension: MediaThumbnailLoader.gridDimension)
+                }
                 .clipShape(RoundedRectangle(cornerRadius: video ? 10 : 0, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     if isSelecting {

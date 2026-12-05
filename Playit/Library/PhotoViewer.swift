@@ -340,10 +340,13 @@ private final class PhotoPageController: UIViewController {
             failure.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
         ])
 
-        let thumbnail = MediaThumbnailLoader.thumbnailDimension
-        let previewKey = ThumbnailStore.key(for: item, url: url, maxDimension: thumbnail)
-        if let preview = ThumbnailStore.shared.memoryImage(forKey: previewKey, maxDimension: thumbnail) {
-            photo.setImage(preview)
+        // The grid's picture, else the list row's, shows until the page decodes.
+        for size in [MediaThumbnailLoader.gridDimension, MediaThumbnailLoader.thumbnailDimension] {
+            let previewKey = ThumbnailStore.key(for: item, url: url, maxDimension: size)
+            if let preview = ThumbnailStore.shared.memoryImage(forKey: previewKey, maxDimension: size) {
+                photo.setImage(preview)
+                break
+            }
         }
         load(dimension: MediaThumbnailLoader.photoDimension)
     }
