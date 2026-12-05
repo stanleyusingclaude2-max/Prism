@@ -122,6 +122,31 @@ final class MPVEngine {
         "upscaler=bilinear,downscaler=bilinear,plane_upscaler=bilinear,dither=no,skip_anti_aliasing=yes," +
         "disable_linear_scaling=yes,sigmoid=no,peak_detect=no"
 
+    /// Where the renderer keeps compiled shaders, for later players and launches.
+    /// `config=no` leaves mpv without a cache folder of its own (options/path.c
+    /// gives no platform paths then), so each player compiled every shader again:
+    /// GLSL to SPIR-V with shaderc, then SPIR-V to Metal in MoltenVK, before the
+    /// first frame, and again on first switching to 看清 or lighter rendering.
+    /// libplacebo keys each entry by the shader and the compiler or driver
+    /// version, so an update compiles afresh. Under Caches, so iOS may clear it;
+    /// mpv removes entries unused for a day once it holds 128 MB (vo_gpu_next.c).
+    static let shaderCacheDirectory: String? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        // UI tests compare opening a video without the cache and from an empty one.
+        if arguments.contains("-prism-no-shader-cache") { return nil }
+        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else {
+            return nil
+        }
+        let folder = caches.appendingPathComponent("MPVShaderCache", isDirectory: true)
+        if arguments.contains("-prism-fresh-shader-cache") { try? FileManager.default.removeItem(at: folder) }
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        } catch {
+            return nil
+        }
+        return folder.path
+    }()
+
     init(onEvent: @escaping @Sendable (Event) -> Void) {
         self.onEvent = onEvent
     }
@@ -159,9 +184,18 @@ final class MPVEngine {
                     ("input-vo-keyboard", "no"), ("load-scripts", "no"),
                     ("subs-match-os-language", "yes"), ("subs-fallback", "yes"),
                     ("access-references", "no"), ("target-prim", "bt.709"), ("target-trc", "srgb"),
-                    ("tone-mapping", "bt.2390")
+                    ("tone-mapping", "bt.2390"),
+                    // Without it mpv's iOS audio output (ao_audiounit.m in 0.41)
+                    // makes the audio session mix with other apps, and iOS does
+                    // not make a mixing app the Now Playing app: AirPods, wired
+                    // remotes and Control Center would control another app.
+                    ("audio-exclusive", "yes")
                 ] {
                     try check(mpv_set_option_string(context, name, value))
+                }
+                if let directory = Self.shaderCacheDirectory {
+                    // Optional: without it shaders are compiled for each player, as before.
+                    _ = mpv_set_option_string(context, "gpu-shader-cache-dir", directory)
                 }
                 if let startPosition, startPosition.isFinite, startPosition > 0 {
                     // Optional: a rejected value simply starts at the beginning.

@@ -586,6 +586,43 @@ final class PlayitUITests: XCTestCase {
         app.buttons["player.settingsDone"].tap()
     }
 
+    /// Reports the first-frame time without the shader cache and with one that
+    /// starts empty, for the first and the second player of a launch. The second
+    /// player is where the cache helps. Nothing about timing is asserted: the
+    /// Simulator compiles on the Mac's GPU, so only the difference between the
+    /// two second players means something, and a phone has to be measured itself.
+    func testShaderCacheFirstFrameTimes() {
+        var lines: [String] = []
+        for (name, argument) in [("no cache", "-prism-no-shader-cache"), ("cache", "-prism-fresh-shader-cache")] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", argument] + Self.chinese
+            app.launch()
+            XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
+            for player in 1...2 {
+                if player == 1 {
+                    openVideo("sample-motion.mp4")
+                } else {
+                    // The search is kept, so the row is still listed.
+                    let row = app.buttons["media.sample-motion.mp4"]
+                    XCTAssertTrue(row.waitForExistence(timeout: 10))
+                    row.tap()
+                    waitForPlayer()
+                }
+                lines.append("\(name), player \(player): \(firstFrameSeconds()) s")
+                let close = app.buttons["player.close"]
+                close.tap()
+                expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: close)
+                waitForExpectations(timeout: 10)
+            }
+        }
+        let report = lines.joined(separator: "\n")
+        print("First frame times\n" + report)
+        let attachment = XCTAttachment(string: report)
+        attachment.name = "First frame times"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     func testLongPressTemporarilyPlaysThenRestoresPauseAndRate() {
         openVideo("sample-motion.mp4")
         let next = app.buttons["player.nextFrame"]
@@ -930,10 +967,28 @@ final class PlayitUITests: XCTestCase {
         let row = app.buttons["media.\(filename)"]
         XCTAssertTrue(row.waitForExistence(timeout: 15))
         row.tap()
+        waitForPlayer()
+    }
+
+    private func waitForPlayer() {
         let ready = app.buttons["player.nextFrame"]
         XCTAssertTrue(ready.waitForExistence(timeout: 15))
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: ready)
         waitForExpectations(timeout: 20)
+    }
+
+    /// The first-frame time that 文件信息 shows, read while paused.
+    private func firstFrameSeconds() -> String {
+        pausePlayback()
+        app.buttons["player.options"].tap()
+        let decoding = app.descendants(matching: .any).matching(identifier: "player.decoding").firstMatch
+        revealByScrolling(decoding)
+        expectation(for: NSPredicate(format: "label CONTAINS %@", "首帧"), evaluatedWith: decoding)
+        waitForExpectations(timeout: 5)
+        let label = decoding.label
+        app.buttons["player.settingsDone"].tap()
+        guard let range = label.range(of: "首帧 [0-9.]+ 秒", options: .regularExpression) else { return label }
+        return label[range].replacingOccurrences(of: "首帧 ", with: "").replacingOccurrences(of: " 秒", with: "")
     }
 
     private func assertPortraitPlayback(filename: String) {

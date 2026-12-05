@@ -253,10 +253,11 @@ final class PlaybackController: ObservableObject {
     }
 
     func togglePlayback() {
-        guard isReady, !isScrubbing, !isExportingFrame, !stopped, !isAudioInterrupted else { return }
-        recordUserInteraction()
+        guard isReady, !isScrubbing, !isExportingFrame, !stopped else { return }
         // The button's visible intent wins over the state that existed before the hold.
         let shouldPause = isPlaying
+        guard shouldPause || reclaimAudioAfterInterruption() else { return }
+        recordUserInteraction()
         cancelTemporaryFastPlayback()
         if !shouldPause { reachedEnd = false }
         engine.setPaused(shouldPause)
@@ -279,8 +280,26 @@ final class PlaybackController: ObservableObject {
         isPlaying = false
     }
 
+    /// Lets playing again end an audio interruption whose end never arrived.
+    /// Since the session no longer mixes (see MPVEngine), another app that starts
+    /// audio interrupts the player, and iOS may never report the end: the other
+    /// app can keep its session active, and the end is not always sent. Pressing
+    /// play takes the audio back, as in other video apps; during a call iOS
+    /// refuses, and the player stays paused.
+    private func reclaimAudioAfterInterruption() -> Bool {
+        guard isAudioInterrupted else { return true }
+        do {
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            return false
+        }
+        isAudioInterrupted = false
+        resumeAfterInterruption = false
+        return true
+    }
+
     func beginTemporaryFastPlayback() {
-        guard isReady, !isLocked, !isScrubbing, !isExportingFrame, !stopped, !isAudioInterrupted,
+        guard isReady, !isLocked, !isScrubbing, !isExportingFrame, !stopped, reclaimAudioAfterInterruption(),
               let target = temporaryPlayback.begin(originalRate: playbackRate, wasPlaying: isPlaying) else { return }
         recordUserInteraction()
         reachedEnd = false
@@ -318,9 +337,12 @@ final class PlaybackController: ObservableObject {
     private var timelineCommitPending = false
 
     func beginScrubbing() {
-        guard isReady, !stopped, !isScreenSeeking, (!isScrubbing || timelineCommitPending), !isLocked, !isExportingFrame, !isAudioInterrupted else { return }
+        guard isReady, !stopped, !isScreenSeeking, (!isScrubbing || timelineCommitPending), !isLocked, !isExportingFrame else { return }
         recordUserInteraction()
         cancelTemporaryFastPlayback()
+        // Moving the picture needs no audio. During an interruption it is
+        // allowed, and the interruption's end then no longer resumes playback.
+        resumeAfterInterruption = false
         reachedEnd = false
         let session = UUID()
         scrubSession = session
@@ -370,7 +392,7 @@ final class PlaybackController: ObservableObject {
     var canBeginScreenSeeking: Bool {
         let canEnterScrub = !isScrubbing || (screenSeekSession.isActive && !screenSeekSession.isTouchActive)
         return isReady && !isLocked && !isVideoZoomed && canEnterScrub && !isScreenSeekTouchActive &&
-            !isTemporaryFastPlayback && !isExportingFrame && !stopped && !isAudioInterrupted &&
+            !isTemporaryFastPlayback && !isExportingFrame && !stopped &&
             duration.isFinite && duration > 0
     }
 
@@ -381,6 +403,8 @@ final class PlaybackController: ObservableObject {
                                           viewportWidth: viewportWidth),
               let session = screenSeekSession.begin(wasPlaying: isPlaying) else { return false }
         recordUserInteraction()
+        // As for a drag on the timeline (see beginScrubbing).
+        resumeAfterInterruption = false
         screenSeek = state
         setScreenSeekDelta(0)
         isScreenSeeking = true
@@ -445,6 +469,8 @@ final class PlaybackController: ObservableObject {
         guard isReady, frameStepAvailable, !isScrubbing, !isExportingFrame, !stopped else { return }
         recordUserInteraction()
         cancelTemporaryFastPlayback()
+        // Inspecting frames during an interruption: its end does not start playback.
+        resumeAfterInterruption = false
         // The engine acknowledges pause even when the target is clamped to this frame.
         reachedEnd = false
         noteFrameStep()
@@ -747,7 +773,7 @@ final class PlaybackController: ObservableObject {
     // MARK: A–B loop
 
     var canMarkLoop: Bool {
-        isReady && frameStepAvailable && duration > 0 && !isLocked && !isScrubbing && !isExportingFrame && !isAudioInterrupted
+        isReady && frameStepAvailable && duration > 0 && !isLocked && !isScrubbing && !isExportingFrame
     }
 
     func markLoopStart() {
