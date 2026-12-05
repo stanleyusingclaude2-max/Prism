@@ -147,6 +147,24 @@ final class MPVEngine {
         return folder.path
     }()
 
+    /// The iOS Simulator's Metal shares a buffer that wraps app memory with the
+    /// Mac over XPC, and stops the app when that memory is not a whole region of
+    /// its own (`_xpc_api_misuse` in `xpc_shmem_create_readonly`, called from
+    /// `-[MTLSimDevice newBufferWithLength:options:pointer:copyBytes:deallocator:]`).
+    /// libplacebo reads 看清 stills and saved frames back into mpv's image that
+    /// way: `pl_tex_download_pbo` imports it as host memory
+    /// (VK_EXT_external_memory_host), rounded out to whole pages, and MoltenVK
+    /// wraps it with `newBufferWithBytesNoCopy`. In the Simulator MoltenVK offers
+    /// only the window and portability extensions instead
+    /// (MVK_CONFIG_ADVERTISE_EXTENSIONS, WSI 2 + PORTABILITY 4), so libplacebo
+    /// copies through a buffer of its own. MoltenVK reads the variable once, when
+    /// the first player creates its Vulkan instance. Devices keep every extension.
+    private static let simulatorMetalWorkaround: Void = {
+        #if targetEnvironment(simulator)
+        setenv("MVK_CONFIG_ADVERTISE_EXTENSIONS", "6", 0)
+        #endif
+    }()
+
     init(onEvent: @escaping @Sendable (Event) -> Void) {
         self.onEvent = onEvent
     }
@@ -164,6 +182,7 @@ final class MPVEngine {
             retainedLayer = layer
             self.fileAccess = fileAccess
             startupTime = ProcessInfo.processInfo.systemUptime
+            _ = Self.simulatorMetalWorkaround
             guard let context = mpv_create() else {
                 onEvent(.failed(tr("无法创建视频解码器。")))
                 return
