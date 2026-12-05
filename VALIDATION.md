@@ -1,8 +1,58 @@
-# Prism 0.3.8（Build 22）验证记录
+# Prism 0.3.9（Build 23）验证记录
+
+基于 0.3.8（Build 22）。本轮复查播放器时找到两处要在真机上才会表现出来的问题，以前的检查发现不了：mpv 的着色器缓存从未生效；mpv 的音频输出让音频会话可以混音，Prism 因此当不了 iOS 的「正在播放」App，AirPods 和控制中心控制不到它（第 1～5 项）。UI 测试在模拟器上还暴露了 0.3.8 就有的两个退出：关闭播放器时，以及保存原帧和打开「看清」时（第 6～9 项）。排查测试失败时又查明，循环播放并没有停住，问题在控制条隐藏时测试读到的状态，因此改了控制条隐藏的计时和测试的点法（第 10～12 项）。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 上测量首帧耗时，也没有试过 AirPods、控制中心、来电打断和真机上的保存原帧，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 改动与依据
+
+1. **着色器缓存为什么没生效**　按 mpv 0.41 源码核对：`gpu-shader-cache` 默认开启，但没设 `gpu-shader-cache-dir` 时，`vo_gpu_next.c` 的 `cache_init` 用 `mp_find_user_file(…, "cache", "")` 找目录。`config=no` 时 `options/path.c` 不给任何平台目录，找不到目录 `cache_init` 就直接返回，不创建缓存。libplacebo 7.360 的 Vulkan 后端用这个缓存保存 GLSL 编译出的 SPIR-V（键包含 shaderc 的版本签名和 GLSL 的哈希）和管线缓存（键包含驱动的 `pipelineCacheUUID`）。没有缓存时，每个新播放器（新的 mpv 实例和 GPU 上下文）都要在第一帧之前重新编译。
+2. **怎么改**　把 `gpu-shader-cache-dir` 设为 Caches/MPVShaderCache 的绝对路径（`M_OPT_FILE` 类型，绝对路径由 `mp_get_user_path` 原样使用）。mpv 写入时先写临时文件再改名（`misc/io_utils.c` 的 `mp_save_to_file`：`mp_mkostemps` 后 `rename`），所以关闭中的旧播放器和打开中的新播放器同时写，也不会留下写了一半的文件；已存在且大小相同的条目不重写。超过 128 MB 时，关闭播放器会按最近使用排序，删掉超出部分里一天以上没用过的条目（`cache_uninit`）。目录建不起来时不设这个选项，行为与 0.3.8 相同。启动参数 `-prism-no-shader-cache`、`-prism-fresh-shader-cache` 只供 UI 测试关掉缓存或清空后开始。
+3. **为什么控制不到 Prism**　Apple 在 WWDC22「Explore media metadata publishing and playback interactions」中说明，App 要成为「正在播放」App，除了注册远程命令，AVAudioSession 还必须使用不可混音的类别和选项。mpv 0.41 的 iOS 音频输出（`audio/out/ao_audiounit.m`；MPVKit 的 iOS 构建启用 audiounit，它的补丁不改这个文件）出声时调用 `setCategory:AVAudioSessionCategoryPlayback withOptions:`，只要没设 `audio-exclusive`，选项就带 `MixWithOthers`。Prism 在 `load()` 里设的是不混音的 `.playback`，但 mpv 出声后被改成可混音，所以 0.3.8 及以前注册的远程命令很可能没起作用。[真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 里“确认不会唤起「音乐」App”这一项，正是这种情况下会失败的检查。
+4. **怎么改**　设 `audio-exclusive=yes`。在 mpv 0.41 里它只决定 `AO_INIT_EXCLUSIVE`（`audio.c`），ao_audiounit 据此不加 `MixWithOthers`，类别和 `moviePlayback` 模式不变。随之改变的行为：视频播放时其他 App 开始出声，会打断 Prism，而不是两边同时出声。打开视频时其他 App 的声音本来就会停（`load()` 激活的是不混音的会话），这一点不变。
+5. **被打断后**　Apple 的「Handling audio interruptions」说明，旧的打断通知依赖打断方发出结束信号，信号可能不来（iOS 27 起有新的通知替代）。`PlaybackController` 以前在收到结束通知之前拒绝播放、长按 2×、拖动进度条、画面横拖和 A–B 标记；改为不混音后，被「音乐」打断就会常常卡在这个状态。现在播放键和远程播放命令、长按 2× 先调用 `setActive(true)` 取回声音，成功才继续，失败（如通话中）保持暂停。拖动、横拖、逐帧和 A–B 标记不需要声音，打断期间可用，用过之后打断结束时不再自动继续。收到结束通知时的处理不变。
+
+6. **关闭播放器时 App 退出**　在 iPhone 17 Pro 模拟器（iOS 26.4）上，`testCurrentListSwitchesVideosAndKeepsSearch` 和新增的首帧对比测试在点「返回」时 App 退出（SIGABRT）。崩溃报告的调用栈：`PlaybackSurface.dismantleUIView` → `Coordinator.detach()` → `PlaybackController.pause()` → `@Published` 发出变化 → SwiftUI `GraphHost.asyncTransaction` 中的 Swift 独占访问冲突，当时 SwiftUI 正在拆除 `_UIHostingView`。这段代码 0.3.8 就有，0.3.8 的对照运行恰好没碰上。现在 `detach()` 把暂停推迟到主线程的下一轮，`pause()` 在播放器已停止时直接返回；关闭播放器时先 `stop()`，所以推迟的暂停什么也不做。播放画面在一个播放器里只创建一次，切换视频会连同控制器一起重建，推迟的暂停只会作用于将要离开的那个控制器。
+7. **模拟器上「看清」和「保存原帧」让 App 退出**　`testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo` 在 0.3.8 和本版的模拟器运行中都失败：点「保存原帧」后 App 以 SIGTRAP 退出，没有崩溃报告。临时加的信号处理程序打印出调用栈：mpv `vo_thread` → vo_gpu_next 截图（`control`）→ libplacebo `pl_tex_download` → `pl_tex_download_pbo` → `pl_buf_create` → `vk_buf_create` → `vkAllocateMemory` → MoltenVK `MVKDeviceMemory::ensureMTLBuffer` → `-[MTLSimDevice newBufferWithLength:options:pointer:copyBytes:deallocator:]` → `xpc_shmem_create_readonly` → `_xpc_api_misuse`。libplacebo 把 mpv 的截图内存当作主机内存导入（VK_EXT_external_memory_host），先扩到整 16 KB 页（日志：“Imported host pointer is not page-aligned”），MoltenVK 用 `newBufferWithBytesNoCopy` 包装；模拟器的 Metal 要通过 XPC 把这块内存交给 Mac，内存不是独立的一块时就报错退出。「看清」暂停时的清晰画面走同一条路，同样退出。以前没发现，是因为 Intel 模拟器在创建 Vulkan 实例时就崩溃，而 Apple 芯片上的运行没有选这几项测试。
+8. **第一种修法引出的关闭崩溃**　先试的是只在模拟器里让 MoltenVK 只提供窗口和可移植性扩展（`MVK_CONFIG_ADVERTISE_EXTENSIONS=6`）。保存原帧不再退出（运行 47498149352 中这项测试通过），但关闭播放器时 App 以 SIGABRT 退出，崩溃报告的调用栈：MoltenVK `MVKQueuePresentSurfaceSubmission::finish` → 已销毁设备上的 `getMVKConfig` → `__cxa_pure_virtual`。原因：这样也去掉了 VK_KHR_swapchain_maintenance1。libplacebo 7.360.1 没有它时，销毁 swapchain 前只调用 `vkQueueWaitIdle`（vulkan/swapchain.c 的 `swapchain_destroy`），不等每次呈现的 fence；MoltenVK 1.4.2 的 `MVKQueue::waitIdle` 只提交一个空命令缓冲区并等它完成，不保证之前呈现的完成回调已经运行，于是回调在 `vkDestroyDevice` 之后才运行。MoltenVK 没有只隐藏单个扩展的设置，所以放弃了这种修法。
+9. **现在的做法**　模拟器里设 mpv 的 `screenshot-sw=yes`。按 mpv 0.41 的 screenshot.c，这时不让 vo_gpu_next 画截图，而是取当前显示的解码帧（`vo_get_current_frame`，VideoToolbox 帧先下载到内存），用 swscale 转成 RGB，完全不经过 GPU 读回。这条路按像素宽高比缩放，但不旋转（旋转由渲染器在画面上做），也不做 HDR 色调映射，所以 `MPVRawFrame` 按 `video-out-params/rotate` 把画面顺时针转正，用精确的矩阵，像素不重新采样。转正的方向用 `sample-rotated.mov` 核对过：mpv 把它的显示矩阵读成 270°（demux_lavf.c），在 Linux 上按 Core Graphics 的坐标模拟这段变换，结果与 ffmpeg 自动旋转后的画面逐像素相同，按 90° 转则不同。仍有三处与真机不同，都只在模拟器里：HDR 视频取出的画面颜色偏淡；「看清」静帧没有播放时那组画面调整（gamma、对比度、去色带由渲染器做）；旋转视频的「看清」静帧上，字幕跟着画面一起转（mpv 先画字幕再由我们转正）。真机仍从 GPU 读回，iPhone 的 Metal 直接映射这些内存页，不经过 XPC，但没有在真机上验证过，已列入[真机验收步骤](docs/DEVICE-ACCEPTANCE.md)。
+10. **循环后并没有停住**　开了单条循环的 `testScreenSwipeRestoresPlayingStateWithHiddenControls` 在 0.3.9 和 0.3.8 上（47492782206、47494491879）都失败在“等控制条隐藏”这一步。起初怀疑视频循环一次后停住了，因为测试读到的播放时间不再变化。临时日志排除了这个可能：47498149352 中有声和无声的循环测试都正常循环；47517280351 的 App 日志里，控制条隐藏后时间仍从 2 秒回到 0 秒继续走。时间显示不动是有意的：控制条隐藏时不再刷新时间（`clockIsLive`，0.3.6 起），播放中整个界面因此几乎不重算。原因在测试一侧。同一次运行的临时测试每 0.4 秒读一次：控制条隐藏后，XCUITest 仍列出这些对 VoiceOver 隐藏的按钮，报告它们“可点”，进度条的值停在隐藏那一刻；点下去其实落在画面上，只让控制条重新出现。所以用“不可点”判断控制条已隐藏的两项测试永远等不到；几项先点「更多」或播放键的测试，在模拟器慢时会点在控制条刚隐藏的那一刻（47517280351 中 `testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo` 和首帧对比测试就是这样失败的）。
+11. **改动**　隐藏的控制条同时停用（`.disabled`），测试据此判断控制条是否显示，停用的按钮也不会获得键盘焦点。3 秒自动隐藏改为从第一帧出现开始计时：47517280351 的日志里，有一次打开在就绪（12:13:00.889）后约 3.1 秒控制条就隐藏了，第一帧到 12:13:05.287 才出现，控制条比画面早 1.3 秒消失；另一次第一帧出现后只停留了 2.4 秒。UI 测试新增三个辅助方法：点控件前先确认控制条显示（停用时轻点画面），点击没有生效就重试；逐帧暂停也同样重试。等待播放器就绪时，“能逐帧”或“控制条已隐藏”都算就绪，不会错过控制条显示的 3 秒。以示例媒体启动（只有 UI 测试这样启动）时，「播完后」恢复为默认的“停止”，否则一项测试选的单条循环会带到下一项。旋转视频的临时测试改为常规测试 `testRotatedVideoGivesUprightFrames`，检查保存的画面是竖的。临时诊断代码已全部删除。
+12. **完整运行中的另外 5 项**　改动后的完整 UI 测试（47520570414）中 40 项有 35 项通过，另外 5 项都是测试本身的问题。3 项播放器测试：新的辅助方法在点下一帧之前要多确认一次控制条，暂停得更晚，3 秒的示例视频已经播完，于是没有向前拖动的余地，也无法把 B 点设在 A 点之后；改为暂停后先把进度拖回开头，长按测试早就这样做。`testHiddenSelectionRequiresScopeBeforeDeleting`：iOS 26 把「仅当前结果」按钮列出两次（嵌套），改为点第一个。`testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent`：「所有视频」包含各文件夹里的文件，移动后的文件仍在搜索结果里，测试等的「清除搜索」按钮只在没有结果时出现，所以等不到；改为直接清空搜索框。0.3.5 时的一次完整运行（47138399106）中它也是这样失败的。「看清」测试切到下一个视频后，先等它开始播放再暂停。
+
+需要你决定，本版未改：
+
+- 逐帧前进时，mpv 会短暂放出这一帧的声音。mpv 的 `frame-step` 有静音选项，但这一步中途被打断（例如连按）时不会恢复音量，所以没用；如果希望逐帧时完全无声，可以另做。
+- 长按倍速固定为 2×。
+
+## 检查结果
+
+| 检查 | 结果 |
+| --- | --- |
+| PlayitCore | Linux Swift 6.1.2 下 240 项通过，1 项跳过，与 0.3.8 相同（本版未改 PlayitCore） |
+| PlayitTransferCore | 20 项通过（未改动） |
+| Swift 语法 | tree-sitter 语法检查 81 个 Swift 文件，0 个错误；Swift 6.1.2 的 `swiftc -parse` 解析本版改动的 6 个 App 文件和 UI 测试文件，无错误 |
+| 本地化 | 本版没有新增界面字符串；17 种语言的 393 个界面键和 3 个 Info.plist 键通过检查 |
+| 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.9（23） |
+| iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器上编译通过，没有新的警告，构建后的字符串检查通过。iPhone 17 Pro 模拟器（iOS 26.4.1）上 40 项 UI 测试都通过过：改动后的完整运行中 35 项通过，其余 5 项修正测试后在单独的运行中通过。详见下节 |
+
+## GitHub Actions 结果
+
+| 运行 | 提交 | 结果 |
+| --- | --- | --- |
+| [47492782206](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47492782206) | 62e08b9 | 着色器缓存和音频改动后的第一次运行，选了 11 项播放器测试，6 项通过。5 项失败：关闭播放器时 App 退出（`testCurrentListSwitchesVideosAndKeepsSearch`、`testShaderCacheFirstFrameTimes`，第 6 项）；点「保存原帧」后 App 退出（`testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`，第 7 项）；3 秒的示例视频在长按前已经播完（`testLongPressTemporarilyPlaysThenRestoresPauseAndRate`，8ec8d68 改为先拖回开头）；等不到控制条隐藏（`testScreenSwipeRestoresPlayingStateWithHiddenControls`，第 10 项）。 |
+| [47494491879](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47494491879) | 8db992e（0.3.8） | 对照：在 0.3.8 上跑其中 4 项。`testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`（点「保存原帧」后保存面板没有出现）、`testLongPressTemporarilyPlaysThenRestoresPauseAndRate` 和 `testScreenSwipeRestoresPlayingStateWithHiddenControls` 同样失败，都不是本版引入的；`testCurrentListSwitchesVideosAndKeepsSearch` 这次通过，关闭时的崩溃并非每次都出现。 |
+| [47495980097](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47495980097) | 6145c6b | 临时诊断：信号处理程序在点「保存原帧」和打开「看清」时打印出第 7 项的调用栈。6 项中 5 项失败，都是诊断测试本身或测试点击的问题，不计入结果。 |
+| [47498149352](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47498149352) | 3fa35af | 第 8 项的第一种修法：`testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo` 通过，但 `testCurrentListSwitchesVideosAndKeepsSearch` 关闭播放器时以 SIGABRT 退出（`__cxa_pure_virtual`），因此放弃。同次运行中有声和无声的两项循环诊断都正常循环（第 10 项）。另有 4 项失败在测试的点击步骤上，App 没有退出：结果包中只有这一次关闭崩溃的报告。 |
+| [47517280351](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47517280351) | 7b4861e | 第 9 项的做法：10 项中 6 项通过。关闭播放器不再退出（`testCurrentListSwitchesVideosAndKeepsSearch` 通过，结果包中没有崩溃报告）；`testPausedQuickCaptureOpensFrameSheet`、`testClearViewStaysOnUntilTurnedOff` 通过，模拟器上保存原帧和「看清」不再退出；旋转视频取出的画面转正后为 360×640。4 项失败都在测试一侧（第 10 项）：`testScreenSwipeRestoresPlayingStateWithHiddenControls` 等不到控制条“不可点”，另外 3 项点「更多」时控制条刚好隐藏，面板没有打开。 |
+| [47520570414](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47520570414) | a8f6889 | 改动后的完整 UI 测试：40 项中 35 项通过。iOS 任务在 macos-latest 上用 Xcode 26.6 编译，在 iPhone 17 Pro 模拟器（iOS 26.4.1）上运行；Swift 警告除了 0.3.8 就有的 `LanguageOverrideBundle`，只有 UI 测试里两个没用到的变量（dc1e648 已删）。以前失败的播放器测试都通过了：关闭播放器（`testCurrentListSwitchesVideosAndKeepsSearch`、`testShaderCacheFirstFrameTimes`）、保存原帧和「看清」（`testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`、`testPausedQuickCaptureOpensFrameSheet`、`testClearViewStaysOnUntilTurnedOff`）、控制条自动隐藏（`testPlayingControlsAutoHideAndVideoTapRestoresThem`、`testScreenSwipeRestoresPlayingStateWithHiddenControls`）；新的 `testRotatedVideoGivesUprightFrames` 确认保存的画面是竖的。首帧对比（模拟器在 Mac 的 GPU 上编译，只能参考）：不用缓存时第一个、第二个播放器分别为 2.21 秒、0.73 秒，用缓存（从空开始）时为 2.16 秒、0.47 秒。另外 5 项失败见第 12 项。 |
+| [47524475873](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47524475873) | dc1e648 | 第 12 项修正后的 7 项测试全部通过：完整运行中失败的 5 项，以及改过的 `testClearViewStaysOnUntilTurnedOff` 和 `testPausedControlsRemainVisibleBeyondAutoHideDelay`。编译没有新的警告。与完整运行合起来，40 项 UI 测试在当前的 App 代码上都通过过：a8f6889 之后只改了测试和文档。 |
+
+模拟器的运行能确认：关闭播放器不再退出；模拟器上保存原帧和「看清」不再退出，旋转视频的画面方向正确；控制条在画面出现后才开始计时，隐藏时停用。着色器缓存让 iPhone 打开视频快多少、AirPods 和控制中心、被「音乐」和来电打断、iPhone 上从 GPU 取回的画面，都只能在真机上确认。上表的首帧对比只有一次运行的数据，只说明缓存起了作用（第二个播放器用缓存时首帧少 0.26 秒）；模拟器在 Mac 的 GPU 上编译着色器，iPhone 上的差别要实测。
+
+## 0.3.8（Build 22）历史验证记录
 
 基于 0.3.7（Build 21）。本轮做了 0.3.7 记录中留待真机数据的两项：掉帧时自动改用轻量渲染；打开视频慢时先显示缩略图，并在「文件信息」里显示首帧耗时，方便在手机上核对。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 上测量丢帧、首帧耗时或缩略图的对齐，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
-## 改动与依据
+### 改动与依据
 
 1. **何时改用轻量渲染**　`LightRenderingPolicy`（PlayitCore）：10 秒内有 3 个不同时刻出现计入的丢帧（`FrameDropTally` 只计 1× 正常播放、开始或继续 1 秒后、帧率不超过屏幕刷新率的丢帧），每个时刻至少相隔 0.5 秒。mpv 每显示一帧检查一次 `frame-drop-count`（command.c 中随 `MPV_EVENT_TICK` 通知），一次卡顿会在连续几帧里各报一次，所以按时刻而不是按帧数计算：一次 0.4 秒的卡顿只算一个时刻。按此规则，每 0.2 秒丢一帧的手机约 1.2 秒后改用；丢帧间隔超过 5 秒的不会触发。8 项单元测试覆盖这些情况和时钟回退。
 2. **轻量渲染改什么**　效果等同 mpv 0.41 自带的 fast 配置（etc/builtin.conf）：`scale`、`dscale` 改为 bilinear，`dither`、`correct-downscaling`、`linear-downscaling`、`sigmoid-upscaling`、`hdr-compute-peak` 改为 no（fast 配置里的 `allow-delayed-peak-detect` 只在测峰时起作用，略去）。实现上不逐个改这 7 个 mpv 选项，而是只改一个 `libplacebo-opts`，写成 vo_gpu_next 把这些选项映射到的 libplacebo 7.360 参数：`upscaler=bilinear,downscaler=bilinear,plane_upscaler=bilinear,dither=no,skip_anti_aliasing=yes,disable_linear_scaling=yes,sigmoid=no,peak_detect=no`（键名和取值已对照 libplacebo 7.360.1 的 src/options.c、src/filters.c 和 mpv 0.41 的 vo_gpu_next.c）。mpv 的 `cscale` 未设置时沿用 `scale`（gpu-video.c 默认 `SCALER_INHERIT`），所以 fast 配置也会把色度缩放改成 bilinear，对应 `plane_upscaler`。原因，按 mpv 0.41 源码核对：程序每改一个选项，mpv 都立即运行它的回调（只有 `--input-commands` 会合并，command.c），每个回调都要等渲染线程处理 `VOCTRL_UPDATE_RENDER_OPTS` 并重画当前帧；逐个改 7 个选项，渲染线程会在中间画出 6 种过渡组合，还要为它们编译着色器。改一个选项只等一次、重画一次，不会重新定位，也不重建解码器和 swapchain。这个设置用 `mpv_set_property_async` 发出，引擎的队列不必等待；mpv 按顺序执行排队的请求，之后的截帧（`screenshot-raw`）一定用到新设置。恢复时写回启动时读到的 `libplacebo-opts` 原值（通常为空），读不到就不启用轻量渲染。运行中不改渲染画布尺寸，因为 MoltenVK 后端不处理尺寸变化（见 Playit/Playback/README.md）。
@@ -16,7 +66,7 @@
 - 改用轻量渲染后仍然丢帧时，还可以降低渲染画布尺寸。这需要在播放中重建 swapchain，风险较高，本版未做。
 - 长按倍速固定为 2×，以及外部文件的画布大小（见下方 0.3.6 记录）。
 
-## 检查结果
+### 检查结果
 
 | 检查 | 结果 |
 | --- | --- |
@@ -28,7 +78,7 @@
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.8（22） |
 | iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器上编译通过，没有新的警告，构建后的字符串检查通过。iPhone 17 Pro 模拟器（iOS 26.4）上 7 项 UI 测试通过，其中 6 项会打开播放器：以前的 Intel 机器一打开播放器 App 就退出，这些测试这次第一次在 CI 上跑通。详见下节 |
 
-## GitHub Actions 结果
+### GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
