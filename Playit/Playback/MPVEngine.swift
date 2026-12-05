@@ -199,6 +199,9 @@ final class MPVEngine {
                                           ("msg-level", "all=v,vo=debug,screenshot=debug")] {
                         _ = mpv_set_option_string(context, name, value)
                     }
+                    if ProcessInfo.processInfo.arguments.contains("-prism-diagnose-no-audio") {
+                        _ = mpv_set_option_string(context, "aid", "no")
+                    }
                 }
                 if let directory = Self.shaderCacheDirectory {
                     // Optional: without it shaders are compiled for each player, as before.

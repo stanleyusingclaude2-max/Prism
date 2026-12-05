@@ -721,10 +721,10 @@ final class PlayitUITests: XCTestCase {
     }
 
     // Temporary diagnostics: why saving a frame stops the app in the Simulator.
-    private func relaunchForDiagnosis(_ name: String, environment: [String: String] = [:]) {
+    private func relaunchForDiagnosis(_ name: String, arguments: [String] = [], environment: [String: String] = [:]) {
         print("PRISM-DIAG \(name) start")
         app.terminate()
-        app.launchArguments = ["-prism-sample-media", "-prism-diagnose"] + Self.chinese
+        app.launchArguments = ["-prism-sample-media", "-prism-diagnose"] + arguments + Self.chinese
         app.launchEnvironment = environment
         app.launch()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
@@ -752,6 +752,30 @@ final class PlayitUITests: XCTestCase {
 
     func testDiagnoseFrameExportWithMetalValidation() {
         diagnoseCapture("export-validation", environment: ["MTL_DEBUG_LAYER": "1", "MVK_CONFIG_LOG_LEVEL": "3"])
+    }
+
+    private func diagnoseLoop(_ name: String, arguments: [String] = []) {
+        relaunchForDiagnosis(name, arguments: arguments)
+        openVideo("sample-motion.mp4")
+        enableLooping()
+        let playPause = app.buttons["player.playPause"]
+        if playPause.label == "播放" { playPause.tap() }
+        let timeline = app.descendants(matching: .any)["player.timeline"]
+        var values: [String] = []
+        for _ in 0..<14 {
+            // Hidden controls mean time kept moving: they hide on progress.
+            values.append(timeline.exists ? ((timeline.value as? String) ?? "?") : "hidden")
+            Thread.sleep(forTimeInterval: 0.6)
+        }
+        print("PRISM-DIAG \(name) values: " + values.joined(separator: " | "))
+    }
+
+    func testDiagnoseLoopWrap() {
+        diagnoseLoop("loop")
+    }
+
+    func testDiagnoseLoopWrapWithoutAudio() {
+        diagnoseLoop("loop-no-audio", arguments: ["-prism-diagnose-no-audio"])
     }
 
     func testDiagnoseClearViewInspection() {
