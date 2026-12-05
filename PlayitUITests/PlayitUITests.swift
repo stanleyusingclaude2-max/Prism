@@ -553,10 +553,8 @@ final class PlayitUITests: XCTestCase {
 
     func testGestureGuideOpensFromOptionsAndReturnsToPausedVideo() {
         openVideo("sample-motion.mp4")
-        app.buttons["player.nextFrame"].tap()
+        pausePlayback()
         let playPause = app.buttons["player.playPause"]
-        expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
-        waitForExpectations(timeout: 5)
         app.buttons["player.options"].tap()
         let entry = app.buttons["player.openGestureGuide"]
         revealByScrolling(entry)
