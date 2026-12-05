@@ -112,13 +112,15 @@ final class MPVEngine {
     /// mpv's `fast` profile (etc/builtin.conf in mpv 0.41: `scale`/`dscale=
     /// bilinear`, `dither=no`, `correct-downscaling=no`, `linear-downscaling=no`,
     /// `sigmoid-upscaling=no`, `hdr-compute-peak=no`) in the libplacebo 7.360
-    /// terms vo_gpu_next maps those options to. As one `libplacebo-opts` value
-    /// it switches with a single redraw of the frame: each of the seven mpv
-    /// options would make mpv wait for the renderer and draw an in-between mix,
+    /// terms vo_gpu_next maps those options to. `cscale` follows `scale` unless
+    /// set, so the profile makes chroma bilinear too: `plane_upscaler`. As one
+    /// `libplacebo-opts` value it switches with a single redraw of the frame:
+    /// each of the seven mpv options would make mpv wait for the renderer and
+    /// draw an in-between mix,
     /// whose shaders would also need compiling. No seek, decoder or swapchain
     /// change either way.
     private static let lightRenderingOptions =
-        "upscaler=bilinear,downscaler=bilinear,dither=no,skip_anti_aliasing=yes," +
+        "upscaler=bilinear,downscaler=bilinear,plane_upscaler=bilinear,dither=no,skip_anti_aliasing=yes," +
         "disable_linear_scaling=yes,sigmoid=no,peak_detect=no"
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {

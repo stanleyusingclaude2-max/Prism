@@ -212,9 +212,10 @@ continues for 0.3 s draws lighter again (a forward frame step plays for one
 frame and must not switch back and forth).
 
 The switch is one option, `libplacebo-opts`, set to those values in libplacebo
-7.360's terms (`upscaler=bilinear,downscaler=bilinear,dither=no,
-skip_anti_aliasing=yes,disable_linear_scaling=yes,sigmoid=no,peak_detect=no`,
-the same fields vo_gpu_next maps the mpv options to) and back to the value mpv
+7.360's terms (`upscaler=bilinear,downscaler=bilinear,plane_upscaler=bilinear,
+dither=no,skip_anti_aliasing=yes,disable_linear_scaling=yes,sigmoid=no,
+peak_detect=no`, the same fields vo_gpu_next maps the mpv options to; `cscale`
+inherits `scale` unless set, so the profile also makes chroma bilinear) and back to the value mpv
 reported at startup. Setting the seven mpv options instead would not do: mpv
 runs each option's change callback at once (only `--input-commands` are
 coalesced), each callback waits for the renderer thread
