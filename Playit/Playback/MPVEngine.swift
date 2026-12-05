@@ -97,9 +97,9 @@ final class MPVEngine {
     private var displayRate: Double = 60
     private var nominalFrameRate: Double = 0
     private var lightRendering = LightRenderingPolicy()
-    /// The options lighter rendering changes: mpv's own value, read at start,
-    /// and the lighter one.
-    private var renderingOptions: [(name: String, full: String, light: String)] = []
+    /// `libplacebo-opts` as mpv reported it at start, and with the lighter
+    /// values added; nil when it cannot be read, and then never changed.
+    private var renderingOptions: (full: String, light: String)?
     private var rendersLight = false
     private var pendingLightRendering: DispatchWorkItem?
     private let metrics = Logger(subsystem: "com.playit.app", category: "PlaybackTiming")
@@ -109,15 +109,17 @@ final class MPVEngine {
     /// pauses: each would otherwise switch back and forth around the stepped frame.
     private static let lightRenderingDelay = 0.3
 
-    /// mpv's `fast` profile (etc/builtin.conf in mpv 0.41). Its
-    /// `allow-delayed-peak-detect` only matters while peak detection is on.
-    /// mpv applies a change to these by redrawing the frame: no seek, no new
-    /// decoder or swapchain.
-    private static let lightRenderingOptions: [(name: String, value: String)] = [
-        ("scale", "bilinear"), ("dscale", "bilinear"), ("dither", "no"),
-        ("correct-downscaling", "no"), ("linear-downscaling", "no"),
-        ("sigmoid-upscaling", "no"), ("hdr-compute-peak", "no")
-    ]
+    /// mpv's `fast` profile (etc/builtin.conf in mpv 0.41: `scale`/`dscale=
+    /// bilinear`, `dither=no`, `correct-downscaling=no`, `linear-downscaling=no`,
+    /// `sigmoid-upscaling=no`, `hdr-compute-peak=no`) in the libplacebo 7.360
+    /// terms vo_gpu_next maps those options to. As one `libplacebo-opts` value
+    /// it switches with a single redraw of the frame: each of the seven mpv
+    /// options would make mpv wait for the renderer and draw an in-between mix,
+    /// whose shaders would also need compiling. No seek, decoder or swapchain
+    /// change either way.
+    private static let lightRenderingOptions =
+        "upscaler=bilinear,downscaler=bilinear,dither=no,skip_anti_aliasing=yes," +
+        "disable_linear_scaling=yes,sigmoid=no,peak_detect=no"
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {
         self.onEvent = onEvent
@@ -170,10 +172,10 @@ final class MPVEngine {
                 setString("loop-file", desiredLooping ? "inf" : "no")
                 setDouble("sub-scale", desiredSubtitleScale)
                 applyClearView()
-                // An option whose value cannot be read is never changed, so
-                // full quality can always be restored exactly.
-                renderingOptions = Self.lightRenderingOptions.compactMap { option in
-                    string(option.name).map { (name: option.name, full: $0, light: option.value) }
+                // Unreadable, it is never changed, so full quality can always
+                // be restored exactly. Later pairs win, so ours go last.
+                renderingOptions = string("libplacebo-opts").map { full in
+                    (full: full, light: full.isEmpty ? Self.lightRenderingOptions : full + "," + Self.lightRenderingOptions)
                 }
                 mpv_request_log_messages(context, "error")
                 let observations: [(String, mpv_format)] = [
@@ -377,7 +379,7 @@ final class MPVEngine {
             }
             let decoder = string("hwdec-current").flatMap { $0.isEmpty || $0 == "no" ? nil : $0 }
             completion(Diagnostics(hardwareDecoder: decoder, droppedFrames: drops.dropped,
-                                   lightRendering: lightRendering.isChosen))
+                                   lightRendering: lightRendering.isChosen && renderingOptions != nil))
         }
     }
 
@@ -404,12 +406,13 @@ final class MPVEngine {
         queue.asyncAfter(deadline: .now() + Self.lightRenderingDelay, execute: work)
     }
 
+    /// Sent without waiting: mpv then waits on its own thread for the renderer
+    /// to take the change. mpv runs its queued requests in order, so a frame
+    /// read with screenshot-raw after this sees the new value.
     private func applyRendering(light: Bool) {
-        guard light != rendersLight else { return }
+        guard light != rendersLight, let options = renderingOptions else { return }
         rendersLight = light
-        for option in renderingOptions {
-            setString(option.name, light ? option.light : option.full)
-        }
+        setStringAsync("libplacebo-opts", light ? options.light : options.full)
     }
 
     func setLooping(_ looping: Bool) {
@@ -458,6 +461,9 @@ final class MPVEngine {
             // frame is the original: 看清's are off while it is read. The
             // controller has the still picture covering the video meanwhile.
             if desiredClearView { setPictureAdjustments(false) }
+            // A saved frame is drawn at full quality. Saving pauses first,
+            // but this can run before that pause's event arrives.
+            applyRendering(light: false)
             // Raw pixels: MPVKit's FFmpeg has no PNG or JPEG encoder, so
             // `screenshot-to-file` fails for every image format.
             if command(["screenshot-raw", "video"], userData: id) < 0 {
@@ -508,6 +514,7 @@ final class MPVEngine {
     private func finishFrameExport(id: UInt64, frame: MPVRawFrame?) {
         guard let url = frameExports.removeValue(forKey: id) else { return }
         if desiredClearView { applyClearView() }
+        updateRendering()
         let onEvent = self.onEvent
         // Encoding a 4K frame as PNG takes a moment; keep it off the decoder's queue.
         DispatchQueue.global(qos: .userInitiated).async {
@@ -666,8 +673,8 @@ final class MPVEngine {
                         mpvPaused = paused
                         if paused { stepping = false } else { drops.restart(at: ProcessInfo.processInfo.systemUptime) }
                         // A forward frame step plays one frame: still a stepped frame.
-                        updateRendering()
                         onEvent(.paused(paused || stepping))
+                        updateRendering()
                     }
                 case "paused-for-cache":
                     if property.format == MPV_FORMAT_FLAG, let data = property.data {
@@ -824,6 +831,15 @@ final class MPVEngine {
     private func setString(_ name: String, _ value: String) {
         guard let handle else { return }
         mpv_set_property_string(handle, name, value)
+    }
+
+    /// mpv copies the value before returning; the reply event is not needed.
+    private func setStringAsync(_ name: String, _ value: String) {
+        guard let handle else { return }
+        value.withCString { pointer in
+            var data: UnsafePointer<CChar>? = pointer
+            _ = mpv_set_property_async(handle, 0, name, MPV_FORMAT_STRING, &data)
+        }
     }
 
     private func double(_ name: String) -> Double? {

@@ -184,8 +184,7 @@ final class PlayitUITests: XCTestCase {
         motion.tap()
         let next = app.buttons["player.nextFrame"]
         XCTAssertTrue(next.waitForExistence(timeout: 15))
-        let playPause = app.buttons["player.playPause"]
-        if playPause.label == "暂停" { playPause.tap() }
+        pausePlayback()
         Thread.sleep(forTimeInterval: 1)
         capture("06-player-paused")
         app.buttons["player.options"].tap()
@@ -394,8 +393,7 @@ final class PlayitUITests: XCTestCase {
 
     func testVariableFrameRateUsesEstimatedNumberFromFirstPause() {
         openVideo("sample-variable.mkv")
-        let playPause = app.buttons["player.playPause"]
-        if playPause.label == "暂停" { playPause.tap() }
+        pausePlayback()
         let frame = app.staticTexts["player.frameNumber"]
         XCTAssertTrue(frame.waitForExistence(timeout: 5))
         XCTAssertTrue(frame.label.hasPrefix("约"), frame.label)
@@ -410,11 +408,12 @@ final class PlayitUITests: XCTestCase {
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: next)
         waitForExpectations(timeout: 20)
         let playPause = app.buttons["player.playPause"]
-        if playPause.label == "暂停" { playPause.tap() }
-        XCTAssertEqual(playPause.label, "播放")
+        pausePlayback()
         let clock = app.staticTexts["player.currentTime"]
         let before = clock.label
-        next.tap()
+        // A slow Simulator may play to the last frame first; step back from there.
+        let atEnd = seconds(before) >= seconds(app.staticTexts["player.duration"].label)
+        (atEnd ? app.buttons["player.previousFrame"] : next).tap()
         expectation(for: NSPredicate(format: "label != %@", before), evaluatedWith: clock)
         waitForExpectations(timeout: 5)
         let timeline = app.descendants(matching: .any)["player.timeline"]
@@ -578,13 +577,10 @@ final class PlayitUITests: XCTestCase {
     /// frame took after the player opened.
     func testFileInfoShowsFirstFrameTime() {
         openVideo("sample-motion.mp4")
-        // Paused, the controls stay up; playing, they hide after 3 seconds.
-        app.buttons["player.nextFrame"].tap()
-        let playPause = app.buttons["player.playPause"]
-        expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
-        waitForExpectations(timeout: 5)
+        pausePlayback()
         app.buttons["player.options"].tap()
-        let decoding = app.staticTexts["player.decoding"]
+        // Shown once the sheet has read the engine (it rereads every second).
+        let decoding = app.descendants(matching: .any).matching(identifier: "player.decoding").firstMatch
         revealByScrolling(decoding)
         expectation(for: NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "丢帧", "首帧"),
                     evaluatedWith: decoding)
@@ -868,6 +864,37 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(loop.waitForExistence(timeout: 5))
         loop.tap()
         app.buttons["player.settingsDone"].tap()
+    }
+
+    /// Playing, the controls hide after 3 seconds, and on a slow Simulator a tap
+    /// aimed at a control just before that lands just after it: it then only
+    /// shows the controls again. Taps go to the button's place on the screen,
+    /// which never fails, until the button itself says 播放. Paused, the
+    /// controls stay up.
+    private func pausePlayback() {
+        let playPause = app.buttons["player.playPause"]
+        let video = app.descendants(matching: .any)["player.video"]
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        for _ in 0..<5 {
+            if let button = try? playPause.snapshot() {
+                if button.label == "播放" { return }
+                origin.withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY)).tap()
+                _ = waitForLabel(playPause, "播放", timeout: 2)
+            } else if let picture = try? video.snapshot() {
+                // Hidden controls: a tap on the picture shows them.
+                origin.withOffset(CGVector(dx: picture.frame.midX, dy: picture.frame.midY)).tap()
+                _ = playPause.waitForExistence(timeout: 2)
+            } else {
+                break
+            }
+        }
+        XCTAssertEqual((try? playPause.snapshot())?.label, "播放", "The video did not pause")
+    }
+
+    private func waitForLabel(_ element: XCUIElement, _ label: String, timeout: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", label),
+                                                    object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
     /// Lists and forms create rows lazily; expand or scroll the sheet until the

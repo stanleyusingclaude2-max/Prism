@@ -203,18 +203,31 @@ detection. On a phone that cannot keep up, mpv drops frames (`frame-drop-count`)
 rate no higher than the screen's). `PlayitCore.LightRenderingPolicy` chooses
 lighter rendering for the rest of the video once counted drops fall at three
 separate moments (at least 0.5 s apart) within 10 seconds; one stall or two
-isolated drops change nothing. The engine then applies mpv's `fast` profile
-values (`scale`/`dscale=bilinear`, `dither=no`, `correct-downscaling=no`,
+isolated drops change nothing. The engine then renders like mpv's `fast`
+profile (`scale`/`dscale=bilinear`, `dither=no`, `correct-downscaling=no`,
 `linear-downscaling=no`, `sigmoid-upscaling=no`, `hdr-compute-peak=no`), but
-only while the video plays: pausing or stepping restores the values mpv
-reported at startup at once, so an inspected frame is always full quality, and
-playback that continues for 0.3 s applies the lighter values again (a forward
-frame step plays for one frame and must not switch back and forth). These are `UPDATE_VIDEO` options: mpv applies
-a change with `VOCTRL_UPDATE_RENDER_OPTS` and a redraw of the current frame, with
-no seek, decoder change or swapchain change. The drawable size is deliberately
-not changed at runtime. 看清's deband stays on if the user turned it on. The
-更多 sheet's 文件信息 says when lighter rendering was chosen. Whether it removes
-the drops on a given phone is a real-device check.
+only while the video plays: pausing or stepping restores full quality at once,
+so an inspected or saved frame is always full quality, and playback that
+continues for 0.3 s draws lighter again (a forward frame step plays for one
+frame and must not switch back and forth).
+
+The switch is one option, `libplacebo-opts`, set to those values in libplacebo
+7.360's terms (`upscaler=bilinear,downscaler=bilinear,dither=no,
+skip_anti_aliasing=yes,disable_linear_scaling=yes,sigmoid=no,peak_detect=no`,
+the same fields vo_gpu_next maps the mpv options to) and back to the value mpv
+reported at startup. Setting the seven mpv options instead would not do: mpv
+runs each option's change callback at once (only `--input-commands` are
+coalesced), each callback waits for the renderer thread
+(`VOCTRL_UPDATE_RENDER_OPTS`), and the renderer redraws between them, so every
+switch would draw six in-between mixes and compile their shaders. One option
+means one wait and one redraw; no seek, decoder change or swapchain change. It
+is sent with `mpv_set_property_async`, so the engine's queue never waits; mpv
+runs queued requests in order, so a `screenshot-raw` sent afterwards sees it.
+The pause event reaches the controller before the switch is sent. The
+drawable size is deliberately not changed at runtime. 看清's adjustments and
+deband are separate options and stay as the user set them. The 更多 sheet's
+文件信息 says when lighter rendering was chosen. Whether it removes the drops on
+a given phone is a real-device check.
 
 ### Opening: thumbnail and first-frame time
 
