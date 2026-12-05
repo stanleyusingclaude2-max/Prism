@@ -115,8 +115,15 @@ struct PlaybackSurface: UIViewRepresentable {
         }
 
         func detach() {
-            // Dismissal must not resume a previously playing clip as the view disappears.
-            controller?.pause()
+            // Dismissal must not resume a previously playing clip as the view
+            // disappears. Paused on the next turn of the main queue, not here:
+            // SwiftUI calls this while it tears down the hosting view, and a
+            // change published then stops the app (an exclusivity violation
+            // inside SwiftUI, seen on closing the player in iOS 26.4). A closed
+            // player has been stopped already, and pause() then does nothing.
+            if let controller {
+                DispatchQueue.main.async { [weak controller] in controller?.pause() }
+            }
             ownsScreenSeek = false
             let recognizers: [UIGestureRecognizer?] = [hold, tap, pan, pinch, zoomPan, swipeUp, swipeDown]
             for case let recognizer? in recognizers { view?.removeGestureRecognizer(recognizer) }

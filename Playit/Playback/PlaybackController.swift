@@ -265,6 +265,8 @@ final class PlaybackController: ObservableObject {
     }
 
     func pause() {
+        // Nothing plays once stopped, and publishing would only redraw views on their way out.
+        guard !stopped else { return }
         cancelTemporaryFastPlayback()
         clearScreenSeeking()
         wasPlayingBeforeScrub = false
