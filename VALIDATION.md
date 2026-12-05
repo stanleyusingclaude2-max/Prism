@@ -40,6 +40,7 @@
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
 | [47453474355](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47453474355) | 4683f3e | 本地化检查、PlayitCore、PlayitTransferCore 通过。iOS 任务在 macos-26-intel 上用 Xcode 26.6（17F113）和 iPhoneSimulator 26.5 SDK 编译 App 和 UI 测试，编译通过；唯一的 Swift 警告仍是 `LanguageOverrideBundle`，与 0.3.6 相同。在 iPhone 17 Pro 模拟器上运行 5 项 UI 测试：`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`（含从照片网格打开照片，用到新的占位图逻辑）、`testPhotoGridStaysVisibleWhileSelecting`、`testUSBTransferInstructionsAreReachable`、`testVideoSelectionSurvivesGridToggle` 通过。`testCaptureMainScreens` 拍下视频列表、视频网格、图片、文件夹、传文件和关于页 6 张截图后，打开播放器时 App 退出（Lost connection to the application），与之前各版本在 Intel 模拟器上的情况相同 |
+| [47457151228](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47457151228) | a45a728 | 推送 `main` 后自动触发的 IPA 构建（[47457147474](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47457147474)）被随后手动触发的同组构建取消（工作流设置为同一分支只保留最新一次）。手动构建在 macos-26-intel 上用 Xcode 26.6 Release 构建成功，生成 `Prism-0.3.7-21-unsigned.ipa`（15 MB）。构建后检查本地化：17 种语言的 391 个界面键和 3 个 Info.plist 键齐全，App 包内 6647 条编译后的字符串与目录一致。安装包在该运行页面的 Artifacts 中（Prism-unsigned-ipa） |
 
 截图核对（iPhone 17 Pro 模拟器，3 倍屏）：
 
