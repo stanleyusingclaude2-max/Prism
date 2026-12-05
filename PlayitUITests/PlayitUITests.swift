@@ -720,6 +720,53 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
+    // Temporary diagnostics: why saving a frame stops the app in the Simulator.
+    private func relaunchForDiagnosis(_ name: String, environment: [String: String] = [:]) {
+        print("PRISM-DIAG \(name) start")
+        app.terminate()
+        app.launchArguments = ["-prism-sample-media", "-prism-diagnose"] + Self.chinese
+        app.launchEnvironment = environment
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 15))
+    }
+
+    private func diagnoseCapture(_ name: String, environment: [String: String] = [:]) {
+        relaunchForDiagnosis(name, environment: environment)
+        openVideo("sample-motion.mp4")
+        Thread.sleep(forTimeInterval: 1)
+        app.buttons["player.options"].tap()
+        let capture = app.buttons["player.captureFrame"]
+        XCTAssertTrue(capture.waitForExistence(timeout: 10))
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: capture)
+        waitForExpectations(timeout: 10)
+        print("PRISM-DIAG \(name) tapping capture")
+        capture.tap()
+        let saved = app.buttons["player.frame.saveFiles"].waitForExistence(timeout: 15)
+        print("PRISM-DIAG \(name) saved=\(saved) state=\(app.state.rawValue)")
+        XCTAssertTrue(saved)
+    }
+
+    func testDiagnoseFrameExport() {
+        diagnoseCapture("export")
+    }
+
+    func testDiagnoseFrameExportWithMetalValidation() {
+        diagnoseCapture("export-validation", environment: ["MTL_DEBUG_LAYER": "1", "MVK_CONFIG_LOG_LEVEL": "3"])
+    }
+
+    func testDiagnoseClearViewInspection() {
+        relaunchForDiagnosis("clear-view")
+        openVideo("sample-motion.mp4")
+        app.buttons["player.nextFrame"].tap()
+        let clear = app.buttons["player.clearView"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        if !clear.isSelected { clear.tap() }
+        Thread.sleep(forTimeInterval: 4)
+        print("PRISM-DIAG clear-view state=\(app.state.rawValue)")
+        XCTAssertEqual(app.state, .runningForeground)
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+    }
+
     func testPausedQuickCaptureOpensFrameSheet() {
         openVideo("sample-motion.mp4")
         app.buttons["player.nextFrame"].tap()

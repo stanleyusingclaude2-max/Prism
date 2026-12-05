@@ -193,6 +193,13 @@ final class MPVEngine {
                 ] {
                     try check(mpv_set_option_string(context, name, value))
                 }
+                if ProcessInfo.processInfo.arguments.contains("-prism-diagnose") {
+                    // Temporary diagnostics: mpv and libplacebo log to stderr.
+                    for (name, value) in [("terminal", "yes"), ("input-terminal", "no"), ("msg-time", "yes"),
+                                          ("msg-level", "all=v,vo=debug,screenshot=debug")] {
+                        _ = mpv_set_option_string(context, name, value)
+                    }
+                }
                 if let directory = Self.shaderCacheDirectory {
                     // Optional: without it shaders are compiled for each player, as before.
                     _ = mpv_set_option_string(context, "gpu-shader-cache-dir", directory)

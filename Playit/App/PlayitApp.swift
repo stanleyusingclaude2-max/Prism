@@ -42,6 +42,9 @@ struct PlayitApp: App {
             Task { await store.refresh() }
         })
         AppAppearance.install()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-prism-diagnose") { SignalBacktrace.install() }
+        #endif
     }
 
     var body: some Scene {
@@ -211,3 +214,24 @@ enum SampleMedia {
             .compactMap { Bundle.main.url(forResource: $0.0, withExtension: $0.1, subdirectory: "Fixtures") }
     }
 }
+
+#if DEBUG
+/// Temporary diagnostics for a UI test: prints the stack of a thread that traps.
+enum SignalBacktrace {
+    nonisolated(unsafe) static let frames = UnsafeMutablePointer<UnsafeMutableRawPointer?>.allocate(capacity: 256)
+
+    static func install() {
+        for number in [SIGTRAP, SIGABRT, SIGSEGV, SIGBUS, SIGILL] {
+            signal(number) { received in
+                let count = backtrace(SignalBacktrace.frames, 256)
+                var header: (CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar, CChar) =
+                    (80, 82, 73, 83, 77, 45, 83, 73, 71, 78, 65, 76, 32, 10)  // "PRISM-SIGNAL \n"
+                _ = withUnsafePointer(to: &header) { write(STDERR_FILENO, $0, 14) }
+                backtrace_symbols_fd(SignalBacktrace.frames, count, STDERR_FILENO)
+                signal(received, SIG_DFL)
+                raise(received)
+            }
+        }
+    }
+}
+#endif
