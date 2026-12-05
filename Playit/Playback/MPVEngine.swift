@@ -116,9 +116,8 @@ final class MPVEngine {
     /// set, so the profile makes chroma bilinear too: `plane_upscaler`. As one
     /// `libplacebo-opts` value it switches with a single redraw of the frame:
     /// each of the seven mpv options would make mpv wait for the renderer and
-    /// draw an in-between mix,
-    /// whose shaders would also need compiling. No seek, decoder or swapchain
-    /// change either way.
+    /// draw an in-between mix, whose shaders would also need compiling. No
+    /// seek, decoder or swapchain change either way.
     private static let lightRenderingOptions =
         "upscaler=bilinear,downscaler=bilinear,plane_upscaler=bilinear,dither=no,skip_anti_aliasing=yes," +
         "disable_linear_scaling=yes,sigmoid=no,peak_detect=no"
