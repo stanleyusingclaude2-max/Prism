@@ -578,6 +578,11 @@ final class PlayitUITests: XCTestCase {
     /// frame took after the player opened.
     func testFileInfoShowsFirstFrameTime() {
         openVideo("sample-motion.mp4")
+        // Paused, the controls stay up; playing, they hide after 3 seconds.
+        app.buttons["player.nextFrame"].tap()
+        let playPause = app.buttons["player.playPause"]
+        expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
+        waitForExpectations(timeout: 5)
         app.buttons["player.options"].tap()
         let decoding = app.staticTexts["player.decoding"]
         revealByScrolling(decoding)

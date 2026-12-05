@@ -101,7 +101,13 @@ final class MPVEngine {
     /// and the lighter one.
     private var renderingOptions: [(name: String, full: String, light: String)] = []
     private var rendersLight = false
+    private var pendingLightRendering: DispatchWorkItem?
     private let metrics = Logger(subsystem: "com.playit.app", category: "PlaybackTiming")
+
+    /// Lighter rendering resumes only after playback has continued this long.
+    /// A forward frame step plays for one frame, and a step from playing first
+    /// pauses: each would otherwise switch back and forth around the stepped frame.
+    private static let lightRenderingDelay = 0.3
 
     /// mpv's `fast` profile (etc/builtin.conf in mpv 0.41). Its
     /// `allow-delayed-peak-detect` only matters while peak detection is on.
@@ -376,11 +382,29 @@ final class MPVEngine {
     }
 
     /// Once chosen, lighter rendering applies only while the video plays: a
-    /// paused or stepped frame is redrawn at full quality, and resuming draws
-    /// lighter again. The drop tally ignores the second after a resume, while
-    /// mpv may still be preparing the other set of shaders.
+    /// paused or stepped frame is redrawn at full quality at once, and playing
+    /// draws lighter again after `lightRenderingDelay`. The drop tally ignores
+    /// the second after a resume, while mpv may still prepare the other shaders.
     private func updateRendering() {
-        let light = lightRendering.rendersLight(playing: !mpvPaused && !stepping)
+        pendingLightRendering?.cancel()
+        pendingLightRendering = nil
+        guard lightRendering.rendersLight(playing: !mpvPaused && !stepping) else {
+            applyRendering(light: false)
+            return
+        }
+        guard !rendersLight else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.pendingLightRendering = nil
+            if self.lightRendering.rendersLight(playing: !self.mpvPaused && !self.stepping) {
+                self.applyRendering(light: true)
+            }
+        }
+        pendingLightRendering = work
+        queue.asyncAfter(deadline: .now() + Self.lightRenderingDelay, execute: work)
+    }
+
+    private func applyRendering(light: Bool) {
         guard light != rendersLight else { return }
         rendersLight = light
         for option in renderingOptions {
@@ -836,6 +860,8 @@ final class MPVEngine {
 
     private func shutdown() {
         cancelPreviewRefinement()
+        pendingLightRendering?.cancel()
+        pendingLightRendering = nil
         loaded = false
         seeks.reset()
         scrubSession = nil

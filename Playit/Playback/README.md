@@ -207,8 +207,9 @@ isolated drops change nothing. The engine then applies mpv's `fast` profile
 values (`scale`/`dscale=bilinear`, `dither=no`, `correct-downscaling=no`,
 `linear-downscaling=no`, `sigmoid-upscaling=no`, `hdr-compute-peak=no`), but
 only while the video plays: pausing or stepping restores the values mpv
-reported at startup, so an inspected frame is always full quality, and resuming
-applies the lighter values again. These are `UPDATE_VIDEO` options: mpv applies
+reported at startup at once, so an inspected frame is always full quality, and
+playback that continues for 0.3 s applies the lighter values again (a forward
+frame step plays for one frame and must not switch back and forth). These are `UPDATE_VIDEO` options: mpv applies
 a change with `VOCTRL_UPDATE_RENDER_OPTS` and a redraw of the current frame, with
 no seek, decoder change or swapchain change. The drawable size is deliberately
 not changed at runtime. 看清's deband stays on if the user turned it on. The
