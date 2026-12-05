@@ -22,17 +22,24 @@
 | --- | --- |
 | PlayitCore | Linux Swift 6.1.2 下 240 项通过，含新增的 8 项轻量渲染测试。另有 1 项跳过，与 0.3.7 相同 |
 | PlayitTransferCore | 20 项通过（未改动） |
-| Swift 语法 | tree-sitter 语法检查 81 个 Swift 文件，0 个错误；`swiftc -parse` 解析本版改动的 5 个 App 文件，无错误 |
+| Swift 语法 | tree-sitter 语法检查 81 个 Swift 文件，0 个错误；`swiftc -parse` 解析本版改动的 5 个 App 文件和 UI 测试文件，无错误 |
 | 本地化 | 17 种语言，393 个界面键（新增“首帧 %@ 秒”和轻量渲染提示 2 个）和 3 个 Info.plist 键通过检查 |
 | 上传网页 | 未改动 |
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.8（22） |
-| iOS 构建与测试 | 运行中：GitHub Actions 已在 Apple 芯片的机器上编译 App 和 UI 测试，构建后的字符串检查通过；UI 测试结果见下节 |
+| iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器上编译通过，没有新的警告，构建后的字符串检查通过。iPhone 17 Pro 模拟器（iOS 26.4）上 7 项 UI 测试通过，其中 6 项会打开播放器：以前的 Intel 机器一打开播放器 App 就退出，这些测试这次第一次在 CI 上跑通。详见下节 |
 
 ## GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
-| [47464228866](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47464228866) | 115c5ec | 进行中。本地化检查、PlayitCore、PlayitTransferCore 通过；iOS 任务分到 Apple 芯片的 macos-latest 机器，编译 App 和 UI 测试通过，构建后的字符串检查通过，正在运行 UI 测试 |
+| [47464228866](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47464228866) | 115c5ec | 本地化检查、PlayitCore、PlayitTransferCore 通过。iOS 任务第一次分到 Apple 芯片的 macos-latest 机器，编译 App 和 UI 测试通过，构建后的字符串检查通过。模拟器上播放器能正常打开和播放，5 项 UI 测试中 3 项通过；`testAccurateFrameStepAndScrubKeepsPausedState` 和新增的 `testFileInfoShowsFirstFrameTime` 失败，原因是测试与控件自动隐藏抢时间，不是 App 的问题（见下方说明） |
+| [47467811371](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47467811371) | 5cd2e23 | 全部通过。iOS 任务在 macos-latest 上用 Xcode 26.6（17F113）和 iPhoneSimulator 26.5 SDK 编译，唯一的 Swift 警告仍是 `LanguageOverrideBundle`，与 0.3.7 相同。iPhone 17 Pro 模拟器上 7 项 UI 测试全部通过：`testFileInfoShowsFirstFrameTime`、`testAccurateFrameStepAndScrubKeepsPausedState`、`testGestureGuideOpensFromOptionsAndReturnsToPausedVideo`、`testVariableFrameRateUsesEstimatedNumberFromFirstPause`、`testCaptureMainScreens`（含播放器暂停和「更多」面板截图）、`testVerticalSwipeSwitchesVideosInTheCurrentList`、`testUSBTransferInstructionsAreReachable`。模拟器上「文件信息」显示“软件解码 · 丢帧 1 · 首帧 1.84 秒”：模拟器没有硬件解码，也比手机慢，这个数字不代表真机，只说明首帧耗时能从打开一直算到画面出现并显示出来；1 次丢帧没有触发轻量渲染 |
+
+第一次运行失败的原因：播放时控件在 3 秒后自动隐藏。模拟器很慢，测试先找到按钮，过了约 0.5～0.9 秒才发出点击，恰好在这段时间里控件隐藏了，点击于是落在画面上，只把控件叫了出来（这是正常的轻点行为）。失败时的界面结构显示，「更多」面板确实没有打开，视频已播放到最后一帧。这与本版的改动无关：这些播放器测试以前在 Intel 机器上根本跑不起来，所以没暴露出来。
+
+修正方法：新增测试辅助方法 `pausePlayback()`，按按钮在屏幕上的位置点击（这种点击不会因元素暂时消失而报错），直到按钮本身显示“播放”为止；暂停后控件不再自动隐藏。五项需要先暂停的播放器测试改用它。逐帧测试如果遇到模拟器已播放到最后一帧，就先后退一帧，而不是前进。
+
+排查时顺带改进了轻量渲染的切换方式（见上方第 2、3 项）：从逐个设置 7 个 mpv 选项改为设置一个 `libplacebo-opts`，发出时不等待，暂停事件先通知界面。第二次运行已包含这些改动。之后的提交 1509907 在这个设置里补上了色度缩放 `plane_upscaler=bilinear`（只改了一个字符串常量），d11d48d 只改文档。
 
 ## 0.3.7（Build 21）历史验证记录
 
