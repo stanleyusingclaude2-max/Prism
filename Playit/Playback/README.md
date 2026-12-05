@@ -274,6 +274,32 @@ reports 首帧 for the first and the second player of a launch in both modes;
 the second player is the one the cache should speed up. Simulator numbers say
 little about a phone, whose GPU and compilers differ.
 
+### Reading frames back: 看清 and 保存原帧
+
+The 看清 still and a saved frame both come from mpv's `screenshot-raw`:
+vo_gpu_next draws the frame into a texture and libplacebo reads it back into
+mpv's image (`pl_tex_download`). When the device offers
+VK_EXT_external_memory_host, libplacebo imports that image as host memory,
+rounded out to whole 16 KB pages (`pl_buf_create`, which logs “Imported host
+pointer is not page-aligned”), and MoltenVK wraps the memory with
+`newBufferWithBytesNoCopy`. The iOS Simulator's Metal shares such a buffer with
+the Mac over XPC and stops the app with SIGTRAP when the memory is not a region
+of its own (`_xpc_api_misuse` in `xpc_shmem_create_readonly`). The stack, printed
+by a signal handler in a UI-test run: `-[MTLSimDevice
+newBufferWithLength:options:pointer:copyBytes:deallocator:]` ←
+`MVKDeviceMemory::ensureMTLBuffer` ← `vkAllocateMemory` ← `vk_buf_create` ←
+`pl_buf_create` ← `pl_tex_download_pbo` ← `pl_tex_download` ← vo_gpu_next
+`control` (the screenshot) ← `vo_thread`. No crash report was written.
+
+In the Simulator the engine therefore sets `MVK_CONFIG_ADVERTISE_EXTENSIONS=6`
+(window and portability extensions only) before the first player starts.
+MoltenVK 1.4.2 reads it once, when the first Vulkan instance is created, and
+libplacebo then copies through a staging buffer of its own. Devices keep every
+extension: their Metal wraps the pages directly, without XPC. That path has
+not been run on a device yet (see the device checklist). Up to 0.3.8 the
+problem was hidden: the Intel Simulator crashed earlier, while MoltenVK created
+its Vulkan instance, and the Apple-silicon runs did not include these tests.
+
 ### Pinch zoom
 
 0.3.1 replaced double-tap zoom with pinch zoom. A double-tap recognizer forced
@@ -377,6 +403,12 @@ Upstream source evidence:
   `Int64`; C strings from `mpv_get_property_string` are freed with `mpv_free`.
 - A retained callback context holds a weak engine reference. The callback is
   removed before destruction; the Metal layer stays retained until destruction.
+- When the video view goes away, `PlaybackSurface` pauses on the next turn of
+  the main queue, not inside `dismantleUIView`: SwiftUI calls that while it tears
+  down the hosting view, and a change published there stopped the app on closing
+  the player (an exclusivity violation inside SwiftUI's `GraphHost`, iOS 26.4
+  Simulator). A closed player is already stopped, and `pause()` then does
+  nothing.
 - Backgrounding pauses playback and temporarily disables video output; returning
   to the foreground restores output without starting playback unexpectedly.
 - Audio interruptions honor iOS's `shouldResume` flag and the previous state.
