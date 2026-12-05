@@ -33,6 +33,19 @@
 | 本地化 | 17 种语言，391 个界面键和 3 个 Info.plist 键通过检查。本版没有新增界面文字 |
 | 上传网页 | 8 项通过（未改动） |
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.7（21） |
+| iOS 构建与测试 | Xcode 26.6 编译通过，没有新的警告。模拟器上 4 项 UI 测试通过，截图测试在打开播放器前完成全部媒体库截图。详见下节 |
+
+## GitHub Actions 结果
+
+| 运行 | 提交 | 结果 |
+| --- | --- | --- |
+| [47453474355](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47453474355) | 4683f3e | 本地化检查、PlayitCore、PlayitTransferCore 通过。iOS 任务在 macos-26-intel 上用 Xcode 26.6（17F113）和 iPhoneSimulator 26.5 SDK 编译 App 和 UI 测试，编译通过；唯一的 Swift 警告仍是 `LanguageOverrideBundle`，与 0.3.6 相同。在 iPhone 17 Pro 模拟器上运行 5 项 UI 测试：`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`（含从照片网格打开照片，用到新的占位图逻辑）、`testPhotoGridStaysVisibleWhileSelecting`、`testUSBTransferInstructionsAreReachable`、`testVideoSelectionSurvivesGridToggle` 通过。`testCaptureMainScreens` 拍下视频列表、视频网格、图片、文件夹、传文件和关于页 6 张截图后，打开播放器时 App 退出（Lost connection to the application），与之前各版本在 Intel 模拟器上的情况相同 |
+
+截图核对（iPhone 17 Pro 模拟器，3 倍屏）：
+
+- **照片网格**　格子 398×398 像素。与此前一次 CI 在同型号模拟器上的截图（当时的缩略图规则与 0.3.6 相同）比较同一张测试图（640×360）：以前的缩略图是 320×180，被放大约 2.2 倍，色条边缘的过渡（亮度 10%～90%）宽 3 像素；现在解码出整张 640×360，边缘过渡 1 像素，棋盘格里的噪点也能看清。
+- **视频网格**　5 个测试视频都有缩略图，包括旋转、竖拍、变帧率的 MKV 和 AVI。其中 AVI 和 MKV 由 mpv 探针生成，说明新的缩放参数能被 MPVKit 自带的 libmpv 正常解析（参数无效时不会有缩略图）。这两个测试文件只有 320×180，按规则不放大，所以在网格里和以前一样偏软。
+- **视频列表**　缩略图、时长和分辨率显示正常，与 0.3.6 一致。
 
 ## 0.3.6（Build 20）历史验证记录
 
