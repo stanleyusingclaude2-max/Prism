@@ -6,7 +6,7 @@ import Foundation
 /// cover the cell. Grid thumbnails used to be at most 320 px on the longer
 /// side. A 4:3 photo then showed 240 px in a cell about 400 px across on a 3×
 /// iPhone, and a 16:9 frame showed 180 px in a video cell about 370 px tall:
-/// enlarged 1.6 to 2 times, and a portrait video about 4 times.
+/// enlarged 1.6 to 2 times, and a portrait video 3 times or more.
 public enum ThumbnailSizing {
     /// A square photo grid cell, in pixels. Cells are at least 104 pt and at
     /// most about 139 pt wide when three or more fit across, so this covers
