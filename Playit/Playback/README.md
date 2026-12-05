@@ -247,6 +247,33 @@ compete with the player for the decoder. The thumbnail is taken about a second
 into the video, so it is a stand-in, not the exact first frame, especially when
 playback resumes from a remembered position.
 
+### Shader cache
+
+libplacebo compiles each shader it needs the first time it draws: GLSL to
+SPIR-V with shaderc, then MoltenVK turns the SPIR-V into Metal when the
+pipeline is created. Each player is a new mpv instance with a new GPU context,
+so nothing compiled survives it. mpv keeps compiled shaders on disk
+(`gpu-shader-cache`, on by default), but finds the folder through its config
+paths, and `config=no` leaves it none (`options/path.c` returns no platform
+paths then; `cache_init` in `vo_gpu_next.c` gives up without a folder). So up
+to 0.3.8 every player compiled every shader before its first frame, and again
+the first time it drew 看清 or lighter rendering.
+
+The engine now sets `gpu-shader-cache-dir` to `Caches/MPVShaderCache`.
+libplacebo keys every entry by the shader and the compiler or driver version, so
+an app or iOS update compiles afresh rather than loading a stale entry. mpv
+writes each entry to a temporary file and renames it, so two players (the one
+closing and the one opening) cannot leave a half-written file. Past 128 MB,
+closing a player removes the least recently used entries that have not been
+used for a day. iOS may empty Caches when storage runs low; the next player
+compiles again.
+
+`-prism-no-shader-cache` and `-prism-fresh-shader-cache` (launch arguments
+for UI tests) turn the cache off or start it empty. `testShaderCacheFirstFrameTimes`
+reports 首帧 for the first and the second player of a launch in both modes;
+the second player is the one the cache should speed up. Simulator numbers say
+little about a phone, whose GPU and compilers differ.
+
 ### Pinch zoom
 
 0.3.1 replaced double-tap zoom with pinch zoom. A double-tap recognizer forced
@@ -298,6 +325,19 @@ state changes (not per frame); the system extrapolates elapsed time from the rat
 Only the newest session owns the shared commands, so a stopping player cannot
 disable its successor's controls.
 
+Commands alone do not make Prism the Now Playing app: iOS also requires an
+audio session that does not mix with other apps (WWDC22 session 110338,
+“Explore media metadata publishing and playback interactions”). mpv's iOS
+audio output (`ao_audiounit.m` in 0.41) sets the session itself when audio
+starts: `.playback`, `.moviePlayback`, and `mixWithOthers` unless
+`audio-exclusive` is set. Up to 0.3.8 the session therefore mixed once a video
+played, and AirPods, wired remotes and Control Center could keep controlling
+another app; the engine now sets `audio-exclusive=yes`. Opening a video already
+stopped other audio, because `load()` activates a non-mixing `.playback`
+session before mpv starts. What changes is that audio started by another app
+while a video plays now interrupts the player instead of mixing with it (see
+Lifecycle and options).
+
 ### Controls
 
 `PlaybackChromeState` owns visibility and a monotonic three-second deadline.
@@ -340,6 +380,15 @@ Upstream source evidence:
 - Backgrounding pauses playback and temporarily disables video output; returning
   to the foreground restores output without starting playback unexpectedly.
 - Audio interruptions honor iOS's `shouldResume` flag and the previous state.
+  The end of an interruption may never arrive: an app that took the audio can
+  keep its session, and Apple's “Handling audio interruptions” says the legacy
+  notification depends on the interrupting app's end signal. Play (button or
+  remote command) and the 2× hold therefore reactivate the session themselves
+  and continue if iOS allows it; during a call it refuses and the player stays
+  paused. Scrubbing, swiping on the video and frame steps need no audio and stay
+  available during an interruption; using them means the interruption's end
+  no longer starts playback. With iOS 27 as the deployment target,
+  `resumptionRecommendationNotification` could replace this.
 - Holding the video viewport temporarily plays at **2×**. The actual
   `PlayitCore.TemporaryPlaybackState` stores the pre-hold rate and playback state;
   finger-up restores both. A paused clip therefore returns to paused, and an
