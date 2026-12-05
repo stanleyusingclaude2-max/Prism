@@ -1,8 +1,44 @@
-# Prism 0.3.7（Build 21）验证记录
+# Prism 0.3.8（Build 22）验证记录
+
+基于 0.3.7（Build 21）。本轮做了 0.3.7 记录中留待真机数据的两项：掉帧时自动改用轻量渲染；打开视频慢时先显示缩略图，并在「文件信息」里显示首帧耗时，方便在手机上核对。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 上测量丢帧、首帧耗时或缩略图的对齐，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 改动与依据
+
+1. **何时改用轻量渲染**　`LightRenderingPolicy`（PlayitCore）：10 秒内有 3 个不同时刻出现计入的丢帧（`FrameDropTally` 只计 1× 正常播放、开始或继续 1 秒后、帧率不超过屏幕刷新率的丢帧），每个时刻至少相隔 0.5 秒。mpv 每显示一帧检查一次 `frame-drop-count`（command.c 中随 `MPV_EVENT_TICK` 通知），一次卡顿会在连续几帧里各报一次，所以按时刻而不是按帧数计算：一次 0.4 秒的卡顿只算一个时刻。按此规则，每 0.2 秒丢一帧的手机约 1.2 秒后改用；丢帧间隔超过 5 秒的不会触发。8 项单元测试覆盖这些情况和时钟回退。
+2. **轻量渲染改什么**　照搬 mpv 0.41 自带的 fast 配置（etc/builtin.conf）：`scale`、`dscale` 改为 bilinear，`dither`、`correct-downscaling`、`linear-downscaling`、`sigmoid-upscaling`、`hdr-compute-peak` 改为 no。fast 配置里的 `allow-delayed-peak-detect` 只在测峰时起作用，略去。按 mpv 0.41 源码核对：这些都是带 `UPDATE_VIDEO` 标记的渲染选项，更改时 mpv 发 `VOCTRL_UPDATE_RENDER_OPTS` 并重画当前帧（command.c、vo_gpu_next.c），不会重新定位，也不重建解码器和 swapchain；gpu-next 中 `correct-downscaling=no` 对应 libplacebo 的 `skip_anti_aliasing`，`linear-downscaling=no` 对应 `disable_linear_scaling`，`hdr-compute-peak=no` 去掉 `peak_detect_params`。恢复时写回启动时读到的 mpv 原值，读不到的选项不改。运行中不改渲染画布尺寸，因为 MoltenVK 后端不处理尺寸变化（见 Playit/Playback/README.md）。
+3. **暂停和逐帧仍是高质量**　mpv 的逐帧前进会先取消暂停、显示一帧再暂停（playloop.c 的 `add_step_frame`），从播放状态点逐帧还会先暂停。若每次暂停状态变化都切换，被逐帧的那一帧可能先按轻量画、再按高质量重画。所以暂停时立即恢复高质量，继续播放 0.3 秒后才改回轻量。改用后「文件信息」显示“掉帧后已改用轻量渲染，暂停的画面仍为高质量”。
+4. **首帧耗时**　从 `PlaybackController` 创建（即播放器打开）算到第一次 `PLAYBACK_RESTART`。mpv 在第一帧显示后才发出这个事件（video.c 在画面就绪时调用 `vo_wait_frame`）。引擎要等视图进入窗口才启动，所以系统日志里引擎记录的 “Initial frame ready” 会比界面上的数字小。
+5. **打开时的缩略图**　打开 0.3 秒后仍没有画面才显示，与“正在打开视频…”提示的门槛相同。0.3 秒内出画面时不显示，不会闪。只用已经生成的缩略图：先找内存里的网格图和列表图，再找磁盘缓存，不为此解码，以免与播放器抢解码器。位置由 `VideoSurfaceLayout` 计算，与视频画面相同；mpv 报告画面尺寸之前，用缩略图自己的比例。调暗到 70%，第一帧出现后 0.2 秒淡出；打开失败时直接移除，错误提示显示在黑底上。
+
+需要真机数据或由你决定，本版未改：
+
+- 轻量渲染的门槛（10 秒内 3 个时刻）、缩略图的 0.3 秒门槛和 70% 亮度是按经验定的，需要用真机上的丢帧数和首帧耗时调整。
+- 改用轻量渲染后仍然丢帧时，还可以降低渲染画布尺寸。这需要在播放中重建 swapchain，风险较高，本版未做。
+- 长按倍速固定为 2×，以及外部文件的画布大小（见下方 0.3.6 记录）。
+
+## 检查结果
+
+| 检查 | 结果 |
+| --- | --- |
+| PlayitCore | Linux Swift 6.1.2 下 240 项通过，含新增的 8 项轻量渲染测试。另有 1 项跳过，与 0.3.7 相同 |
+| PlayitTransferCore | 20 项通过（未改动） |
+| Swift 语法 | tree-sitter 语法检查 81 个 Swift 文件，0 个错误；`swiftc -parse` 解析本版改动的 5 个 App 文件，无错误 |
+| 本地化 | 17 种语言，393 个界面键（新增“首帧 %@ 秒”和轻量渲染提示 2 个）和 3 个 Info.plist 键通过检查 |
+| 上传网页 | 未改动 |
+| 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.8（22） |
+| iOS 构建与测试 | 运行中：GitHub Actions 已在 Apple 芯片的机器上编译 App 和 UI 测试，构建后的字符串检查通过；UI 测试结果见下节 |
+
+## GitHub Actions 结果
+
+| 运行 | 提交 | 结果 |
+| --- | --- | --- |
+| [47464228866](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47464228866) | 115c5ec | 进行中。本地化检查、PlayitCore、PlayitTransferCore 通过；iOS 任务分到 Apple 芯片的 macos-latest 机器，编译 App 和 UI 测试通过，构建后的字符串检查通过，正在运行 UI 测试 |
+
+## 0.3.7（Build 21）历史验证记录
 
 基于 0.3.6（Build 20）。本轮改了网格缩略图的解码尺寸和回到前台时的重新扫描。下表是 Linux、桌面版 libmpv 和 GitHub Actions 上的实际结果。没有在 iPhone 上测量内存、缩略图首次生成的耗时或滚动帧率，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
-## 审查结论
+### 审查结论
 
 发现并已修改：
 
@@ -22,7 +58,7 @@
 - 长按倍速固定为 2×，以及播放时的渲染负载和外部文件的画布大小（见下方 0.3.6 记录）。
 - 打开视频、解码器尚未出第一帧时，可以先显示缩略图，减少黑屏的感觉。需要在真机上比较首帧时间后再决定是否值得做。
 
-## 检查结果
+### 检查结果
 
 | 检查 | 结果 |
 | --- | --- |
@@ -35,7 +71,7 @@
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.7（21） |
 | iOS 构建与测试 | Xcode 26.6 编译通过，没有新的警告。模拟器上 4 项 UI 测试通过，截图测试在打开播放器前完成全部媒体库截图。详见下节 |
 
-## GitHub Actions 结果
+### GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
