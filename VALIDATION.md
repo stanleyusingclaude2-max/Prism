@@ -16,18 +16,21 @@
 
 | 检查 | 结果 |
 | --- | --- |
-| PlayitCore | Linux Swift 6.1.2 下执行 243 项，含新增的 3 项长按倍速测试，全部通过；其中 1 项跳过，与以前相同 |
-| PlayitTransferCore | 未改动，本版没有重跑 |
+| PlayitCore | Linux Swift 6.1.2 下执行 243 项，含新增的 3 项长按倍速测试：242 项通过，1 项跳过（与以前相同），没有失败。GitHub Actions 的 macOS 任务中也通过 |
+| PlayitTransferCore | 未改动；GitHub Actions 的 macOS 任务中通过 |
 | Swift 语法 | tree-sitter 语法检查 81 个 Swift 文件，0 个错误；Swift 6.1.2 的 `swiftc -parse` 解析本版改动的 7 个 App 文件和 UI 测试文件，无错误 |
 | 本地化 | 17 种语言的 394 个界面键和 3 个 Info.plist 键通过检查 |
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.10（24） |
-| iOS 构建与测试 | 完整 UI 测试正在运行，结果见下节 |
+| iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器上编译通过，没有新的警告。iPhone 17 Pro 模拟器（iOS 26.4.1）上 41 项 UI 测试都通过过：完整运行中 40 项通过，另 1 项在首页读取界面时超时，单独重跑通过。详见下节 |
 
 ## GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
-| [47596006873](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47596006873) | ea968f0 | 完整 UI 测试（41 项），运行中 |
+| [47596006873](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47596006873) | ea968f0 | 完整 UI 测试：41 项中 40 项通过，包括新增的 `testLongPressSpeedChoiceIsKeptAndTheHoldStillRestores`、原有的长按测试和用到逐帧的各项播放器测试（逐帧暂停、A–B、看清、帧号与步长）。iOS 任务在 macos-latest（macos-26-arm64）上用 Xcode 26.6 编译，在 iPhone 17 Pro 模拟器（iOS 26.4.1）上运行；Swift 警告只有 0.3.8 就有的 `LanguageOverrideBundle`。失败的 1 项是 `testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`：还在首页往搜索框输入文件名时，XCUITest 三次读取界面都超时（每次约 30 秒），没有走到播放器。同次运行中本地化检查、PlayitCore、PlayitTransferCore 通过。 |
+| [47600723249](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47600723249) | daedd00 | 单独重跑 `testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`：通过（95 秒）。daedd00 相对 ea968f0 只改了本文件，所以 41 项 UI 测试在本版的 App 代码上都通过过。 |
+
+模拟器的运行能确认：选择长按倍速、选项保留、松手后恢复原倍速和暂停；改过的逐帧和播放路径没有让原有的播放器测试失败。逐帧时是否听不到声音、逐帧之后的声音是否正常、按住时的实际倍速和 3× 的流畅度，都要在真机上确认。
 
 ## 0.3.9（Build 23）历史验证记录
 
