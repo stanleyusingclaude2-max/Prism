@@ -1,8 +1,39 @@
-# Prism 0.3.9（Build 23）验证记录
+# Prism 0.3.10（Build 24）验证记录
+
+基于 0.3.9（Build 23）。做了 0.3.9 记录中留给你决定的两项：逐帧前进时完全不出声；长按倍速可以选择。顺带修正了逐帧过程中按播放不起作用的问题。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 上听过逐帧时的声音，也没有试过 3× 的流畅度，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 改动与依据
+
+1. **逐帧前进为什么出声**　mpv 0.41 的 `frame-step` 默认用 `play` 方式：`add_step_frame`（player/playloop.c）把 `step_frames` 加 1 并取消暂停，下一帧交给画面后（player/video.c）减到 0 再暂停。这段时间音频照常输出，长度约为一帧，加上已经交给系统的音频缓冲。
+2. **mpv 的静音方式**　`frame-step 1 mute`（player/command.c 的 `cmd_frame_step`，参数值 2）先调用 `step_frame_mute(true)`，即 `ao_set_gain(ao, 0)`，再取消暂停。这一步走完时，video.c 先 `set_pause_state(true)`，再 `step_frame_mute(false)`，把增益恢复为 `audio_get_gain` 的值（按音量和静音设置计算，audio.c）。增益在音频输出读取数据时才乘上（audio/out/buffer.c 的 `read_buffer` 最后调用 `ao_post_process_data`）；暂停后 `read_buffer` 不再取数据（`p->paused`）。所以取消暂停之前增益已是 0，恢复增益之前已经停止读取，这一步的两端都不漏声音。iOS 用的 audiounit 输出由系统回调拉取数据，暂停时 mpv 调用 `AudioOutputUnitStop`（ao_audiounit.m 的 `stop`）。
+3. **被打断时的补救**　mpv 只在这一步正常走完时恢复增益。这一步被打断时，`step_frames` 被清零，增益停在 0：暂停时 `set_pause_state` 清零，定位时 `reset_playback_state` 清零，到结尾时 `handle_sstep` 暂停。直到音量被重新计算才恢复，也就是 `volume`、`mute` 等带 `UPDATE_VOL` 的选项改变时调用 `audio_update_volume`，或者音频链重建时。这就是 0.3.9 没有使用这种方式的原因。把 `mute` 设成它现在的值不会触发重新计算：`m_config_cache_write_opt`（options/m_config_core.c）比较新旧值，相同就不通知。所以引擎记下发过静音逐帧，在下次真正开始播放之前把 `mute` 翻转一次再设回原值。两次都是真正的改动，mpv 都会重新计算增益；这时 mpv 处于暂停，听不到这次切换。开始播放只有两条路：`setPaused(false)`（播放键、耳机和控制中心、长按快放、打断结束后继续都经过它）和拖动松手后继续播放（`finishCommit`）。引擎的命令按发出顺序进入 mpv 的同一个队列（`mp_dispatch`），先发出的逐帧命令一定先执行。正常走完的逐帧之后也会切换一次，同样在暂停中，没有影响。
+4. **逐帧时按播放**　前进一帧还没走完时，mpv 处于播放状态，`step_frames` 仍为 1，再设 `pause=no` 不起作用，mpv 照样停在下一帧，这次播放等于没按。现在 `setPaused(false)` 发现逐帧还在进行，先设 `pause=yes` 结束这一步，再恢复增益和播放。
+5. **长按倍速**　`HoldPlaybackSpeed`（PlayitCore）提供 1.5×、2×、3×，默认 2×，存在 UserDefaults 的 `player.holdSpeed`。存的值不在选项里时（从未设置时读到 0，或者其他版本存的值）按 2×。`TemporaryPlaybackState.begin` 增加倍速参数，不可用的值也按 2×。按住开始时读取设置，所以改动在下一次按住时生效。「更多」→「长按倍速」用菜单选择，数字写法与左下角的倍速按钮相同（`%g×`）；按住时的提示从固定的“2× 倍速播放”改为“%@ 倍速播放”，显示实际倍速。mpv 0.41 的 scaletempo2 最高支持 8×（af_scaletempo2.c 的 `max_playback_rate`），3× 时声音保持原来的音高。`FrameDropTally` 本来就不计 1× 以外的丢帧，3× 不会触发轻量渲染。
+6. **文字**　新增 5 个界面字符串（「长按倍速」行名、按住时的提示、「操作手势」里的标题和说明、视频画面的旁白提示），删除 4 个旧字符串，17 种语言都已翻译。「操作手势」、README、docs/GESTURES.md 和支持页面都改为说明倍速可选。支持页面里写的“最多 4 倍”放大也改成了 8 倍（0.3.6 起就是 8 倍）。
+7. **测试**　PlayitCore 新增 3 项单元测试：所选倍速及恢复、不可用的倍速、存储值的校验。UI 测试新增 `testLongPressSpeedChoiceIsKeptAndTheHoldStillRestores`：选 3× 后重新打开「更多」仍是 3×，按住后松手仍恢复 1× 和暂停。按住期间的倍速在 UI 测试里读不到（按住的调用要等手指抬起才返回），3 秒的示例视频也分不出 2× 和 3×，所以倍速本身由单元测试检查。以示例媒体启动时（只有 UI 测试这样启动），「长按倍速」和「播完后」一样恢复默认，一项测试的选择不会带到下一项。逐帧时有没有声音无法自动检查：mpv 没有可以读取输出增益的属性，只能在真机上听。
+
+## 检查结果
+
+| 检查 | 结果 |
+| --- | --- |
+| PlayitCore | Linux Swift 6.1.2 下执行 243 项，含新增的 3 项长按倍速测试，全部通过；其中 1 项跳过，与以前相同 |
+| PlayitTransferCore | 未改动，本版没有重跑 |
+| Swift 语法 | tree-sitter 语法检查 81 个 Swift 文件，0 个错误；Swift 6.1.2 的 `swiftc -parse` 解析本版改动的 7 个 App 文件和 UI 测试文件，无错误 |
+| 本地化 | 17 种语言的 394 个界面键和 3 个 Info.plist 键通过检查 |
+| 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.10（24） |
+| iOS 构建与测试 | 完整 UI 测试正在运行，结果见下节 |
+
+## GitHub Actions 结果
+
+| 运行 | 提交 | 结果 |
+| --- | --- | --- |
+| [47596006873](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47596006873) | ea968f0 | 完整 UI 测试（41 项），运行中 |
+
+## 0.3.9（Build 23）历史验证记录
 
 基于 0.3.8（Build 22）。本轮复查播放器时找到两处要在真机上才会表现出来的问题，以前的检查发现不了：mpv 的着色器缓存从未生效；mpv 的音频输出让音频会话可以混音，Prism 因此当不了 iOS 的「正在播放」App，AirPods 和控制中心控制不到它（第 1～5 项）。UI 测试在模拟器上还暴露了 0.3.8 就有的两个退出：关闭播放器时，以及保存原帧和打开「看清」时（第 6～9 项）。排查测试失败时又查明，循环播放并没有停住，问题在控制条隐藏时测试读到的状态，因此改了控制条隐藏的计时和测试的点法（第 10～12 项）。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 上测量首帧耗时，也没有试过 AirPods、控制中心、来电打断和真机上的保存原帧，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
-## 改动与依据
+### 改动与依据
 
 1. **着色器缓存为什么没生效**　按 mpv 0.41 源码核对：`gpu-shader-cache` 默认开启，但没设 `gpu-shader-cache-dir` 时，`vo_gpu_next.c` 的 `cache_init` 用 `mp_find_user_file(…, "cache", "")` 找目录。`config=no` 时 `options/path.c` 不给任何平台目录，找不到目录 `cache_init` 就直接返回，不创建缓存。libplacebo 7.360 的 Vulkan 后端用这个缓存保存 GLSL 编译出的 SPIR-V（键包含 shaderc 的版本签名和 GLSL 的哈希）和管线缓存（键包含驱动的 `pipelineCacheUUID`）。没有缓存时，每个新播放器（新的 mpv 实例和 GPU 上下文）都要在第一帧之前重新编译。
 2. **怎么改**　把 `gpu-shader-cache-dir` 设为 Caches/MPVShaderCache 的绝对路径（`M_OPT_FILE` 类型，绝对路径由 `mp_get_user_path` 原样使用）。mpv 写入时先写临时文件再改名（`misc/io_utils.c` 的 `mp_save_to_file`：`mp_mkostemps` 后 `rename`），所以关闭中的旧播放器和打开中的新播放器同时写，也不会留下写了一半的文件；已存在且大小相同的条目不重写。超过 128 MB 时，关闭播放器会按最近使用排序，删掉超出部分里一天以上没用过的条目（`cache_uninit`）。目录建不起来时不设这个选项，行为与 0.3.8 相同。启动参数 `-prism-no-shader-cache`、`-prism-fresh-shader-cache` 只供 UI 测试关掉缓存或清空后开始。
@@ -18,12 +49,12 @@
 11. **改动**　隐藏的控制条同时停用（`.disabled`），测试据此判断控制条是否显示，停用的按钮也不会获得键盘焦点。3 秒自动隐藏改为从第一帧出现开始计时：47517280351 的日志里，有一次打开在就绪（12:13:00.889）后约 3.1 秒控制条就隐藏了，第一帧到 12:13:05.287 才出现，控制条比画面早 1.3 秒消失；另一次第一帧出现后只停留了 2.4 秒。UI 测试新增三个辅助方法：点控件前先确认控制条显示（停用时轻点画面），点击没有生效就重试；逐帧暂停也同样重试。等待播放器就绪时，“能逐帧”或“控制条已隐藏”都算就绪，不会错过控制条显示的 3 秒。以示例媒体启动（只有 UI 测试这样启动）时，「播完后」恢复为默认的“停止”，否则一项测试选的单条循环会带到下一项。旋转视频的临时测试改为常规测试 `testRotatedVideoGivesUprightFrames`，检查保存的画面是竖的。临时诊断代码已全部删除。
 12. **完整运行中的另外 5 项**　改动后的完整 UI 测试（47520570414）中 40 项有 35 项通过，另外 5 项都是测试本身的问题。3 项播放器测试：新的辅助方法在点下一帧之前要多确认一次控制条，暂停得更晚，3 秒的示例视频已经播完，于是没有向前拖动的余地，也无法把 B 点设在 A 点之后；改为暂停后先把进度拖回开头，长按测试早就这样做。`testHiddenSelectionRequiresScopeBeforeDeleting`：iOS 26 把「仅当前结果」按钮列出两次（嵌套），改为点第一个。`testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent`：「所有视频」包含各文件夹里的文件，移动后的文件仍在搜索结果里，测试等的「清除搜索」按钮只在没有结果时出现，所以等不到；改为直接清空搜索框。0.3.5 时的一次完整运行（47138399106）中它也是这样失败的。「看清」测试切到下一个视频后，先等它开始播放再暂停。
 
-需要你决定，本版未改：
+需要你决定，本版未改（两项都在 0.3.10 中做了）：
 
 - 逐帧前进时，mpv 会短暂放出这一帧的声音。mpv 的 `frame-step` 有静音选项，但这一步中途被打断（例如连按）时不会恢复音量，所以没用；如果希望逐帧时完全无声，可以另做。
 - 长按倍速固定为 2×。
 
-## 检查结果
+### 检查结果
 
 | 检查 | 结果 |
 | --- | --- |
@@ -34,7 +65,7 @@
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.9（23） |
 | iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器上编译通过，没有新的警告，构建后的字符串检查通过。iPhone 17 Pro 模拟器（iOS 26.4.1）上 40 项 UI 测试都通过过：改动后的完整运行中 35 项通过，其余 5 项修正测试后在单独的运行中通过。详见下节 |
 
-## GitHub Actions 结果
+### GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
