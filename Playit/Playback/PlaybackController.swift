@@ -301,8 +301,11 @@ final class PlaybackController: ObservableObject {
     }
 
     func beginTemporaryFastPlayback() {
+        // Chosen in 更多 (长按倍速); read when the hold starts, so a change applies to the next hold.
+        let holdRate = HoldPlaybackSpeed.resolve(UserDefaults.standard.double(forKey: HoldPlaybackSpeed.defaultsKey))
         guard isReady, !isLocked, !isScrubbing, !isExportingFrame, !stopped, reclaimAudioAfterInterruption(),
-              let target = temporaryPlayback.begin(originalRate: playbackRate, wasPlaying: isPlaying) else { return }
+              let target = temporaryPlayback.begin(originalRate: playbackRate, wasPlaying: isPlaying,
+                                                   rate: Float(holdRate)) else { return }
         recordUserInteraction()
         reachedEnd = false
         isTemporaryFastPlayback = true

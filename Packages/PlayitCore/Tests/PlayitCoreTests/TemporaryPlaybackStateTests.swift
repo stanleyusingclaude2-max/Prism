@@ -52,6 +52,32 @@ final class TemporaryPlaybackStateTests: XCTestCase {
         XCTAssertEqual(state.end(), .init(rate: 0.25, isPlaying: false))
     }
 
+    func testChosenHoldSpeedPlaysAtThatRateAndRestores() {
+        var state = TemporaryPlaybackState()
+        XCTAssertEqual(state.begin(originalRate: 1, wasPlaying: false, rate: 3), .init(rate: 3, isPlaying: true))
+        XCTAssertEqual(state.end(), .init(rate: 1, isPlaying: false))
+        XCTAssertEqual(state.begin(originalRate: 1.25, wasPlaying: true, rate: 1.5), .init(rate: 1.5, isPlaying: true))
+        XCTAssertEqual(state.end(), .init(rate: 1.25, isPlaying: true))
+    }
+
+    func testUnusableHoldSpeedPlaysAtStandardSpeed() {
+        for rate in [Float.nan, .infinity, 0, -2] {
+            var state = TemporaryPlaybackState()
+            XCTAssertEqual(state.begin(originalRate: 1, wasPlaying: true, rate: rate), .init(rate: 2, isPlaying: true))
+        }
+    }
+
+    func testStoredHoldSpeedMustBeOneOfTheChoices() {
+        XCTAssertEqual(HoldPlaybackSpeed.choices, [1.5, 2, 3])
+        for choice in HoldPlaybackSpeed.choices {
+            XCTAssertEqual(HoldPlaybackSpeed.resolve(choice), choice)
+        }
+        // 0 is what UserDefaults returns for a key that was never set.
+        for stored in [0, 2.5, 4, -1, .nan, .infinity] {
+            XCTAssertEqual(HoldPlaybackSpeed.resolve(stored), 2)
+        }
+    }
+
     func testInvalidRatesDoNotCreateSession() {
         for rate in [Float.nan, .infinity, 0, -1] {
             var state = TemporaryPlaybackState()

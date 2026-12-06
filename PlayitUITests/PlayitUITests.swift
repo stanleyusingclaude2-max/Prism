@@ -633,6 +633,46 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(app.buttons["player.rate"].value as? String, "1×")
     }
 
+    /// The speed itself is checked in TemporaryPlaybackStateTests: a press here
+    /// returns only once the finger lifts, and 3 seconds of video are too
+    /// short to tell 2× from 3× by the clock on a busy Simulator.
+    func testLongPressSpeedChoiceIsKeptAndTheHoldStillRestores() {
+        openVideo("sample-motion.mp4")
+        stepToPause()
+        rewindToStart()
+        let holdSpeed = app.buttons["player.holdSpeed"]
+        tapControl(app.buttons["player.options"]) { holdSpeed.exists }
+        XCTAssertTrue(shows(holdSpeed, "2×"), "2× is the default")
+        holdSpeed.tap()
+        let triple = app.buttons["3×"].firstMatch
+        XCTAssertTrue(triple.waitForExistence(timeout: 5))
+        triple.tap()
+        expectation(for: NSPredicate { _, _ in self.shows(holdSpeed, "3×") }, evaluatedWith: nil)
+        waitForExpectations(timeout: 5)
+        app.buttons["player.settingsDone"].tap()
+
+        let playPause = app.buttons["player.playPause"]
+        let clock = app.staticTexts["player.currentTime"]
+        let before = seconds(clock.label)
+        let video = app.descendants(matching: .any)["player.video"]
+        video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.9)
+        expectation(for: NSPredicate { _, _ in
+            self.seconds(clock.label) > before + 0.2 && playPause.label == "播放"
+        }, evaluatedWith: nil)
+        waitForExpectations(timeout: 10)
+        XCTAssertFalse(app.staticTexts["player.fastPlayback"].exists)
+        XCTAssertEqual(app.buttons["player.rate"].value as? String, "1×")
+
+        tapControl(app.buttons["player.options"]) { holdSpeed.exists }
+        XCTAssertTrue(shows(holdSpeed, "3×"), "The choice is kept")
+        app.buttons["player.settingsDone"].tap()
+    }
+
+    /// A menu picker shows its choice as its value, or in its label.
+    private func shows(_ picker: XCUIElement, _ choice: String) -> Bool {
+        (picker.value as? String)?.contains(choice) == true || picker.label.contains(choice)
+    }
+
     func testPortraitVideoFillsUprightScreenWithoutRotateButton() {
         assertPortraitPlayback(filename: "sample-portrait.mov")
     }

@@ -20,6 +20,7 @@ struct PlaybackOptionsSheet: View {
     let onLock: () -> Void
     let onShowGestureGuide: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(HoldPlaybackSpeed.defaultsKey) private var holdSpeed = HoldPlaybackSpeed.standard
     @State private var diagnostics: MPVEngine.Diagnostics?
 
     private var item: MediaItem { entry.item }
@@ -86,6 +87,20 @@ struct PlaybackOptionsSheet: View {
             .pickerStyle(.menu)
             .disabled(!controller.isReady)
             .accessibilityIdentifier("player.endAction")
+            .surfaceRow()
+
+            Picker(selection: Binding(
+                get: { HoldPlaybackSpeed.resolve(holdSpeed) },
+                set: { holdSpeed = $0 }
+            )) {
+                ForEach(HoldPlaybackSpeed.choices, id: \.self) { speed in
+                    Text(verbatim: String(format: "%g×", speed)).tag(speed)
+                }
+            } label: {
+                rowLabel("长按倍速", systemImage: "hand.point.up.left")
+            }
+            .pickerStyle(.menu)
+            .accessibilityIdentifier("player.holdSpeed")
             .surfaceRow()
 
             actionRow("A–B 区间循环", systemImage: "arrow.left.and.right", detail: abSummary,

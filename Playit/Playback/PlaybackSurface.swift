@@ -263,7 +263,7 @@ struct PlaybackSurface: UIViewRepresentable {
                     return
                 }
                 // A drag owns this touch now. This also ends any pending hold
-                // before it can trigger 2× while the finger is moving slowly.
+                // before it can change the speed while the finger is moving slowly.
                 hold?.isEnabled = false
                 controller?.updateScreenSeeking(horizontalTranslation: translation)
             case .changed:
@@ -454,7 +454,7 @@ final class MPVRenderView: UIView {
         }
         accessibilityLabel = tr("视频画面")
         isAccessibilityElement = true
-        accessibilityHint = tr("左右拖动快进或快退，上下滑动切换视频，轻点显示或隐藏控件，双指捏合放大，长按临时以2倍速播放。")
+        accessibilityHint = tr("左右拖动快进或快退，上下滑动切换视频，轻点显示或隐藏控件，双指捏合放大，长按临时倍速播放。")
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

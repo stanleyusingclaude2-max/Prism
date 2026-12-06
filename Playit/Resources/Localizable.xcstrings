@@ -215,6 +215,113 @@
         }
       }
     },
+    "%@ 倍速播放" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعة %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschwindigkeit %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Speed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ स्पीड"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kecepatan %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocità %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 速で再生中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 속도로 재생 중"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорость %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ความเร็ว %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Hız"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tốc độ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 倍速播放"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 倍速播放"
+          }
+        }
+      }
+    },
     "%@ 已存入媒体库" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2656,113 +2763,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. 在 Finder 側邊欄選擇 iPhone，打開「檔案」。"
-          }
-        }
-      }
-    },
-    "2× 倍速播放" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سرعة ×2"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2-fache Geschwindigkeit"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2× Speed"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Velocidad 2×"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vitesse 2×"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2× स्पीड"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kecepatan 2×"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Velocità 2×"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2× 速で再生中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2× 속도로 재생 중"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Velocidade 2×"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скорость 2×"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ความเร็ว 2×"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2× Hız"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tốc độ 2×"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2× 倍速播放"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2× 倍速播放"
           }
         }
       }
@@ -16935,109 +16935,109 @@
         }
       }
     },
-    "左右拖动快进或快退，上下滑动切换视频，轻点显示或隐藏控件，双指捏合放大，长按临时以2倍速播放。" : {
+    "左右拖动快进或快退，上下滑动切换视频，轻点显示或隐藏控件，双指捏合放大，长按临时倍速播放。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسحب يمينًا أو يسارًا للتقديم أو الإرجاع، واسحب لأعلى أو لأسفل لتبديل الفيديو، واضغط لإظهار عناصر التحكم أو إخفائها، وقرّب إصبعين أو باعد بينهما للتكبير، واضغط مطولًا للتشغيل بسرعة ×2."
+            "value" : "اسحب يمينًا أو يسارًا للتقديم أو الإرجاع، واسحب لأعلى أو لأسفل لتبديل الفيديو، واضغط لإظهار عناصر التحكم أو إخفائها، وقرّب إصبعين أو باعد بينهما للتكبير، واضغط مطولًا لتغيير السرعة مؤقتًا."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach links oder rechts ziehen zum Zurück- oder Vorspulen, nach oben oder unten streichen zum Wechseln des Videos, tippen zum Ein- oder Ausblenden der Steuerelemente, mit zwei Fingern zoomen und gedrückt halten für 2-fache Geschwindigkeit."
+            "value" : "Nach links oder rechts ziehen zum Zurück- oder Vorspulen, nach oben oder unten streichen zum Wechseln des Videos, tippen zum Ein- oder Ausblenden der Steuerelemente, mit zwei Fingern zoomen und gedrückt halten, um das Tempo vorübergehend zu ändern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag left or right to rewind or fast-forward, swipe up or down to switch videos, tap to show or hide controls, pinch to zoom, and touch and hold to play at 2× speed."
+            "value" : "Drag left or right to rewind or fast-forward, swipe up or down to switch videos, tap to show or hide controls, pinch to zoom, and touch and hold to change the speed temporarily."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrastra a izquierda o derecha para retroceder o avanzar, desliza arriba o abajo para cambiar de vídeo, toca para mostrar u ocultar los controles, pellizca para ampliar y mantén pulsado para reproducir a velocidad 2×."
+            "value" : "Arrastra a izquierda o derecha para retroceder o avanzar, desliza arriba o abajo para cambiar de vídeo, toca para mostrar u ocultar los controles, pellizca para ampliar y mantén pulsado para cambiar la velocidad temporalmente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites glisser vers la gauche ou la droite pour reculer ou avancer, balayez vers le haut ou le bas pour changer de vidéo, touchez pour afficher ou masquer les commandes, pincez pour zoomer et maintenez le doigt appuyé pour lire en vitesse 2×."
+            "value" : "Faites glisser vers la gauche ou la droite pour reculer ou avancer, balayez vers le haut ou le bas pour changer de vidéo, touchez pour afficher ou masquer les commandes, pincez pour zoomer et maintenez le doigt appuyé pour changer temporairement la vitesse."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रिवाइंड या फ़ास्ट-फ़ॉरवर्ड के लिए बाएँ या दाएँ ड्रैग करें, वीडियो बदलने के लिए ऊपर या नीचे स्वाइप करें, कंट्रोल दिखाने या छिपाने के लिए टैप करें, ज़ूम के लिए पिंच करें और 2× स्पीड पर चलाने के लिए टच करके होल्ड करें।"
+            "value" : "रिवाइंड या फ़ास्ट-फ़ॉरवर्ड के लिए बाएँ या दाएँ ड्रैग करें, वीडियो बदलने के लिए ऊपर या नीचे स्वाइप करें, कंट्रोल दिखाने या छिपाने के लिए टैप करें, ज़ूम के लिए पिंच करें और स्पीड कुछ देर के लिए बदलने के लिए टच करके होल्ड करें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seret ke kiri atau kanan untuk mundur atau maju cepat, gesek ke atas atau bawah untuk beralih video, ketuk untuk menampilkan atau menyembunyikan kontrol, cubit untuk memperbesar, serta sentuh dan tahan untuk memutar dengan kecepatan 2×."
+            "value" : "Seret ke kiri atau kanan untuk mundur atau maju cepat, gesek ke atas atau bawah untuk beralih video, ketuk untuk menampilkan atau menyembunyikan kontrol, cubit untuk memperbesar, serta sentuh dan tahan untuk mengubah kecepatan sementara."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trascina a sinistra o a destra per tornare indietro o andare avanti, scorri in alto o in basso per cambiare video, tocca per mostrare o nascondere i controlli, pizzica per ingrandire e tieni premuto per riprodurre a velocità 2×."
+            "value" : "Trascina a sinistra o a destra per tornare indietro o andare avanti, scorri in alto o in basso per cambiare video, tocca per mostrare o nascondere i controlli, pizzica per ingrandire e tieni premuto per cambiare temporaneamente la velocità."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左右にドラッグで早送り・巻き戻し、上下にスワイプでビデオを切り替え、タップでコントロールを表示・非表示、ピンチで拡大、長押しで一時的に 2 倍速再生します。"
+            "value" : "左右にドラッグで早送り・巻き戻し、上下にスワイプでビデオを切り替え、タップでコントロールを表示・非表示、ピンチで拡大、長押しで一時的に速度を変えて再生します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "좌우로 드래그하여 빨리 감기 또는 되감기, 위아래로 스와이프하여 비디오 전환, 탭하여 컨트롤 표시 또는 가리기, 핀치하여 확대, 길게 눌러 일시적으로 2배속 재생합니다."
+            "value" : "좌우로 드래그하여 빨리 감기 또는 되감기, 위아래로 스와이프하여 비디오 전환, 탭하여 컨트롤 표시 또는 가리기, 핀치하여 확대, 길게 눌러 일시적으로 배속 재생합니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arraste para a esquerda ou direita para retroceder ou avançar, deslize para cima ou para baixo para trocar de vídeo, toque para mostrar ou ocultar os controles, use o gesto de pinça para ampliar e mantenha pressionado para reproduzir a 2×."
+            "value" : "Arraste para a esquerda ou direita para retroceder ou avançar, deslize para cima ou para baixo para trocar de vídeo, toque para mostrar ou ocultar os controles, use o gesto de pinça para ampliar e mantenha pressionado para mudar a velocidade temporariamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетащите влево или вправо для перемотки назад или вперед, смахните вверх или вниз для смены видео, коснитесь, чтобы показать или скрыть элементы управления, разведите пальцы для увеличения и коснитесь с удержанием для воспроизведения на скорости 2×."
+            "value" : "Перетащите влево или вправо для перемотки назад или вперед, смахните вверх или вниз для смены видео, коснитесь, чтобы показать или скрыть элементы управления, разведите пальцы для увеличения и коснитесь с удержанием, чтобы временно изменить скорость."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลากไปทางซ้ายหรือขวาเพื่อกรอกลับหรือกรอไปข้างหน้า ปัดขึ้นหรือลงเพื่อเปลี่ยนวิดีโอ แตะเพื่อแสดงหรือซ่อนตัวควบคุม จีบนิ้วเพื่อซูม และแตะค้างไว้เพื่อเล่นที่ความเร็ว 2×"
+            "value" : "ลากไปทางซ้ายหรือขวาเพื่อกรอกลับหรือกรอไปข้างหน้า ปัดขึ้นหรือลงเพื่อเปลี่ยนวิดีโอ แตะเพื่อแสดงหรือซ่อนตัวควบคุม จีบนิ้วเพื่อซูม และแตะค้างไว้เพื่อเปลี่ยนความเร็วชั่วคราว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geri veya ileri sarmak için sola ya da sağa sürükleyin, video değiştirmek için yukarı ya da aşağı kaydırın, denetimleri göstermek veya gizlemek için dokunun, büyütmek için kıstırın ve 2× hızda oynatmak için basılı tutun."
+            "value" : "Geri veya ileri sarmak için sola ya da sağa sürükleyin, video değiştirmek için yukarı ya da aşağı kaydırın, denetimleri göstermek veya gizlemek için dokunun, büyütmek için kıstırın ve hızı geçici olarak değiştirmek için basılı tutun."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kéo sang trái hoặc phải để tua lại hoặc tua nhanh, vuốt lên hoặc xuống để đổi video, chạm để hiện hoặc ẩn điều khiển, chụm để phóng to và chạm giữ để phát ở tốc độ 2×."
+            "value" : "Kéo sang trái hoặc phải để tua lại hoặc tua nhanh, vuốt lên hoặc xuống để đổi video, chạm để hiện hoặc ẩn điều khiển, chụm để phóng to và chạm giữ để tạm thời đổi tốc độ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左右拖动快进或快退，上下滑动切换视频，轻点显示或隐藏控件，双指捏合放大，长按临时以2倍速播放。"
+            "value" : "左右拖动快进或快退，上下滑动切换视频，轻点显示或隐藏控件，双指捏合放大，长按临时倍速播放。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左右拖移可快轉或倒轉，上下滑動切換影片，點一下顯示或隱藏控制項目，雙指捏合放大，按住可暫時以 2 倍速播放。"
+            "value" : "左右拖移可快轉或倒轉，上下滑動切換影片，點一下顯示或隱藏控制項目，雙指捏合放大，按住可暫時倍速播放。"
           }
         }
       }
@@ -21549,109 +21549,109 @@
         }
       }
     },
-    "按住画面约 0.35 秒，临时以 2 倍速播放。松手恢复原先倍速；原来暂停的视频会恢复暂停。按住后横向拖动，可切换为定位视频。" : {
+    "按住画面约 0.35 秒，临时以 2× 播放，可在“更多”的“长按倍速”中改为 1.5× 或 3×。松手恢复原先倍速；原来暂停的视频会恢复暂停。按住后横向拖动，可切换为定位视频。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اضغط مطولًا على الفيديو نحو 0.35 ثانية للتشغيل بسرعة ×2. ارفع إصبعك للعودة إلى السرعة السابقة؛ ويعود الفيديو المتوقف مؤقتًا إلى الإيقاف. اسحب جانبيًا أثناء الضغط للتنقل في الفيديو بدلًا من ذلك."
+            "value" : "اضغط مطولًا على الفيديو نحو 0.35 ثانية للتشغيل بسرعة 2×، ويمكنك تغييرها إلى 1.5× أو 3× من «سرعة الضغط المطوّل» في «المزيد». ارفع إصبعك للعودة إلى السرعة السابقة؛ ويعود الفيديو المتوقف مؤقتًا إلى الإيقاف. اسحب جانبيًا أثناء الضغط للتنقل في الفيديو بدلًا من ذلك."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte das Video etwa 0,35 Sekunden gedrückt, um mit 2-facher Geschwindigkeit abzuspielen. Loslassen stellt die vorherige Geschwindigkeit wieder her; ein pausiertes Video pausiert wieder. Ziehe beim Halten seitlich, um stattdessen zu springen."
+            "value" : "Halte das Video etwa 0,35 Sekunden gedrückt, um vorübergehend mit 2× abzuspielen; unter „Tempo beim Gedrückthalten“ in „Mehr“ lässt sich das auf 1.5× oder 3× ändern. Loslassen stellt die vorherige Geschwindigkeit wieder her; ein pausiertes Video pausiert wieder. Ziehe beim Halten seitlich, um stattdessen zu springen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch and hold the video for about 0.35 seconds to play at 2× speed. Let go to return to the previous speed; a paused video pauses again. Drag sideways while holding to seek instead."
+            "value" : "Touch and hold the video for about 0.35 seconds to play at 2×; you can change this to 1.5× or 3× with “Touch and Hold Speed” in “More”. Let go to return to the previous speed; a paused video pauses again. Drag sideways while holding to seek instead."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsado el vídeo unos 0,35 segundos para reproducir a velocidad 2×. Suelta para volver a la velocidad anterior; un vídeo en pausa vuelve a pausarse. Arrastra a los lados mientras lo mantienes pulsado para desplazarte."
+            "value" : "Mantén pulsado el vídeo unos 0,35 segundos para reproducir a 2×; puedes cambiarlo a 1.5× o 3× en “Velocidad al mantener pulsado”, dentro de “Más”. Suelta para volver a la velocidad anterior; un vídeo en pausa vuelve a pausarse. Arrastra a los lados mientras lo mantienes pulsado para desplazarte."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez le doigt sur la vidéo environ 0,35 seconde pour lire en vitesse 2×. Relâchez pour revenir à la vitesse précédente ; une vidéo en pause se remet en pause. Faites glisser latéralement en maintenant le doigt pour vous déplacer dans la vidéo."
+            "value" : "Maintenez le doigt sur la vidéo environ 0,35 seconde pour lire en 2× ; vous pouvez passer à 1.5× ou 3× avec « Vitesse en maintenant » dans « Plus ». Relâchez pour revenir à la vitesse précédente ; une vidéo en pause se remet en pause. Faites glisser latéralement en maintenant le doigt pour vous déplacer dans la vidéo."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2× स्पीड पर चलाने के लिए वीडियो को लगभग 0.35 सेकंड तक टच करके होल्ड करें। छोड़ने पर पिछली स्पीड लौट आती है; पॉज़ किया गया वीडियो फिर से पॉज़ हो जाता है। होल्ड करते हुए साइड में ड्रैग करने पर वीडियो में आगे-पीछे जा सकते हैं।"
+            "value" : "2× स्पीड पर चलाने के लिए वीडियो को लगभग 0.35 सेकंड तक टच करके होल्ड करें; “और” में “होल्ड करने पर स्पीड” से इसे 1.5× या 3× में बदल सकते हैं। छोड़ने पर पिछली स्पीड लौट आती है; पॉज़ किया गया वीडियो फिर से पॉज़ हो जाता है। होल्ड करते हुए साइड में ड्रैग करने पर वीडियो में आगे-पीछे जा सकते हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sentuh dan tahan video sekitar 0,35 detik untuk memutar dengan kecepatan 2×. Lepaskan untuk kembali ke kecepatan sebelumnya; video yang dijeda akan dijeda lagi. Seret ke samping sambil menahan untuk berpindah posisi."
+            "value" : "Sentuh dan tahan video sekitar 0,35 detik untuk memutar dengan kecepatan 2×; ubah ke 1.5× atau 3× lewat “Kecepatan Sentuh dan Tahan” di “Lainnya”. Lepaskan untuk kembali ke kecepatan sebelumnya; video yang dijeda akan dijeda lagi. Seret ke samping sambil menahan untuk berpindah posisi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto sul video per circa 0,35 secondi per riprodurre a velocità 2×. Solleva il dito per tornare alla velocità precedente; un video in pausa torna in pausa. Trascina di lato mentre tieni premuto per spostarti nel video."
+            "value" : "Tieni premuto sul video per circa 0,35 secondi per riprodurre a 2×; puoi passare a 1.5× o 3× con “Velocità tenendo premuto” in “Altro”. Solleva il dito per tornare alla velocità precedente; un video in pausa torna in pausa. Trascina di lato mentre tieni premuto per spostarti nel video."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "映像を約 0.35 秒長押しすると、一時的に 2 倍速で再生します。指を離すと元の速度に戻り、一時停止していたビデオは再び一時停止します。長押ししたまま横にドラッグすると、位置の移動に切り替わります。"
+            "value" : "映像を約 0.35 秒長押しすると、一時的に 2× で再生します。「その他」の「長押しの速度」で 1.5× または 3× に変更できます。指を離すと元の速度に戻り、一時停止していたビデオは再び一時停止します。長押ししたまま横にドラッグすると、位置の移動に切り替わります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면을 약 0.35초 동안 길게 누르면 일시적으로 2배속으로 재생합니다. 손을 떼면 원래 속도로 돌아가며, 일시 정지 중이던 비디오는 다시 일시 정지됩니다. 길게 누른 채 옆으로 드래그하면 위치 이동으로 전환됩니다."
+            "value" : "화면을 약 0.35초 동안 길게 누르면 일시적으로 2×로 재생합니다. '더 보기'의 '길게 누르기 속도'에서 1.5× 또는 3×로 바꿀 수 있습니다. 손을 떼면 원래 속도로 돌아가며, 일시 정지 중이던 비디오는 다시 일시 정지됩니다. 길게 누른 채 옆으로 드래그하면 위치 이동으로 전환됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantenha o vídeo pressionado por cerca de 0,35 segundo para reproduzir a 2×. Ao soltar, a velocidade anterior volta; um vídeo pausado volta a pausar. Arraste para os lados enquanto pressiona para navegar no vídeo."
+            "value" : "Mantenha o vídeo pressionado por cerca de 0,35 segundo para reproduzir a 2×; você pode mudar para 1.5× ou 3× em “Velocidade ao manter pressionado”, em “Mais”. Ao soltar, a velocidade anterior volta; um vídeo pausado volta a pausar. Arraste para os lados enquanto pressiona para navegar no vídeo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь видео и удерживайте около 0,35 секунды, чтобы воспроизводить на скорости 2×. Отпустите, чтобы вернуть прежнюю скорость; видео на паузе снова встанет на паузу. Перетащите в сторону, не отпуская, чтобы перемещаться по видео."
+            "value" : "Коснитесь видео и удерживайте около 0,35 секунды, чтобы воспроизводить на скорости 2×; в меню «Еще» в пункте «Скорость при удержании» можно выбрать 1.5× или 3×. Отпустите, чтобы вернуть прежнюю скорость; видео на паузе снова встанет на паузу. Перетащите в сторону, не отпуская, чтобы перемещаться по видео."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แตะวิดีโอค้างไว้ประมาณ 0.35 วินาทีเพื่อเล่นที่ความเร็ว 2× ปล่อยนิ้วเพื่อกลับไปใช้ความเร็วเดิม วิดีโอที่หยุดชั่วคราวอยู่จะหยุดชั่วคราวอีกครั้ง ลากไปด้านข้างขณะแตะค้างไว้เพื่อเลื่อนตำแหน่งในวิดีโอแทน"
+            "value" : "แตะวิดีโอค้างไว้ประมาณ 0.35 วินาทีเพื่อเล่นที่ความเร็ว 2× เปลี่ยนเป็น 1.5× หรือ 3× ได้ที่ “ความเร็วเมื่อแตะค้าง” ใน “เพิ่มเติม” ปล่อยนิ้วเพื่อกลับไปใช้ความเร็วเดิม วิดีโอที่หยุดชั่วคราวอยู่จะหยุดชั่วคราวอีกครั้ง ลากไปด้านข้างขณะแตะค้างไว้เพื่อเลื่อนตำแหน่งในวิดีโอแทน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2× hızda oynatmak için videoya yaklaşık 0,35 saniye basılı tutun. Bıraktığınızda önceki hıza dönülür; duraklatılmış video yeniden duraklatılır. Basılı tutarken yana sürüklerseniz videoda gezinirsiniz."
+            "value" : "2× hızda oynatmak için videoya yaklaşık 0,35 saniye basılı tutun; bunu “Diğer” menüsündeki “Basılı Tutma Hızı” ile 1.5× veya 3× yapabilirsiniz. Bıraktığınızda önceki hıza dönülür; duraklatılmış video yeniden duraklatılır. Basılı tutarken yana sürüklerseniz videoda gezinirsiniz."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạm và giữ video khoảng 0,35 giây để phát ở tốc độ 2×. Nhấc tay để về tốc độ trước đó; video đang tạm dừng sẽ tạm dừng lại. Kéo sang bên khi đang giữ để di chuyển trong video."
+            "value" : "Chạm và giữ video khoảng 0,35 giây để phát ở tốc độ 2×; có thể đổi thành 1.5× hoặc 3× trong “Tốc độ khi chạm giữ” ở “Thêm”. Nhấc tay để về tốc độ trước đó; video đang tạm dừng sẽ tạm dừng lại. Kéo sang bên khi đang giữ để di chuyển trong video."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按住画面约 0.35 秒，临时以 2 倍速播放。松手恢复原先倍速；原来暂停的视频会恢复暂停。按住后横向拖动，可切换为定位视频。"
+            "value" : "按住画面约 0.35 秒，临时以 2× 播放，可在“更多”的“长按倍速”中改为 1.5× 或 3×。松手恢复原先倍速；原来暂停的视频会恢复暂停。按住后横向拖动，可切换为定位视频。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按住畫面約 0.35 秒，可暫時以 2 倍速播放。放開後恢復原本的速度；原本暫停的影片會恢復暫停。按住後橫向拖移，可改為定位影片。"
+            "value" : "按住畫面約 0.35 秒，可暫時以 2× 播放，也可在「更多」的「按住倍速」中改為 1.5× 或 3×。放開後恢復原本的速度；原本暫停的影片會恢復暫停。按住後橫向拖移，可改為定位影片。"
           }
         }
       }
@@ -41879,109 +41879,216 @@
         }
       }
     },
-    "长按 · 临时 2 倍速" : {
+    "长按 · 临时倍速" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الضغط المطوّل · سرعة ×2"
+            "value" : "الضغط المطوّل · سرعة مؤقتة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gedrückt halten · 2-fache Geschwindigkeit"
+            "value" : "Gedrückt halten · Vorübergehendes Tempo"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch and Hold · 2× Speed"
+            "value" : "Touch and Hold · Temporary Speed"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantener pulsado · Velocidad 2×"
+            "value" : "Mantener pulsado · Velocidad temporal"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenir · Vitesse 2×"
+            "value" : "Maintenir · Vitesse temporaire"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "टच करके होल्ड करें · 2× स्पीड"
+            "value" : "टच करके होल्ड करें · अस्थायी स्पीड"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sentuh dan Tahan · Kecepatan 2×"
+            "value" : "Sentuh dan Tahan · Kecepatan Sementara"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto · Velocità 2×"
+            "value" : "Tieni premuto · Velocità temporanea"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "長押し · 一時的に 2 倍速"
+            "value" : "長押し · 一時的に速度変更"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "길게 누르기 · 일시적 2배속"
+            "value" : "길게 누르기 · 일시적 배속"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manter pressionado · Velocidade 2×"
+            "value" : "Manter pressionado · Velocidade temporária"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Касание с удержанием · Скорость 2×"
+            "value" : "Касание с удержанием · Временная скорость"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แตะค้างไว้ · ความเร็ว 2×"
+            "value" : "แตะค้างไว้ · ความเร็วชั่วคราว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basılı Tut · 2× Hız"
+            "value" : "Basılı Tut · Geçici Hız"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạm và giữ · Tốc độ 2×"
+            "value" : "Chạm và giữ · Tốc độ tạm thời"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "长按 · 临时 2 倍速"
+            "value" : "长按 · 临时倍速"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按住 · 暫時 2 倍速"
+            "value" : "按住 · 暫時倍速"
+          }
+        }
+      }
+    },
+    "长按倍速" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعة الضغط المطوّل"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo beim Gedrückthalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and Hold Speed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad al mantener pulsado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse en maintenant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "होल्ड करने पर स्पीड"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kecepatan Sentuh dan Tahan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocità tenendo premuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しの速度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 누르기 속도"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade ao manter pressionado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорость при удержании"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ความเร็วเมื่อแตะค้าง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basılı Tutma Hızı"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tốc độ khi chạm giữ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按倍速"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住倍速"
           }
         }
       }

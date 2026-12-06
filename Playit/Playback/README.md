@@ -60,6 +60,14 @@ Sources consulted:
 
 `stepFrame(1)` and `stepFrame(-1)` issue libmpv's native `frame-step` and
 `frame-back-step`. They do not use nominal FPS or assume constant frame duration.
+A forward step plays one frame, so it is sent as `frame-step 1 mute`: mpv sets
+the audio output's gain to 0 for the step and restores it once the stepped
+frame is shown. A step cut short (a pause, another step, a seek, the end of
+the file) leaves the gain at 0, so before anything plays again — `setPaused(false)`
+and a scrub that resumes — the engine flips mpv's `mute` option and sets it
+back, which makes mpv compute the gain again. Play pressed during a forward
+step first pauses, which ends the step; otherwise mpv would still stop at the
+stepped frame.
 Backwards stepping can take longer for files with long GOPs or variable frame
 rates; the actual decoder determines the preceding frame.
 

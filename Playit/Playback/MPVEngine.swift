@@ -75,6 +75,11 @@ final class MPVEngine {
     private var commandID: UInt64 = 100
     private var pauseRevision: UInt64 = 0
     private var stepping = false
+    /// A forward step plays its frame with mpv's `mute` flag: mpv silences its
+    /// audio output for the step and restores the gain when the stepped frame
+    /// is shown. A step cut short (by a pause, another step, a seek or the end
+    /// of the file) leaves the output silent; see restoreStepGain.
+    private var stepMayHaveMuted = false
     /// A jump of several frames is decoding; further jumps wait for it, as mpv's
     /// own frame-back-step does.
     private var stepSeekID: UInt64?
@@ -260,13 +265,31 @@ final class MPVEngine {
     func setPaused(_ paused: Bool) {
         queue.async { [self] in
             if paused { pauseRevision &+= 1 }
+            let wasStepping = stepping
             stepping = false
             seeks.pictureMoved()
-            if !paused, flag("eof-reached") {
-                command(["seek", "0", "absolute+exact"])
+            if !paused {
+                // mpv is not paused during a forward step, and would still stop
+                // at the stepped frame: pausing first ends the step.
+                if wasStepping { setFlag("pause", true) }
+                restoreStepGain()
+                if flag("eof-reached") { command(["seek", "0", "absolute+exact"]) }
             }
             setFlag("pause", paused)
         }
+    }
+
+    /// Gives back the audio gain a forward step cut short left at zero, before
+    /// anything plays. Setting `mute` to the value it has changes nothing in
+    /// mpv 0.41 (m_config_cache_write_opt skips equal values), so it is flipped
+    /// and set back: each change makes mpv compute the gain again
+    /// (audio_update_volume). mpv is paused meanwhile, so neither is heard.
+    private func restoreStepGain() {
+        guard stepMayHaveMuted else { return }
+        stepMayHaveMuted = false
+        let muted = flag("mute")
+        setFlag("mute", !muted)
+        setFlag("mute", muted)
     }
 
     func beginScrubbing(session: UUID) {
@@ -374,7 +397,12 @@ final class MPVEngine {
             stepping = true
             // These commands use decoded video frames / real presentation timestamps,
             // including VFR. There is deliberately no seconds-per-frame approximation.
-            let result = command(direction < 0 ? ["frame-back-step"] : ["frame-step"])
+            // A forward step plays one frame; with `mute` its audio is not heard.
+            // mpv applies the gain as its audio output reads samples, and stops
+            // reading on pausing at the frame before it restores the gain.
+            let forward = direction >= 0
+            if forward { stepMayHaveMuted = true }
+            let result = command(forward ? ["frame-step", "1", "mute"] : ["frame-back-step"])
             if result < 0 {
                 stepping = false
                 onEvent(.error(tr("此文件暂时无法逐帧定位：%@", errorDescription(result))))
@@ -661,6 +689,7 @@ final class MPVEngine {
         let position = double("time-pos") ?? commit.target
         let resume = commit.resume && commit.pauseRevision == pauseRevision
         scrubSession = nil
+        if resume { restoreStepGain() }
         setFlag("pause", !resume)
         if resume { seeks.pictureMoved() }
         onEvent(.seekCommitted(commit.session, position, resume))

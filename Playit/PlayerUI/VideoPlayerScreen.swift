@@ -720,7 +720,7 @@ struct VideoPlayerScreen: View {
                 // The finger may cover the time under the bar; it is repeated here.
                 FineScrubPill(clock: controller.clock, speed: scrubSpeed)
             } else if controller.isTemporaryFastPlayback || (controller.isScrubbing && !controller.isScreenSeeking) {
-                Text(controller.isTemporaryFastPlayback ? "2× 倍速播放" : "拖动预览")
+                Text(controller.isTemporaryFastPlayback ? tr("%@ 倍速播放", rateLabel(controller.playbackRate)) : tr("拖动预览"))
                     .font(AppTypography.caption)
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 12).padding(.vertical, 7)
