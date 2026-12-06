@@ -29,6 +29,7 @@
 | --- | --- | --- |
 | [47596006873](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47596006873) | ea968f0 | 完整 UI 测试：41 项中 40 项通过，包括新增的 `testLongPressSpeedChoiceIsKeptAndTheHoldStillRestores`、原有的长按测试和用到逐帧的各项播放器测试（逐帧暂停、A–B、看清、帧号与步长）。iOS 任务在 macos-latest（macos-26-arm64）上用 Xcode 26.6 编译，在 iPhone 17 Pro 模拟器（iOS 26.4.1）上运行；Swift 警告只有 0.3.8 就有的 `LanguageOverrideBundle`。失败的 1 项是 `testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`：还在首页往搜索框输入文件名时，XCUITest 三次读取界面都超时（每次约 30 秒），没有走到播放器。同次运行中本地化检查、PlayitCore、PlayitTransferCore 通过。 |
 | [47600723249](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47600723249) | daedd00 | 单独重跑 `testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`：通过（95 秒）。daedd00 相对 ea968f0 只改了本文件，所以 41 项 UI 测试在本版的 App 代码上都通过过。 |
+| [47602201663](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47602201663) | 390014a | 推送 `main` 后自动触发，在 Apple 芯片的 macos-latest 机器（macos-26-arm64）上用 Xcode 26.6（17F113）Release 构建成功，生成 `Prism-0.3.10-24-unsigned.ipa`（15 MB）。构建后检查：17 种语言的 394 个界面键（另有 6 个按原样显示）和 3 个 Info.plist 键齐全，Xcode 提取的 242 个中文键都在目录中，App 包内 6698 条编译后的字符串与目录一致。这是本版的安装包（该运行页面 Artifacts 中的 Prism-unsigned-ipa，未签名）。同次推送的 [47602201645](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/47602201645) 中本地化检查、PlayitCore、PlayitTransferCore 通过 |
 
 模拟器的运行能确认：选择长按倍速、选项保留、松手后恢复原倍速和暂停；改过的逐帧和播放路径没有让原有的播放器测试失败。逐帧时是否听不到声音、逐帧之后的声音是否正常、按住时的实际倍速和 3× 的流畅度，都要在真机上确认。
 
