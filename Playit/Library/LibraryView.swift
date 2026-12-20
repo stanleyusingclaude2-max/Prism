@@ -1013,10 +1013,15 @@ private struct LibraryBrowser: View {
                     .disabled(!selectionReady || selectedFiles.isEmpty || !selectedFolders.isEmpty)
                     .accessibilityLabel(selectedFolders.isEmpty ? "移动所选文件" : "移动所选文件，文件夹不能移动")
                     .accessibilityIdentifier("selection.move")
+                let canDelete = selectionReady && selectionCount > 0
                 Button(role: .destructive, action: { requestBulkAction(move: false) }) {
+                    // The palette's coral, as in the delete confirmations, not
+                    // the system's bright red.
                     Image(systemName: "trash").frame(width: 44, height: 44)
+                        .foregroundStyle(Theme.danger)
+                        .opacity(canDelete ? 1 : 0.35)
                 }
-                .disabled(!selectionReady || selectionCount == 0)
+                .disabled(!canDelete)
                 .accessibilityLabel("删除所选项目")
                 .accessibilityIdentifier("selection.delete")
             }

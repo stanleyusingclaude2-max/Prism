@@ -248,15 +248,18 @@ struct PlaybackOptionsSheet: View {
 
     private func rowLabel(_ title: LocalizedStringKey, systemImage: String, detail: String? = nil) -> some View {
         HStack(spacing: 8) {
-            Label {
-                Text(title).foregroundStyle(Theme.text)
-            } icon: {
+            // An explicit icon column rather than a Label: a Label spaced its
+            // title differently inside a picker than inside a button, and each
+            // title started where its own symbol ended, so no two rows lined up.
+            HStack(spacing: 12) {
                 // Neutral icons keep the list calm; the accent marks values and states.
                 Image(systemName: systemImage)
                     .foregroundStyle(Theme.muted)
-                    // One width for every symbol: each title started where its
-                    // own symbol ended, so no two rows lined up.
                     .frame(width: 28)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .foregroundStyle(Theme.text)
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             }
             if let detail {
                 Spacer(minLength: 8)

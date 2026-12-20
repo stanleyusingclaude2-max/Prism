@@ -125,12 +125,16 @@ struct AboutView: View {
     /// one and "版本" below it did not. Icons stay neutral, as in the player's
     /// options.
     private func rowLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
-        Label {
-            Text(title).foregroundStyle(Theme.text)
-        } icon: {
+        HStack(spacing: 12) {
             Image(systemName: systemImage)
                 .foregroundStyle(Theme.muted)
                 .frame(width: 28)
+                .accessibilityHidden(true)
+            Text(title)
+                .foregroundStyle(Theme.text)
+                // In the rows that open a link the separator started under the
+                // icon; everywhere else it starts under the title.
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
     }
 
