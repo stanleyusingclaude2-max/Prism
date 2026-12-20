@@ -1,8 +1,48 @@
-# Prism 0.3.10（Build 24）验证记录
+# Prism 0.3.11（Build 25）验证记录
+
+基于 0.3.10（Build 24）。只改了界面：行对齐、面板配色、图片网格、强调色的用法和换行文字的行距，播放、文件处理和传输都没有改。下表是 Linux 和 GitHub Actions 上的实际结果。新的样子只在模拟器截图上核对过，没有在 iPhone 上看过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 改动与依据
+
+1. **怎么找的**　先在 iPhone 17 Pro 模拟器（iOS 26）上截取媒体库、传文件、关于、播放器和「更多」面板，以及 10 种语言的三个主页面（运行 [50647381740](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50647381740)，38 张），逐张按 [Design/color-system.md](Design/color-system.md) 的规则看颜色、对齐和间距。以前没有截图的页面（多选栏、已选列表、移动到文件夹、USB 说明、「操作手势」、「当前列表」、看图、搜索没有结果）由新增的 `testCaptureSecondaryScreens` 截取，其余页面读代码核对。每改一轮都重新截图对照。
+2. **行对齐**　「更多」面板的标题参差不齐：`Label` 把标题放在各自的图标后面，SF Symbols 宽窄不一。第一轮把图标固定为 28 pt 宽，截图显示选择器的行（「播完后」「长按倍速」）和按钮的行（「A–B 区间循环」「保存原帧」）的标题仍差约 4 pt（3 倍图上 11 px）：`Label` 在 `Picker` 的标签里和在 `Button` 里间距不同。现在改为明确的 `HStack(spacing: 12)`，28 pt 的图标列加标题，两种行用同一套尺寸；「关于」和「当前列表」用同样的行。标题上的 `alignmentGuide(.listRowSeparatorLeading)` 让分隔线从标题开始，原来「关于」里打开网页的两行（`Link`）分隔线从图标处开始，和其他行不同。
+3. **关于页**　以前只有「语言」有图标。现在每行都有灰色图标；「技术支持」和「隐私政策」会在 Safari 打开，行尾加 `arrow.up.right`（从右到左的语言里翻转，对读屏隐藏）。
+4. **面板配色**　USB 说明、已选列表和移动到文件夹以前是系统分组列表的灰色，和 Prism 其他面板的 Background 底、Surface 行不同。三个面板改为隐藏列表背景，用 `Theme.bg` 和 `surfaceRow()`，导航栏同为 Background。已选列表每行写名称和所在文件夹（根目录写“本地媒体库”），轻点取消选择，读屏读作已选；移动到文件夹的文件夹名改为白色、图标为灰色；USB 说明的 Mac 和 Windows 小标题前加电脑图标。「语言」页自己设导航栏背景，从「关于」进入和从菜单打开时一样。
+5. **图片网格**　格子改为方形、贴边、间隔 2 pt。`MediaThumbnail` 新增 `cornerRadius`（默认 10）：图片网格传 0，这时也不画细边线；「当前列表」64×40 的缩略图用 6，和媒体库的比例相当。
+6. **强调色的用法**　规则是强调色只给主要操作、选中、进度、开关和「＋」。截图和代码里有四处不符：媒体库的设置齿轮、看图的关闭和分享、「当前列表」的「上一个视频」「下一个视频」都继承了 tint，画成强调色；多选栏的删除图标是 `role: .destructive` 带出的系统红，不是 Danger（#EF9D93）。前三处改为 TextPrimary；删除图标用 Danger，没选中文件时降到 35% 不透明度。
+7. **行距**　用 fonttools 读 App 里的 D-DIN.otf 和 D-DIN-Bold.otf：每 1000 单位 ascender 831、descender 169、line gap 86，行与行相距 1.086 em。系统文字样式的行距约 1.3 em（[Apple HIG 的 Dynamic Type 字号表](https://developer.apple.com/design/human-interface-guidelines/typography#Specifications)，默认大小：Body 17/22 pt，Subhead 15/20 pt，Footnote 13/18 pt，Caption 1 12/16 pt）。中文和日文由系统回退字体按 D-DIN 的行距排，换行的两行几乎贴住，英文段落也显得挤。`appTextStyle()` 把正文字体和 3 pt 的 `lineSpacing` 一起设在每个页面和面板的根部（全屏覆盖不继承这些环境值），12～17 pt 的文字因此约为 1.3 em。用系统字体的 5 种语言（阿拉伯语、印地语、泰语、土耳其语、越南语）不加。`lineSpacing` 只影响换行的文字；媒体库的列表行设回 0，保持 0.3.10 量好的 64 pt 行高。
+8. **其他**　「操作手势」的卡片和打开文件时的提示框改用 `surfaceCard`（顶部微光和细边线）；保存原帧的预览加 0.5 pt 细边线；多选、导入和删除时的底部栏用 Surface 底，顶部加 0.5 pt 细边线。搜索没有结果时的放大镜原来是 34 pt 粗体、Muted，空文件夹页的图标是 40 pt 常规、Subtle，现在都用后者；两行文字居中，较长的名称最多三行。
+9. **测试**　新增 UI 测试 `testCaptureSecondaryScreens`，保留 08～15 号截图：多选栏、已选列表、移动到文件夹、USB 说明、「操作手势」、「当前列表」、看图和搜索没有结果。UI 测试只用标识符和导航栏标题找这些行，改行的结构不影响原有测试。没有新增或删除界面字符串。
+
+## 检查结果
+
+| 检查 | 结果 |
+| --- | --- |
+| PlayitCore | 未改动；GitHub Actions 的 Linux 任务（ubuntu-latest）中通过 |
+| PlayitTransferCore | 未改动；GitHub Actions 的 Linux 任务中通过 |
+| Swift 语法 | tree-sitter 语法检查 81 个 Swift 文件，0 个错误。本机没有 Swift 工具链，编译由 GitHub Actions 完成 |
+| 本地化 | 没有新增或删除界面字符串；17 种语言的 394 个界面键和 3 个 Info.plist 键通过检查 |
+| 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过（含 D-DIN 两个字体文件的检查），版本为 0.3.11（25） |
+| iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器（macos-26-arm64）上编译通过，Swift 警告只有 0.3.8 就有的 `LanguageOverrideBundle`。iPhone 17 Pro 模拟器（iOS 26.4.1）上 42 项 UI 测试的完整运行全部通过；之后改的几处由单独的运行覆盖，其中一次 `testCaptureMainScreens` 等播放器超时，下一次运行中通过。详见下节 |
+
+## GitHub Actions 结果
+
+| 运行 | 提交 | 结果 |
+| --- | --- | --- |
+| [50647381740](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50647381740) | 533feef（0.3.10） | 改动前的截图：`testCaptureMainScreens` 和 `testCaptureLanguages` 通过，38 张截图。看出的问题：「更多」面板五行标题的左端从 193 px 到 238 px 不等（3 倍图）；「关于」只有「语言」有图标；设置齿轮是强调色；图片网格的圆角贴着屏幕边缘；换行的中文上下几乎贴住。 |
+| [50649889657](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50649889657) | 135820e | 第一轮改动：主页面、新增的 `testCaptureSecondaryScreens` 和多语言三项截图测试通过（66.4、81.5、314.9 秒），43 张截图。确认了方形贴边的图片网格、白色齿轮、「关于」的图标和 ↗（从右到左的语言里也正确）、三个改了配色的面板、行距和「操作手势」的卡片。仍有三处：「更多」面板选择器行的标题左端在 222～223 px，按钮行在 233～238 px（3 倍图），差约 4 pt；「关于」里打开网页的两行分隔线从图标处开始；多选栏的删除图标是系统红。 |
+| [50652131529](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50652131529) | 9f760db | 修正这三处之后的完整 UI 测试：42 项全部通过（1738 秒）。iOS 任务在 macos-latest（macos-26-arm64）上用 Xcode 26.6 编译，在 iPhone 17 Pro 模拟器（iOS 26.4.1）上运行；Swift 警告只有 `LanguageOverrideBundle`。截图中「更多」面板五行标题的左端都在 233～238 px（相差不到 2 pt，来自字形本身的留白），选择器的行不再偏左。同次运行中本地化检查、PlayitCore、PlayitTransferCore 通过。 |
+| [50652493036](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50652493036) | d659c46 | 「当前列表」改样式后的运行，有了下一个提交后取消，不计入结果。 |
+| [50652673984](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50652673984) | 4824b81 | 「当前列表」、看图和「语言」页改动后，选了 5 项：`testCaptureSecondaryScreens`、`testCurrentListSwitchesVideosAndKeepsSearch`、`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 通过，截图确认「当前列表」是白字灰图标、看图的关闭和分享是白色、从「关于」进入的「语言」页导航栏是深色底、多选栏的删除图标是珊瑚红。`testCaptureMainScreens` 失败：打开视频后下一帧按钮出现，但 20 秒内既没有变为可用、控制条也没有隐藏，其间一次读取界面用了约 18 秒，失败后收集界面信息用了 57 秒。同次运行的其他测试也比上一次慢约一倍（如 `testCurrentListSwitchesVideosAndKeepsSearch` 59.5 秒，下一次运行 30.8 秒）。9f760db 之后的改动不涉及打开播放器的流程，这项测试在 9f760db 的完整运行和下一次运行中都通过。 |
+| [50654781118](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50654781118) | 5dc1eb2 | 搜索无结果页改动后，选了 5 项，全部通过：`testCaptureMainScreens`（109 秒）、`testCaptureSecondaryScreens`（108 秒）、`testCurrentListSwitchesVideosAndKeepsSearch`、`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`、`testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent`。截图确认搜索无结果页的放大镜和空页面一致、文字居中。9f760db 到这个提交之间改过的 App 文件（「当前列表」、看图、「语言」页、媒体库的无结果页），都由这次或上一次运行中通过的测试覆盖；`AppLanguage.swift` 在上一次运行之后没有再改。 |
+
+模拟器截图能确认颜色、对齐、间距和行距的样子，UI 测试能确认改过的行和面板仍能点开、选择和切换。真机上的字体渲染、更大字体下的列表行，以及手指点按的感觉，要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 0.3.10（Build 24）历史验证记录
 
 基于 0.3.9（Build 23）。做了 0.3.9 记录中留给你决定的两项：逐帧前进时完全不出声；长按倍速可以选择。顺带修正了逐帧过程中按播放不起作用的问题。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 上听过逐帧时的声音，也没有试过 3× 的流畅度，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
-## 改动与依据
+### 改动与依据
 
 1. **逐帧前进为什么出声**　mpv 0.41 的 `frame-step` 默认用 `play` 方式：`add_step_frame`（player/playloop.c）把 `step_frames` 加 1 并取消暂停，下一帧交给画面后（player/video.c）减到 0 再暂停。这段时间音频照常输出，长度约为一帧，加上已经交给系统的音频缓冲。
 2. **mpv 的静音方式**　`frame-step 1 mute`（player/command.c 的 `cmd_frame_step`，参数值 2）先调用 `step_frame_mute(true)`，即 `ao_set_gain(ao, 0)`，再取消暂停。这一步走完时，video.c 先 `set_pause_state(true)`，再 `step_frame_mute(false)`，把增益恢复为 `audio_get_gain` 的值（按音量和静音设置计算，audio.c）。增益在音频输出读取数据时才乘上（audio/out/buffer.c 的 `read_buffer` 最后调用 `ao_post_process_data`）；暂停后 `read_buffer` 不再取数据（`p->paused`）。所以取消暂停之前增益已是 0，恢复增益之前已经停止读取，这一步的两端都不漏声音。iOS 用的 audiounit 输出由系统回调拉取数据，暂停时 mpv 调用 `AudioOutputUnitStop`（ao_audiounit.m 的 `stop`）。
@@ -12,7 +52,7 @@
 6. **文字**　新增 5 个界面字符串（「长按倍速」行名、按住时的提示、「操作手势」里的标题和说明、视频画面的旁白提示），删除 4 个旧字符串，17 种语言都已翻译。「操作手势」、README、docs/GESTURES.md 和支持页面都改为说明倍速可选。支持页面里写的“最多 4 倍”放大也改成了 8 倍（0.3.6 起就是 8 倍）。
 7. **测试**　PlayitCore 新增 3 项单元测试：所选倍速及恢复、不可用的倍速、存储值的校验。UI 测试新增 `testLongPressSpeedChoiceIsKeptAndTheHoldStillRestores`：选 3× 后重新打开「更多」仍是 3×，按住后松手仍恢复 1× 和暂停。按住期间的倍速在 UI 测试里读不到（按住的调用要等手指抬起才返回），3 秒的示例视频也分不出 2× 和 3×，所以倍速本身由单元测试检查。以示例媒体启动时（只有 UI 测试这样启动），「长按倍速」和「播完后」一样恢复默认，一项测试的选择不会带到下一项。逐帧时有没有声音无法自动检查：mpv 没有可以读取输出增益的属性，只能在真机上听。
 
-## 检查结果
+### 检查结果
 
 | 检查 | 结果 |
 | --- | --- |
@@ -23,7 +63,7 @@
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，版本为 0.3.10（24） |
 | iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器上编译通过，没有新的警告。iPhone 17 Pro 模拟器（iOS 26.4.1）上 41 项 UI 测试都通过过：完整运行中 40 项通过，另 1 项在首页读取界面时超时，单独重跑通过。详见下节 |
 
-## GitHub Actions 结果
+### GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
