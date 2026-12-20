@@ -26,7 +26,10 @@ struct FrameExportSheet: View {
                         Image(uiImage: preview)
                             .resizable()
                             .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            // Keeps a dark frame from melting into the sheet, like the thumbnails.
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(Theme.hairline, lineWidth: 0.5))
                             .accessibilityLabel("保存的画面")
                     }
                     Text("原始完整画面，不含显示增强和外挂字幕。")
@@ -74,7 +77,7 @@ struct FrameExportSheet: View {
                 }
             }
         }
-        .font(AppTypography.body)
+        .appTextStyle()
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
         .sheet(isPresented: $exportingToFiles) { FrameDocumentExporter(url: url) }

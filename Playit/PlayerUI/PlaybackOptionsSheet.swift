@@ -53,7 +53,7 @@ struct PlaybackOptionsSheet: View {
                     try? await Task.sleep(for: .seconds(1))
                 }
             }
-            .font(AppTypography.body)
+            .appTextStyle()
             .foregroundStyle(Theme.text)
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
@@ -252,7 +252,11 @@ struct PlaybackOptionsSheet: View {
                 Text(title).foregroundStyle(Theme.text)
             } icon: {
                 // Neutral icons keep the list calm; the accent marks values and states.
-                Image(systemName: systemImage).foregroundStyle(Theme.muted)
+                Image(systemName: systemImage)
+                    .foregroundStyle(Theme.muted)
+                    // One width for every symbol: each title started where its
+                    // own symbol ended, so no two rows lined up.
+                    .frame(width: 28)
             }
             if let detail {
                 Spacer(minLength: 8)

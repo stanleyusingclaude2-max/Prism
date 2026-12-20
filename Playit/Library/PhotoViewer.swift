@@ -65,7 +65,7 @@ struct PhotoViewer: View {
             }
         }
         .tint(Theme.accent)
-        .font(AppTypography.body)
+        .appTextStyle()
         .preferredColorScheme(.dark)
         .statusBarHidden(chromeHidden)
         .persistentSystemOverlays(chromeHidden ? .hidden : .automatic)

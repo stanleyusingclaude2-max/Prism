@@ -38,20 +38,24 @@ struct AboutView: View {
                             Text(verbatim: language.choice?.nativeName ?? language.current.nativeName)
                                 .foregroundStyle(Theme.muted)
                         } label: {
-                            Label("语言", systemImage: "globe")
+                            rowLabel("语言", systemImage: "globe")
                         }
                     }
                     .accessibilityIdentifier("about.language")
                     .surfaceRow()
-                    LabeledContent("版本") {
+                    LabeledContent {
                         Text(version).font(AppTypography.numeric(.body)).foregroundStyle(Theme.muted)
+                    } label: {
+                        rowLabel("版本", systemImage: "info.circle")
                     }
                     .surfaceRow()
                 }
                 Section {
                     Link(destination: URL(string: "mailto:\(Self.contactEmail)?subject=Prism%20\(version.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")")!) {
-                        LabeledContent("反馈邮箱") {
+                        LabeledContent {
                             Text(Self.contactEmail).foregroundStyle(Theme.muted)
+                        } label: {
+                            rowLabel("反馈邮箱", systemImage: "envelope")
                         }
                     }
                     .contextMenu {
@@ -59,19 +63,23 @@ struct AboutView: View {
                     }
                     .accessibilityIdentifier("about.email")
                     .surfaceRow()
-                    Link("技术支持", destination: URL(string: "https://stanleyusingclaude2-max.github.io/Prism/support.html")!)
-                        .surfaceRow()
-                    Link("隐私政策", destination: URL(string: "https://stanleyusingclaude2-max.github.io/Prism/privacy.html")!)
-                        .surfaceRow()
+                    Link(destination: URL(string: "https://stanleyusingclaude2-max.github.io/Prism/support.html")!) {
+                        webRow("技术支持", systemImage: "questionmark.circle")
+                    }
+                    .surfaceRow()
+                    Link(destination: URL(string: "https://stanleyusingclaude2-max.github.io/Prism/privacy.html")!) {
+                        webRow("隐私政策", systemImage: "hand.raised")
+                    }
+                    .surfaceRow()
                 } header: {
                     Text("联系与反馈").font(AppTypography.caption)
                 } footer: {
                     Text("长按邮箱地址可以复制。").font(AppTypography.caption)
                 }
                 Section {
-                    licenseLink("第三方组件说明", resource: "THIRD-PARTY-NOTICES")
-                    licenseLink("MPVKit · libmpv · FFmpeg (LGPL)", resource: "MPVKit-LICENSE")
-                    licenseLink("D-DIN 字体（SIL OFL 1.1）", resource: "D-DIN-OFL")
+                    licenseLink("第三方组件说明", systemImage: "doc.text", resource: "THIRD-PARTY-NOTICES")
+                    licenseLink("MPVKit · libmpv · FFmpeg (LGPL)", systemImage: "play.rectangle", resource: "MPVKit-LICENSE")
+                    licenseLink("D-DIN 字体（SIL OFL 1.1）", systemImage: "textformat", resource: "D-DIN-OFL")
                 } header: {
                     Text("开源许可").font(AppTypography.caption)
                 } footer: {
@@ -94,7 +102,7 @@ struct AboutView: View {
                 }
             }
         }
-        .font(AppTypography.body)
+        .appTextStyle()
         .foregroundStyle(Theme.text)
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
@@ -104,13 +112,41 @@ struct AboutView: View {
         .typesettingLanguage(language.typesettingLanguage)
     }
 
-    private func licenseLink(_ title: LocalizedStringKey, resource: String) -> some View {
+    private func licenseLink(_ title: LocalizedStringKey, systemImage: String, resource: String) -> some View {
         NavigationLink {
             LicenseTextView(title: title, resource: resource)
         } label: {
-            Text(title)
+            rowLabel(title, systemImage: systemImage)
         }
         .surfaceRow()
+    }
+
+    /// Every row has an icon in one column, so the titles line up; "语言" had
+    /// one and "版本" below it did not. Icons stay neutral, as in the player's
+    /// options.
+    private func rowLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        Label {
+            Text(title).foregroundStyle(Theme.text)
+        } icon: {
+            Image(systemName: systemImage)
+                .foregroundStyle(Theme.muted)
+                .frame(width: 28)
+        }
+    }
+
+    /// A page that opens in Safari: the arrow tells it apart from the rows
+    /// that open inside the app.
+    private func webRow(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        HStack(spacing: 8) {
+            rowLabel(title, systemImage: systemImage)
+            Spacer(minLength: 8)
+            Image(systemName: "arrow.up.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.subtle)
+                .flipsForRightToLeftLayoutDirection(true)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
     }
 }
 

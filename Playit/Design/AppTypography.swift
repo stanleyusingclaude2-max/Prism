@@ -35,6 +35,14 @@ enum AppTypography {
     static var caption2: Font { font(size: 11, relativeTo: .caption2) }
     static var wordmark: Font { font(size: 32, weight: .bold, relativeTo: .largeTitle) }
 
+    /// Extra space between the lines of wrapped text. D-DIN's lines are
+    /// 1.09 em apart and the system font's about 1.3 em, so two lines of
+    /// Chinese or Japanese (drawn by the system's fallback font at D-DIN's
+    /// spacing) nearly touched, and Latin paragraphs looked cramped. 3 points
+    /// brings 12–17 pt text to about 1.3 em. The system-font languages keep
+    /// their own spacing. A single line is not affected.
+    static var lineSpacing: CGFloat { usesSystemFont ? 0 : 3 }
+
     /// Fixed-width system numerals for times, counters and addresses. D-DIN's
     /// figures are proportional ("1" is 36% narrower than "8") and the font has
     /// no `tnum` feature, so `.monospacedDigit()` cannot steady it.
@@ -66,5 +74,13 @@ enum AppTypography {
         let custom = usesSystemFont ? nil : UIFont(name: name, size: pointSize)
         let base = custom ?? UIFont.systemFont(ofSize: pointSize, weight: weight)
         return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
+    }
+}
+
+extension View {
+    /// The body font and line spacing, set at the root of each screen and
+    /// sheet (a full-screen cover does not inherit them).
+    func appTextStyle() -> some View {
+        font(AppTypography.body).lineSpacing(AppTypography.lineSpacing)
     }
 }

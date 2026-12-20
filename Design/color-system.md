@@ -31,11 +31,12 @@
 - **主要操作** `accentFill()` / `AccentFillBackground` / `PrimaryButtonStyle`：AccentColor → AccentDeep 的纵向渐变，上缘一道高光。次要操作 `SecondaryButtonStyle`：Raised 底的卡片。
 - **顶部光晕**：只用在电脑上传网页（两层径向渐变：10% 冰蓝、6% 紫）。App 的导航栏保持 Background：iOS 只取工具栏背景渐变的第一个颜色，画成一条和内容之间有明显分界的色带（模拟器截图中导航栏是纯色 #171C25，下面接 #08090C）。
 - **播放器遮罩** `Theme.scrimTop` / `scrimBottom`：上下控件后面的黑色渐变。
-- **缩略图**：10 pt 连续圆角，0.5 pt Hairline 内边线，时长标签是 58% 黑色胶囊 + 12% 白色边线（列表里每行都有，不用实时模糊以免影响滚动）。
+- **缩略图**：10 pt 连续圆角，0.5 pt Hairline 内边线，时长标签是 58% 黑色胶囊 + 12% 白色边线（列表里每行都有，不用实时模糊以免影响滚动）。图片网格例外：方形格子贴边排列、间隔 2 pt，没有圆角和边线（圆角贴着屏幕边缘像没做完）。
 
 ## 使用规则
 
-- 强调色只用于：主要按钮、选中状态、进度和时间轴、开关、导航栏的“＋”和选中的标签。列表里的图标用 Muted。
+- 强调色只用于：主要按钮、选中状态、进度和时间轴、开关、导航栏的“＋”和选中的标签。导航栏里的“选择”和设置齿轮用 TextPrimary。列表里的图标用 Muted，并放在同宽（28 pt）的一列里，让每行标题对齐；“移动到文件夹”这类选择目的地的列表，文字也用 TextPrimary，不用强调色。
 - 同一屏的文字最多三级：TextPrimary → Muted → Subtle。
 - 不再在视图里直接写 `.black.opacity(…)`、`.white.opacity(…)` 作为控件背景，改用上面的材质。
 - 只有深色外观（App 各处设置 `preferredColorScheme(.dark)`）。
+- 每个面板都用 Background 底和 `surfaceRow()` 行，不用系统分组列表的灰色（USB 说明、已选项目、移动到文件夹都改过来了）。

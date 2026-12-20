@@ -20,7 +20,7 @@ struct PlaybackGestureGuide: View {
                     }
                 }
         }
-        .font(AppTypography.body)
+        .appTextStyle()
         .foregroundStyle(Theme.text)
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
@@ -73,7 +73,7 @@ struct PlaybackGestureGuide: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        .surfaceCard(cornerRadius: 14)
         .accessibilityElement(children: .combine)
     }
 

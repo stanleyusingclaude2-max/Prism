@@ -193,6 +193,64 @@ final class PlayitUITests: XCTestCase {
         app.buttons["player.settingsDone"].tap()
     }
 
+    /// Bars and sheets that the main capture does not reach, kept for checking
+    /// that they use the app's surfaces rather than the system's grey lists.
+    func testCaptureSecondaryScreens() {
+        let motion = app.buttons["media.sample-motion.mp4"]
+        XCTAssertTrue(motion.waitForExistence(timeout: 15))
+        app.buttons["library.select"].tap()
+        motion.tap()
+        app.buttons["media.sample-variable.mkv"].tap()
+        let review = app.buttons["selection.review"]
+        XCTAssertEqual(review.label, "已选 2 项")
+        Thread.sleep(forTimeInterval: 0.5)
+        keepScreenshot("08-library-selecting")
+
+        review.tap()
+        let reviewDone = app.buttons["selection.reviewDone"]
+        XCTAssertTrue(reviewDone.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("09-selection-review")
+        reviewDone.tap()
+        XCTAssertTrue(review.waitForExistence(timeout: 5))
+
+        app.buttons["selection.move"].tap()
+        let move = app.navigationBars["移动到文件夹"]
+        XCTAssertTrue(move.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("10-move-destination")
+        move.buttons["取消"].tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: move)
+        waitForExpectations(timeout: 5)
+        app.buttons["library.select"].tap()
+        XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["传文件"].tap()
+        app.buttons["transfer.usbHelp"].tap()
+        let usb = app.navigationBars["USB 传文件"]
+        XCTAssertTrue(usb.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("11-usb-help")
+        usb.buttons["完成"].tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: usb)
+        waitForExpectations(timeout: 5)
+        app.tabBars.buttons["媒体库"].tap()
+
+        // The player comes last, as in testCaptureMainScreens.
+        XCTAssertTrue(motion.waitForExistence(timeout: 5))
+        motion.tap()
+        waitForPlayer()
+        pausePlayback()
+        app.buttons["player.options"].tap()
+        let entry = app.buttons["player.openGestureGuide"]
+        revealByScrolling(entry)
+        entry.tap()
+        XCTAssertTrue(app.navigationBars["操作手势"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("12-gesture-guide")
+        app.buttons["player.gestureGuide.done"].tap()
+    }
+
     /// The Simulator has no motion sensors; `-prism-demo-tilt` swings the mark
     /// by itself. The screenshots are kept for checking the drawing.
     func testPrismMarkFollowsTilt() {

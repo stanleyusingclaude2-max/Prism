@@ -79,7 +79,7 @@ struct PlayitApp: App {
                         Button("取消", action: cancelOpen)
                     }
                     .padding(20)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .surfaceCard(cornerRadius: 14)
                     .tint(Theme.accent)
                 }
             }
@@ -112,7 +112,7 @@ struct PlayitApp: App {
                 .tag(AppTab.transfer)
         }
         .tint(Theme.accent)
-        .font(AppTypography.body)
+        .appTextStyle()
         .preferredColorScheme(.dark)
         .background(Theme.bg)
         .background(AppWindowTint().allowsHitTesting(false))

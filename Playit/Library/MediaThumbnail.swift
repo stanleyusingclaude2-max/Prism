@@ -309,6 +309,8 @@ struct MediaThumbnail: View {
     var showsDuration = true
     /// `MediaThumbnailLoader.thumbnailDimension` or `.gridDimension`.
     var maxDimension = MediaThumbnailLoader.thumbnailDimension
+    /// 0 for the photo grid's square tiles.
+    var cornerRadius: CGFloat = 10
     @State private var image: UIImage?
     @State private var loadedKey: String?
 
@@ -331,7 +333,7 @@ struct MediaThumbnail: View {
             ?? ThumbnailStore.shared.memoryImage(forKey: currentKey, maxDimension: maxDimension)
             ?? image
             ?? standIn
-        MediaThumbnailArtwork(item: item, image: shown, showsDuration: showsDuration)
+        MediaThumbnailArtwork(item: item, image: shown, showsDuration: showsDuration, cornerRadius: cornerRadius)
             .task(id: currentKey) {
                 if loadedKey == currentKey, image != nil { return }
                 if let cached = ThumbnailStore.shared.memoryImage(forKey: currentKey, maxDimension: maxDimension) {
@@ -355,6 +357,7 @@ struct MediaThumbnailArtwork: View {
     let item: MediaItem
     let image: UIImage?
     var showsDuration = true
+    var cornerRadius: CGFloat = 10
 
     var body: some View {
         Rectangle()
@@ -404,10 +407,15 @@ struct MediaThumbnailArtwork: View {
                         .padding(.bottom, item.watchedFraction == nil ? 4 : 7)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             // A hairline keeps dark frames from melting into the background.
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.5))
+            // Square tiles sit 2 points apart and need none.
+            .overlay {
+                if cornerRadius > 0 {
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .strokeBorder(Theme.hairline, lineWidth: 0.5)
+                }
+            }
             .accessibilityHidden(true)
     }
 }

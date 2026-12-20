@@ -44,7 +44,7 @@ struct TransferView: View {
             } message: { Text(store.errorMessage ?? library.errorMessage ?? "") }
         }
         .foregroundStyle(Theme.text)
-        .font(AppTypography.body)
+        .appTextStyle()
     }
 
     /// One instruction at a time: off explains how to start; on shows the address
@@ -190,25 +190,55 @@ struct TransferView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// Drawn with the app's own surfaces: the system's grouped list was a
+    /// lighter grey than every other sheet.
     private var usbHelp: some View {
         NavigationStack {
             List {
-                Section("Mac") {
-                    Text("1. 使用数据线连接 iPhone，并在手机上选择“信任”。")
-                    Text("2. 在 Finder 左侧选择 iPhone，打开“文件”。")
-                    Text("3. 将视频或图片拖入 Prism，完成后回到媒体库。")
-                }
-                Section("Windows") {
-                    Text("在 Apple Devices（或 iTunes）的“文件共享”中选择 Prism，再添加视频或图片。")
+                Section {
+                    usbStep("1. 使用数据线连接 iPhone，并在手机上选择“信任”。")
+                    usbStep("2. 在 Finder 左侧选择 iPhone，打开“文件”。")
+                    usbStep("3. 将视频或图片拖入 Prism，完成后回到媒体库。")
+                } header: {
+                    usbHeader("Mac", systemImage: "laptopcomputer")
                 }
                 Section {
-                    Text("也可以在 iPhone 的“文件”App →“我的 iPhone”→ Prism 中整理文件夹。")
+                    usbStep("在 Apple Devices（或 iTunes）的“文件共享”中选择 Prism，再添加视频或图片。")
+                } header: {
+                    usbHeader("Windows", systemImage: "pc")
+                }
+                Section {
+                    usbStep("也可以在 iPhone 的“文件”App →“我的 iPhone”→ Prism 中整理文件夹。")
+                        .foregroundStyle(Theme.muted)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.bg)
             .navigationTitle("USB 传文件").navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Theme.bg, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { showsUSBHelp = false } } }
         }
+        .tint(Theme.accent)
         .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func usbHeader(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage).accessibilityHidden(true)
+            Text(title)
+        }
+        .font(AppTypography.caption)
+        .foregroundStyle(Theme.muted)
+    }
+
+    private func usbStep(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(AppTypography.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 2)
+            .surfaceRow()
     }
 
     private func updateSpeed(_ uploads: [TransferUpload]) {

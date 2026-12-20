@@ -20,6 +20,15 @@ relativeTo:)` for Dynamic Type, and a UIFontMetrics-based UIKit counterpart for
 navigation, segment and tab text. Semibold/bold roles select the actual bundled
 bold face. SF Symbol icons retain their system symbol font.
 
+D-DIN's vertical metrics (ascender 831, descender 169, line gap 86 per
+1000 units) set lines 1.09 em apart; the system font's are about 1.3 em.
+Chinese and Japanese drawn by the fallback font at that spacing nearly
+touched, and Latin paragraphs looked cramped. `AppTypography.lineSpacing`
+adds 3 points between wrapped lines (about 1.3 em for 12–17 pt text), applied
+with `appTextStyle()` at the root of every screen and sheet. Languages drawn
+in the system font keep its spacing, and the 64-point library rows keep the
+font's own spacing so their filename, details and folder still fit.
+
 `UIAppFonts` lists the two filenames at the bundle root, matching the existing
 project generator's handling of font resources. After adding these files, run
 `python3 scripts/generate-project.py` before the next Xcode build.

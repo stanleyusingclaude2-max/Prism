@@ -43,7 +43,7 @@ struct LibraryView: View {
                 .navigationDestination(for: FolderRoute.self) { route in browser(folder: route.path) }
         }
         .tint(Theme.accent)
-        .font(AppTypography.body)
+        .appTextStyle()
         .onChange(of: store.folderRemoval) { _, removal in
             if let index = routes.firstIndex(where: { removal.paths.contains($0.path) }) {
                 routes.removeSubrange(index...)
@@ -673,33 +673,86 @@ private struct LibraryBrowser: View {
         selectedFolders = updated.folders
     }
 
+    /// The marked folders and files, wherever they are. A tap unmarks one.
+    /// Rows show the name first and the folder it is in below, like the library.
     private var selectionReview: some View {
         NavigationStack {
             List {
                 if selectionCount > 0 {
-                    LabeledContent("文件大小", value: ByteCountFormatter.string(
-                        fromByteCount: marked.mediaBytes(in: store.items), countStyle: .file))
-                }
-                ForEach(selectedFolderList) { folder in
-                    Button { selectedFolders.remove(folder.path) } label: {
-                        Label(folder.path, systemImage: "checkmark.circle.fill")
+                    LabeledContent("文件大小") {
+                        Text(ByteCountFormatter.string(fromByteCount: marked.mediaBytes(in: store.items), countStyle: .file))
+                            .font(AppTypography.numeric(.body))
+                            .foregroundStyle(Theme.muted)
                     }
+                    .surfaceRow()
                 }
-                ForEach(selectedItems) { item in
-                    Button { selectedFiles.removeValue(forKey: item.id) } label: {
-                        Label(item.relativePath, systemImage: "checkmark.circle.fill")
+                Section {
+                    ForEach(selectedFolderList) { folder in
+                        reviewRow(name: folder.name, location: (folder.path as NSString).deletingLastPathComponent,
+                                  systemImage: "folder", label: folder.path) {
+                            selectedFolders.remove(folder.path)
+                        }
+                    }
+                    ForEach(selectedItems) { item in
+                        reviewRow(name: item.filename, location: item.folderPath,
+                                  systemImage: item.kind == .video ? "film" : "photo", label: item.relativePath) {
+                            selectedFiles.removeValue(forKey: item.id)
+                        }
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.bg)
             .navigationTitle(tr("已选 %lld 项", selectionCount))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Theme.bg, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { reviewingSelection = false }
+                        .accessibilityIdentifier("selection.reviewDone")
                 }
             }
         }
+        .appTextStyle()
+        .foregroundStyle(Theme.text)
+        .tint(Theme.accent)
         .preferredColorScheme(.dark)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func reviewRow(name: String, location: String, systemImage: String, label: String,
+                           unmark: @escaping () -> Void) -> some View {
+        Button(action: unmark) {
+            HStack(spacing: 12) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 17))
+                    .foregroundStyle(Theme.muted)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: name)
+                        .font(AppTypography.subheadline)
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(2)
+                        .truncationMode(.middle)
+                    Text(verbatim: location.isEmpty ? tr("本地媒体库") : location.replacingOccurrences(of: "/", with: " / "))
+                        .font(AppTypography.caption)
+                        .foregroundStyle(Theme.subtle)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Theme.accent)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(.isSelected)
+        .surfaceRow()
     }
 
     private func mediaRow(_ item: MediaItem) -> some View {
@@ -797,8 +850,10 @@ private struct LibraryBrowser: View {
             Color.clear
                 .aspectRatio(video ? 1.6 : 1, contentMode: .fit)
                 .overlay {
+                    // Photos tile edge to edge like the Photos app; rounded
+                    // corners against the screen edge looked unfinished.
                     MediaThumbnail(item: item, url: store.url(for: item), showsDuration: video,
-                                   maxDimension: MediaThumbnailLoader.gridDimension)
+                                   maxDimension: MediaThumbnailLoader.gridDimension, cornerRadius: video ? 10 : 0)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: video ? 10 : 0, style: .continuous))
                 .overlay(alignment: .topTrailing) {
@@ -898,6 +953,8 @@ private struct LibraryBrowser: View {
                             .accessibilityIdentifier("library.about")
                     }
                 } label: { Image(systemName: folderPath == nil ? "gearshape" : "ellipsis.circle") }
+                // White like "选择": the accent in the bar is kept for "+".
+                .foregroundStyle(Theme.text)
                 .accessibilityLabel(folderPath == nil ? "设置" : "更多")
                 .accessibilityIdentifier("library.settings")
             }
@@ -919,7 +976,7 @@ private struct LibraryBrowser: View {
     @ViewBuilder private var bottomStatus: some View {
         if isDeletingFolder {
             HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text("正在删除文件夹…").font(AppTypography.caption); Spacer() }
-                .padding().background(Theme.surface)
+                .padding().libraryStatusBar()
         } else if isSelecting {
             // Shown before the import status: these buttons are what the
             // person is working with, and an import can take a while.
@@ -963,7 +1020,7 @@ private struct LibraryBrowser: View {
                 .accessibilityLabel("删除所选项目")
                 .accessibilityIdentifier("selection.delete")
             }
-            .padding(.horizontal, 16).background(Theme.surface)
+            .padding(.horizontal, 16).libraryStatusBar()
             .confirmationDialog(tr("%lld 项不在当前结果中", outside), isPresented: $choosingScope, titleVisibility: .visible) {
                 if selectionCount > outside {
                     Button("仅当前结果") { performBulkAction(includeHidden: false) }
@@ -975,7 +1032,7 @@ private struct LibraryBrowser: View {
             }
         } else if store.isImporting {
             HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text(store.importProgress).font(AppTypography.caption); Spacer() }
-                .padding().background(Theme.surface)
+                .padding().libraryStatusBar()
         }
     }
 
@@ -1046,6 +1103,9 @@ private struct MediaRowDetails: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The row's 64 points hold two lines of filename, the details and
+        // the folder only at the font's own spacing.
+        .lineSpacing(0)
     }
 
     private var compact: some View {
@@ -1103,21 +1163,57 @@ private struct MoveDestinationSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Button { onMove(nil) } label: { Label("本地媒体库", systemImage: "tray") }
-                    .surfaceRow()
+                Button { onMove(nil) } label: {
+                    destination(icon: "tray") { Text("本地媒体库") }
+                }
+                .surfaceRow()
                 ForEach(folders) { folder in
-                    Button { onMove(folder.path) } label: { Label(folder.path.replacingOccurrences(of: "/", with: " / "), systemImage: "folder") }
-                        .accessibilityIdentifier("move.destination.\(folder.path)")
-                        .surfaceRow()
+                    Button { onMove(folder.path) } label: {
+                        destination(icon: "folder") {
+                            Text(verbatim: folder.path.replacingOccurrences(of: "/", with: " / "))
+                        }
+                    }
+                    .accessibilityIdentifier("move.destination.\(folder.path)")
+                    .surfaceRow()
                 }
                 if isLoading { ProgressView("正在读取文件夹…").surfaceRow() }
             }
             .scrollContentBackground(.hidden).background(Theme.bg)
             .navigationTitle("移动到文件夹").navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Theme.bg, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } } }
             .task { folders = await store.allFolders(); isLoading = false }
         }
+        .appTextStyle()
         .tint(Theme.accent)
+        .preferredColorScheme(.dark)
+    }
+
+    /// Destinations read as places, not as accent-coloured actions: white
+    /// names and neutral icons, like the folder rows of the library.
+    private func destination<Title: View>(icon: String, @ViewBuilder title: () -> Title) -> some View {
+        Label {
+            title()
+                .font(AppTypography.subheadline)
+                .foregroundStyle(Theme.text)
+                .lineLimit(2)
+                .truncationMode(.middle)
+        } icon: {
+            Image(systemName: icon).foregroundStyle(Theme.muted)
+        }
+        .frame(minHeight: 36)
+        .contentShape(Rectangle())
+    }
+}
+
+private extension View {
+    /// The bar above the tab bar while selecting, importing or deleting: a
+    /// surface with a hairline along its top edge, so it reads as a toolbar
+    /// rather than as the last row of the list.
+    func libraryStatusBar() -> some View {
+        background(Theme.surface)
+            .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 0.5) }
     }
 }
 

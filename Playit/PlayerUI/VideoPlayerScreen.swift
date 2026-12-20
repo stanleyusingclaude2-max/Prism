@@ -135,7 +135,7 @@ struct VideoPlayerScreen: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .tint(Theme.accent)
-        .font(AppTypography.body)
+        .appTextStyle()
         .preferredColorScheme(.dark)
         .statusBarHidden(interfaceIsLandscape || controller.isLocked || !controlsAreVisible)
         .persistentSystemOverlays(controlsAreVisible ? .automatic : .hidden)

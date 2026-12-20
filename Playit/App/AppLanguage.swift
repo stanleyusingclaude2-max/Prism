@@ -319,7 +319,7 @@ struct LanguageSheet: View {
                     }
                 }
         }
-        .font(AppTypography.body)
+        .appTextStyle()
         .foregroundStyle(Theme.text)
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
