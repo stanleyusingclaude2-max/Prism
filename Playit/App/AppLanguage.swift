@@ -277,6 +277,10 @@ struct LanguagePicker: View {
         // previous language's title after choosing Arabic here.
         .navigationTitle(tr("语言"))
         .navigationBarTitleDisplayMode(.inline)
+        // Here rather than in LanguageSheet, so the page opened from 关于 has
+        // the same bar as the sheet.
+        .toolbarBackground(Theme.bg, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
     }
 
     private func row<Title: View, Subtitle: View>(
@@ -311,8 +315,6 @@ struct LanguageSheet: View {
     var body: some View {
         NavigationStack {
             LanguagePicker()
-                .toolbarBackground(Theme.bg, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button(tr("完成")) { dismiss() }.accessibilityIdentifier("language.done")

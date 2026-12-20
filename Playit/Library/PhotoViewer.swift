@@ -52,14 +52,20 @@ struct PhotoViewer: View {
             .toolbarBackground(Color.black.opacity(0.6), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
+                // White like the video player's controls; the tint would have
+                // made both the accent colour over every photo.
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { DesignIcon(name: "IconClose", size: 20) }
-                        .accessibilityLabel("关闭图片")
-                        .accessibilityIdentifier("photo.close")
+                    Button { dismiss() } label: {
+                        DesignIcon(name: "IconClose", size: 20).foregroundStyle(Theme.text)
+                    }
+                    .accessibilityLabel("关闭图片")
+                    .accessibilityIdentifier("photo.close")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     if let current {
-                        ShareLink(item: store.url(for: current)) { Image(systemName: "square.and.arrow.up") }
+                        ShareLink(item: store.url(for: current)) {
+                            Image(systemName: "square.and.arrow.up").foregroundStyle(Theme.text)
+                        }
                     }
                 }
             }

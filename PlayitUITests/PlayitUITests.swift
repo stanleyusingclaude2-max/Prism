@@ -236,6 +236,18 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         app.tabBars.buttons["媒体库"].tap()
 
+        app.buttons["所有图片"].tap()
+        let photo = app.buttons["media.sample-still.png"]
+        XCTAssertTrue(photo.waitForExistence(timeout: 5))
+        photo.tap()
+        let closePhoto = app.buttons["photo.close"]
+        XCTAssertTrue(closePhoto.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("14-photo-viewer")
+        closePhoto.tap()
+        XCTAssertTrue(photo.waitForExistence(timeout: 5))
+        app.buttons["所有视频"].tap()
+
         // The player comes last, as in testCaptureMainScreens.
         XCTAssertTrue(motion.waitForExistence(timeout: 5))
         motion.tap()
