@@ -168,10 +168,10 @@ final class PlayitUITests: XCTestCase {
         app.buttons["文件夹"].tap()
         Thread.sleep(forTimeInterval: 1.5)
         capture("03-library-folders")
-        app.tabBars.buttons["传文件"].tap()
+        tab("传文件").tap()
         Thread.sleep(forTimeInterval: 1.5)
         capture("04-transfer")
-        app.tabBars.buttons["媒体库"].tap()
+        tab("媒体库").tap()
         app.buttons["library.brand"].tap()
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
@@ -190,6 +190,75 @@ final class PlayitUITests: XCTestCase {
         app.buttons["player.options"].tap()
         Thread.sleep(forTimeInterval: 1.5)
         capture("07-player-options")
+        app.buttons["player.settingsDone"].tap()
+    }
+
+    /// The main screens at the largest standard text size and at an
+    /// accessibility size, kept for checking that nothing is cut off. The
+    /// launch argument sets the size the way Settings does for this app.
+    func testCaptureLargeText() {
+        continueAfterFailure = true
+        for (label, size) in [("xxxl", "UICTContentSizeCategoryXXXL"), ("ax3", "UICTContentSizeCategoryAccessibilityL")] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName", size] + Self.chinese
+            app.launch()
+            let motion = app.buttons["media.sample-motion.mp4"]
+            XCTAssertTrue(motion.waitForExistence(timeout: 15), label)
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("\(label)-1-library")
+            app.buttons["所有图片"].tap()
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(label)-2-images")
+            app.buttons["所有视频"].tap()
+            tab("传文件").tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("\(label)-3-transfer")
+            tab("媒体库").tap()
+            app.buttons["library.brand"].tap()
+            let done = app.buttons["about.done"]
+            XCTAssertTrue(done.waitForExistence(timeout: 5), label)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(label)-4-about")
+            done.tap()
+            XCTAssertTrue(motion.waitForExistence(timeout: 5), label)
+            motion.tap()
+            waitForPlayer()
+            pausePlayback()
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(label)-5-player")
+            app.buttons["player.options"].tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("\(label)-6-options")
+            app.buttons["player.settingsDone"].tap()
+        }
+    }
+
+    /// The library and the player held sideways (on an iPad, its landscape
+    /// layout), kept for review.
+    func testCaptureLandscape() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let motion = app.buttons["media.sample-motion.mp4"]
+        XCTAssertTrue(motion.waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 1.5)
+        keepScreenshot("land-1-library")
+        app.buttons["所有图片"].tap()
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("land-2-images")
+        app.buttons["所有视频"].tap()
+        tab("传文件").tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        keepScreenshot("land-3-transfer")
+        tab("媒体库").tap()
+        XCTAssertTrue(motion.waitForExistence(timeout: 5))
+        motion.tap()
+        waitForPlayer()
+        pausePlayback()
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("land-4-player")
+        app.buttons["player.options"].tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        keepScreenshot("land-5-options")
         app.buttons["player.settingsDone"].tap()
     }
 
@@ -225,7 +294,7 @@ final class PlayitUITests: XCTestCase {
         app.buttons["library.select"].tap()
         XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 5))
 
-        app.tabBars.buttons["传文件"].tap()
+        tab("传文件").tap()
         app.buttons["transfer.usbHelp"].tap()
         let usb = app.navigationBars["USB 传文件"]
         XCTAssertTrue(usb.waitForExistence(timeout: 5))
@@ -234,7 +303,7 @@ final class PlayitUITests: XCTestCase {
         usb.buttons["完成"].tap()
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: usb)
         waitForExpectations(timeout: 5)
-        app.tabBars.buttons["媒体库"].tap()
+        tab("媒体库").tap()
 
         app.buttons["所有图片"].tap()
         let photo = app.buttons["media.sample-still.png"]
@@ -972,6 +1041,13 @@ final class PlayitUITests: XCTestCase {
     }
 
     private var searchField: XCUIElement { app.searchFields.firstMatch }
+
+    /// A tab by its title. iPadOS shows the tabs at the top of the screen,
+    /// where they may not be listed as a tab bar.
+    private func tab(_ title: String) -> XCUIElement {
+        let bar = app.tabBars.buttons[title]
+        return bar.exists ? bar : app.buttons[title].firstMatch
+    }
 
     /// iOS 26 shows a confirmation dialog as a popover without its cancel
     /// button; tapping outside it cancels. Some releases also list each dialog

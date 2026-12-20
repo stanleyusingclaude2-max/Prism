@@ -16,6 +16,10 @@ on:
         description: "macOS runner. If macos-latest is not picked up, try macos-26-intel or macos-15."
         required: false
         default: macos-latest
+      device:
+        description: "Simulator to test on: part of its name, for example iPhone or iPad. A 13-inch model is preferred."
+        required: false
+        default: iPhone
 
 permissions:
   contents: read
@@ -80,19 +84,27 @@ jobs:
             sleep 15
           done
           exit 1
-      - name: Select an available iPhone simulator
+      - name: Select an available simulator
         id: simulator
         shell: bash
+        env:
+          DEVICE: ${{ inputs.device || 'iPhone' }}
         run: |
           xcrun simctl list devices available --json > /tmp/playit-devices.json
           python3 - <<'PY'
           import json, os
+          wanted = os.environ['DEVICE']
           data = json.load(open('/tmp/playit-devices.json'))
-          devices = [device for runtime, group in data['devices'].items()
-                     if '.iOS-' in runtime for device in group
-                     if device.get('isAvailable') and 'iPhone' in device['name']]
+          available = [device for runtime, group in data['devices'].items()
+                       if '.iOS-' in runtime for device in group if device.get('isAvailable')]
+          devices = [device for device in available if wanted in device['name']]
           if not devices:
-              raise SystemExit('No available iPhone simulator is installed.')
+              names = sorted({device['name'] for device in available})
+              raise SystemExit('No available simulator matches %r. Installed: %s' % (wanted, ', '.join(names)))
+          # iPhones keep the first match, as before; for an iPad the 13-inch
+          # screen is the one App Store screenshots need.
+          if 'iPad' in wanted:
+              devices.sort(key=lambda device: '13-inch' not in device['name'])
           selected = devices[0]
           print('Selected:', selected['name'], selected['udid'])
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
