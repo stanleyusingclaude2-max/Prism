@@ -2,7 +2,8 @@ import SwiftUI
 import PlayitCore
 
 /// The player's "更多" sheet. Speed lives on the player itself; this sheet holds
-/// the less frequent choices. Text stays white; the accent marks icons only.
+/// the less frequent choices. Text stays white and icons neutral; the accent
+/// marks values and states.
 @MainActor
 struct PlaybackOptionsSheet: View {
     @ObservedObject var controller: PlaybackController

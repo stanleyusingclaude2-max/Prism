@@ -242,6 +242,16 @@ final class PlayitUITests: XCTestCase {
         waitForPlayer()
         pausePlayback()
         app.buttons["player.options"].tap()
+        let queue = app.buttons["player.queue"]
+        XCTAssertTrue(queue.waitForExistence(timeout: 5))
+        queue.tap()
+        let list = app.navigationBars["当前列表"]
+        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("13-current-list")
+        list.buttons.element(boundBy: 0).tap()
+        // Back on the sheet's first page; the guide's row is at its end.
+        XCTAssertTrue(queue.waitForExistence(timeout: 5))
         let entry = app.buttons["player.openGestureGuide"]
         revealByScrolling(entry)
         entry.tap()
