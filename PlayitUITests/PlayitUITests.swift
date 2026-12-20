@@ -248,6 +248,16 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 5))
         app.buttons["所有视频"].tap()
 
+        let search = searchField
+        search.tap()
+        search.typeText("zzz-no-match")
+        let clear = app.buttons["清除搜索"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 0.5)
+        keepScreenshot("15-no-results")
+        clear.tap()
+        XCTAssertTrue(motion.waitForExistence(timeout: 10))
+
         // The player comes last, as in testCaptureMainScreens.
         XCTAssertTrue(motion.waitForExistence(timeout: 5))
         motion.tap()

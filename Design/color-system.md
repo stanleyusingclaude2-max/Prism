@@ -35,7 +35,7 @@
 
 ## 使用规则
 
-- 强调色只用于：主要按钮、选中状态、进度和时间轴、开关、导航栏的“＋”和选中的标签。导航栏里的“选择”和设置齿轮用 TextPrimary。列表里的图标用 Muted，并放在同宽（28 pt）的一列里，让每行标题对齐（用明确的 HStack，不用 Label：Label 在选择器行和按钮行里的间距不同），分隔线从标题开始；“移动到文件夹”这类选择目的地的列表，文字也用 TextPrimary，不用强调色。删除类按钮用 Danger，不用 `role: .destructive` 带出的系统红。
+- 强调色只用于：主要按钮、选中状态、进度和时间轴、开关、导航栏的“＋”和选中的标签。导航栏里的“选择”和设置齿轮用 TextPrimary，看图和播放器里叠在画面上的按钮也用 TextPrimary。列表里的图标用 Muted，并放在同宽（28 pt）的一列里，让每行标题对齐（用明确的 HStack，不用 Label：Label 在选择器行和按钮行里的间距不同），分隔线从标题开始；“移动到文件夹”这类选择目的地的列表，文字也用 TextPrimary，不用强调色。删除类按钮用 Danger，不用 `role: .destructive` 带出的系统红。
 - 同一屏的文字最多三级：TextPrimary → Muted → Subtle。
 - 不再在视图里直接写 `.black.opacity(…)`、`.white.opacity(…)` 作为控件背景，改用上面的材质。
 - 只有深色外观（App 各处设置 `preferredColorScheme(.dark)`）。

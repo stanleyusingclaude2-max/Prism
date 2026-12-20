@@ -885,9 +885,13 @@ private struct LibraryBrowser: View {
             if store.isLoading || isSearching {
                 ProgressView(store.isLoading ? "正在读取媒体库…" : "正在检索…").tint(Theme.accent)
             } else if !query.isEmpty {
-                Image(systemName: "magnifyingglass").font(AppTypography.largeTitle).foregroundStyle(Theme.muted)
+                // The same icon size and colour as the empty pages below, and
+                // centred lines when a long name or a translation wraps.
+                Image(systemName: "magnifyingglass").font(.system(size: 40)).foregroundStyle(Theme.subtle)
                 Text("没有找到“\(query)”").font(AppTypography.headline).foregroundStyle(Theme.text)
+                    .multilineTextAlignment(.center).lineLimit(3)
                 Text("试试其他名称，或切换媒体类型。").font(AppTypography.subheadline).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
                 Button("清除搜索") { query = "" }.buttonStyle(SecondaryButtonStyle())
             } else if folderPath == nil && store.items.isEmpty && folders.isEmpty {
                 // The first screen a new user sees: the mark, then one way in.
