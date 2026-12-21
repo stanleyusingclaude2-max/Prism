@@ -203,8 +203,10 @@ final class Localizer: @unchecked Sendable {
 
 /// Routes the main bundle's lookups (`String(localized:)`, `NSLocalizedString`
 /// and anything else that asks `Bundle.main`) to the language chosen in the app,
-/// so they switch together with SwiftUI text without relaunching.
-private final class LanguageOverrideBundle: Bundle {
+/// so they switch together with SwiftUI text without relaunching. It keeps no
+/// state of its own (Localizer guards the language with a lock), so it can
+/// restate the Sendable conformance Bundle declares.
+private final class LanguageOverrideBundle: Bundle, @unchecked Sendable {
     static let installed: Void = { object_setClass(Bundle.main, LanguageOverrideBundle.self) }()
 
     override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
