@@ -1,8 +1,53 @@
-# Prism 0.3.11（Build 25）验证记录
+# Prism 0.3.12（Build 26）验证记录
+
+基于 0.3.11（Build 25）。改了界面布局和文档：列表行的图标列和取值随字号排版；传文件页的两个按钮放不下时上下排列，在 iPad 和横握的 iPhone 上限宽居中；技术支持页和说明文档里的菜单名称和 App 对齐。另外消除了 0.3.8 起一直有的 Swift 警告。播放、文件处理和传输没有改。下表是 Linux 和 GitHub Actions 上的实际结果。新的样子只在模拟器截图上核对过，没有在 iPhone 或 iPad 真机上看过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 改动与依据
+
+1. **怎么找的**　0.3.11 只截了默认字号、竖屏的 iPhone。新增两项截图测试：`testCaptureLargeText` 用启动参数 `-UIPreferredContentSizeCategoryName` 在 XXXL（不含辅助功能字号的最大一档）和 AX2（`UICTContentSizeCategoryAccessibilityL`）下截媒体库、所有图片、传文件、关于、播放器和「更多」；`testCaptureLandscape` 横屏截媒体库、播放器、「更多」、所有图片和传文件。`ios.yml` 新增 `device` 输入，填 `iPad` 时在 iPad 模拟器上运行（优先 13 英寸，这次是 iPad Pro 13-inch (M5)，iOS 26.4.1）。7576edd 上的两次运行（iPhone [50695934445](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50695934445)，iPad [50695936331](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50695936331)）看出四处问题：大字号下行首图标碰到标题；「关于」里「版本」「反馈邮箱」这类行的值换行时排在图标下面；传文件页的「从文件导入」折成两行；iPad 上传文件页的卡片横跨整个屏幕。（这两次运行的截图把 AX2 误标为 ax3，7bdc20c 改正。）
+2. **图标列随字号变宽**　新增 `Playit/Design/ListRowLabel.swift`，内含 `ListRowLabel`、`ListValueRow`、`ListRowIcon`。图标列宽用 `@ScaledMetric(relativeTo: .body)`，默认 28 pt，随正文字号缩放；标题上的 `alignmentGuide(.listRowSeparatorLeading)` 让分隔线仍从标题开始。「更多」面板、「关于」和「当前列表」改用这些行；多选时「已选」列表的图标改用 `ListRowIcon`，勾改用 `.title3`，也随字号缩放。
+3. **值的位置，以及一次没有进安装包的回退**　`LabeledContent` 放不下时把值排到标签下一行；以前图标在标签里，值就排在了图标下面。3b21153 改为用 `ViewThatFits` 选择“标题和值在同一行”或“值在标题下”。之后两台模拟器上，XXXL 下点「更多」都打不开面板：iPhone（[50698311064](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50698311064)）点了以后播放器没有变化，面板没有出现，找不到 `player.settingsDone`；iPad（[50698312993](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50698312993)）上 App 不再响应，截图请求约 80 秒后超时。同一提交上，默认字号下的「更多」和 XXXL 下的「关于」都正常。本机没有 Xcode 和模拟器，原因没有查到；Apple 开发者论坛上有 `ViewThatFits` 运行时崩溃（已在 Xcode 16.3 修复）和 iOS 26 上开着辅助功能时界面卡死的报告，但都不是这种组合。cfcc3cc 不再用 `ViewThatFits`，改为把图标放到 `LabeledContent` 外面，由它决定是否换行，换行的值就排在标题下面。之后 iPhone 和 iPad 在 XXXL 和 AX2 下「更多」都能打开（[50701250649](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50701250649)、[50701253374](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50701253374)）。这个问题只在开发分支上出现过，没有进过任何安装包。
+4. **邮箱换行**　AX2 下邮箱地址折成 “s7anleyzn@gmail.co” 和 “m” 两行。显示的文字在 “@” 后加一个零宽空格（U+200B），需要换行时从这里断开；复制和 mailto 链接仍用原地址。
+5. **传文件页的按钮**　两个按钮放进 `ViewThatFits`（这里在 `ScrollView` 里，不在列表里）：并排放得下就并排，否则上下排列。第一版在 AX2 下仍然并排，「从文件导入」折行（[50701250649](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50701250649)）：`ViewThatFits` 比较的是两个按钮的理想宽度之和，刚好放得下，并排后每个按钮却只分到一半宽度。7bdc20c 让并排时的标题保持一行（`fixedSize(horizontal: true)`），这样放不下时就改为上下排列；[50703776276](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50703776276) 中 AX2 下两个标题都在一行内。页面内容加了 `frame(maxWidth: 680)` 并居中，iPad 和横握的 iPhone 上不再拉满整个屏幕。
+6. **横屏截图**　在 iOS 26 模拟器上，`app.screenshot()` 截横屏得到横向尺寸的图，但画面转了 90° 并被裁掉一部分；`XCUIScreen.main.screenshot()` 得到完整画面，图片是竖向尺寸，画面转了 90°，看的时候转回来即可。横屏测试改用后者。iPhone 横握时列表只显示两行，测试里四次上滑都没有让第 5 行出现（[50698311064](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50698311064)），改为从最上面一行打开播放器。
+7. **文档**　技术支持页中英文两部分的菜单路径（版本号在「设置」→「关于与开源许可」，「＋」→「从文件导入」，「Wi-Fi 传输」开关，「更多」→「导入字幕文件」），LGPL 清单里关于页的位置，README、操作手势说明、开始使用和隐私政策里的“保存当前帧”改为 App 里的“保存原帧”，README 里删除当前文件夹的入口（在「…」菜单，不在「＋」菜单）。隐私政策的内容和生效日期不变。网页由 GitHub Pages 从 `main` 发布。
+8. **Swift 警告**　`LanguageOverrideBundle` 补写继承自 `Bundle` 的 `@unchecked Sendable`，消除 0.3.8 起每次构建都有的警告。这个类没有自己的状态，语言由 `Localizer` 加锁保存，运行时行为不变。
+9. **测试**　新增 `testCaptureLargeText`、`testCaptureLandscape`，UI 测试共 44 项。大字号测试里某一档的面板打不开时，只记这一档失败，并继续截下一档。没有新增或删除界面字符串。
+10. **留给你决定**　工程是通用 App（`TARGETED_DEVICE_FAMILY = "1,2"`），iPad 上排版正常，但 30 条界面文字写着“手机”或“iPhone”（例如“电脑和手机连同一个 Wi-Fi”、传文件网页上的提示），在 iPad 上不准确。可以把这些改为通用说法（17 种语言都要改），也可以改为只支持 iPhone。Bundle ID `com.playit.app` 可能已被占用，上架前需要换成你自己的（见 [docs/APP-STORE.md](docs/APP-STORE.md)）。这两项都没有改。
+
+## 检查结果
+
+| 检查 | 结果 |
+| --- | --- |
+| PlayitCore | 未改动；GitHub Actions 的 Linux 任务（ubuntu-latest）中通过 |
+| PlayitTransferCore | 未改动；GitHub Actions 的 Linux 任务中通过 |
+| Swift 语法 | tree-sitter 语法检查 82 个 Swift 文件，0 个错误。本机没有 Swift 工具链，编译由 GitHub Actions 完成 |
+| 本地化 | 没有新增或删除界面字符串；17 种语言的 394 个界面键和 3 个 Info.plist 键通过检查 |
+| 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致（新文件 `ListRowLabel.swift` 已加入）。`validate-project.py` 通过，App 和 UI 测试的版本都是 0.3.12（26） |
+| iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器（macos-26-arm64）上编译通过；e45713b 起没有 Swift 警告。iPhone 17 Pro 模拟器（iOS 26.4.1）上 44 项 UI 测试的完整运行 43 项通过，未通过的一项在同一提交上单独重跑通过；iPad Pro 13-inch (M5) 模拟器上跑了 4 项截图测试，全部通过。详见下节 |
+
+## GitHub Actions 结果
+
+| 运行 | 提交 | 结果 |
+| --- | --- | --- |
+| [50695934445](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50695934445) | 7576edd | iPhone：`testCaptureLargeText` 通过（121 秒）。`testCaptureLandscape` 失败：横屏切换分页后回到媒体库，第 5 行不存在。截图看出上面第 1 项列出的问题，以及横屏的 `app.screenshot()` 画面被转向和裁切。 |
+| [50695936331](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50695936331) | 7576edd | iPad Pro 13-inch (M5)：`testCaptureMainScreens`、`testCaptureSecondaryScreens`、`testCaptureLargeText`、`testCaptureLandscape` 通过（83、132、214、76 秒）。iPad 上的分页在顶部，「关于」「更多」是居中的卡片式面板；传文件页的卡片横跨整个屏幕。 |
+| [50698311064](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50698311064) | 3b21153 | iPhone，选了 6 项：`testCaptureMainScreens`、`testCaptureSecondaryScreens`、`testCurrentListSwitchesVideosAndKeepsSearch`、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 通过。`testCaptureLargeText` 失败：XXXL 下点「更多」后面板没有出现（第 3 项）。`testCaptureLandscape` 失败：四次上滑后第 5 行仍不存在（第 6 项）。 |
+| [50698312993](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50698312993) | 3b21153 | iPad，选了 4 项：`testCaptureMainScreens`、`testCaptureSecondaryScreens`、`testCaptureLandscape` 通过。`testCaptureLargeText` 失败：XXXL 下点「更多」后 App 不再响应，截图请求约 80 秒后超时（第 3 项）。 |
+| [50701250649](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50701250649) | cfcc3cc | iPhone，选了 6 项，全部通过：`testCaptureLandscape`（73 秒）、`testCaptureLargeText`（114 秒）、`testCaptureMainScreens`（59 秒）、`testCaptureSecondaryScreens`（112 秒）、`testCurrentListSwitchesVideosAndKeepsSearch`（36 秒）、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`（68 秒）。XXXL 和 AX2 下「更多」都能打开；值换行时排在标题下面；图标不碰标题；横屏截图完整。仍有两处：AX2 下传文件页的「从文件导入」折行，邮箱地址把最后一个字母折到下一行。 |
+| [50701253374](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50701253374) | cfcc3cc | iPad，选了 4 项，全部通过：`testCaptureLandscape`（84 秒）、`testCaptureLargeText`（117 秒）、`testCaptureMainScreens`（62 秒）、`testCaptureSecondaryScreens`（126 秒）。传文件页内容居中、限宽；XXXL 和 AX2 下「更多」能打开。 |
+| [50703776276](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50703776276) | 7bdc20c | iPhone，选了 3 项，全部通过：`testCaptureLargeText`（169 秒）、`testCaptureMainScreens`、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`。AX2 下传文件页两个按钮的标题都在一行内；邮箱在 “@” 后换行。 |
+| [50705675720](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50705675720) | 07f91bf（0.3.12） | 完整 UI 测试：44 项中 43 项通过（1949 秒）。iOS 任务在 macos-latest（macos-26-arm64）上用 Xcode 26.6 编译，在 iPhone 17 Pro 模拟器（iOS 26.4.1）上运行；Swift 警告只有 `LanguageOverrideBundle`。未通过的是 `testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`：点「保存原帧」面板的「完成」后，XCUITest 等 App 空闲用了 19 秒，随后 5 秒内没有读到播放键显示“播放”；当时的界面信息里找不到播放键，面板很可能还没关上。这一流程本版没有改动，0.3.10 的记录里这项测试也曾因模拟器慢而失败。同次运行中本地化检查、PlayitCore、PlayitTransferCore 通过。语言截图中阿拉伯语的行正确镜像，德语和日语的邮箱排在标题下面。 |
+| [50710379747](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50710379747) | 07f91bf | 同一提交上单独重跑三项打开面板再回到暂停画面的测试，全部通过：`testCaptureFrameOpensSaveActionsAndReturnsToPausedVideo`（75 秒）、`testGestureGuideOpensFromOptionsAndReturnsToPausedVideo`（40 秒）、`testPausedQuickCaptureOpensFrameSheet`（27 秒）。所以 44 项 UI 测试在 0.3.12 的代码上都通过过。 |
+| [50710493268](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50710493268) | e45713b | 补写 `@unchecked Sendable` 之后：编译没有 Swift 警告。`testCaptureLanguages`（285 秒）、`testCaptureMainScreens`（57 秒）、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`（76 秒）通过，界面语言仍能切换、跟随系统；本地化检查、PlayitCore、PlayitTransferCore 通过。e45713b 相对 07f91bf 只改了这一行声明。 |
+
+模拟器截图能确认大字号、横屏和 iPad 下的排版，UI 测试能确认改过的行和面板仍能打开和点按。真机上的字体渲染、更大的辅助功能字号（AX3～AX5）、iPad 实机和手指操作，要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 0.3.11（Build 25）历史验证记录
 
 基于 0.3.10（Build 24）。只改了界面：行对齐、面板配色、图片网格、强调色的用法和换行文字的行距，播放、文件处理和传输都没有改。下表是 Linux 和 GitHub Actions 上的实际结果。新的样子只在模拟器截图上核对过，没有在 iPhone 上看过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
-## 改动与依据
+### 改动与依据
 
 1. **怎么找的**　先在 iPhone 17 Pro 模拟器（iOS 26）上截取媒体库、传文件、关于、播放器和「更多」面板，以及 10 种语言的三个主页面（运行 [50647381740](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50647381740)，38 张），逐张按 [Design/color-system.md](Design/color-system.md) 的规则看颜色、对齐和间距。以前没有截图的页面（多选栏、已选列表、移动到文件夹、USB 说明、「操作手势」、「当前列表」、看图、搜索没有结果）由新增的 `testCaptureSecondaryScreens` 截取，其余页面读代码核对。每改一轮都重新截图对照。
 2. **行对齐**　「更多」面板的标题参差不齐：`Label` 把标题放在各自的图标后面，SF Symbols 宽窄不一。第一轮把图标固定为 28 pt 宽，截图显示选择器的行（「播完后」「长按倍速」）和按钮的行（「A–B 区间循环」「保存原帧」）的标题仍差约 4 pt（3 倍图上 11 px）：`Label` 在 `Picker` 的标签里和在 `Button` 里间距不同。现在改为明确的 `HStack(spacing: 12)`，28 pt 的图标列加标题，两种行用同一套尺寸；「关于」和「当前列表」用同样的行。标题上的 `alignmentGuide(.listRowSeparatorLeading)` 让分隔线从标题开始，原来「关于」里打开网页的两行（`Link`）分隔线从图标处开始，和其他行不同。
@@ -14,7 +59,7 @@
 8. **其他**　「操作手势」的卡片和打开文件时的提示框改用 `surfaceCard`（顶部微光和细边线）；保存原帧的预览加 0.5 pt 细边线；多选、导入和删除时的底部栏用 Surface 底，顶部加 0.5 pt 细边线。搜索没有结果时的放大镜原来是 34 pt 粗体、Muted，空文件夹页的图标是 40 pt 常规、Subtle，现在都用后者；两行文字居中，较长的名称最多三行。
 9. **测试**　新增 UI 测试 `testCaptureSecondaryScreens`，保留 08～15 号截图：多选栏、已选列表、移动到文件夹、USB 说明、「操作手势」、「当前列表」、看图和搜索没有结果。UI 测试只用标识符和导航栏标题找这些行，改行的结构不影响原有测试。没有新增或删除界面字符串。
 
-## 检查结果
+### 检查结果
 
 | 检查 | 结果 |
 | --- | --- |
@@ -25,7 +70,7 @@
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过（含 D-DIN 两个字体文件的检查），版本为 0.3.11（25） |
 | iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器（macos-26-arm64）上编译通过，Swift 警告只有 0.3.8 就有的 `LanguageOverrideBundle`。iPhone 17 Pro 模拟器（iOS 26.4.1）上 42 项 UI 测试的完整运行全部通过；之后改的几处由单独的运行覆盖，其中一次 `testCaptureMainScreens` 等播放器超时，下一次运行中通过。详见下节 |
 
-## GitHub Actions 结果
+### GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
