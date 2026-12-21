@@ -49,7 +49,10 @@ struct AboutView: View {
                 Section {
                     Link(destination: URL(string: "mailto:\(Self.contactEmail)?subject=Prism%20\(version.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")")!) {
                         ListValueRow("反馈邮箱", systemImage: "envelope") {
-                            Text(Self.contactEmail).foregroundStyle(Theme.muted)
+                            // A break after "@" where the address has to wrap,
+                            // rather than one letter on a line of its own.
+                            Text(verbatim: Self.contactEmail.replacingOccurrences(of: "@", with: "@\u{200B}"))
+                                .foregroundStyle(Theme.muted)
                         }
                     }
                     .contextMenu {

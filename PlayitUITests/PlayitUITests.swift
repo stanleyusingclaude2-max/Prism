@@ -198,7 +198,7 @@ final class PlayitUITests: XCTestCase {
     /// launch argument sets the size the way Settings does for this app.
     func testCaptureLargeText() {
         continueAfterFailure = true
-        for (label, size) in [("xxxl", "UICTContentSizeCategoryXXXL"), ("ax3", "UICTContentSizeCategoryAccessibilityL")] {
+        for (label, size) in [("xxxl", "UICTContentSizeCategoryXXXL"), ("ax2", "UICTContentSizeCategoryAccessibilityL")] {
             app.terminate()
             app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName", size] + Self.chinese
             app.launch()

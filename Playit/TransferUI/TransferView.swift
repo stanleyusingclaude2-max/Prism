@@ -173,30 +173,34 @@ struct TransferView: View {
     /// broke after a few characters.
     private var otherMethods: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { methodButtons }
+            // Titles on one line: ViewThatFits checks the two buttons' widths
+            // together, and the row then halves its width between them, so a
+            // title that only just fitted broke in its half.
+            HStack(spacing: 12) { methodButtons(singleLine: true) }
                 // Both buttons take the height of the taller one.
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 12) { methodButtons }
+            VStack(spacing: 12) { methodButtons(singleLine: false) }
         }
         .buttonStyle(TransferMethodButtonStyle())
     }
 
-    @ViewBuilder private var methodButtons: some View {
+    @ViewBuilder private func methodButtons(singleLine: Bool) -> some View {
         Button { showsFileImporter = true } label: {
-            transferMethodLabel("从文件导入", icon: "IconFolder")
+            transferMethodLabel("从文件导入", icon: "IconFolder", singleLine: singleLine)
         }.accessibilityIdentifier("transfer.fileImport")
         Button { showsUSBHelp = true } label: {
-            transferMethodLabel("USB 传输", icon: "IconTransfer")
+            transferMethodLabel("USB 传输", icon: "IconTransfer", singleLine: singleLine)
         }.accessibilityIdentifier("transfer.usbHelp")
     }
 
-    private func transferMethodLabel(_ title: LocalizedStringKey, icon: String) -> some View {
+    private func transferMethodLabel(_ title: LocalizedStringKey, icon: String, singleLine: Bool) -> some View {
         HStack(spacing: 8) {
             DesignIcon(name: icon, size: 20).foregroundStyle(Theme.muted)
             Text(title)
                 .font(AppTypography.subheadline)
                 .foregroundStyle(Theme.text)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: singleLine, vertical: false)
         }
         .frame(maxWidth: .infinity)
     }
