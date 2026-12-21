@@ -227,9 +227,17 @@ final class PlayitUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(label)-5-player")
             app.buttons["player.options"].tap()
+            let settingsDone = app.buttons["player.settingsDone"]
+            // A sheet that does not open fails this size only; the next size
+            // still runs.
+            guard settingsDone.waitForExistence(timeout: 8) else {
+                keepScreenshot("\(label)-6-options-missing")
+                XCTFail("The 更多 sheet did not open at \(label)")
+                continue
+            }
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(label)-6-options")
-            app.buttons["player.settingsDone"].tap()
+            settingsDone.tap()
         }
     }
 
@@ -238,31 +246,38 @@ final class PlayitUITests: XCTestCase {
     func testCaptureLandscape() {
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
-        let motion = app.buttons["media.sample-motion.mp4"]
-        XCTAssertTrue(motion.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 15))
         Thread.sleep(forTimeInterval: 1.5)
+        // The screen's own picture: on the iOS 26 Simulator an app's
+        // screenshot of a landscape layout comes back turned and cut. The
+        // screen's comes back whole, turned a quarter.
         keepScreenshot("land-1-library", screen: true)
-        keepScreenshot("land-1-library-app")
-        app.buttons["所有图片"].tap()
-        Thread.sleep(forTimeInterval: 1)
-        keepScreenshot("land-2-images", screen: true)
-        app.buttons["所有视频"].tap()
-        tab("传文件").tap()
-        Thread.sleep(forTimeInterval: 1.5)
-        keepScreenshot("land-3-transfer", screen: true)
-        tab("媒体库").tap()
-        // Sideways, a phone shows two rows; the list builds the others when
-        // they scroll into view.
-        revealByScrolling(motion)
-        motion.tap()
+        // Sideways, a phone shows two rows, and four swipes did not bring the
+        // fifth one up in the simulator: the player opens from the top row.
+        let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+        XCTAssertTrue(topRow.waitForExistence(timeout: 5))
+        topRow.tap()
         waitForPlayer()
         pausePlayback()
         Thread.sleep(forTimeInterval: 1)
-        keepScreenshot("land-4-player", screen: true)
+        keepScreenshot("land-2-player", screen: true)
         app.buttons["player.options"].tap()
+        let settingsDone = app.buttons["player.settingsDone"]
+        XCTAssertTrue(settingsDone.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1.5)
-        keepScreenshot("land-5-options", screen: true)
-        app.buttons["player.settingsDone"].tap()
+        keepScreenshot("land-3-options", screen: true)
+        settingsDone.tap()
+        showControls()
+        app.buttons["player.close"].tap()
+        let images = app.buttons["所有图片"]
+        XCTAssertTrue(images.waitForExistence(timeout: 8))
+        images.tap()
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("land-4-images", screen: true)
+        app.buttons["所有视频"].tap()
+        tab("传文件").tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        keepScreenshot("land-5-transfer", screen: true)
     }
 
     /// Bars and sheets that the main capture does not reach, kept for checking
@@ -1099,8 +1114,7 @@ final class PlayitUITests: XCTestCase {
         done.tap()
     }
 
-    /// `screen` takes the whole screen: on the iOS 26 Simulator an app's own
-    /// screenshot of a landscape layout comes back turned a quarter and cut.
+    /// `screen` takes the whole screen instead of the app's window.
     private func keepScreenshot(_ name: String, screen: Bool = false) {
         let shot = XCTAttachment(screenshot: screen ? XCUIScreen.main.screenshot() : app.screenshot())
         shot.name = name

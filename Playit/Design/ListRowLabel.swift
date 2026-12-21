@@ -21,9 +21,12 @@ struct ListRowLabel: View {
     }
 }
 
-/// A row with a value after its title, such as "版本 0.3.11 (25)". The value
-/// stays on the title's line while both fit and otherwise goes under the
-/// title. LabeledContent put it under the icon instead.
+/// A row with a value after its title, such as the version number.
+/// LabeledContent keeps the value on the title's line while both fit and
+/// otherwise puts it under the title; with the icon inside its label it went
+/// under the icon instead. With a ViewThatFits making that choice, the
+/// player's "更多" sheet stopped opening at the largest text sizes in the
+/// simulator.
 struct ListValueRow<Value: View>: View {
     private let title: LocalizedStringKey
     private let systemImage: String
@@ -38,19 +41,13 @@ struct ListValueRow<Value: View>: View {
     var body: some View {
         HStack(spacing: 12) {
             ListRowIcon(systemImage: systemImage)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    ListRowTitle(title)
-                    Spacer(minLength: 8)
-                    value.lineLimit(1)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    ListRowTitle(title)
-                    value
-                }
+            LabeledContent {
+                value
+            } label: {
+                ListRowTitle(title)
             }
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
