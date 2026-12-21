@@ -34,28 +34,22 @@ struct AboutView: View {
                     NavigationLink {
                         LanguagePicker()
                     } label: {
-                        LabeledContent {
+                        ListValueRow("语言", systemImage: "globe") {
                             Text(verbatim: language.choice?.nativeName ?? language.current.nativeName)
                                 .foregroundStyle(Theme.muted)
-                        } label: {
-                            rowLabel("语言", systemImage: "globe")
                         }
                     }
                     .accessibilityIdentifier("about.language")
                     .surfaceRow()
-                    LabeledContent {
+                    ListValueRow("版本", systemImage: "info.circle") {
                         Text(version).font(AppTypography.numeric(.body)).foregroundStyle(Theme.muted)
-                    } label: {
-                        rowLabel("版本", systemImage: "info.circle")
                     }
                     .surfaceRow()
                 }
                 Section {
                     Link(destination: URL(string: "mailto:\(Self.contactEmail)?subject=Prism%20\(version.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")")!) {
-                        LabeledContent {
+                        ListValueRow("反馈邮箱", systemImage: "envelope") {
                             Text(Self.contactEmail).foregroundStyle(Theme.muted)
-                        } label: {
-                            rowLabel("反馈邮箱", systemImage: "envelope")
                         }
                     }
                     .contextMenu {
@@ -123,19 +117,10 @@ struct AboutView: View {
 
     /// Every row has an icon in one column, so the titles line up; "语言" had
     /// one and "版本" below it did not. Icons stay neutral, as in the player's
-    /// options.
+    /// options. In the rows that open a link the separator started under the
+    /// icon; `ListRowLabel` starts it under the title everywhere.
     private func rowLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .foregroundStyle(Theme.muted)
-                .frame(width: 28)
-                .accessibilityHidden(true)
-            Text(title)
-                .foregroundStyle(Theme.text)
-                // In the rows that open a link the separator started under the
-                // icon; everywhere else it starts under the title.
-                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-        }
+        ListRowLabel(title, systemImage: systemImage)
     }
 
     /// A page that opens in Safari: the arrow tells it apart from the rows

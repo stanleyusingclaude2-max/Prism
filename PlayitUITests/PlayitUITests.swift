@@ -241,24 +241,27 @@ final class PlayitUITests: XCTestCase {
         let motion = app.buttons["media.sample-motion.mp4"]
         XCTAssertTrue(motion.waitForExistence(timeout: 15))
         Thread.sleep(forTimeInterval: 1.5)
-        keepScreenshot("land-1-library")
+        keepScreenshot("land-1-library", screen: true)
+        keepScreenshot("land-1-library-app")
         app.buttons["所有图片"].tap()
         Thread.sleep(forTimeInterval: 1)
-        keepScreenshot("land-2-images")
+        keepScreenshot("land-2-images", screen: true)
         app.buttons["所有视频"].tap()
         tab("传文件").tap()
         Thread.sleep(forTimeInterval: 1.5)
-        keepScreenshot("land-3-transfer")
+        keepScreenshot("land-3-transfer", screen: true)
         tab("媒体库").tap()
-        XCTAssertTrue(motion.waitForExistence(timeout: 5))
+        // Sideways, a phone shows two rows; the list builds the others when
+        // they scroll into view.
+        revealByScrolling(motion)
         motion.tap()
         waitForPlayer()
         pausePlayback()
         Thread.sleep(forTimeInterval: 1)
-        keepScreenshot("land-4-player")
+        keepScreenshot("land-4-player", screen: true)
         app.buttons["player.options"].tap()
         Thread.sleep(forTimeInterval: 1.5)
-        keepScreenshot("land-5-options")
+        keepScreenshot("land-5-options", screen: true)
         app.buttons["player.settingsDone"].tap()
     }
 
@@ -1096,8 +1099,10 @@ final class PlayitUITests: XCTestCase {
         done.tap()
     }
 
-    private func keepScreenshot(_ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
+    /// `screen` takes the whole screen: on the iOS 26 Simulator an app's own
+    /// screenshot of a landscape layout comes back turned a quarter and cut.
+    private func keepScreenshot(_ name: String, screen: Bool = false) {
+        let shot = XCTAttachment(screenshot: screen ? XCUIScreen.main.screenshot() : app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)

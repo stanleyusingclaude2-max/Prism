@@ -62,15 +62,7 @@ struct PlaybackQueueView: View {
     private func stepRow(_ title: LocalizedStringKey, systemImage: String, enabled: Bool,
                          identifier: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: systemImage)
-                    .foregroundStyle(Theme.muted)
-                    .frame(width: 28)
-                    .accessibilityHidden(true)
-                Text(title)
-                    .foregroundStyle(Theme.text)
-                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-            }
+            ListRowLabel(title, systemImage: systemImage)
         }
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.45)

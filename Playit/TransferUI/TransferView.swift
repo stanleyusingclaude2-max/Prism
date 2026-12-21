@@ -24,6 +24,9 @@ struct TransferView: View {
                     }
                 }
                 .padding(20)
+                // A readable width on an iPad, centred; a phone is narrower.
+                .frame(maxWidth: 680)
+                .frame(maxWidth: .infinity)
             }
             .background(Theme.bg)
             .navigationTitle("传文件")
@@ -165,18 +168,26 @@ struct TransferView: View {
         }
     }
 
+    /// Side by side while both titles fit on one line, one above the other
+    /// otherwise: at the largest text sizes, and in longer languages, a title
+    /// broke after a few characters.
     private var otherMethods: some View {
-        HStack(spacing: 12) {
-            Button { showsFileImporter = true } label: {
-                transferMethodLabel("从文件导入", icon: "IconFolder")
-            }.accessibilityIdentifier("transfer.fileImport")
-            Button { showsUSBHelp = true } label: {
-                transferMethodLabel("USB 传输", icon: "IconTransfer")
-            }.accessibilityIdentifier("transfer.usbHelp")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { methodButtons }
+                // Both buttons take the height of the taller one.
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 12) { methodButtons }
         }
         .buttonStyle(TransferMethodButtonStyle())
-        // Both buttons take the height of the taller one when a title wraps.
-        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var methodButtons: some View {
+        Button { showsFileImporter = true } label: {
+            transferMethodLabel("从文件导入", icon: "IconFolder")
+        }.accessibilityIdentifier("transfer.fileImport")
+        Button { showsUSBHelp = true } label: {
+            transferMethodLabel("USB 传输", icon: "IconTransfer")
+        }.accessibilityIdentifier("transfer.usbHelp")
     }
 
     private func transferMethodLabel(_ title: LocalizedStringKey, icon: String) -> some View {

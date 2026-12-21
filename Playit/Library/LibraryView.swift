@@ -726,10 +726,8 @@ private struct LibraryBrowser: View {
                            unmark: @escaping () -> Void) -> some View {
         Button(action: unmark) {
             HStack(spacing: 12) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 17))
-                    .foregroundStyle(Theme.muted)
-                    .frame(width: 28)
+                // Scales with the text, as the names beside it do.
+                ListRowIcon(systemImage: systemImage)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: name)
                         .font(AppTypography.subheadline)
@@ -744,7 +742,7 @@ private struct LibraryBrowser: View {
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 20))
+                    .font(.title3)
                     .foregroundStyle(Theme.accent)
             }
             .contentShape(Rectangle())
