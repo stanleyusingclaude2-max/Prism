@@ -70,6 +70,14 @@ private struct TitleAndValue: Layout {
     /// The least space between the two on one line.
     private static let gap: CGFloat = 8
     private static let lineSpacing: CGFloat = 2
+    /// The least height of the two under each other. Up to iOS 18 a row stays
+    /// at its lowest height, 44 points, for content of up to 37 or so. A title
+    /// and a value in D-DIN come to that and touched the row's edges, while the
+    /// 43 points of the languages in the system's font got 11 more on each side.
+    private static let heightOfTwoLines: CGFloat = {
+        if #available(iOS 26, *) { return 0 }
+        return 42
+    }()
 
     // Both decisions follow the proposal: the bounds can differ from it by a
     // fraction of a point, and the row would then have the height of the other
@@ -82,9 +90,7 @@ private struct TitleAndValue: Layout {
             let line = Line(title, value)
             return CGSize(width: width, height: line.height)
         }
-        let lines = ProposedViewSize(width: width, height: nil)
-        return CGSize(width: width, height: title.sizeThatFits(lines).height + Self.lineSpacing
-            + value.sizeThatFits(lines).height)
+        return CGSize(width: width, height: max(Self.heightOfTwoLines, heightUnderEachOther(title, value, in: width)))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -96,10 +102,16 @@ private struct TitleAndValue: Layout {
                         proposal: .unspecified)
         } else {
             let lines = ProposedViewSize(width: bounds.width, height: nil)
-            title.place(at: bounds.origin, proposal: lines)
-            value.place(at: CGPoint(x: bounds.minX, y: bounds.minY + title.sizeThatFits(lines).height + Self.lineSpacing),
+            let top = bounds.minY + max(0, (bounds.height - heightUnderEachOther(title, value, in: bounds.width)) / 2)
+            title.place(at: CGPoint(x: bounds.minX, y: top), proposal: lines)
+            value.place(at: CGPoint(x: bounds.minX, y: top + title.sizeThatFits(lines).height + Self.lineSpacing),
                         proposal: lines)
         }
+    }
+
+    private func heightUnderEachOther(_ title: LayoutSubview, _ value: LayoutSubview, in width: CGFloat) -> CGFloat {
+        let lines = ProposedViewSize(width: width, height: nil)
+        return title.sizeThatFits(lines).height + Self.lineSpacing + value.sizeThatFits(lines).height
     }
 
     private func fitsOnOneLine(_ title: LayoutSubview, _ value: LayoutSubview, in width: CGFloat?) -> Bool {
