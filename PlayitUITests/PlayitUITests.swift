@@ -397,6 +397,7 @@ final class PlayitUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("open-4-transfer")
         tab("媒体库").tap()
+        XCTAssertTrue(searchField.waitForExistence(timeout: 3), "No search field after a change of tabs")
         app.buttons["library.brand"].tap()
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
@@ -424,6 +425,20 @@ final class PlayitUITests: XCTestCase {
         }
         app.buttons["player.close"].tap()
         XCTAssertTrue(topRow.waitForExistence(timeout: 10))
+
+        // Open it is wider than high, with its bars at the side. Turned, it is
+        // higher than wide and they are at the top and the bottom.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        Thread.sleep(forTimeInterval: 3)
+        guard app.frame.height > app.frame.width else { return }
+        keepScreenshot("open-11-upright-library")
+        topRow.tap()
+        waitForPlayer()
+        pausePlayback()
+        keepScreenshot("open-12-upright-player")
+        let close = app.buttons["player.close"]
+        tapControl(close) { !close.exists }
     }
 
     /// The search field goes away while a list scrolls, and stands above it when
