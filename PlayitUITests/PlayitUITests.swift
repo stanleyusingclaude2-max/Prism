@@ -1138,6 +1138,32 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(quickCapture.waitForExistence(timeout: 5))
     }
 
+    /// iOS asks once whether Prism may add to Photos. After a no, the sheet says
+    /// so next to the button and leads to Settings.
+    func testRefusedPhotosAccessLeadsToSettings() {
+        app.terminate()
+        app.resetAuthorizationStatus(for: .photos)
+        app.launch()
+        openVideo("sample-motion.mp4")
+        stepToPause()
+        let quickCapture = app.buttons["player.quickCapture"]
+        XCTAssertTrue(quickCapture.waitForExistence(timeout: 10))
+        quickCapture.tap()
+        let save = app.buttons["player.frame.savePhotos"]
+        XCTAssertTrue(save.waitForExistence(timeout: 15))
+        save.tap()
+        // The system asks in its own language.
+        let refuse = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons
+            .matching(NSPredicate(format: "label BEGINSWITH %@ OR label == %@", "Don", "不允许")).firstMatch
+        if refuse.waitForExistence(timeout: 10) { refuse.tap() }
+        let settings = app.buttons["player.frame.openSettings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        XCTAssertLessThan(settings.frame.minY, app.buttons["player.frame.saveFiles"].frame.minY)
+        keepScreenshot("18-photos-refused")
+        settings.tap()
+        XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.Preferences").wait(for: .runningForeground, timeout: 15))
+    }
+
     func testRateChipChangesSpeedInPlace() {
         openVideo("sample-motion.mp4")
         let rate = app.buttons["player.rate"]

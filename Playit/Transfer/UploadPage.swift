@@ -305,8 +305,11 @@ enum UploadPage {
         job.cancel = document.createElement('button'); job.cancel.type = 'button'; job.cancel.className = 'secondary cancel'; job.cancel.textContent = T.cancel;
         job.retry.addEventListener('click', () => { if (!expired) { reset(job); drain(); } });
         job.cancel.addEventListener('click', () => {
-          if (job.xhr) job.xhr.abort();
-          else { job.state = 'cancelled'; job.error = T.cancelledRetry; render(job); }
+          if (job.xhr) { job.xhr.abort(); return; }
+          const held = job.state === 'paused';
+          job.state = 'cancelled'; job.error = T.cancelledRetry; render(job);
+          // The phone answers and only this file was in the way: the rest goes on.
+          if (held && connected) status(true);
         });
         actions.append(job.retry, job.cancel); top.append(details, job.stateLabel, actions);
         job.progress = document.createElement('progress'); job.progress.max = 1; job.progress.value = 0;

@@ -12,11 +12,13 @@ struct FramePresentation: Identifiable {
 struct FrameExportSheet: View {
     let url: URL
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State private var preview: UIImage?
     @State private var exportingToFiles = false
     @State private var savingPhoto = false
     @State private var savedPhoto = false
     @State private var photoError: String?
+    @State private var photosDenied = false
 
     var body: some View {
         NavigationStack {
@@ -45,6 +47,23 @@ struct FrameExportSheet: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(savingPhoto || savedPhoto)
                     .accessibilityIdentifier("player.frame.savePhotos")
+                    // Next to the button it is about: the end of the page can be
+                    // out of sight below a tall picture.
+                    if let photoError {
+                        VStack(spacing: 4) {
+                            Text(photoError)
+                                .font(AppTypography.caption)
+                                .foregroundStyle(Theme.danger)
+                                .multilineTextAlignment(.center)
+                            // iOS asks only once.
+                            if photosDenied, let settings = URL(string: UIApplication.openSettingsURLString) {
+                                Button("打开设置") { openURL(settings) }
+                                    .font(AppTypography.subheadline)
+                                    .frame(minHeight: 44)
+                                    .accessibilityIdentifier("player.frame.openSettings")
+                            }
+                        }
+                    }
                     ButtonPair { singleLine in
                         Button { exportingToFiles = true } label: {
                             Label("存储到文件", systemImage: "folder")
@@ -60,9 +79,6 @@ struct FrameExportSheet: View {
                         }
                         .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("player.frame.share")
-                    }
-                    if let photoError {
-                        Text(photoError).font(AppTypography.caption).foregroundStyle(Theme.danger)
                     }
                 }
                 .padding(20)
@@ -100,11 +116,13 @@ struct FrameExportSheet: View {
     private func saveToPhotos() {
         savingPhoto = true
         photoError = nil
+        photosDenied = false
         Task {
             defer { savingPhoto = false }
             let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             guard status == .authorized || status == .limited else {
                 photoError = tr("请在设置中允许 Prism 添加照片。")
+                photosDenied = true
                 return
             }
             do {

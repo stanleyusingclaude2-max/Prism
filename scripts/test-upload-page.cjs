@@ -270,3 +270,29 @@ test('an answer from before a pause is not used after reconnecting', async () =>
   assert.equal(p.ui.banner.textContent, '');
   assert.deepEqual(p.states(), ['uploading']);
 });
+
+test('cancelling the file that does not fit lets the others go on', async () => {
+  const p = await page();
+  p.phone.freeBytes = 5e8;
+  p.ui.picker.files = [{name: 'long.mp4', size: 6e8}, {name: 'short.mp4', size: 4}];
+  p.ui.picker.dispatchEvent(new Event('change'));
+  await settle();
+  assert.deepEqual(p.states(), ['paused', 'waiting']);
+  p.ui.queue.children[0].children[0].children[2].children[1].click();
+  await settle();
+  assert.deepEqual(p.requests.map(x => x.file.name), ['short.mp4']);
+  assert.deepEqual(p.states(), ['cancelled', 'uploading']);
+  assert.equal(p.ui.banner.textContent, '');
+  assert.equal(p.ui.reconnect.hidden, true);
+});
+
+test('cancelling a file after a lost connection does not reconnect by itself', async () => {
+  const p = await page();
+  await p.enqueue(2);
+  await p.requests[0].fail();
+  p.ui.queue.children[0].children[0].children[2].children[1].click();
+  await settle();
+  assert.equal(p.requests.length, 1);
+  assert.deepEqual(p.states(), ['cancelled', 'waiting']);
+  assert.equal(p.ui.reconnect.hidden, false);
+});
