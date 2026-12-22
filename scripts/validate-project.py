@@ -204,6 +204,11 @@ def main() -> int:
                 require(settings.get("TEST_TARGET_NAME") == "Prism", "UI tests must launch the renamed Prism app")
             target_versions.add((settings.get("MARKETING_VERSION"), settings.get("CURRENT_PROJECT_VERSION")))
     require(len(target_versions) == 1 and all(next(iter(target_versions))), "App and UI-test versions must match in every configuration")
+    # The guides that travel with the source name the version they describe.
+    current = "{}（Build {}）".format(*next(iter(target_versions)))
+    for guide, text in [("README.md", f"当前版本 **{current}**"), ("开始使用.md", f"# Prism 完整源码版 · {current}"),
+                        ("VALIDATION.md", f"# Prism {current}验证记录"), ("docs/DEVICE-ACCEPTANCE.md", f"## {current}")]:
+        require(text in (ROOT / guide).read_text(encoding="utf-8"), f"{guide} does not describe {current}")
     expected_products = {"PlayitCore", "PlayitTransferCore", "MPVKit"}
     dependencies = [objects[uid] for uid in targets["Prism"].get("packageProductDependencies", [])]
     require({obj.get("productName") for obj in dependencies} == expected_products,

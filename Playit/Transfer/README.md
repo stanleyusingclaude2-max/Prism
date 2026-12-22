@@ -9,7 +9,7 @@ TransferStore(rootURL: mediaRootURL) {
 ```
 
 - `start()` / `stop()` 开关服务；`isRunning` 在启动中也为 true。
-- `address: String?` 仅在监听就绪后提供 `http://IP:随机端口/`。浏览器访问后跳转到当前 8 位小写十六进制会话码（32 位随机数）的页面；复制地址时保留 `http://` 和端口。
+- `address: String?` 仅在监听就绪后提供 `http://IP:端口/`，优先使用 8080 端口，被其他 App 占用时由系统分配。浏览器访问后跳转到当前 8 位小写十六进制会话码（32 位随机数）的页面；复制地址时保留 `http://` 和端口。
 - `status`（`TransferStatus`，显示时按 App 当前语言取文字）、`errorMessage` 用于用户反馈；后者可赋值为 nil 清除。
 - `uploads: [TransferUpload]` 包含 `id`、`name`、`receivedBytes`、`totalBytes`、`progress`、`state` 和 `errorMessage`。
 - `TransferUpload.State` 是 `.receiving`、`.completed`、`.failed`。
@@ -27,15 +27,15 @@ App 需在 Info.plist 设置 `NSLocalNetworkUsageDescription`。服务只在前�
 - `GET /<token>/`：网页；`GET /<token>/status`：可用空间和会话到期时间。
 - `GET` / `HEAD /<token>/fonts/D-DIN.otf` 和 `/<token>/fonts/D-DIN-Bold.otf`：仅提供这两个固定 Bundle 字体，响应类型为 `font/otf`。字体请求同样受 Host、会话有效期及 Origin 校验；CSP 仅允许同源字体，不接受任意资源路径。
 - `POST /<token>/upload?name=<URL编码文件名>`：`Content-Type: application/octet-stream`、`X-Playit-Upload: 1` 和明确的 Content-Length。浏览器自动发送同源 Origin。
-- 成功返回 201 JSON `{message, filename}`；同名文件自动加序号，不覆盖现有文件。
+- 成功返回 201 JSON `{message, filename}`；同名文件自动加序号（从 (2) 开始，和媒体库的其他导入一样），不覆盖现有文件。名称超过文件系统的上限时从末尾截短，保留编号和扩展名。
 - 文件写入隐藏目录 `.playit-incoming` 的临时文件，按 64 KiB 上限的接收块流式写盘，完成后同卷原子移动到媒体根目录。中断、超时、后台和关闭均清理当前临时文件。
 - 最多 8 个连接、2 个接收文件；空闲连接 45 秒超时；接收会话 1 小时到期。到期时隐藏地址并停止接收新请求，允许正在传输的文件完成。最后一个上传响应发出后自动关闭开关，释放传输期间的防锁屏状态。
-- 限定常见视频和图片扩展名，拒绝路径、隐藏文件、控制字符、过长名称；精确匹配 Host、会话路径、Origin、自定义上传头。关闭 CORS，不提供任意文件浏览或下载。
+- 限定常见视频和图片扩展名，拒绝路径、隐藏文件和控制字符，接受含组合表情、零宽连接符或冒号的名称；精确匹配 Host、会话路径、Origin、自定义上传头。关闭 CORS，不提供任意文件浏览或下载。
 - 预留 8 MiB 空间，并扣除其他接收任务尚未写入的预留量。写盘仍可能因系统其他活动失败，此时清理临时文件并返回可重试的错误。
 - 此版本失败重试从头上传，不支持断点续传。页面中的“上传至 100%”与服务器保存完成分开显示。
 
 ## 已验证与待验证
 
-纯 Foundation 协议核心位于 `Packages/PlayitTransferCore`。Linux Swift 6.0.3 实际运行 `swift test`：18 项测试通过，覆盖空闲和传输中的到期处理、短会话码格式、精确会话匹配、根地址重定向、网页／状态／字体路径、无会话上传拒绝、启动时网络快照、已建立网络丢失、每字节拆包、header/body 边界、大小限制、重复头、长度歧义、Origin 和文件名越界。
+纯 Foundation 协议核心位于 `Packages/PlayitTransferCore`。GitHub Actions 在 Linux 和 macOS 上运行它的单元测试，覆盖空闲和传输中的到期处理、短会话码格式、精确会话匹配、根地址重定向、网页／状态／字体路径、无会话上传拒绝、启动时网络快照、已建立网络丢失、每字节拆包、header/body 边界、大小限制、重复头、长度歧义、Origin 和文件名越界。
 
-`TransferStore.swift`、`TransferReceiver.swift` 和 `UploadPage.swift` 已通过 Swift 前端语法解析；网页内嵌 JavaScript 通过 Node 语法检查。当前环境没有 Apple SDK，Network.framework、UIKit 及 Combine 的编译与真实 Wi-Fi 大文件传输仍须在 Xcode/设备上验证。
+App 部分由 GitHub Actions 用 Xcode 编译；网页内嵌的 JavaScript 通过 Node 语法检查，上传队列的断线、重试和取消由 `scripts/test-upload-page.cjs` 测试。真实 Wi-Fi 下的大文件传输仍须在设备上验证。

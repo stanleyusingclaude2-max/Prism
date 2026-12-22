@@ -901,7 +901,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
 				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "26";
+				CURRENT_PROJECT_VERSION = "27";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = "YES";
 				GENERATE_INFOPLIST_FILE = "NO";
@@ -911,7 +911,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = "0.3.12";
+				MARKETING_VERSION = "0.3.13";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.playit.app";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -930,7 +930,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
 				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "26";
+				CURRENT_PROJECT_VERSION = "27";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = "YES";
 				GENERATE_INFOPLIST_FILE = "NO";
@@ -940,7 +940,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = "0.3.12";
+				MARKETING_VERSION = "0.3.13";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.playit.app";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -968,7 +968,7 @@
 			isa = "XCBuildConfiguration";
 			buildSettings = {
 				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "26";
+				CURRENT_PROJECT_VERSION = "27";
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = "YES";
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
@@ -977,7 +977,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = "0.3.12";
+				MARKETING_VERSION = "0.3.13";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.playit.app.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -991,7 +991,7 @@
 			isa = "XCBuildConfiguration";
 			buildSettings = {
 				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "26";
+				CURRENT_PROJECT_VERSION = "27";
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = "YES";
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
@@ -1000,7 +1000,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = "0.3.12";
+				MARKETING_VERSION = "0.3.13";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.playit.app.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

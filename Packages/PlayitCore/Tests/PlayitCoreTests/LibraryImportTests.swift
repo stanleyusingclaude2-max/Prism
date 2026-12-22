@@ -70,8 +70,9 @@ final class LibraryImportTests: XCTestCase {
             let longer = root.appendingPathComponent("旅行").appendingPathComponent(kept + character + ".MOV")
             XCTAssertTrue(MediaFilename.isTooLong(longer), "\(kept.count) of “\(character)” kept")
             #if canImport(Darwin)
-            // Every script gets far more room than 240 bytes gave it.
-            XCTAssertGreaterThan(kept.count, character == "🏃‍♂️" ? 40 : 80, character)
+            // Apple's file system takes 255 characters whatever their bytes; a
+            // joined emoji counts as several.
+            XCTAssertGreaterThanOrEqual(kept.count, character == "🏃‍♂️" ? 45 : 251, character)
             #endif
         }
         XCTAssertEqual(try repository.scan().count, 10)

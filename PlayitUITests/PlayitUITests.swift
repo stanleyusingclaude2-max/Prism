@@ -249,9 +249,19 @@ final class PlayitUITests: XCTestCase {
             let loop = app.buttons["player.abLoop"]
             revealByScrolling(loop)
             loop.tap()
-            XCTAssertTrue(app.buttons["player.loopStart"].waitForExistence(timeout: 5), label)
+            let pointA = app.buttons["player.loopStart"]
+            XCTAssertTrue(pointA.waitForExistence(timeout: 5), label)
             Thread.sleep(forTimeInterval: 1)
+            pointA.tap()
+            Thread.sleep(forTimeInterval: 0.5)
             keepScreenshot("\(label)-7-ab-loop")
+            app.buttons["player.abDone"].tap()
+            app.buttons["player.rate"].tap()
+            // Every speed is still there when the row breaks in two.
+            for rate in ["0.25×", "0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×"] {
+                XCTAssertTrue(app.buttons["player.rate.\(rate)"].waitForExistence(timeout: 5), "\(label) \(rate)")
+            }
+            keepScreenshot("\(label)-8-rates")
         }
     }
 

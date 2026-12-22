@@ -367,6 +367,9 @@ struct VideoPlayerScreen: View {
         // The timeline, seek gestures and frame buttons follow the direction the
         // video plays, so they are not mirrored for right-to-left languages.
         .environment(\.layoutDirection, .leftToRight)
+        // Larger controls would cover the picture and, on a phone held
+        // sideways, each other. The sheets follow the full text size.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(isFullscreen ? "player.fullscreen" : "player.viewport")
     }
@@ -568,9 +571,20 @@ struct VideoPlayerScreen: View {
         .accessibilityIdentifier("player.rate")
     }
 
+    /// Every speed in one row, or in two when larger text needs wider buttons.
     private var ratePicker: some View {
+        ViewThatFits(in: .horizontal) {
+            rateRow(Self.rates[...], columns: Self.rates.count)
+            VStack(spacing: 6) {
+                rateRow(Self.rates.prefix(4), columns: 4)
+                rateRow(Self.rates.dropFirst(4), columns: 4)
+            }
+        }
+    }
+
+    private func rateRow(_ rates: ArraySlice<Float>, columns: Int) -> some View {
         HStack(spacing: 6) {
-            ForEach(Self.rates, id: \.self) { rate in
+            ForEach(rates, id: \.self) { rate in
                 let selected = rate == controller.playbackRate
                 Button {
                     Haptics.selection()
@@ -578,50 +592,46 @@ struct VideoPlayerScreen: View {
                     withAnimation(.easeOut(duration: 0.15)) { showsRatePicker = false }
                     refreshChrome(reveal: true)
                 } label: {
-                    Text(rateLabel(rate))
-                        .font(AppTypography.numeric(.caption, weight: selected ? .semibold : .regular))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 36)
-                        .foregroundStyle(selected ? Theme.onAccent : Theme.text)
-                        .background {
-                            if selected { AccentFillBackground(shape: Capsule()) } else { GlassBackground(shape: Capsule()) }
-                        }
+                    ZStack {
+                        // Each button asks for the widest label's room, so a
+                        // row is only used when all of its labels fit.
+                        Text(rateLabel(1.25)).font(AppTypography.numeric(.caption, weight: .semibold)).hidden()
+                        Text(rateLabel(rate))
+                            .font(AppTypography.numeric(.caption, weight: selected ? .semibold : .regular))
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .foregroundStyle(selected ? Theme.onAccent : Theme.text)
+                    .background {
+                        if selected { AccentFillBackground(shape: Capsule()) } else { GlassBackground(shape: Capsule()) }
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
                 .accessibilityIdentifier("player.rate." + rateLabel(rate))
+            }
+            // Empty places keep a shorter row's buttons under those above.
+            ForEach(rates.count..<columns, id: \.self) { _ in
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true)
             }
         }
     }
 
     private var abEditor: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                abPointButton("A", time: controller.loopStart, enabled: controller.canMarkLoop,
-                              identifier: "player.loopStart") {
-                    controller.markLoopStart()
-                    Haptics.light()
+            // One row where it fits. On a small phone the times of a video over
+            // an hour are too wide for that, as are shorter ones in larger text.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { abPoints; abActions }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) { abPoints }
+                    HStack(spacing: 8) { abActions }
                 }
-                abPointButton("B", time: controller.loopEnd,
-                              enabled: controller.canMarkLoop && controller.loopStart != nil,
-                              identifier: "player.loopEnd") {
-                    controller.markLoopEnd()
-                    if controller.loopEnd != nil { Haptics.light() } else { Haptics.warning() }
+                VStack(alignment: .leading, spacing: 8) {
+                    abPoints
+                    HStack(spacing: 8) { abActions }
                 }
-                if controller.loopStart != nil {
-                    Button("清除") { controller.clearABLoop() }
-                        .font(AppTypography.footnote)
-                        .foregroundStyle(Theme.danger)
-                        .frame(minWidth: 44, minHeight: 36)
-                        .accessibilityIdentifier("player.clearABLoop")
-                }
-                Spacer(minLength: 0)
-                Button("完成") { closeABEditor() }
-                    .font(AppTypography.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(minWidth: 44, minHeight: 36)
-                    .accessibilityIdentifier("player.abDone")
             }
             Text(controller.loopMessage ?? abHint)
                 .font(AppTypography.caption)
@@ -634,6 +644,40 @@ struct VideoPlayerScreen: View {
         .accessibilityIdentifier("player.abEditor")
     }
 
+    @ViewBuilder private var abPoints: some View {
+        abPointButton("A", time: controller.loopStart, enabled: controller.canMarkLoop,
+                      identifier: "player.loopStart") {
+            controller.markLoopStart()
+            Haptics.light()
+        }
+        abPointButton("B", time: controller.loopEnd,
+                      enabled: controller.canMarkLoop && controller.loopStart != nil,
+                      identifier: "player.loopEnd") {
+            controller.markLoopEnd()
+            if controller.loopEnd != nil { Haptics.light() } else { Haptics.warning() }
+        }
+    }
+
+    @ViewBuilder private var abActions: some View {
+        // Hidden rather than absent until there is something to clear: the
+        // layout, and so the place of A and B, stays the same throughout.
+        let canClear = controller.loopStart != nil
+        Button("清除") { controller.clearABLoop() }
+            .font(AppTypography.footnote)
+            .foregroundStyle(Theme.danger)
+            .frame(minWidth: 44, minHeight: 36)
+            .opacity(canClear ? 1 : 0)
+            .disabled(!canClear)
+            .accessibilityHidden(!canClear)
+            .accessibilityIdentifier("player.clearABLoop")
+        Spacer(minLength: 0)
+        Button("完成") { closeABEditor() }
+            .font(AppTypography.footnote.weight(.semibold))
+            .foregroundStyle(Theme.accent)
+            .frame(minWidth: 44, minHeight: 36)
+            .accessibilityIdentifier("player.abDone")
+    }
+
     private var abHint: String {
         if controller.loopEnd != nil { return tr("正在循环这一段。可以重新设 A、B 点。") }
         if controller.loopStart != nil { return tr("拖动或逐帧到终点，再点 B。") }
@@ -643,11 +687,13 @@ struct VideoPlayerScreen: View {
     private func abPointButton(_ title: String, time: Double?, enabled: Bool, identifier: String,
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                Text(title).font(AppTypography.footnote.weight(.bold))
-                Text(time.map { MediaFormatting.time($0, milliseconds: true) } ?? tr("设点"))
-                    .font(AppTypography.numeric(.caption))
+            ZStack {
+                // As wide as this video's longest time from the start.
+                abPointLabel(title, MediaFormatting.time(controller.duration, milliseconds: true)).hidden()
+                abPointLabel(title, time.map { MediaFormatting.time($0, milliseconds: true) } ?? tr("设点"))
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .padding(.horizontal, 12)
             .frame(minHeight: 36)
             .foregroundStyle(time == nil ? Theme.text : Theme.onAccent)
@@ -661,6 +707,13 @@ struct VideoPlayerScreen: View {
         .accessibilityLabel(tr("%@ 点", title))
         .accessibilityValue(time.map { MediaFormatting.time($0, milliseconds: true) } ?? tr("未设置"))
         .accessibilityIdentifier(identifier)
+    }
+
+    private func abPointLabel(_ title: String, _ value: String) -> some View {
+        HStack(spacing: 6) {
+            Text(title).font(AppTypography.footnote.weight(.bold))
+            Text(value).font(AppTypography.numeric(.caption))
+        }
     }
 
     @ViewBuilder

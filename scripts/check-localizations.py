@@ -313,7 +313,8 @@ def check_app(app: Path, languages: list[str], strings: dict, info_strings: dict
             devices = (unit or {}).get("variations", {}).get("device")
             if devices:
                 expected = {device: case["stringUnit"]["value"] for device, case in devices.items()}
-                compiled = plurals.get(key, {}).get("NSStringDeviceSpecificRuleType")
+                # Xcode 26.6 keeps the text for all other devices in the plain table.
+                compiled = {"other": table.get(key), **plurals.get(key, {}).get("NSStringDeviceSpecificRuleType", {})}
                 if compiled != expected:
                     problems.append(f"{language}.lproj: “{key[:30]}” by device is {compiled!r}, expected {expected!r}")
             elif simple:
