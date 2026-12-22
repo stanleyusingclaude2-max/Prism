@@ -1744,6 +1744,68 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
+    func testExperimentSearchField() {
+        continueAfterFailure = true
+        let notes = FileManager.default.temporaryDirectory.appendingPathComponent("notes.txt")
+        func show(_ name: String) {
+            print("EXPERIMENT \(name) symbol: \(searchField.images["magnifyingglass"].exists)")
+            print((try? String(contentsOf: notes, encoding: .utf8)) ?? "no notes")
+            try? FileManager.default.removeItem(at: notes)
+        }
+        try? FileManager.default.removeItem(at: notes)
+        app.terminate()
+        app.launchArguments = ["-prism-sample-media", "-prism-notes", notes.path, "-AppleLanguages", "(ar)"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 6)
+        show("launched in Arabic")
+        for way in ["", "turn-first", "image", "mode", "again", "force", "force-bar", "layout"] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-prism-notes", notes.path, "-prism-way", way] + Self.chinese
+            app.launch()
+            chooseLanguage("language.ar", pickerTitle: "اللغة")
+            XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
+            Thread.sleep(forTimeInterval: 3)
+            keepScreenshot("way-\(way)")
+            show("way “\(way)”")
+        }
+        chooseLanguage("language.system", pickerTitle: "语言")
+    }
+
+    func testExperimentTextSize() {
+        continueAfterFailure = true
+        let notes = FileManager.default.temporaryDirectory.appendingPathComponent("notes.txt")
+        try? FileManager.default.removeItem(at: notes)
+        app.terminate()
+        app.launchArguments = ["-prism-sample-media", "-prism-notes", notes.path] + Self.chinese
+        app.launch()
+        XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
+        func show(_ name: String) {
+            print("EXPERIMENT \(name)")
+            print((try? String(contentsOf: notes, encoding: .utf8)) ?? "no notes")
+        }
+        app.buttons["library.brand"].tap()
+        app.buttons["about.language"].tap()
+        XCTAssertTrue(app.navigationBars["语言"].waitForExistence(timeout: 5))
+        showOtherTextSizes()
+        show("language in about")
+        goBack(from: "语言")
+        app.buttons["about.done"].tap()
+        app.buttons["所有图片"].tap()
+        app.buttons["media.sample-still.png"].tap()
+        XCTAssertTrue(app.buttons["photo.close"].waitForExistence(timeout: 10))
+        showOtherTextSizes()
+        show("photo")
+        app.buttons["photo.close"].tap()
+        app.buttons["所有视频"].tap()
+        app.buttons["library.select"].tap()
+        app.buttons["media.sample-motion.mp4"].tap()
+        app.buttons["selection.move"].tap()
+        Thread.sleep(forTimeInterval: 2)
+        showOtherTextSizes()
+        show("move")
+    }
+
     /// Files that are called a video and a picture and are neither, as after a
     /// download that broke off. They arrive in a library of their own, which the
     /// other tests never see.

@@ -48,6 +48,10 @@ struct PlayitApp: App {
             Task { await store.refresh() }
         })
         AppAppearance.install()
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(6))
+            Experiment.describe("at launch")
+        }
         if arguments.contains("-prism-sample-media") || arguments.contains("-playit-sample-media") {
             // UI tests start every launch from the default end action and
             // long-press speed: 单条循环 chosen in one test would otherwise loop

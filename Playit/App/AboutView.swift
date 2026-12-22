@@ -98,9 +98,10 @@ struct AboutView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
             .appBar(tr("关于 Prism"))
+            .modifier(IdentityNote(name: "about list"))
             .navigationDestination(for: AboutPage.self) { page in
                 switch page {
-                case .language: LanguagePicker()
+                case .language: LanguagePicker().modifier(IdentityNote(name: "language"))
                 case let .license(title, resource): LicenseTextView(title: tr(title), resource: resource)
                 }
             }
