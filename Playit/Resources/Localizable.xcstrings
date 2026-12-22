@@ -893,7 +893,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ / %@"
+            "value" : "%@, कुल %@"
           }
         },
         "id" : {
@@ -911,13 +911,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ / %@"
+            "value" : "%@、全体 %@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ / %@"
+            "value" : "%@, 전체 %@"
           }
         },
         "pt-BR" : {
@@ -929,7 +929,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ из %@"
+            "value" : "%@, всего %@"
           }
         },
         "th" : {
@@ -941,13 +941,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ / %@"
+            "value" : "%@, toplam %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@/%@"
+            "value" : "%@, tổng thời lượng %@"
           }
         },
         "zh-Hans" : {
@@ -49546,7 +49546,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "、%@ から %@ をリピート"
+            "value" : "、%@ から %@ までをリピート"
           }
         },
         "ko" : {
@@ -49564,7 +49564,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", повтор с %@ по %@"
+            "value" : ", повтор: начало %@, конец %@"
           }
         },
         "th" : {

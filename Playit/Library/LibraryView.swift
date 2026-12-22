@@ -510,7 +510,8 @@ private struct LibraryBrowser: View {
             Button { videoGrid.toggle() } label: {
                 Image(systemName: videoGrid ? "list.bullet" : "square.grid.2x2")
                     .font(.system(size: headerSymbolSize, weight: .medium))
-                    .foregroundStyle(Theme.subtle).frame(width: 44, height: 44)
+                    .foregroundStyle(Theme.subtle)
+                    .touchArea(minWidth: 44)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(videoGrid ? "列表视图" : "网格视图")
@@ -552,8 +553,7 @@ private struct LibraryBrowser: View {
                 }
             }
             .foregroundStyle(Theme.muted)
-            .frame(minHeight: 32)
-            .contentShape(Rectangle())
+            .touchArea()
         }
         .accessibilityLabel(tr("排序方式，%@，%@", sort.title, direction == .ascending ? tr("升序") : tr("降序")))
         .accessibilityIdentifier("library.sort")
@@ -876,10 +876,14 @@ private struct LibraryBrowser: View {
     private func rowAccessibilityLabel(for item: MediaItem) -> String {
         // VoiceOver would read an unknown length's "-:--" aloud; leave it out.
         var parts = [item.filename]
-        if item.kind == .image { parts.append(tr("图片")) } else if item.duration != nil { parts.append(item.displayDuration) }
+        if item.kind == .image {
+            parts.append(tr("图片"))
+        } else if let duration = item.duration {
+            parts.append(MediaFormatting.spokenTime(duration))
+        }
         parts.append(item.displaySize)
         if let position = item.playbackPosition, item.kind == .video {
-            parts.append(tr("上次看到 %@", MediaFormatting.time(position)))
+            parts.append(tr("上次看到 %@", MediaFormatting.spokenTime(position)))
         }
         return parts.joined(separator: tr("，"))
     }
@@ -1151,7 +1155,7 @@ private struct LibraryBrowser: View {
             }
             // Two lines of larger text fill the bar and stood against its edge.
             .padding(.vertical, 5)
-            .frame(minHeight: 44)
+            .touchArea()
         }
         .accessibilityLabel(tr("已选 %lld 项", selectionCount))
         .accessibilityValue(outside > 0 ? tr("%lld 项不在当前结果中", outside) : "")
@@ -1169,9 +1173,7 @@ private struct LibraryBrowser: View {
 
     private var selectAllButton: some View {
         Button(action: toggleSelectAll) {
-            selectAllTitle(allVisibleSelected)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+            selectAllTitle(allVisibleSelected).touchArea()
         }
         .disabled(!canSelect)
         .accessibilityIdentifier("selection.all")
@@ -1184,7 +1186,9 @@ private struct LibraryBrowser: View {
     /// What can be done with the selection.
     @ViewBuilder private var selectionActions: some View {
         // Only files can be moved; the button waits until no folder is selected.
-        Button { requestBulkAction(move: true) } label: { Image(systemName: "folder").frame(width: 44, height: 44) }
+        Button { requestBulkAction(move: true) } label: {
+            Image(systemName: "folder").frame(width: 44).touchArea()
+        }
             .disabled(!selectionReady || selectedFiles.isEmpty || !selectedFolders.isEmpty)
             .accessibilityLabel(selectedFolders.isEmpty ? "移动所选文件" : "移动所选文件，文件夹不能移动")
             .accessibilityIdentifier("selection.move")
@@ -1192,9 +1196,10 @@ private struct LibraryBrowser: View {
         Button(role: .destructive, action: { requestBulkAction(move: false) }) {
             // The palette's coral, as in the delete confirmations, not
             // the system's bright red.
-            Image(systemName: "trash").frame(width: 44, height: 44)
+            Image(systemName: "trash")
                 .foregroundStyle(Theme.danger)
                 .opacity(canDelete ? 1 : 0.35)
+                .frame(width: 44).touchArea()
         }
         .disabled(!canDelete)
         .accessibilityLabel("删除所选项目")

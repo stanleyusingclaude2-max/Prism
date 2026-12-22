@@ -150,9 +150,12 @@ struct TransferView: View {
         Button {
             UIPasteboard.general.string = address
             copiedAddress = true
-        } label: { DesignIcon(name: copiedAddress ? "IconCheck" : "IconCopy", size: 20, growsWith: .title2) }
-        .frame(minWidth: 44, minHeight: 44)
+        } label: {
+            DesignIcon(name: copiedAddress ? "IconCheck" : "IconCopy", size: 20, growsWith: .title2)
+                .touchArea(minWidth: 44)
+        }
         .accessibilityLabel(copiedAddress ? "地址已复制" : "复制完整传输地址")
+        .accessibilityIdentifier("transfer.copy")
     }
 
     private var freeSpace: some View {
@@ -170,6 +173,7 @@ struct TransferView: View {
                 Label(tr("剩余 %@", String(time.map { $0.isNumber ? "8" : $0 })), systemImage: "timer").hidden()
                 Label(tr("剩余 %@", time), systemImage: "timer")
                     .foregroundStyle(seconds <= 300 ? Theme.danger : Theme.accent)
+                    .accessibilityLabel(tr("剩余 %@", MediaFormatting.spokenTime(Double(seconds))))
                     .accessibilityIdentifier("transfer.expiry")
             }
         }

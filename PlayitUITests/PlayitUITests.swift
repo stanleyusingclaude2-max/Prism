@@ -81,11 +81,12 @@ final class PlayitUITests: XCTestCase {
     /// libmpv probe. A probe that fails to start leaves "-:--" in these rows.
     func testMatroskaAndAVIRowsShowDurations() {
         app.buttons["所有视频"].tap()
-        for (filename, duration) in [("sample-variable.mkv", "0:01"), ("sample-legacy.avi", "0:02")] {
+        for (filename, seconds) in [("sample-variable.mkv", 1), ("sample-legacy.avi", 2)] {
             // Another test may have left a moved copy of the sample in a folder.
             let row = app.buttons.matching(identifier: "media.\(filename)").firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 5), filename)
-            expectation(for: NSPredicate(format: "label CONTAINS %@", "，\(duration)，"), evaluatedWith: row)
+            // As VoiceOver reads it: "1秒钟", not "0:01".
+            expectation(for: NSPredicate(format: "label MATCHES %@", ".*，\(seconds) ?秒.*"), evaluatedWith: row)
         }
         waitForExpectations(timeout: 30)
     }
@@ -121,7 +122,7 @@ final class PlayitUITests: XCTestCase {
         app.buttons["library.select"].tap()
         movie.tap()
         XCTAssertTrue(movie.isSelected)
-        toggle.tap()
+        touchBeside(toggle)
         XCTAssertTrue(app.scrollViews["library.videoGrid"].waitForExistence(timeout: 5))
         XCTAssertTrue(movie.isSelected)
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 1 项")
@@ -718,6 +719,40 @@ final class PlayitUITests: XCTestCase {
         testCaptureSecondaryScreens()
     }
 
+    /// What the other two do not open.
+    func testAccessibilityOfPanels() {
+        auditsPages = true
+        tab("传文件").tap()
+        keepRunningReceiver("30-transfer-on")
+        tab("媒体库").tap()
+        app.buttons["library.settings"].tap()
+        app.buttons["语言"].tap()
+        keepSheet("31-languages", closedBy: "language.done")
+
+        openVideo("sample-motion.mp4")
+        pausePlayback()
+        waitForFirstFrame()
+        app.buttons["player.rate"].tap()
+        XCTAssertTrue(app.buttons["player.rate.2×"].waitForExistence(timeout: 5))
+        keepScreenshot("32-rates")
+        app.buttons["player.rate"].tap()
+        waitForFirstFrame()
+        app.buttons["player.quickCapture"].tap()
+        keepSheet("33-frame", closedBy: "player.frame.done")
+        let loop = app.buttons["player.abLoop"], start = app.buttons["player.loopStart"]
+        tapControl(app.buttons["player.options"]) { loop.exists }
+        loop.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        keepSheet("34-interval", closedBy: "player.abDone")
+        let lock = app.buttons["player.lock"]
+        tapControl(app.buttons["player.options"]) { loop.exists }
+        revealByScrolling(lock)
+        lock.tap()
+        XCTAssertTrue(app.buttons["player.unlock"].waitForExistence(timeout: 5))
+        keepScreenshot("35-locked")
+    }
+
     /// The Simulator has no motion sensors; `-prism-demo-tilt` swings the mark
     /// by itself. The screenshots are kept for checking the drawing.
     func testPrismMarkFollowsTilt() {
@@ -1270,6 +1305,9 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["开启后，网页上也会显示可用空间。"].waitForExistence(timeout: 5))
         let (address, session) = try startReceiver()
         keepScreenshot("17-transfer-on")
+        let copy = app.buttons["transfer.copy"]
+        touchBeside(copy)
+        XCTAssertTrue(waitForLabel(copy, "地址已复制", timeout: 5))
         let page = try answer(from: address, ["GET \(session) HTTP/1.1"])
         XCTAssertTrue(page.hasPrefix("HTTP/1.1 200"), page)
         XCTAssertTrue(page.contains("把视频或图片拖到这里"))
@@ -1314,6 +1352,71 @@ final class PlayitUITests: XCTestCase {
         tab("传文件").tap()
         app.switches["transfer.toggle"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["transfer.address"].firstMatch.waitForNonExistence(timeout: 5))
+    }
+
+    /// 20 seconds of one colour, compressed. The samples are too short to go on
+    /// where they were left.
+    private static let longClip = """
+        7VRfaBxFGJ+7XGxaQnuNEWqtODFViE3udu/OcIluyRGCV0w0D1poEc653dncevsvs3OXu6DmIhVSKAiNqMQitcUKIlQs1QctKdIH7ZPogymIIJ
+        RaX1qfJA+a85u9u+RaY0UsIjTLfjPffPP7/sz3fTMIIazzsmt4joVQEIkZKEaKqmy5CRmhkGk5ThEhZFrFnIZu+FquIvQURgEk/rUvcCPq5vUQ
+        uuUXBLufcUbywD/H877Plj9bA7/o1n7W9Xsc6KC/3E017sG8i5oeX9Oo2/V1W+KWZhBgsKXdfHaw1orQsxf8RV9OM1ljp2hotBm5H9ZOmtiaSQ
+        Um+INl2DownUXLN9oc5m6ttrdLY1RvOkZ7gZm4xgff8XjWBP4Lj3taE+ZjUbS/SIU4+EGUhjndQLSPAh6bRrYU60+sV4gd1SqMSUANBzTUXv0R
+        7ZyA+cPRBzudrypzoiptYhgqvTt+JIA25a4Otxz98qPfl5eFdtglnluPRFBnlrN6mlu+qRHa4XG/BI2Ix0FN8Ek4WUO+pb63GWg70L1AXUA9QO
+        K0A0ApoH0ia6CnNtmr2/Qb9BnYm246HciDJ2HeCtQBdHedOut0D1Dib/bjd6j+Ks7jqrOW79AxmJWCxsWVedSi/iy+rubrAVeKEdc1m1utzajd
+        wTadUbg7m9+0NALroHNXa7Wa/37k53NXLqU/faN3CV/qvnZdNCzuw6rDKJaBZXFZSuK4TOUBfQA20hEARMfGR57oS+DU/mFAalSFjWHHLZtU5z
+        gmSfG+mBSLgzDHuTsYjU5NTUXEzXVMYkccNhEVXiI5bpmAcVxuOLY3iFWSJaoiY7idityPNZo1HTWvyIPSoISJTcyyRxWpFB+USnI8ji2qFKwc
+        9gpZ4GQJu14ZlGHMME2RIxJowYAto0S1jG8TVDKM2BNUiSWwmmOORTJCF3NGTdPwlBhOlpKaykGkTlqKBDEQbdqxQUHulWWsE49nXC9vuAJRMz
+        DpZhxd9yhX+mKY5xhoeEocm46TJzlYZBoyGXumodI1gYRt5vtQDYtwEYdhc8pMAiCQZ80CI+WM6lgu4bBWIUnwdBs2mAAgIwKjM2JRYWqKGhM5
+        7sIR8rQM20qyzmTgRRS+VWpTtcCVhIR9bZESRr0c6DI1sxou6DFVUZmOLXhUqIgKFqAVkfCkiEWRIv3AusKsP5OS0j8AjMepqySw4UKOoaJQAn
+        BFJqF+ohioAi3YS+deCWZWHjtz/sTKhe/OXBw/e+iFE9eLezZVxx458OvsB2fv+6Ta/XrrMXTk1WviLdqSWrh/7iF4Kd8W2ltTC3t+Sc33HOoQ
+        klmQbEstDDweLsfeCj/ZAIFo34vhl0dPBUKLdVQ4tXDg8/DMfE+lBqvLjN/CM5cvPr+G255aKL0WemBl9BQKrbqQ6NwsOl1dOb53b2vXztTiwx
+        2nAyuXl3/qPvz+9Px7V779+nxU6taXjo5UDqO2pbGXhm5L2JV/G3ZUZHrxfxp15XYlO/Wf9si6YVf+ebJTG5290dkbnX2ndPa2prBnUPDpGmw1
+        6nAVhc79AQ==
+        """
+
+    /// Opened again, a longer video goes on where it was left. It says so for
+    /// five seconds, beside the way back to its start.
+    func testALongerVideoGoesOnWhereItWasLeft() throws {
+        app.terminate()
+        app.launchArguments = ["-prism-empty-library"] + Self.chinese
+        app.launch()
+        XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
+        tab("传文件").tap()
+        let (address, session) = try startReceiver()
+        let name = "二十秒.mp4"
+        let packed = try XCTUnwrap(Data(base64Encoded: Self.longClip, options: .ignoreUnknownCharacters))
+        let saved = try answer(from: address, upload(name, address, session),
+                               body: (packed as NSData).decompressed(using: .zlib) as Data)
+        XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        tab("媒体库").tap()
+        let row = app.buttons["media.\(name)"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        let clock = app.staticTexts["player.currentTime"], restart = app.buttons["player.restart"]
+        // A slow Simulator can miss the five seconds.
+        for _ in 1...3 {
+            row.tap()
+            waitForPlayer()
+            stepToPause()
+            let timeline = app.descendants(matching: .any)["player.timeline"]
+            timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)))
+            expectation(for: NSPredicate { _, _ in self.seconds(clock.label) > 9 }, evaluatedWith: nil)
+            waitForExpectations(timeout: 10)
+            tapControl(app.buttons["player.close"]) { !clock.exists }
+            expectation(for: NSPredicate(format: "label CONTAINS %@", "上次看到 1"), evaluatedWith: row)
+            waitForExpectations(timeout: 10)
+
+            row.tap()
+            guard restart.waitForExistence(timeout: 20) else { return XCTFail("It started from the beginning") }
+            keepScreenshot("22-resumed")
+            touchBeside(restart)
+            let fromTheStart = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                clock.exists && self.seconds(clock.label) < 8 && !restart.exists
+            }, object: nil)
+            if XCTWaiter().wait(for: [fromTheStart], timeout: 6) == .completed { return }
+            tapControl(app.buttons["player.close"]) { !clock.exists }
+        }
+        XCTFail("The way back to the start had no effect")
     }
 
     /// A file that is called a video and is none, as after a download that broke
@@ -1840,10 +1943,13 @@ final class PlayitUITests: XCTestCase {
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: pointB)
         waitForExpectations(timeout: 10)
         pointB.tap()
-        expectation(for: NSPredicate { _, _ in (pointB.value as? String)?.contains(":") == true }, evaluatedWith: nil)
+        expectation(for: NSPredicate { _, _ in (pointB.value as? String)?.contains("秒") == true }, evaluatedWith: nil)
         waitForExpectations(timeout: 10)
-        app.buttons["player.abDone"].tap()
-        XCTAssertFalse(app.buttons["player.loopStart"].exists)
+        touchBeside(app.buttons["player.clearABLoop"])
+        expectation(for: NSPredicate(format: "value == %@", "未设置"), evaluatedWith: pointA)
+        waitForExpectations(timeout: 5)
+        touchBeside(app.buttons["player.abDone"])
+        XCTAssertTrue(pointA.waitForNonExistence(timeout: 5))
     }
 
     func testVerticalSwipeSwitchesVideosInTheCurrentList() {
@@ -2007,6 +2113,17 @@ final class PlayitUITests: XCTestCase {
         } catch {
             found.append("The audit stopped: \(error)")
         }
+        // The audit only names controls below some 20 points.
+        func small(in element: XCUIElementSnapshot) {
+            let size = element.frame.size, controls: [XCUIElement.ElementType] = [.button, .link, .switch, .slider]
+            if controls.contains(element.elementType), min(size.width, size.height) < 43.5, element.frame.maxX > 0,
+               !element.frame.isEmpty {
+                found.append("Below 44 points | type \(element.elementType.rawValue) “\(element.label)” "
+                             + "\(element.identifier) \(element.frame)")
+            }
+            element.children.forEach(small)
+        }
+        if let everything = try? app.snapshot() { small(in: everything) }
         found.forEach { print("AUDIT \(page): \($0)") }
         let report = XCTAttachment(string: found.joined(separator: "\n"))
         report.name = "audit-" + page
@@ -2067,6 +2184,13 @@ final class PlayitUITests: XCTestCase {
         XCTAssertLessThan(app.buttons["selection.review"].frame.height, 60, "\(name): the count stands in pieces")
         XCTAssertEqual(all.frame.midY, row, accuracy: 4, "\(name): the buttons moved")
         done.tap()
+    }
+
+    /// A finger lands beside the symbol or the word of a button as often as on
+    /// it, and all of the 44 points around its middle are to take it.
+    private func touchBeside(_ button: XCUIElement) {
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .withOffset(CGVector(dx: -19, dy: -19)).tap()
     }
 
     /// Takes a picture of a sheet, or of a bar in the player, and closes it.
@@ -2293,8 +2417,11 @@ final class PlayitUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["player.fullscreen"].exists)
     }
 
-    private func seconds(_ value: String) -> Double {
-        value.split(separator: ":").reduce(0) { $0 * 60 + (Double($1) ?? 0) }
+    /// The seconds in a time as VoiceOver reads it, "1.933秒钟". No sample is a
+    /// minute long. Other languages write a comma, Arabic its own digits.
+    private func seconds(_ spoken: String) -> Double {
+        let number = spoken.prefix { $0.isNumber || ".,٫".contains($0) }
+        return Double(number.map { $0.wholeNumberValue.map(String.init) ?? "." }.joined()) ?? 0
     }
 }
 

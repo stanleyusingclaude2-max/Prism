@@ -59,10 +59,11 @@ struct FrameExportSheet: View {
                                 .multilineTextAlignment(.center)
                             // iOS asks only once.
                             if photosDenied, let settings = URL(string: UIApplication.openSettingsURLString) {
-                                Button("打开设置") { openURL(settings) }
-                                    .font(AppTypography.subheadline)
-                                    .frame(minHeight: 44)
-                                    .accessibilityIdentifier("player.frame.openSettings")
+                                Button { openURL(settings) } label: {
+                                    Text("打开设置").padding(.horizontal, 16).touchArea()
+                                }
+                                .font(AppTypography.subheadline)
+                                .accessibilityIdentifier("player.frame.openSettings")
                             }
                         }
                     }

@@ -133,6 +133,15 @@ struct SecondaryButtonStyle: ButtonStyle {
     }
 }
 
+extension View {
+    /// Room for a finger around a button's label. Only what is drawn takes a
+    /// touch: an empty frame does not, nor one that is set on the button
+    /// itself. The library's layout button took none beside its 15-point symbol.
+    func touchArea(minWidth: CGFloat? = nil) -> some View {
+        frame(minWidth: minWidth, minHeight: 44).contentShape(Rectangle())
+    }
+}
+
 /// One of the app's own icons. Beside a text it can grow with that text's
 /// style, as the system's symbols do; in a round button it keeps its size.
 struct DesignIcon: View {
@@ -173,6 +182,17 @@ enum MediaFormatting {
             ? String(format: "%d:%02d:%02d", whole / 3_600, whole / 60 % 60, whole % 60)
             : String(format: "%d:%02d", whole / 60, whole % 60)
         return milliseconds ? prefix + String(format: ".%03d", totalMilliseconds % 1_000) : prefix
+    }
+
+    /// "1 minute, 23.5 seconds", for VoiceOver: "1:23" sounds like a time of day.
+    static func spokenTime(_ seconds: Double, milliseconds: Bool = false) -> String {
+        guard seconds.isFinite, seconds >= 0, let total = Int64(exactly: (seconds * 1_000).rounded(.down)) else {
+            return spokenTime(0)
+        }
+        return Duration.milliseconds(milliseconds ? total : total / 1_000 * 1_000)
+            .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide,
+                              fractionalPart: milliseconds ? .init(lengthLimits: 0...3) : .hide)
+                .locale(Localizer.shared.formattingLocale))
     }
 
     /// "24.5 MB", whose number and unit stay on one line.

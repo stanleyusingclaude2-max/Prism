@@ -400,6 +400,7 @@ struct VideoPlayerScreen: View {
                     .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.65 : 1)
                     .shadow(color: .black.opacity(0.7), radius: 3)
                     .allowsHitTesting(false)
+                    .accessibilityRespondsToUserInteraction(false)
                     .accessibilityIdentifier("player.filename")
                 Spacer(minLength: 8)
                 clearViewButton
@@ -627,6 +628,8 @@ struct VideoPlayerScreen: View {
                     .background {
                         if selected { AccentFillBackground(shape: Capsule()) } else { GlassBackground(shape: Capsule()) }
                     }
+                    // Halfway into the gap to the other buttons.
+                    .contentShape(Rectangle().inset(by: -3))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
@@ -683,20 +686,26 @@ struct VideoPlayerScreen: View {
         // Hidden rather than absent until there is something to clear: the
         // layout, and so the place of A and B, stays the same throughout.
         let canClear = controller.loopStart != nil
-        Button("清除") { controller.clearABLoop() }
+        Button { controller.clearABLoop() } label: { abActionLabel("清除") }
             .font(AppTypography.footnote)
             .foregroundStyle(Theme.danger)
-            .frame(minWidth: 44, minHeight: 36)
             .opacity(canClear ? 1 : 0)
             .disabled(!canClear)
             .accessibilityHidden(!canClear)
             .accessibilityIdentifier("player.clearABLoop")
         Spacer(minLength: 0)
-        Button("完成") { closeABEditor() }
+        Button { closeABEditor() } label: { abActionLabel("完成") }
             .font(AppTypography.footnote.weight(.semibold))
             .foregroundStyle(Theme.accent)
-            .frame(minWidth: 44, minHeight: 36)
             .accessibilityIdentifier("player.abDone")
+    }
+
+    /// As high as A and B beside it. Like theirs, the touch area reaches
+    /// halfway into the gaps around it, and so is 44 points high.
+    private func abActionLabel(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .frame(minWidth: 44, minHeight: 36)
+            .contentShape(Rectangle().inset(by: -4))
     }
 
     private var abHint: String {
@@ -721,12 +730,13 @@ struct VideoPlayerScreen: View {
             .background {
                 if time == nil { GlassBackground(shape: Capsule()) } else { AccentFillBackground(shape: Capsule()) }
             }
+            .contentShape(Rectangle().inset(by: -4))
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.4)
         .accessibilityLabel(tr("%@ 点", title))
-        .accessibilityValue(time.map { MediaFormatting.time($0, milliseconds: true) } ?? tr("未设置"))
+        .accessibilityValue(time.map { MediaFormatting.spokenTime($0, milliseconds: true) } ?? tr("未设置"))
         .accessibilityIdentifier(identifier)
     }
 
@@ -823,21 +833,25 @@ struct VideoPlayerScreen: View {
                 .accessibilityIdentifier("player.resetZoom")
             }
             if showsResumeNotice, let resumed = controller.resumedFrom, !controller.isLocked {
-                HStack(spacing: 12) {
+                HStack(spacing: 0) {
                     Text("从 \(MediaFormatting.time(resumed)) 继续")
                         .font(AppTypography.caption)
-                    Button("从头播放") {
+                        .padding(.leading, 14)
+                        .accessibilityLabel(tr("上次看到 %@", MediaFormatting.spokenTime(resumed)))
+                    Button {
                         controller.restartFromBeginning()
                         Haptics.light()
                         hideResumeNotice()
+                    } label: {
+                        // The whole end of the notice, which soon goes away.
+                        Text("从头播放")
+                            .padding(.leading, 12).padding(.trailing, 14)
+                            .touchArea()
                     }
                     .font(AppTypography.caption.weight(.semibold))
                     .foregroundStyle(Theme.accent)
-                    .frame(minHeight: 44)
                     .accessibilityIdentifier("player.restart")
                 }
-                .padding(.horizontal, 14)
-                .frame(minHeight: 36)
                 .glass(Capsule(), darkness: 0.45)
                 .transition(.opacity)
             }
@@ -982,11 +996,7 @@ struct VideoPlayerScreen: View {
     private func showNotice(_ text: String) {
         noticeTask?.cancel()
         withAnimation(.easeOut(duration: 0.15)) { notice = text }
-        // It is gone before VoiceOver would come to it, so it is read out. The
-        // sheet closing behind some of these must not cut it short.
-        var announcement = AttributedString(text)
-        announcement.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(announcement).post()
+        announce(text)
         noticeTask = Task { @MainActor in
             do { try await Task.sleep(for: .seconds(1.8)) }
             catch { return }
@@ -994,11 +1004,22 @@ struct VideoPlayerScreen: View {
         }
     }
 
+    /// Reads out what is gone before VoiceOver would come to it. The sheet
+    /// closing behind some of these must not cut it short.
+    private func announce(_ text: String) {
+        var announcement = AttributedString(text)
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
     private func presentResumeNoticeIfNeeded() {
-        guard controller.resumedFrom != nil, resumeNoticeTask == nil else { return }
+        guard let resumed = controller.resumedFrom, resumeNoticeTask == nil else { return }
         withAnimation(.easeOut(duration: 0.15)) { showsResumeNotice = true }
+        announce(tr("上次看到 %@", MediaFormatting.spokenTime(resumed)))
+        // It takes VoiceOver a while to come to the button in it.
+        let shown: Duration = .seconds(voiceOverEnabled ? 20 : 5)
         resumeNoticeTask = Task { @MainActor in
-            do { try await Task.sleep(for: .seconds(5)) }
+            do { try await Task.sleep(for: shown) }
             catch { return }
             withAnimation(.easeOut(duration: 0.2)) { showsResumeNotice = false }
         }
@@ -1245,12 +1266,16 @@ private struct PlaybackTimeRow: View {
     private var time: some View {
         Text(MediaFormatting.time(clock.time, milliseconds: showsMilliseconds))
             .foregroundStyle(highlighted ? Theme.accent : Theme.text)
+            .accessibilityLabel(MediaFormatting.spokenTime(clock.time, milliseconds: showsMilliseconds))
+            .accessibilityRespondsToUserInteraction(false)
             .accessibilityIdentifier("player.currentTime")
     }
 
     private var total: some View {
         Text(MediaFormatting.time(duration))
             .foregroundStyle(Theme.muted)
+            .accessibilityLabel(MediaFormatting.spokenTime(duration))
+            .accessibilityRespondsToUserInteraction(false)
             .accessibilityIdentifier("player.duration")
     }
 
@@ -1258,6 +1283,7 @@ private struct PlaybackTimeRow: View {
         if let number = frameNumbering?.estimatedNumber(at: clock.time, duration: duration) {
             Text(tr("约第 %lld 帧", number))
                 .foregroundStyle(Theme.muted)
+                .accessibilityRespondsToUserInteraction(false)
                 .accessibilityIdentifier("player.frameNumber")
         }
     }
