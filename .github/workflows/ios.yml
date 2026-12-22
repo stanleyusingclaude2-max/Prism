@@ -21,7 +21,7 @@ on:
         required: false
         default: iPhone
       os:
-        description: "The iOS version to test on, for example 27.2 or, on macos-15, 17.5. A simulator that is not installed (about 7 GB) is downloaded first. \"device\" is then a full name such as iPhone 15 Pro."
+        description: "The iOS version to test on, for example 27.2 or, on macos-15, 17.5. A simulator that is not installed (about 7 GB) is downloaded first; iPhone is then an iPhone 15 Pro."
         required: false
         default: ""
 
@@ -117,10 +117,17 @@ jobs:
         run: |
           if [ -n "$SYSTEM" ]; then
             [ "$DEVICE" = iPhone ] && DEVICE='iPhone 15 Pro'
-            id="$(xcrun simctl create "$DEVICE, iOS $SYSTEM" "$DEVICE" "iOS$SYSTEM")"
-            echo "Created: $DEVICE, iOS $SYSTEM, $id"
-            echo "id=$id" >> "$GITHUB_OUTPUT"
-            exit 0
+            # The full name, or the first model with this name in its own that
+            # runs this system.
+            while read -r model; do
+              id="$(xcrun simctl create "$model, iOS $SYSTEM" "$model" "iOS$SYSTEM" 2>/dev/null)" || continue
+              echo "Created: $model, iOS $SYSTEM, $id"
+              echo "id=$id" >> "$GITHUB_OUTPUT"
+              exit 0
+            done < <(echo "$DEVICE"
+                     xcrun simctl list devicetypes | sed -n 's/ (com\.apple\..*//p' | grep -F "$DEVICE")
+            echo "No model with \"$DEVICE\" in its name runs iOS $SYSTEM."
+            exit 1
           fi
           xcrun simctl list devices available --json > /tmp/playit-devices.json
           python3 - <<'PY'
