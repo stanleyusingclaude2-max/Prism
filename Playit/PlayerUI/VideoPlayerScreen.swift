@@ -982,6 +982,11 @@ struct VideoPlayerScreen: View {
     private func showNotice(_ text: String) {
         noticeTask?.cancel()
         withAnimation(.easeOut(duration: 0.15)) { notice = text }
+        // It is gone before VoiceOver would come to it, so it is read out. The
+        // sheet closing behind some of these must not cut it short.
+        var announcement = AttributedString(text)
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
         noticeTask = Task { @MainActor in
             do { try await Task.sleep(for: .seconds(1.8)) }
             catch { return }

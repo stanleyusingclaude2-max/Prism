@@ -832,7 +832,8 @@ final class PlayitUITests: XCTestCase {
             if code == "de", app.frame.width < 420 {
                 // The address stands under its title. Up to iOS 18 the row was
                 // only as high as one with a single line.
-                let address = app.buttons["about.email"]
+                // It opens Mail: a link on iOS 27.3, a button before.
+                let address = app.descendants(matching: .any)["about.email"].firstMatch
                 XCTAssertGreaterThan(address.frame.height, 55, "The two lines touch the row's edges")
             }
             app.buttons["about.done"].tap()
