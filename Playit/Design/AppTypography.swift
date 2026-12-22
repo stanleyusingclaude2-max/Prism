@@ -81,9 +81,17 @@ enum AppTypography {
     static func searchField(at textSize: DynamicTypeSize) -> Font {
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(textSize))
         let wanted = UIFontMetrics(forTextStyle: .body).scaledValue(for: 17, compatibleWith: traits)
-        let size: CGFloat
-        if #available(iOS 26.0, *) { size = min(wanted, 34) } else { size = min(wanted, 28) }
-        return usesSystemFont ? .system(size: size) : .custom(regularName, fixedSize: size)
+        if #available(iOS 26.0, *) {
+            let size = min(wanted, 34)
+            return usesSystemFont ? .system(size: size) : .custom(regularName, fixedSize: size)
+        }
+        guard usesSystemFont else { return .custom(regularName, fixedSize: min(wanted, 28)) }
+        // Not `.system(size:)`: with a system font that belongs to no text
+        // style the field is 51 points high before iOS 26, not 36. The body
+        // style has 28 points at the first accessibility size.
+        let largest = UITraitCollection(preferredContentSizeCategory:
+            UIContentSizeCategory(min(textSize, .accessibility1)))
+        return Font(UIFont.preferredFont(forTextStyle: .body, compatibleWith: largest) as CTFont)
     }
 
     /// The font at exactly this size, for a control that works out its own.

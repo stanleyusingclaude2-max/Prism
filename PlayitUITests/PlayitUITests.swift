@@ -691,6 +691,7 @@ final class PlayitUITests: XCTestCase {
             "es": ("Biblioteca", "Transferir"), "pt-BR": ("Biblioteca", "Transferir"), "ko": ("보관함", "전송"),
             "id": ("Pustaka", "Transfer"),
         ]
+        var fieldHeights = [String: CGFloat]()
         for code in ["en", "zh-Hant", "ja", "de", "ru", "ar", "hi", "th", "vi", "tr", "it", "fr", "es", "pt-BR", "ko", "id"] {
             let (library, transfer) = tabs[code]!
             app.terminate()
@@ -700,6 +701,7 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 15), code)
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(code)-1-library")
+            fieldHeights[code] = searchField.frame.height
             app.tabBars.buttons[transfer].tap()
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(code)-2-transfer")
@@ -719,6 +721,11 @@ final class PlayitUITests: XCTestCase {
             }
             app.buttons["about.done"].tap()
         }
+        // Six languages are drawn in the system font. Up to iOS 18 it once made
+        // their search field half as high again.
+        let heights = fieldHeights.values.sorted()
+        XCTAssertLessThan((heights.last ?? 0) - (heights.first ?? 0), 3,
+                          "The search field's height depends on the language: \(fieldHeights)")
     }
 
     /// The player and its 更多 sheet in languages with longer texts, another
