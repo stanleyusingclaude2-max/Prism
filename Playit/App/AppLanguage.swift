@@ -133,9 +133,11 @@ final class LanguageSettings: ObservableObject {
         guard interfaceLanguage != current else { return }
         if interfaceLanguage.isRightToLeft != current.isRightToLeft {
             // UIKit bars take their direction from the language the app was
-            // launched in; the bars of the rebuilt interface follow this one.
-            UIView.appearance().semanticContentAttribute =
-                current.isRightToLeft ? .forceRightToLeft : .forceLeftToRight
+            // launched in; from here on the scene's is this one's. Forced on
+            // every view instead, it left the search field without its symbol.
+            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                scene.traitOverrides.layoutDirection = current.isRightToLeft ? .rightToLeft : .leftToRight
+            }
         }
         // Bar fonts depend on the language (AppTypography.usesSystemFont).
         AppAppearance.install()

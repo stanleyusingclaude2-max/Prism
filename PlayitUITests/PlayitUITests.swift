@@ -890,10 +890,48 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-ar")
+        checkInterfaceStarts(atTheRight: true, tabs: "المكتبة", "النقل")
+        app.tabBars.buttons["النقل"].tap()
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("language-live-ar-transfer")
+        app.tabBars.buttons["المكتبة"].tap()
+        app.buttons["library.brand"].tap()
+        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("language-live-ar-about")
+        app.buttons["about.done"].tap()
 
         chooseLanguage("language.system", pickerTitle: "语言")
         XCTAssertTrue(app.tabBars.buttons["媒体库"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["所有视频"].waitForExistence(timeout: 5))
+        checkInterfaceStarts(atTheRight: false, tabs: "媒体库", "传文件")
+
+        // And the other way round, from an app that opened in Arabic.
+        app.terminate()
+        app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(ar)"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 15))
+        checkInterfaceStarts(atTheRight: true, tabs: "المكتبة", "النقل")
+        chooseLanguage("language.en", pickerTitle: "Language")
+        XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("language-live-en-after-ar")
+        checkInterfaceStarts(atTheRight: false, tabs: "Library", "Transfer")
+        // The choice is kept, and the other tests launch with their own.
+        chooseLanguage("language.system", pickerTitle: "اللغة")
+        XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
+    }
+
+    /// The bars, and the symbol in the search field, are laid out from the side
+    /// the language starts from.
+    private func checkInterfaceStarts(atTheRight: Bool, tabs first: String, _ second: String) {
+        let field = searchField, symbol = field.images["magnifyingglass"]
+        XCTAssertTrue(symbol.waitForExistence(timeout: 5), "\(first): \(field.debugDescription)")
+        guard symbol.exists else { return }
+        XCTAssertTrue(field.frame.contains(symbol.frame), "\(first): \(field.debugDescription)")
+        XCTAssertEqual(symbol.frame.midX > field.frame.midX, atTheRight, first)
+        XCTAssertEqual(app.buttons["library.brand"].frame.midX > app.buttons["library.import"].frame.midX, atTheRight, first)
+        XCTAssertEqual(app.tabBars.buttons[first].frame.midX > app.tabBars.buttons[second].frame.midX, atTheRight, first)
     }
 
     /// What a new installation shows, in the languages with the longest texts
