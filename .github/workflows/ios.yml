@@ -160,6 +160,11 @@ jobs:
             -derivedDataPath /tmp/playit-derived \
             -clonedSourcePackagesDirPath /tmp/playit-spm \
             CODE_SIGNING_ALLOWED=NO | tee /tmp/playit-build.log
+      # One of them stood in the log for days before anybody saw it.
+      - name: Show the compiler's warnings
+        run: |
+          grep "warning:" /tmp/playit-build.log | grep -v "Metadata extraction skipped" | sort -u > /tmp/warnings || true
+          while IFS= read -r line; do echo "::warning::$line"; done < /tmp/warnings
       - name: Check extracted and compiled strings
         run: |
           python3 scripts/check-localizations.py \

@@ -1008,7 +1008,9 @@ struct VideoPlayerScreen: View {
     /// closing behind some of these must not cut it short.
     private func announce(_ text: String) {
         var announcement = AttributedString(text)
-        announcement.accessibilitySpeechAnnouncementPriority = .high
+        // By its type: for the attribute's name the compiler makes a key path,
+        // and warns about it.
+        announcement[AttributeScopes.AccessibilityAttributes.AnnouncementPriorityAttribute.self] = .high
         AccessibilityNotification.Announcement(announcement).post()
     }
 
