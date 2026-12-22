@@ -6,6 +6,7 @@ struct TransferView: View {
     @ObservedObject var store: TransferStore
     @ObservedObject var library: LibraryStore
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.openedFiles) private var openedFiles
     @State private var showsFileImporter = false
     @State private var showsUSBHelp = false
     @State private var copiedAddress = false
@@ -37,6 +38,11 @@ struct TransferView: View {
             .appBar(tr("传文件"), in: .tabRoot)
             .onAppear { store.refreshCapacity() }
             .onReceive(store.$uploads) { uploads in updateSpeed(uploads) }
+            .onChange(of: openedFiles) { _, _ in
+                showsFileImporter = false
+                showsUSBHelp = false
+                store.errorMessage = nil
+            }
             .fileImporter(isPresented: $showsFileImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
                 switch result {
                 case .success(let urls): Task { await library.importFiles(urls) }

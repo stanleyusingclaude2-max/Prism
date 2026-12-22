@@ -31,6 +31,7 @@ struct PlayitApp: App {
     @State private var openingFile = false
     @State private var openError: String?
     @State private var openTask: Task<Void, Never>?
+    @State private var openedFiles = 0
 
     init() {
         // Picks the language bundle before any store looks text up.
@@ -100,6 +101,7 @@ struct PlayitApp: App {
             }
             .onChange(of: transfer.isRunning) { _, _ in updateIdleTimer() }
             .onChange(of: library.isImporting) { _, _ in updateIdleTimer() }
+            .environment(\.openedFiles, openedFiles)
             .environment(\.locale, language.locale)
             .environment(\.layoutDirection, language.layoutDirection)
             .typesettingLanguage(language.typesettingLanguage)
@@ -169,8 +171,9 @@ struct PlayitApp: App {
     private func openFromFiles(_ url: URL) {
         cancelOpen()
         openError = nil
+        openedFiles += 1
         guard url.isFileURL, let kind = MediaKind.classify(fileExtension: url.pathExtension) else {
-            openError = userMessage(for: MediaLibraryError.unsupportedFile)
+            openTask = Task { await refuse(MediaLibraryError.unsupportedFile) }
             return
         }
         let access = PlaybackFileAccess(source: url)
@@ -190,6 +193,8 @@ struct PlayitApp: App {
                 }
                 try Task.checkCancellation()
                 let existing = try await library.openedLibraryItem(at: prepared?.url ?? url)
+                // `present` itself closes the film that is on.
+                if activeSession == nil { await pagesToClose() }
                 try Task.checkCancellation()
                 if let existing {
                     switch existing.kind {
@@ -205,8 +210,30 @@ struct PlayitApp: App {
                     await library.importFiles([url])
                 }
             } catch {
-                if !Task.isCancelled { openError = userMessage(for: error) }
+                if !Task.isCancelled { await refuse(error) }
             }
+        }
+    }
+
+    private func refuse(_ error: Error) async {
+        activeSession = nil
+        await pagesToClose()
+        if !Task.isCancelled { openError = userMessage(for: error) }
+    }
+
+    /// A film, a picture or an alert of the tabs comes up only once nothing else
+    /// is shown over them. The pages close theirs when `openedFiles` changes;
+    /// this waits for it, three seconds at most.
+    private func pagesToClose() async {
+        for attempt in 0..<60 {
+            let covered = UIApplication.shared.connectedScenes
+                .flatMap { ($0 as? UIWindowScene)?.windows ?? [] }
+                .compactMap(\.rootViewController)
+                .filter { $0.presentedViewController != nil && !($0.presentedViewController is UISearchController) }
+            guard !covered.isEmpty, !Task.isCancelled else { return }
+            // Share sheets and menus are the system's, and no page can close them.
+            if attempt == 20 { covered.forEach { $0.dismiss(animated: true) } }
+            try? await Task.sleep(for: .milliseconds(50))
         }
     }
 
@@ -217,6 +244,17 @@ struct PlayitApp: App {
     }
 
     private enum AppTab: Hashable { case library, transfer }
+}
+
+private struct OpenedFilesKey: EnvironmentKey { static let defaultValue = 0 }
+
+extension EnvironmentValues {
+    /// How many files other apps have opened in Prism. When it changes, a page
+    /// closes what it has open, as the file is shown over the tabs.
+    var openedFiles: Int {
+        get { self[OpenedFilesKey.self] }
+        set { self[OpenedFilesKey.self] = newValue }
+    }
 }
 
 enum SampleMedia {

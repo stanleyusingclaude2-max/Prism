@@ -83,6 +83,7 @@ private struct LibraryBrowser: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.pageMargins) private var margins
+    @Environment(\.openedFiles) private var openedFiles
     @ScaledMetric(relativeTo: .caption) private var scaledHeaderSymbolSize: CGFloat = 16
     @AppStorage("library.videoGrid") private var videoGrid = false
     @AppStorage("library.sort") private var sortRaw = MediaSort.importedAt.rawValue
@@ -267,8 +268,26 @@ private struct LibraryBrowser: View {
 
     private var browserWithImporter: some View {
         browserWithTasks
+            .onChange(of: openedFiles) { _, _ in closeWhatIsOpen() }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item], allowsMultipleSelection: true,
                           onCompletion: importSelectedFiles)
+    }
+
+    private func closeWhatIsOpen() {
+        showImporter = false
+        showPhotoPicker = false
+        reviewingSelection = false
+        choosingScope = false
+        moveItems = []
+        showsAbout = false
+        showsLanguage = false
+        selectedPhoto = nil
+        showCreateFolder = false
+        renameItem = nil
+        deleteItems = []
+        folderToDelete = nil
+        selectionDeletion = nil
+        store.errorMessage = nil
     }
 
     private var browserWithSheets: some View {
