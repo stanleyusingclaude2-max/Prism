@@ -1,8 +1,40 @@
-# Prism 0.3.12（Build 26）验证记录
+# Prism 0.3.13（Build 27）验证记录
+
+基于 0.3.12（Build 26）。这次重新读了 App 的全部源码，修正了导入、文件名、文件夹搜索、外挂字幕名称、竖拍照片尺寸、iPad 上的文字、几处放不下的按钮、空页面闪烁和上传网页的空间提示，并更正了隐私政策里一处和 App 不符的说明。解码、渲染和播放控制没有改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 或 iPad 真机上测过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 改动与依据
+
+1. **怎么找的**　逐个文件读代码；能在本机重现的先重现再改。本机现在有 Swift 6.0.3 工具链，可以在 Linux 上运行 PlayitCore 和 PlayitTransferCore 的测试（App 仍由 GitHub Actions 编译）。`ios.yml` 新增一步，在 macOS 上运行同样的测试：文件名长度、锁定的文件、照片的旋转信息，苹果系统和 Linux 不一样。截图测试新增系统最大的一档字号（AX5）、首页空媒体库和子文件夹搜索。
+2. **导入大文件时媒体库停住**　以前复制整个文件都占着媒体库的锁和 `LibraryWorker`，期间打开文件夹、改名、移动、删除都要排队，从移动硬盘或服务器复制几 GB 时会等几分钟。现在先在锁里检查类型、名称和剩余空间，再到锁外、单独的队列上复制成隐藏文件 `.playit-import-<UUID>`，完整后才在锁里移到目标位置。`testTheLibraryStaysUsableWhileAFileIsCopied` 用一个停在半途的复制确认：期间可以扫描、列出文件夹、改名和记录播放位置，扫描结果里没有半个文件。App 在复制途中被关掉时，隐藏文件在下次启动时删除（`testCopiesCutOffByClosingTheAppAreRemovedAtTheNextLaunch`）；以前会在媒体库里留下打不开的半个文件。导入期间屏幕保持常亮，因为锁屏会让 App 停下来。
+3. **iCloud 和锁定的文件**　从 App 之外选的文件改为经 `NSFileCoordinator` 读取，还没下载的文件由系统先取回。锁定（uchg）的原件复制后仍带着锁，不能改名和删除；现在复制后去掉，macOS 上的 `testLockedOriginalsArriveUnlocked` 确认。
+4. **文件名**　0.3.12 用 `CharacterSet.controlCharacters` 检查名称，它还包含零宽连接符（U+200D、U+200C 等格式字符），所以 晨跑🏃‍♂️.mp4、心动❤️‍🔥.mp4 和波斯语名称在导入时被拒绝，用 USB 拷进来也不显示；240 字节的上限又让超过 78 个汉字（加 .mp4）的名称被拒绝。以上都在本机用 0.3.12 的代码重现过。现在只拒绝真正的控制字符、斜杠和以点开头的名称，长度交给文件系统判断（`lstat` 返回 `ENAMETOOLONG`），太长时从名称末尾截短，保留编号和扩展名。macOS 上实测：上限是 255 个字符，“.MOV” 前面能放 251 个汉字；系统把 é 拆成 2 个字符、한 拆成 3 个，所以分别能放 125 和 83 个。上传网页的文件按同样规则保存，重名从 (2) 开始编号。
+5. **文件夹搜索**　以前只在当前这一层的文件夹里找，而文件是在所有子文件夹里找的。现在文件夹也查找下面的每一层，不在当前文件夹里的结果多一行写明位置。搜索文字去掉首尾空格（键盘联想会自动加一个）。读完之前显示“正在读取文件夹…”，不再先说文件夹是空的。新的 UI 测试 `testFolderSearchFindsSubfoldersAndSaysWhereTheyAre` 覆盖这一流程。
+6. **外挂字幕名称**　mpv 的 `sub-add` 不带标题时用文件名作标题，而 Prism 导入的副本用随机名称。用 mpv 0.37 试过：不带标题时列出随机名称，带标题时列出原名并选中。现在传入原文件名。复制移到后台，超过一天的旧副本会清理。
+7. **照片尺寸**　`PixelWidth`、`PixelHeight` 不计旋转标记，竖拍照片显示成横的尺寸。`PhotoPixelSize` 按标记 5～8 交换宽高，macOS 上用系统写出的 JPEG 和 HEIC 确认。旧版本记录的尺寸在升级后重新读取一次。
+8. **iPad 上的文字**　0.3.12 的记录里把 30 条写着“手机”或“iPhone”的文字留给你决定。无论是否保留 iPad 支持，让两种设备上的文字都准确不会有坏处，所以这次改了：这 30 条在字符串目录里按设备分开，iPad 上写 iPad，其他设备不变，17 种语言共 456 条 iPad 文字。`check-localizations.py` 检查 iPad 文字不出现 iPhone，并核对编译后的 App（Xcode 26.6 把通用文字放在 `Localizable.strings`，iPad 文字放在 stringsdict）。
+9. **A–B 编辑条和倍速**　估算宽度（以相近字体代替，不是真机测量）：超过一小时的视频设好两点后，编辑条需要约 339 pt，375 pt 宽的手机只有 323 pt，时间会折成两行；倍速按钮从 AX1 起会截断数字。两处改用 `ViewThatFits`，放不下时分行。「清除」在没有内容可清时隐藏而不是移走，设 A 点时按钮不再移位。播放画面上的控制最多放大到 AX2。
+10. **成对的按钮和手势说明**　传文件页 0.3.12 用的规则移到 `ButtonPair`：标题都能在一行内就并排，否则上下排列。首页空媒体库的两个链接估算宽度：法语 368、西班牙语 358、印地语 368 pt，402 pt 宽的手机只有 354 pt；保存原帧的两个按钮在多种语言里也放不下。「操作手势」的图标列原来固定 38 pt，大字号下图标压到文字上，现在随字号变宽，辅助功能字号下图标排在文字上方。
+11. **空页面闪烁**　导入期间媒体库每 2 秒刷新一次，读取时长时更频繁；没有内容的页面每次都短暂切换到“正在检索…”。现在只有分类、搜索或文件夹改变后还没有结果时才显示加载圈。
+12. **上传网页的空间提示**　手机拒收放不下的文件时会立即关闭连接，而浏览器还在发送，这个回答可能丢失（[RFC 9112 第 9.6 节](https://www.rfc-editor.org/rfc/rfc9112.html#section-9.6)），网页就显示成连接中断。现在网页在发送前先和手机报告的剩余空间比较；一批文件传到空间不多时重新询问一次。手机端的检查不变。用 Chromium 打开真实的上传网页、连一个空间不足的模拟接收端确认过（简体中文、阿拉伯语和手机宽度的德语）。
+13. **隐私政策和说明**　隐私政策和技术支持页写着离开「传文件」页就停止接收，实际上切换到媒体库时仍在接收，关闭开关、进入后台或满 1 小时才停止。已改正，生效日期改为 2026-12-22（中英文）。开始使用、上架说明和传输模块说明里相应的地方一并更正。
+14. **测试**　UI 测试共 46 项，新增 `testCaptureFirstScreen` 和 `testFolderSearchFindsSubfoldersAndSaysWhereTheyAre`；`testCaptureLargeText` 增加 AX5 和 5 个画面。保存原帧测试等面板关闭的时间从 5 秒改为 15 秒：0.3.12 的录像显示是模拟器慢，不是 App 的问题。
+15. **留给你决定**　是否只支持 iPhone（`TARGETED_DEVICE_FAMILY`），以及上架用的 Bundle ID。这两项没有改。
+
+## 检查结果
+
+@@CHECKS@@
+
+## GitHub Actions 结果
+
+@@RUNS@@
+
+@@CLOSING@@
+
+## 0.3.12（Build 26）历史验证记录
 
 基于 0.3.11（Build 25）。改了界面布局和文档：列表行的图标列和取值随字号排版；传文件页的两个按钮放不下时上下排列，在 iPad 和横握的 iPhone 上限宽居中；技术支持页和说明文档里的菜单名称和 App 对齐。另外消除了 0.3.8 起一直有的 Swift 警告。播放、文件处理和传输没有改。下表是 Linux 和 GitHub Actions 上的实际结果。新的样子只在模拟器截图上核对过，没有在 iPhone 或 iPad 真机上看过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
-## 改动与依据
+### 改动与依据
 
 1. **怎么找的**　0.3.11 只截了默认字号、竖屏的 iPhone。新增两项截图测试：`testCaptureLargeText` 用启动参数 `-UIPreferredContentSizeCategoryName` 在 XXXL（不含辅助功能字号的最大一档）和 AX2（`UICTContentSizeCategoryAccessibilityL`）下截媒体库、所有图片、传文件、关于、播放器和「更多」；`testCaptureLandscape` 横屏截媒体库、播放器、「更多」、所有图片和传文件。`ios.yml` 新增 `device` 输入，填 `iPad` 时在 iPad 模拟器上运行（优先 13 英寸，这次是 iPad Pro 13-inch (M5)，iOS 26.4.1）。7576edd 上的两次运行（iPhone [50695934445](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50695934445)，iPad [50695936331](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/50695936331)）看出四处问题：大字号下行首图标碰到标题；「关于」里「版本」「反馈邮箱」这类行的值换行时排在图标下面；传文件页的「从文件导入」折成两行；iPad 上传文件页的卡片横跨整个屏幕。（这两次运行的截图把 AX2 误标为 ax3，7bdc20c 改正。）
 2. **图标列随字号变宽**　新增 `Playit/Design/ListRowLabel.swift`，内含 `ListRowLabel`、`ListValueRow`、`ListRowIcon`。图标列宽用 `@ScaledMetric(relativeTo: .body)`，默认 28 pt，随正文字号缩放；标题上的 `alignmentGuide(.listRowSeparatorLeading)` 让分隔线仍从标题开始。「更多」面板、「关于」和「当前列表」改用这些行；多选时「已选」列表的图标改用 `ListRowIcon`，勾改用 `.title3`，也随字号缩放。
@@ -15,7 +47,7 @@
 9. **测试**　新增 `testCaptureLargeText`、`testCaptureLandscape`，UI 测试共 44 项。大字号测试里某一档的面板打不开时，只记这一档失败，并继续截下一档。没有新增或删除界面字符串。
 10. **留给你决定**　工程是通用 App（`TARGETED_DEVICE_FAMILY = "1,2"`），iPad 上排版正常，但 30 条界面文字写着“手机”或“iPhone”（例如“电脑和手机连同一个 Wi-Fi”、传文件网页上的提示），在 iPad 上不准确。可以把这些改为通用说法（17 种语言都要改），也可以改为只支持 iPhone。Bundle ID `com.playit.app` 可能已被占用，上架前需要换成你自己的（见 [docs/APP-STORE.md](docs/APP-STORE.md)）。这两项都没有改。
 
-## 检查结果
+### 检查结果
 
 | 检查 | 结果 |
 | --- | --- |
@@ -26,7 +58,7 @@
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致（新文件 `ListRowLabel.swift` 已加入）。`validate-project.py` 通过，App 和 UI 测试的版本都是 0.3.12（26） |
 | iOS 构建与测试 | Xcode 26.6 在 Apple 芯片的 macos-latest 机器（macos-26-arm64）上编译通过；e45713b 起没有 Swift 警告。iPhone 17 Pro 模拟器（iOS 26.4.1）上 44 项 UI 测试的完整运行 43 项通过，未通过的一项在同一提交上单独重跑通过；iPad Pro 13-inch (M5) 模拟器上跑了 4 项截图测试，全部通过。详见下节 |
 
-## GitHub Actions 结果
+### GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |

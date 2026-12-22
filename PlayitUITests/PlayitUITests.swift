@@ -454,8 +454,6 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["所有视频"].waitForExistence(timeout: 5))
     }
 
-    /// The main screens in several languages, launched the way iOS Settings
-    /// starts the app in a chosen language, kept for reviewing layouts.
     /// What a new installation shows, in the languages with the longest texts
     /// and at the largest text size.
     func testCaptureFirstScreen() {
@@ -477,6 +475,8 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
+    /// The main screens in several languages, launched the way iOS Settings
+    /// starts the app in a chosen language, kept for reviewing layouts.
     func testCaptureLanguages() {
         // One language that fails to load must not lose the others' screenshots.
         continueAfterFailure = true

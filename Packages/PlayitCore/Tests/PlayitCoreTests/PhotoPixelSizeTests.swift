@@ -19,7 +19,7 @@ final class PhotoPixelSizeTests: XCTestCase {
         try FileManager.default.removeItem(at: directory)
     }
 
-    /// Nil when this Mac cannot write the format, as HEIC on some virtual ones.
+    /// Nil when this Mac cannot write the format, as some virtual ones cannot write HEIC.
     private func photo(_ type: UTType, orientation: Int?) throws -> URL? {
         let context = try XCTUnwrap(CGContext(data: nil, width: 64, height: 48, bitsPerComponent: 8, bytesPerRow: 0,
                                               space: CGColorSpaceCreateDeviceRGB(),
@@ -36,30 +36,37 @@ final class PhotoPixelSizeTests: XCTestCase {
         return CGImageDestinationFinalize(destination) ? url : nil
     }
 
-    func testSizeFollowsTheRecordedRotation() throws {
-        for type in [UTType.jpeg, .tiff, .heic] {
-            let plain = try photo(type, orientation: nil)
-            if type == .heic, plain == nil { continue }
-            XCTAssertNotNil(plain, type.identifier)
-            for orientation in [nil, 1, 2, 3, 4] as [Int?] {
-                let url = try XCTUnwrap(photo(type, orientation: orientation))
-                let size = try XCTUnwrap(PhotoPixelSize.read(at: url))
-                XCTAssertTrue(size == (64, 48), "\(type.identifier), \(orientation ?? 0): \(size)")
-            }
-            for orientation in 5...8 {
-                let url = try XCTUnwrap(photo(type, orientation: orientation))
-                let size = try XCTUnwrap(PhotoPixelSize.read(at: url))
-                XCTAssertTrue(size == (48, 64), "\(type.identifier), \(orientation): \(size)")
-                // The picture ImageIO draws with the rotation has that size too.
-                let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
-                let shown = try XCTUnwrap(CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                    kCGImageSourceCreateThumbnailFromImageAlways: true,
-                    kCGImageSourceCreateThumbnailWithTransform: true,
-                    kCGImageSourceThumbnailMaxPixelSize: 64
-                ] as CFDictionary))
-                XCTAssertEqual([shown.width, shown.height], [48, 64], "\(type.identifier), \(orientation)")
-            }
+    private func checkRotations(_ type: UTType) throws {
+        for orientation in [nil, 1, 2, 3, 4] as [Int?] {
+            let url = try XCTUnwrap(photo(type, orientation: orientation))
+            let size = try XCTUnwrap(PhotoPixelSize.read(at: url))
+            XCTAssertTrue(size == (64, 48), "\(type.identifier), \(orientation ?? 0): \(size)")
         }
+        for orientation in 5...8 {
+            let url = try XCTUnwrap(photo(type, orientation: orientation))
+            let size = try XCTUnwrap(PhotoPixelSize.read(at: url))
+            XCTAssertTrue(size == (48, 64), "\(type.identifier), \(orientation): \(size)")
+            // The picture ImageIO draws with the rotation has that size too.
+            let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
+            let shown = try XCTUnwrap(CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: 64
+            ] as CFDictionary))
+            XCTAssertEqual([shown.width, shown.height], [48, 64], "\(type.identifier), \(orientation)")
+        }
+    }
+
+    func testSizeFollowsTheRecordedRotation() throws {
+        try checkRotations(.jpeg)
+        try checkRotations(.tiff)
+    }
+
+    /// The format iPhones take photos in. A test of its own, so the log says
+    /// when the Mac could not write it.
+    func testSizeFollowsTheRecordedRotationInHEIC() throws {
+        guard try photo(.heic, orientation: nil) != nil else { throw XCTSkip("This Mac cannot write HEIC.") }
+        try checkRotations(.heic)
     }
 
     func testFilesThatAreNotPicturesHaveNoSize() throws {
