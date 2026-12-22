@@ -135,6 +135,9 @@
 | [51136482275](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51136482275) | 8da0ace | `macos-26-intel`，iPhone，iOS 26，路径保存在面板外面：同一项测试通过，四次都没有关掉（第 35 条） |
 | [51133132854](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51133132854) | ecbb5d8 | `macos-26-intel`，iPhone，iOS 26，两项都没有结论：`testATakenNameIsSaidOnceAndChangesNothing` 从「…」菜单点「重命名」后，Intel 模拟器停住了（从菜单打开面板时它会这样，测试里早有记录），后面的 `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 因此没能重新启动 App。两项都要看苹果芯片上的结果。 |
 | [51133955288](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51133955288) | de2d8b6 | `xcode-27`，iPhone 18 Pro，iOS 27.3，4 项中 3 项通过：`testATakenNameIsSaidOnceAndChangesNothing`（第 32 条）、`testDamagedFilesSaySoAndLeadBack` 和 `testAccessibilityOfPanels`。`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 不通过：在 App 里切换到阿拉伯语后，方向都对，搜索框的放大镜仍然不见（第 31 条）。删除文件夹的截图里，确认框的箭头指着文件夹里的一个视频（第 34 条） |
+| [51146731235](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51146731235) | 219dfbc | `macos-15`，iPhone 15 Pro，iOS 17.5，6 项中 4 项通过：`testAccessibilityOfPanels`、`testDamagedFilesSaySoAndLeadBack`、`testPagesInsideSheetsStayOpenWhenTheDeviceTurns` 和 `testTheCurrentListOpensAtTheCurrentVideo`。`testATakenNameIsSaidOnceAndChangesNothing` 不通过：提示弹出约半秒就自己消失（第 32 条）。`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 不通过：选中阿拉伯语后每一行变高，刚选的那一行滑出了屏幕；现在列表会把它带回来 |
+| [51146045833](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51146045833) | 219dfbc | `xcode-27`，iPhone 18 Pro，iOS 27.3，临时加入的两项实验，写出搜索框内部的状态和每个页面的标识：切换到阿拉伯语后，系统把放大镜挂在搜索框末尾一侧，又不显示，七种做法都没有用（第 31 条）；改变字号时，打开着的面板没有重做（第 35 条）。实验代码随后删去 |
+| [51146014852](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51146014852) | 219dfbc | `macos-26-intel`，iPhone，iOS 26，同样两项实验：放大镜的情况和 iOS 27.3 一样；每改变一次字号，「关于」、看图和「移动到文件夹」整个面板都重做一遍（第 35 条） |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
