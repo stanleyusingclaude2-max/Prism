@@ -1261,6 +1261,23 @@ final class PlayitUITests: XCTestCase {
         ])
         XCTAssertTrue(refused.hasPrefix("HTTP/1.1 507"), refused)
 
+        // Half a file: a row that is being received, then one that failed.
+        let long = "2026 年春天和家人一起旅行时拍的录像，第三天清晨在海边等日出，下午收拾行李的片段 第二部分.mp4"
+        let path = try XCTUnwrap(long.addingPercentEncoding(withAllowedCharacters: .alphanumerics))
+        try sendHalf(of: 4_000_000, to: address, [
+            "POST \(session)upload?name=\(path) HTTP/1.1", "Origin: http://\(address.host ?? ""):\(address.port ?? 0)",
+            "Content-Type: application/octet-stream", "X-Playit-Upload: 1"
+        ]) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+%")).firstMatch
+                .waitForExistence(timeout: 5))
+            Thread.sleep(forTimeInterval: 3)
+            // Nothing more comes, so there is no speed.
+            XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '/s'")).firstMatch.exists)
+            keepScreenshot("18-transfer-receiving")
+        }
+        XCTAssertTrue(app.staticTexts["上传中断，请保持同一 Wi-Fi 并重试。"].waitForExistence(timeout: 10))
+        keepScreenshot("19-transfer-interrupted")
+
         tab("媒体库").tap()
         app.buttons["所有图片"].tap()
         XCTAssertTrue(app.buttons["media.\(name).png"].waitForExistence(timeout: 10))
@@ -1306,6 +1323,29 @@ final class PlayitUITests: XCTestCase {
             received.append(buffer, count: count)
         }
         return String(decoding: received, as: UTF8.self)
+    }
+
+    /// Sends the first half of a file in pieces, runs `check` while the rest is
+    /// awaited, and drops the connection.
+    private func sendHalf(of size: Int, to address: URL, _ lines: [String], while check: () -> Void) throws {
+        let host = try XCTUnwrap(address.host), port = try XCTUnwrap(address.port)
+        var input: InputStream?, output: OutputStream?
+        Stream.getStreamsToHost(withName: host, port: port, inputStream: &input, outputStream: &output)
+        let source = try XCTUnwrap(input), sink = try XCTUnwrap(output)
+        source.open(); sink.open()
+        defer { source.close(); sink.close() }
+        let head = lines + ["Host: \(host):\(port)", "Content-Length: \(size)"]
+        var waiting = [UInt8](Data((head.joined(separator: "\r\n") + "\r\n\r\n").utf8))
+        for _ in 1...10 {
+            waiting.append(contentsOf: [UInt8](repeating: 0, count: size / 20))
+            while !waiting.isEmpty {
+                let count = sink.write(waiting, maxLength: waiting.count)
+                guard count > 0 else { return XCTFail("\(String(describing: sink.streamError))") }
+                waiting.removeFirst(count)
+            }
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        check()
     }
 
     func testPinchZoomAndResetKeepPausedVideo() {

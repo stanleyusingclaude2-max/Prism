@@ -85,6 +85,7 @@
 | [51028816952](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51028816952) | d115acc | 同上，播放页改过之后：返回按钮在窗口按钮的右边。测试失败的原因同上一行。 |
 | [51030436668](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51030436668) | 0e2ff1d | `macos-latest`，iPhone 17 Pro，iOS 26.4，选了 2 项，全部通过：`testCaptureLanguages`（486 秒）、`testCaptureNarrowPage`（237 秒）。各语言的搜索框都是 44 pt 高，里面看得见提示文字。320 pt 宽的页面上看出第 26 项的两处。 |
 | [51032389970](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51032389970) | 737f2e3 | `macos-latest`，iPad Pro 13-inch (M5)，iPadOS 26.4，`testCaptureSmallWindow`。中等大小的窗口（637 pt 宽）七个画面都正常。测试在解锁一步失败：「解锁」轻点后显示 3 秒，模拟器查找这个按钮花的时间更长，1250123 改为记下它的位置直接点。编译前比对图标的一步第一次在 Mac 上运行，69 个图标在 iOS 17.0 上都有。 |
+| [51033049430](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51033049430) | e630904 | `macos-15`，iPhone 16 Pro，iOS 18.5，选了 3 项，全部通过：`testCaptureFirstScreen`（176 秒）、`testCaptureLanguages`（315 秒）、`testCaptureNarrowPage`（170 秒）。各语言的搜索框都是 36 pt 高，六种用系统字体的语言在大字号下随文字变高，文字完整；「完成」的右端和搜索框相差不到 1 pt。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
