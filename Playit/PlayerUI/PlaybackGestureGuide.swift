@@ -42,8 +42,10 @@ struct PlaybackGestureGuide: View {
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(20)
+            .padding(.vertical, 20)
+            .insidePageMargins()
         }
+        .readingPageMargins()
         .accessibilityIdentifier("player.gestureGuide.scroll")
     }
 

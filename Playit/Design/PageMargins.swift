@@ -45,8 +45,9 @@ private struct PageMarginsReader: ViewModifier {
         content
             .environment(\.pageMargins, margins)
             .background {
-                PageMarginsProbe { found in
-                    Self.last = found
+                PageMarginsProbe { found, fillsWindow in
+                    // A sheet can have other ones than the page behind it.
+                    if fillsWindow { Self.last = found }
                     margins = found
                 }
                 .accessibilityHidden(true)
@@ -57,14 +58,14 @@ private struct PageMarginsReader: ViewModifier {
 /// Asks the view controller of the page, as SwiftUI has no value for them:
 /// `scenePadding` is the plain default padding on iOS.
 private struct PageMarginsProbe: UIViewRepresentable {
-    let onChange: (EdgeInsets) -> Void
+    let onChange: (_ found: EdgeInsets, _ fillsWindow: Bool) -> Void
 
     func makeUIView(context: Context) -> ProbeView { ProbeView() }
 
     func updateUIView(_ view: ProbeView, context: Context) { view.onChange = onChange }
 
     final class ProbeView: UIView {
-        var onChange: (EdgeInsets) -> Void = { _ in }
+        var onChange: (EdgeInsets, Bool) -> Void = { _, _ in }
         private var last: NSDirectionalEdgeInsets?
 
         override init(frame: CGRect) {
@@ -85,12 +86,13 @@ private struct PageMarginsProbe: UIViewRepresentable {
 
         private func read() {
             let responders = sequence(first: self as UIResponder, next: { $0.next })
-            guard window != nil, let page = responders.first(where: { $0 is UIViewController }) as? UIViewController
+            guard let window, let page = responders.first(where: { $0 is UIViewController }) as? UIViewController
             else { return }
             let found = page.systemMinimumLayoutMargins
             guard found != last, found.leading + found.trailing > 0 else { return }
             last = found
-            onChange(EdgeInsets(top: 0, leading: found.leading, bottom: 0, trailing: found.trailing))
+            onChange(EdgeInsets(top: 0, leading: found.leading, bottom: 0, trailing: found.trailing),
+                     page.view.bounds.width >= window.bounds.width)
         }
     }
 }

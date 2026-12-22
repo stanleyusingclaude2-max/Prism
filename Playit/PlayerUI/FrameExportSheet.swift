@@ -83,8 +83,10 @@ struct FrameExportSheet: View {
                         .accessibilityIdentifier("player.frame.share")
                     }
                 }
-                .padding(20)
+                .padding(.vertical, 20)
+                .insidePageMargins()
             }
+            .readingPageMargins()
             .background(Theme.bg)
             .appBar(tr("保存原帧"))
             .toolbar {
