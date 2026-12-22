@@ -91,6 +91,7 @@
 | [51042102520](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51042102520) | ef08e1e | `macos-latest`，iPad Pro 13-inch (M5)，iPadOS 26.4，选了 2 项。`testTheSearchFieldStandsAboveEveryList` 通过（62 秒）。`testCaptureSmallWindow` 拍完中等大小的窗口后失败：锁定后的「解锁」在窗口按钮的右边，看得见，但测试把窗口在屏幕上的位置和按钮在 App 里的位置混在一起，点到了窗口外面；c1cf2db 改正。 |
 | [51038381651](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51038381651) | 7d025e2 | `macos-15`，iPhone 16 Pro，iOS 18.5，选了 3 项：全部通过。`testCaptureSecondaryLanguages` 第一次拍下德语、法语、俄语、阿拉伯语和泰语的八种面板（已选列表、移动、USB 传输、保存原帧、A-B 区间、操作手势、当前列表）：文字完整，阿拉伯语整页从右往左。多选底栏、320 pt 窄页也正常。只发现一处要改：竖拍视频的「保存原帧」，画面占满一页，「保存到相册」被挤到屏幕外，已改。 |
 | [51044871014](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51044871014) | 8876013 | `macos-15`，iPad Pro 13-inch (M4)，iPadOS 18.5，选了 3 项，全部通过：`testCaptureLandscape`（46 秒）、`testPlayingControlsAutoHideAndVideoTapRestoresThem`（118 秒）、`testTheSearchFieldStandsAboveEveryList`（45 秒）。横屏的媒体库、播放页、「更多」、图片和传文件页都正常，时间和电量跟着播放控件一起出现；切换列表、网格、分类和标签，关闭「关于」和播放器之后，搜索框都在。 |
+| [51038334460](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51038334460) | 7d025e2 | `macos-latest`，iPhone 17 Pro，iOS 26.4，`testCaptureSecondaryLanguages`：通过（541 秒）。五种语言的八种面板文字都完整。竖拍视频的「保存原帧」和 iOS 18.5 上一样，三个按钮都在屏幕外，cb57733 改正。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
