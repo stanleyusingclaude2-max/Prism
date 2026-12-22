@@ -416,7 +416,7 @@ final class PlayitUITests: XCTestCase {
             keepScreenshot("window-\(name)-5-player", screen: true)
             app.buttons["player.options"].tap()
             let lock = app.buttons["player.lock"]
-            revealByScrolling(lock)
+            revealByScrolling(lock, in: app.windows.firstMatch)
             keepScreenshot("window-\(name)-6-options", screen: true)
             lock.tap()
             let unlock = app.buttons["player.unlock"]
@@ -1894,12 +1894,18 @@ final class PlayitUITests: XCTestCase {
     }
 
     /// Lists and forms create rows lazily; expand or scroll the sheet until the
-    /// row exists.
-    private func revealByScrolling(_ element: XCUIElement) {
+    /// row exists. The app says that it begins at the screen's corner even when
+    /// its window does not, so a swipe across it misses a sheet in there.
+    private func revealByScrolling(_ element: XCUIElement, in window: XCUIElement? = nil) {
         var attempts = 0
         // A sheet of the largest text is several screens long.
         while !element.waitForExistence(timeout: 1.5) && attempts < 8 {
-            app.swipeUp()
+            if let window {
+                window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+                    .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+            } else {
+                app.swipeUp()
+            }
             attempts += 1
         }
         XCTAssertTrue(element.exists)

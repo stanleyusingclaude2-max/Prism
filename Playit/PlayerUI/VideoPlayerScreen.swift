@@ -1175,8 +1175,10 @@ struct VideoPlayerScreen: View {
             let left = isMirrored ? corners.topTrailing : corners.topLeading
             let right = isMirrored ? corners.topLeading : corners.topTrailing
             // The rounding of the corners, the same on both sides, needs no room.
-            if left.width > right.width, left.height > area.top { area.leading = max(area.leading, left.width) }
-            if right.width > left.width, right.height > area.top { area.trailing = max(area.trailing, right.width) }
+            // The insets end 4 points after the buttons, and a bar's first item
+            // stands 16 points after them.
+            if left.width > right.width, left.height > area.top { area.leading = max(area.leading, left.width + 12) }
+            if right.width > left.width, right.height > area.top { area.trailing = max(area.trailing, right.width + 12) }
         }
         #endif
         return area
