@@ -210,6 +210,7 @@ private struct LibraryBrowser: View {
 
     private var browserLayout: some View {
         browserContent
+            .font(AppTypography.body)
             .background(Theme.bg)
             // Inline everywhere: on iOS 26 the large title was laid out but not drawn,
             // leaving an empty band above the search field.
@@ -219,6 +220,8 @@ private struct LibraryBrowser: View {
                         prompt: Text(searchPlaceholder))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
+            // For the search field: the content above has its own font again.
+            .font(AppTypography.searchField(at: dynamicTypeSize))
             .toolbar { navigationToolbar }
             .prismBrandToolbar(isVisible: folderPath == nil) { showsAbout = true }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomStatus }
@@ -885,7 +888,8 @@ private struct LibraryBrowser: View {
                         .accessibilityIdentifier("media.\(item.filename)")
                 }
             }
-            .padding(.horizontal, videos ? 16 : 0)
+            // In line with the count above, as the rows of the list are.
+            .padding(.horizontal, videos ? 20 : 0)
             .padding(.bottom)
         }
         .accessibilityIdentifier(videos ? "library.videoGrid" : "library.photoGrid")
@@ -1036,7 +1040,11 @@ private struct LibraryBrowser: View {
                         .accessibilityIdentifier("folder.new")
                     Button(action: onTransfer) { Label("从电脑传入", systemImage: "desktopcomputer") }
                 } label: { DesignIcon(name: "IconPlus", size: 22) }
-                .modifier(ProminentToolbarButton())
+                // The one accent in the bar. No circle is filled behind it: a
+                // bar leaves out the fill of a prominent button, on iOS 26 as
+                // on iPadOS 18, and a dark glyph meant for that fill could not
+                // be made out on the dark bar.
+                .foregroundStyle(Theme.accent)
                 .accessibilityLabel("导入和新建").accessibilityIdentifier("library.import")
             }
         }

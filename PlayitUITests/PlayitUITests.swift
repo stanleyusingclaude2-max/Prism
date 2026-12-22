@@ -156,6 +156,11 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(motion.waitForExistence(timeout: 15))
         Thread.sleep(forTimeInterval: 1.5)
         capture("01-library-videos")
+        // Until 0.3.13 "+" was a dark icon on the dark bar before iOS 26. It
+        // could be tapped, so every other check passed.
+        for identifier in ["library.select", "library.settings", "library.import"] {
+            XCTAssertGreaterThan(brightestPart(of: app.buttons[identifier]), 0.7, "\(identifier) can hardly be seen")
+        }
         // The other video layout too, then back: the layout is remembered.
         let toggle = app.buttons["library.toggleLayout"]
         if toggle.waitForExistence(timeout: 5) {
@@ -251,6 +256,11 @@ final class PlayitUITests: XCTestCase {
             done.tap()
             let motion = app.buttons["media.sample-motion.mp4"]
             scrollClear(motion)
+            if label == "ax5" {
+                // The rows must not show behind the bar or the categories.
+                Thread.sleep(forTimeInterval: 1)
+                keepScreenshot("\(label)-1-library-scrolled")
+            }
             motion.tap()
             waitForPlayer()
             pausePlayback()
@@ -667,12 +677,13 @@ final class PlayitUITests: XCTestCase {
         app.buttons["folder.\(parent)"].tap()
         XCTAssertTrue(app.navigationBars[parent].waitForExistence(timeout: 5))
         createEmptyFolder(named: "Harbour", in: parent)
-        // The page says which folder it is. On an iPad the tabs stand where the
-        // title would be, and the system leaves the title out.
-        let title = app.navigationBars[parent].staticTexts[parent]
-        XCTAssertTrue(title.exists)
-        XCTAssertGreaterThan(title.frame.width, 100)
+        // The page says which folder it is, and says it once. On an iPad the
+        // tabs stand where the title would be: iPadOS 26 leaves the title out,
+        // while iPadOS 18 puts it in a row below them.
         keepScreenshot("folder-page")
+        let titles = app.navigationBars[parent].staticTexts.matching(NSPredicate(format: "label == %@", parent))
+        XCTAssertEqual(titles.count, 1)
+        XCTAssertGreaterThan(titles.firstMatch.frame.width, 100)
         app.navigationBars[parent].buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
 
@@ -1424,6 +1435,25 @@ final class PlayitUITests: XCTestCase {
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
+    }
+
+    /// How bright the brightest part of an element is on the screen, from 0 to
+    /// 1. An icon almost as dark as the bar still exists and can be tapped.
+    private func brightestPart(of element: XCUIElement) -> Double {
+        guard let image = element.screenshot().image.cgImage else { return 0 }
+        let width = image.width, height = image.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return 0 }
+        // The last byte of each pixel says nothing.
+        let brightest = pixels.indices.lazy.filter { $0 % 4 != 3 }.map { pixels[$0] }.max() ?? 0
+        return Double(brightest) / 255
     }
 
     private func enableLooping() {

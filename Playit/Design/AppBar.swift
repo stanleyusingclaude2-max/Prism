@@ -36,11 +36,31 @@ private struct AppBar: ViewModifier {
     let background: Color
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    /// From iPadOS 18 the tabs stand in the middle of the bar where the window
-    /// is wide enough, and the system leaves the title out.
-    private var tabsStandInTheBar: Bool {
-        guard #available(iOS 18.0, *), place != .sheet else { return false }
-        return UIDevice.current.userInterfaceIdiom == .pad && horizontalSizeClass == .regular
+    private enum TitlePlace { case middle, start, none }
+
+    private var titlePlace: TitlePlace {
+        // From iPadOS 18 the tabs stand in the middle of the bar where the
+        // window is wide enough.
+        guard #available(iOS 18.0, *), place != .sheet,
+              UIDevice.current.userInterfaceIdiom == .pad, horizontalSizeClass == .regular
+        else { return .middle }
+        // The chosen tab names the first page.
+        guard place == .tabPage else { return .none }
+        // iPadOS 26 leaves the title of a page opened from it out as well, and
+        // a folder had no name on the screen. That goes beside the back button.
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { return .start }
+        #endif
+        // iPadOS 18 gives that title a row of its own below the tabs.
+        return .middle
+    }
+
+    /// The library's category control stands right under its bar and belongs to
+    /// it, but systems before iOS 26 drew the bar's line along its upper edge.
+    /// The page has the same colour as the bar, so only the line goes.
+    private var backgroundVisibility: Visibility {
+        if #available(iOS 26.0, *) { return .visible }
+        return place == .library ? .hidden : .visible
     }
 
     func body(content: Content) -> some View {
@@ -48,9 +68,9 @@ private struct AppBar: ViewModifier {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(background, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarBackground(backgroundVisibility, for: .navigationBar)
             .toolbar {
-                if !tabsStandInTheBar {
+                if titlePlace == .middle {
                     ToolbarItem(placement: .principal) {
                         if place == .library {
                             // Something has to stand here, or the system draws
@@ -62,42 +82,33 @@ private struct AppBar: ViewModifier {
                     }
                 }
             }
-            // The chosen tab names the first page. A folder opened from it
-            // would have no name on the screen, so that goes beside the back
-            // button.
-            .modifier(LeadingBarTitle(title: tabsStandInTheBar && place == .tabPage ? title : nil))
+            .modifier(LeadingBarTitle(title: titlePlace == .start ? title : nil))
     }
 }
 
+/// The title at the start of the bar, which only iPadOS 26 needs.
 private struct LeadingBarTitle: ViewModifier {
     let title: String?
     @State private var barWidth: CGFloat = 0
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        let page = content.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
-            // A name rather than a control: no Liquid Glass platter behind it.
-            page.toolbar {
-                if let title {
-                    ToolbarItem(placement: .topBarLeading) { name(title) }
-                        .sharedBackgroundVisibility(.hidden)
+            content
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
+                .toolbar {
+                    if let title {
+                        // A name rather than a control: no Liquid Glass platter behind it.
+                        ToolbarItem(placement: .topBarLeading) { name(title) }
+                            .sharedBackgroundVisibility(.hidden)
+                    }
                 }
-            }
         } else {
-            page.toolbar {
-                if let title {
-                    ToolbarItem(placement: .topBarLeading) { name(title) }
-                }
-            }
+            content
         }
         #else
-        page.toolbar {
-            if let title {
-                ToolbarItem(placement: .topBarLeading) { name(title) }
-            }
-        }
+        content
         #endif
     }
 

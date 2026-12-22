@@ -133,21 +133,6 @@ struct SecondaryButtonStyle: ButtonStyle {
     }
 }
 
-/// The library's "+" in the toolbar. iOS 26 puts toolbar items on one shared
-/// glass platter and draws neither a bordered-prominent nor a glass-prominent
-/// fill there, so a dark glyph meant for an accent circle sat on dark glass and
-/// could not be seen. On iOS 26 the glyph itself takes the accent colour;
-/// earlier systems keep the filled accent circle.
-struct ProminentToolbarButton: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.foregroundStyle(Theme.accent)
-        } else {
-            content.buttonStyle(.borderedProminent).buttonBorderShape(.circle).foregroundStyle(Theme.onAccent)
-        }
-    }
-}
-
 /// One of the app's own icons. Beside a text it can grow with that text's
 /// style, as the system's symbols do; in a round button it keeps its size.
 struct DesignIcon: View {

@@ -100,11 +100,12 @@ struct TransferView: View {
             if store.isRunning || store.status != .idle {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     let dot = min(captionSize / 2, 12)
+                    let middleOfLetters = captionSize * 0.36
                     Circle().fill(store.isRunning ? Theme.accent : Theme.subtle)
                         .frame(width: dot, height: dot)
                         // Half as high as the letters. The middle of their line
                         // is not: it is lower in D-DIN than in the system font.
-                        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + captionSize * 0.36 }
+                        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + middleOfLetters }
                     Text(store.status.message).font(AppTypography.caption).foregroundStyle(Theme.muted)
                 }
             }
