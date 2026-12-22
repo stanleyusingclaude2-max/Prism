@@ -339,32 +339,30 @@ private struct LibraryBrowser: View {
         } message: { Text("不填写扩展名时会保留原来的格式。") }
     }
 
-    private var browserWithFileDeleteDialog: some View {
-        browserWithRenameAlert.confirmationDialog("删除 \(deleteItems.count) 个文件？",
-                                                  isPresented: fileDeletePresented, titleVisibility: .visible) {
+    // Alerts, as nothing deleted comes back. A confirmation dialog is a bubble on
+    // an iPad and, from iOS 26, on an iPhone: its arrow points at the view the
+    // dialog belongs to, and in the middle of the page that was some other file.
+    private var browserWithFileDeleteAlert: some View {
+        browserWithRenameAlert.alert("删除 \(deleteItems.count) 个文件？", isPresented: fileDeletePresented) {
+            Button("取消", role: .cancel) { deleteItems = [] }
             Button("删除", role: .destructive, action: deleteSelectedFiles)
-                .accessibilityIdentifier("file.confirmDelete")
         } message: { Text("文件将从 Prism 的本地媒体库中删除，变空的文件夹会自动清理。") }
     }
 
-    private var browserWithFolderDeleteDialog: some View {
-        browserWithFileDeleteDialog.confirmationDialog("删除文件夹“\(folderToDelete?.name ?? "")”？",
-                                                       isPresented: folderDeletePresented, titleVisibility: .visible) {
-            Button("删除文件夹", role: .destructive, action: deleteSelectedFolder)
-                .accessibilityIdentifier("folder.confirmDelete")
+    private var browserWithFolderDeleteAlert: some View {
+        browserWithFileDeleteAlert.alert("删除文件夹“\(folderToDelete?.name ?? "")”？", isPresented: folderDeletePresented) {
             Button("取消", role: .cancel) { folderToDelete = nil }
-                .accessibilityIdentifier("folder.cancelDelete")
+            Button("删除文件夹", role: .destructive, action: deleteSelectedFolder)
         } message: {
             Text("此文件夹及其中的所有文件、子文件夹都将从 Prism 删除，无法撤销。")
         }
     }
 
-    private var browserWithSelectionDeleteDialog: some View {
-        browserWithFolderDeleteDialog.confirmationDialog(selectionDeletionTitle, isPresented: selectionDeletePresented,
-                                                         titleVisibility: .visible, presenting: selectionDeletion) { pending in
-            Button("删除", role: .destructive) { deleteSelection(pending) }
-                .accessibilityIdentifier("selection.confirmDelete")
+    private var browserWithSelectionDeleteAlert: some View {
+        browserWithFolderDeleteAlert.alert(selectionDeletionTitle, isPresented: selectionDeletePresented,
+                                           presenting: selectionDeletion) { pending in
             Button("取消", role: .cancel) { selectionDeletion = nil }
+            Button("删除", role: .destructive) { deleteSelection(pending) }
         } message: { _ in
             Text("所选文件夹及其中的所有文件、子文件夹都将从 Prism 删除，无法撤销。")
         }
@@ -378,7 +376,7 @@ private struct LibraryBrowser: View {
     }
 
     private var browserWithErrorAlert: some View {
-        browserWithSelectionDeleteDialog.alert("操作未完成", isPresented: errorPresented) {
+        browserWithSelectionDeleteAlert.alert("操作未完成", isPresented: errorPresented) {
             Button("好", role: .cancel) { store.errorMessage = nil }
         } message: { Text(store.errorMessage ?? "") }
     }

@@ -39,11 +39,13 @@ final class PlayitUITests: XCTestCase {
         // iOS 26 lists some dialog buttons twice, nested.
         let visible = app.buttons["selection.visibleOnly"].firstMatch
         XCTAssertTrue(visible.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["file.confirmDelete"].exists)
+        XCTAssertEqual(app.alerts.count, 0)
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("50-delete-scope")
         visible.tap()
-        XCTAssertTrue(app.buttons["file.confirmDelete"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["删除 1 个文件？"].firstMatch.exists)
         // Never confirm a destructive action in this scope regression test.
+        answerDeletion("删除 1 个文件？", with: "取消", picture: "51-delete-file")
+        XCTAssertTrue(second.exists)
     }
 
     func testImportAndSettingsAreSeparate() {
@@ -1213,15 +1215,12 @@ final class PlayitUITests: XCTestCase {
 
         app.buttons["folder.options.\(name)"].tap()
         app.buttons["folder.delete.\(name)"].tap()
-        XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
-        cancelConfirmationDialog(cancelButton: "folder.cancelDelete")
+        answerDeletion("删除文件夹“\(name)”？", with: "取消")
         XCTAssertTrue(folder.exists, "Cancelling deletion must preserve the empty folder.")
-        XCTAssertFalse(app.buttons["folder.confirmDelete"].exists)
 
         app.buttons["folder.options.\(name)"].tap()
         app.buttons["folder.delete.\(name)"].tap()
-        XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
-        app.buttons["folder.confirmDelete"].firstMatch.tap()
+        answerDeletion("删除文件夹“\(name)”？", with: "删除文件夹")
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: folder)
         waitForExpectations(timeout: 10)
         XCTAssertFalse(app.alerts["操作未完成"].exists)
@@ -1234,8 +1233,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["文件夹是空的"].waitForExistence(timeout: 10))
         app.buttons["library.settings"].tap()
         app.buttons["folder.deleteCurrent"].tap()
-        XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
-        app.buttons["folder.confirmDelete"].firstMatch.tap()
+        answerDeletion("删除文件夹“\(name)”？", with: "删除文件夹")
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: folder)
         waitForExpectations(timeout: 10)
@@ -1270,9 +1268,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
         XCTAssertFalse(app.buttons["selection.move"].isEnabled, "Folders cannot be moved.")
         app.buttons["selection.delete"].tap()
-        let confirm = app.buttons["selection.confirmDelete"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        confirm.firstMatch.tap()
+        answerDeletion("删除 2 个文件夹？", with: "删除", picture: "52-delete-folders")
 
         // Removing both subfolders empties the parent, which is cleaned up like
         // after any other deletion, so the browser returns to the library root.
@@ -1320,8 +1316,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Harbour"].waitForExistence(timeout: 5))
         app.buttons["library.settings"].tap()
         app.buttons["folder.deleteCurrent"].tap()
-        XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
-        app.buttons["folder.confirmDelete"].firstMatch.tap()
+        answerDeletion("删除文件夹“Harbour”？", with: "删除文件夹")
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["没有找到“harbour”"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.alerts["操作未完成"].exists)
@@ -1365,9 +1360,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(insideOptions.waitForExistence(timeout: 10))
         insideOptions.tap()
         app.buttons["file.delete.\(path)"].tap()
-        let confirmation = app.buttons["file.confirmDelete"]
-        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
-        confirmation.firstMatch.tap()
+        answerDeletion("删除 1 个文件？", with: "删除")
 
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: folder)
@@ -1433,10 +1426,7 @@ final class PlayitUITests: XCTestCase {
         app.tabBars.buttons["媒体库"].tap()
         app.buttons["library.settings"].tap()
         app.buttons["folder.deleteCurrent"].tap()
-        XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
-        Thread.sleep(forTimeInterval: 1)
-        keepScreenshot("44-delete-folder")
-        app.buttons["folder.confirmDelete"].firstMatch.tap()
+        answerDeletion("删除文件夹“\(folder)”？", with: "删除文件夹", picture: "44-delete-folder")
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
     }
 
@@ -2489,21 +2479,19 @@ final class PlayitUITests: XCTestCase {
         return bar.exists ? bar : app.buttons[title].firstMatch
     }
 
-    /// iOS 26 shows a confirmation dialog as a popover without its cancel
-    /// button; tapping outside it cancels. Some releases also list each dialog
-    /// button twice, nested, so the first match is tapped.
-    private func cancelConfirmationDialog(cancelButton identifier: String) {
-        let cancel = app.buttons[identifier].firstMatch
-        if cancel.exists {
-            cancel.tap()
-            return
+    /// Answers the question before something is deleted. By the button's title:
+    /// some releases of iOS 26 drop the identifiers of an alert's buttons, and
+    /// others list each button twice, nested.
+    private func answerDeletion(_ question: String, with answer: String, picture: String? = nil) {
+        let alert = app.alerts[question]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "\(question): \(app.debugDescription)")
+        if let picture {
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot(picture)
         }
-        let outside = app.otherElements["PopoverDismissRegion"].firstMatch
-        if outside.exists {
-            outside.tap()
-        } else {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
-        }
+        alert.buttons[answer].firstMatch.tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: alert)
+        waitForExpectations(timeout: 10)
     }
 
     /// About → Language → a row; checks the picker switched at once, then goes
