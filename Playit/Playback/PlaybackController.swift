@@ -112,6 +112,7 @@ final class PlaybackController: ObservableObject {
     }
     private let nowPlaying = NowPlayingSession()
     private var loadRequested = false
+    private var audioIsPrepared = false
     private var engineStarted = false
     private var stopped = false
     private var wasPlayingBeforeScrub = false
@@ -181,17 +182,19 @@ final class PlaybackController: ObservableObject {
         }
         loadRequested = true
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .moviePlayback)
-            try session.setActive(true)
+            try await PlaybackAudioSession.activate()
         } catch {
+            guard !stopped else { return }
             errorMessage = tr("无法启用音频播放：%@", userMessage(for: error))
         }
+        audioIsPrepared = true
         attachIfReady()
     }
 
+    /// Starts the engine once there is a place to draw and the audio session
+    /// has answered: mpv opens its audio output with the session as it is.
     private func attachIfReady() {
-        guard loadRequested, !engineStarted, !stopped,
+        guard audioIsPrepared, !engineStarted, !stopped,
               renderView.window != nil, renderView.bounds.width > 1, renderView.bounds.height > 1 else { return }
         engineStarted = true
         let displayRate = Double(renderView.window?.screen.maximumFramesPerSecond ?? 60)
@@ -903,7 +906,7 @@ final class PlaybackController: ObservableObject {
         engine.stop(onStopped: onStopped)
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
         notificationTokens.removeAll()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        PlaybackAudioSession.deactivate()
     }
 
     private func clamped(_ seconds: Double) -> Double {
@@ -1099,6 +1102,34 @@ final class PlaybackController: ObservableObject {
                 self.pause()
             }
         })
+    }
+}
+
+/// Switches the audio session on when a video opens and off when it closes.
+///
+/// Both calls return only when the system is done, which wireless headphones
+/// can hold up, and they came while the player slides in or out; iOS 27 warns
+/// about them on the main thread. One queue for every player keeps their order:
+/// a video that follows another ends up with the session on.
+private enum PlaybackAudioSession {
+    private static let queue = DispatchQueue(label: "com.playit.app.audio-session", qos: .userInitiated)
+
+    static func activate() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                continuation.resume(with: Result {
+                    let session = AVAudioSession.sharedInstance()
+                    try session.setCategory(.playback, mode: .moviePlayback)
+                    try session.setActive(true)
+                })
+            }
+        }
+    }
+
+    static func deactivate() {
+        queue.async {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 }
 

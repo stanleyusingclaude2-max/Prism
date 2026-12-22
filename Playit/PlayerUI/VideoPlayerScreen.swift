@@ -1221,21 +1221,30 @@ private struct PlaybackTimeRow: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
-                time.fixedSize()
-                estimate.fixedSize()
+                backed(HStack(spacing: 10) { time; estimate }.fixedSize())
                 Spacer(minLength: 0)
-                total.fixedSize()
+                backed(total.fixedSize())
             }
-            VStack(alignment: .leading, spacing: 3) {
-                HStack { time; Spacer(minLength: 4); total }
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                estimate
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
+                    backed(time)
+                    Spacer(minLength: 0)
+                    backed(total)
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                backed(estimate)
             }
         }
         .font(AppTypography.numeric(.footnote))
-        .padding(.horizontal, 10).padding(.vertical, 5)
-        .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 9))
         .allowsHitTesting(false)
+    }
+
+    /// Dark behind the words only. One strip from side to side also covered a
+    /// band of the picture, and a pause is there to look at it.
+    private func backed(_ words: some View) -> some View {
+        words
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 }
 
