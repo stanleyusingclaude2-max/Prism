@@ -16,7 +16,7 @@ Upstream sources and notices:
 - MoltenVK: https://github.com/KhronosGroup/MoltenVK
 - libplacebo: https://github.com/haasn/libplacebo
 
-Libraries in Prism.app/Frameworks (build 0.3.3, MPVKit 1.1.0-n9.0.2), with the licence each project usually ships under. The licence text in each upstream release is authoritative.
+Libraries in Prism.app/Frameworks (MPVKit 1.1.0-n9.0.2), with the licence each project usually ships under. The licence text in each upstream release is authoritative.
 
 - Libmpv (mpv): LGPL-2.1-or-later, built without GPL parts
   https://github.com/mpv-player/mpv
