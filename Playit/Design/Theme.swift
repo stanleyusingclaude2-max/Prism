@@ -140,6 +140,26 @@ extension View {
     func touchArea(minWidth: CGFloat? = nil) -> some View {
         frame(minWidth: minWidth, minHeight: 44).contentShape(Rectangle())
     }
+
+    /// A name or a place in a list, cut in the middle where it is too long: the
+    /// end tells one part from the next. A line holds only a few letters of the
+    /// accessibility text sizes, so one more is allowed there. At the largest
+    /// "本地媒体库" was cut down to its first and its last character.
+    func nameLines(_ usual: Int, atLargeText: Int? = nil) -> some View {
+        modifier(NameLines(usual: usual, atLargeText: atLargeText ?? usual + 1))
+    }
+}
+
+private struct NameLines: ViewModifier {
+    let usual: Int
+    let atLargeText: Int
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        content
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? atLargeText : usual)
+            .truncationMode(.middle)
+    }
 }
 
 /// One of the app's own icons. Beside a text it can grow with that text's

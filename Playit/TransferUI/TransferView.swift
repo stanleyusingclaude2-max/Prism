@@ -210,8 +210,7 @@ struct TransferView: View {
                         DesignIcon(name: upload.state == .completed ? "IconCheck" : "IconFile", size: 22, growsWith: .subheadline)
                             .foregroundStyle(upload.state == .completed ? Theme.success : Theme.muted)
                         VStack(alignment: .leading, spacing: 4) {
-                            // As in the library: the end tells one part from the next.
-                            Text(upload.name).font(AppTypography.subheadline).lineLimit(2).truncationMode(.middle)
+                            Text(upload.name).font(AppTypography.subheadline).nameLines(2)
                             Text(upload.state == .completed ? tr("已存入媒体库") : upload.state == .failed ? upload.errorMessage ?? tr("传输失败，请在电脑重试") : MediaFormatting.bytes(upload.receivedBytes) + " / " + MediaFormatting.bytes(upload.totalBytes))
                                 .font(AppTypography.caption).foregroundStyle(upload.state == .failed ? Theme.danger : Theme.muted)
                         }

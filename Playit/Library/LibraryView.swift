@@ -638,14 +638,14 @@ private struct LibraryBrowser: View {
                         // The weight of the file names in the same list.
                         Text(folder.name)
                             .font(AppTypography.subheadline.weight(.medium)).foregroundStyle(Theme.text)
-                            .lineLimit(2)
+                            .nameLines(2)
                         Text(Self.summary(of: folder))
                             .font(AppTypography.caption).foregroundStyle(Theme.subtle)
                         // Only a search finds a folder that is not in this one.
                         if parent != (folderPath ?? "") {
                             Text(verbatim: locationText(parent))
                                 .font(AppTypography.caption).foregroundStyle(Theme.subtle)
-                                .lineLimit(1).truncationMode(.middle)
+                                .nameLines(1)
                         }
                     }
                     Spacer(minLength: 8)
@@ -834,13 +834,11 @@ private struct LibraryBrowser: View {
                     Text(verbatim: dynamicTypeSize.isAccessibilitySize ? MediaFormatting.breakable(name) : name)
                         .font(AppTypography.subheadline)
                         .foregroundStyle(Theme.text)
-                        .lineLimit(2)
-                        .truncationMode(.middle)
+                        .nameLines(2)
                     Text(verbatim: locationText(location))
                         .font(AppTypography.caption)
                         .foregroundStyle(Theme.subtle)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                        .nameLines(1)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "checkmark.circle.fill")
@@ -973,8 +971,7 @@ private struct LibraryBrowser: View {
                 Text(item.displayTitle)
                     .font(AppTypography.caption.weight(.medium))
                     .foregroundStyle(Theme.text)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                    .truncationMode(.middle)
+                    .nameLines(1)
             }
         }
         .contentShape(Rectangle())
@@ -1434,8 +1431,7 @@ private struct MediaRowDetails: View {
         Text(verbatim: locationText(item.folderPath))
             .font(AppTypography.caption)
             .foregroundStyle(Theme.subtle)
-            .lineLimit(1)
-            .truncationMode(.middle)
+            .nameLines(1)
             .minimumScaleFactor(0.75)
     }
 
@@ -1445,8 +1441,7 @@ private struct MediaRowDetails: View {
         Text(verbatim: dynamicTypeSize.isAccessibilitySize ? MediaFormatting.breakable(item.filename) : item.filename)
             .font(AppTypography.subheadline.weight(.medium))
             .foregroundStyle(Theme.text)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
-            .truncationMode(.middle)
+            .nameLines(2)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -1508,8 +1503,8 @@ private struct MoveDestinationSheet: View {
             title()
                 .font(AppTypography.subheadline)
                 .foregroundStyle(Theme.text)
-                .lineLimit(2)
-                .truncationMode(.middle)
+                // The way to a folder within folders.
+                .nameLines(2, atLargeText: 4)
         } icon: {
             Image(systemName: icon).foregroundStyle(Theme.muted)
         }

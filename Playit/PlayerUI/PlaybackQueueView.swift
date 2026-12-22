@@ -76,8 +76,7 @@ struct PlaybackQueueView: View {
                 .fixedSize()
             Text(entry.item.displayTitle)
                 .font(AppTypography.subheadline)
-                .lineLimit(2)
-                .truncationMode(.middle)
+                .nameLines(2)
             Spacer(minLength: 8)
             if isCurrent {
                 DesignIcon(name: "IconPlay", size: 16, growsWith: .subheadline)

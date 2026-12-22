@@ -172,7 +172,8 @@ struct PlaybackOptionsSheet: View {
                 Text(item.filename)
                     .font(AppTypography.subheadline)
                     .foregroundStyle(Theme.text)
-                    .lineLimit(3)
+                    // The only place where a long name shows whole.
+                    .nameLines(3, atLargeText: 8)
                     .textSelection(.enabled)
                 Text(fileDetails)
                     .font(AppTypography.numeric(.caption))
