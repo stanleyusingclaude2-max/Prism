@@ -156,6 +156,13 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(motion.waitForExistence(timeout: 15))
         Thread.sleep(forTimeInterval: 1.5)
         capture("01-library-videos")
+        // The page's own parts begin and end where the system's search field
+        // does, on every device.
+        let search = searchField.frame
+        let categories = app.segmentedControls["library.category"].frame
+        XCTAssertEqual(categories.minX, search.minX, accuracy: 1)
+        XCTAssertEqual(categories.maxX, search.maxX, accuracy: 1)
+        XCTAssertEqual(motion.frame.minX, search.minX, accuracy: 1)
         // Until 0.3.13 "+" was a dark icon on the dark bar before iOS 26. It
         // could be tapped, so every other check passed.
         for identifier in ["library.select", "library.settings", "library.import"] {
@@ -190,7 +197,7 @@ final class PlayitUITests: XCTestCase {
         license.tap()
         Thread.sleep(forTimeInterval: 1)
         capture("05b-about-license")
-        app.navigationBars["第三方组件说明"].buttons.firstMatch.tap()
+        goBack(from: "第三方组件说明")
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         app.buttons["about.done"].tap()
 
@@ -278,7 +285,8 @@ final class PlayitUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(label)-6-options")
             let loop = app.buttons["player.abLoop"]
-            revealByScrolling(loop)
+            // At the largest size only its first line shows in the half-open sheet.
+            scrollClear(loop)
             loop.tap()
             let pointA = app.buttons["player.loopStart"]
             XCTAssertTrue(pointA.waitForExistence(timeout: 5), label)
@@ -353,14 +361,75 @@ final class PlayitUITests: XCTestCase {
         keepScreenshot("land-5-transfer", screen: true)
     }
 
+    /// An iPhone Duo open, and opened, half closed and closed during playback,
+    /// kept for review. The other captures show it closed.
+    func testCaptureFoldingPhone() throws {
+        let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+        XCTAssertTrue(topRow.waitForExistence(timeout: 15))
+        let closedWidth = app.frame.width
+        guard setHinge(.pi) else { throw XCTSkip("This device does not fold.") }
+        defer { setHinge(0) }
+        continueAfterFailure = true
+        // The displays take a moment to change places.
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertGreaterThan(app.frame.width, closedWidth, "The phone did not open")
+        keepScreenshot("open-1-library")
+        let search = searchField.frame
+        let categories = app.segmentedControls["library.category"].frame
+        XCTAssertEqual(categories.minX, search.minX, accuracy: 1)
+        XCTAssertEqual(categories.maxX, search.maxX, accuracy: 1)
+        app.buttons["library.select"].tap()
+        topRow.tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        keepScreenshot("open-2-selecting")
+        app.buttons["library.select"].tap()
+        app.buttons["library.toggleLayout"].tap()
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("open-3-grid")
+        app.buttons["library.toggleLayout"].tap()
+        tab("传文件").tap()
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("open-4-transfer")
+        tab("媒体库").tap()
+        app.buttons["library.brand"].tap()
+        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("open-5-about")
+        app.buttons["about.done"].tap()
+
+        topRow.tap()
+        waitForPlayer()
+        pausePlayback()
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("open-6-player")
+        app.buttons["player.options"].tap()
+        XCTAssertTrue(app.buttons["player.settingsDone"].waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1.5)
+        keepScreenshot("open-7-options")
+        app.buttons["player.settingsDone"].tap()
+        // The same video goes on, and its controls stay on the screen.
+        for (name, angle) in [("open-8-closed", 0), ("open-9-half", Double.pi / 2), ("open-10-open-again", Double.pi)] {
+            setHinge(angle)
+            Thread.sleep(forTimeInterval: 3)
+            showControls()
+            keepScreenshot(name)
+            let playPause = app.buttons["player.playPause"]
+            XCTAssertTrue(app.frame.contains(playPause.frame), "\(name): \(playPause.frame) in \(app.frame)")
+        }
+        app.buttons["player.close"].tap()
+        XCTAssertTrue(topRow.waitForExistence(timeout: 10))
+    }
+
     /// Bars and sheets that the main capture does not reach, kept for checking
     /// that they use the app's surfaces rather than the system's grey lists.
     func testCaptureSecondaryScreens() {
         let motion = app.buttons["media.sample-motion.mp4"]
         XCTAssertTrue(motion.waitForExistence(timeout: 15))
         app.buttons["library.select"].tap()
-        motion.tap()
-        app.buttons["media.sample-variable.mkv"].tap()
+        // The two at the top: on a small screen the bar for the selection covers
+        // the last row, and a tap meant for it lands on "全选".
+        app.buttons["media.sample-rotated.mov"].tap()
+        app.buttons["media.sample-portrait.mov"].tap()
         let review = app.buttons["selection.review"]
         XCTAssertEqual(review.label, "已选 2 项")
         Thread.sleep(forTimeInterval: 0.5)
@@ -427,11 +496,10 @@ final class PlayitUITests: XCTestCase {
         let queue = app.buttons["player.queue"]
         XCTAssertTrue(queue.waitForExistence(timeout: 5))
         queue.tap()
-        let list = app.navigationBars["当前列表"]
-        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["当前列表"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("13-current-list")
-        list.buttons.element(boundBy: 0).tap()
+        goBack(from: "当前列表")
         // Back on the sheet's first page; the guide's row is at its end.
         XCTAssertTrue(queue.waitForExistence(timeout: 5))
         let entry = app.buttons["player.openGestureGuide"]
@@ -688,7 +756,7 @@ final class PlayitUITests: XCTestCase {
         let title = titles.first ?? .zero
         XCTAssertGreaterThan(title.width, 100)
         XCTAssertTrue(titles.allSatisfy { $0.contains(CGPoint(x: title.midX, y: title.midY)) }, "\(titles)")
-        app.navigationBars[parent].buttons.firstMatch.tap()
+        goBack(from: parent)
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
 
         let search = searchField
@@ -1434,6 +1502,26 @@ final class PlayitUITests: XCTestCase {
     }
 
     /// `screen` takes the whole screen instead of the app's window.
+    /// Back from the page with this title. An iPhone Duo shows the back button
+    /// among those at the side of the screen, not in the bar with the title.
+    private func goBack(from title: String) {
+        let bar = app.navigationBars[title]
+        let back = [bar.buttons["BackButton"], app.buttons["BackButton"]].map(\.firstMatch).first { $0.exists }
+        // Systems before iOS 26 give it no name, but it is the first in the bar.
+        (back ?? bar.buttons.firstMatch).tap()
+    }
+
+    /// Opens or closes a folding phone: 0 is closed and `.pi` open. The
+    /// interface for it came with Xcode 27.1, so it is looked up by its name.
+    @discardableResult
+    private func setHinge(_ angle: Double) -> Bool {
+        let device = XCUIDevice.shared
+        guard device.responds(to: NSSelectorFromString("hinge")),
+              let hinge = device.value(forKey: "hinge") as? NSObject else { return false }
+        hinge.setValue(angle, forKey: "angle")
+        return true
+    }
+
     private func keepScreenshot(_ name: String, screen: Bool = false) {
         let shot = XCTAttachment(screenshot: screen ? XCUIScreen.main.screenshot() : app.screenshot())
         shot.name = name
@@ -1543,8 +1631,8 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(element.exists)
     }
 
-    /// Brings a row out from under the bar at the bottom of the screen, where a
-    /// tap meant for the row lands on the bar.
+    /// Brings a row up from the bottom of the screen, where a tap meant for it
+    /// lands on the tab bar, or beside the part of it that shows.
     private func scrollClear(_ row: XCUIElement) {
         revealByScrolling(row)
         for _ in 0..<2 where row.frame.midY > app.frame.height * 0.7 {

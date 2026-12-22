@@ -13,11 +13,11 @@ on:
         required: false
         default: ""
       runner:
-        description: "macOS runner. If macos-latest is not picked up, try macos-26-intel or macos-15."
+        description: "macOS runner: macos-latest (iOS 26), xcode-27 (iOS 27 and iPhone Duo) or macos-15 (iOS 18). macos-26-intel cannot run the tests that open the player."
         required: false
         default: macos-latest
       device:
-        description: "Simulator to test on: part of its name, for example iPhone or iPad. A 13-inch model is preferred."
+        description: "Simulator to test on: part of its name, for example iPhone, iPad or Duo. A 13-inch model is preferred."
         required: false
         default: iPhone
 

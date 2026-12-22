@@ -58,6 +58,7 @@ struct VideoPlayerScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("player.endAction") private var endAction: PlaybackEndAction = .stop
@@ -402,7 +403,11 @@ struct VideoPlayerScreen: View {
                     .accessibilityIdentifier("player.options")
             }
             .padding(.top, max(8, safeArea.top))
-            .padding(.horizontal, max(12, max(safeArea.leading, safeArea.trailing)))
+            // Each side by itself: an iPhone Duo has the time and the signal at
+            // one side. The same room left free at the other one too shortened
+            // the name to "sampl…rotated".
+            .padding(.leading, max(12, safeArea.leading))
+            .padding(.trailing, max(12, safeArea.trailing))
             .padding(.bottom, 18)
             .background {
                 Theme.scrimTop
@@ -434,7 +439,8 @@ struct VideoPlayerScreen: View {
                 timeline
                 transportRow(isLandscapeInterface: isLandscapeInterface)
             }
-            .padding(.horizontal, max(16, max(safeArea.leading, safeArea.trailing)))
+            .padding(.leading, max(16, safeArea.leading))
+            .padding(.trailing, max(16, safeArea.trailing))
             .padding(.top, 22)
             .padding(.bottom, max(12, safeArea.bottom))
             .background {
@@ -834,6 +840,8 @@ struct VideoPlayerScreen: View {
             }
         }
         .padding(.top, max(16, safeArea.top) + (controlsAreVisible ? 52 : 0))
+        .padding(.leading, safeArea.leading)
+        .padding(.trailing, safeArea.trailing)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
@@ -1128,12 +1136,15 @@ struct VideoPlayerScreen: View {
 
     // MARK: Orientation
 
+    /// The viewport runs from left to right in every language, so its leading
+    /// side is the left one.
     private func effectiveSafeArea(_ geometryInsets: EdgeInsets) -> EdgeInsets {
-        guard let windowInsets = controller.renderView.window?.safeAreaInsets else { return geometryInsets }
+        let isMirrored = layoutDirection == .rightToLeft
+        let windowInsets = controller.renderView.window?.safeAreaInsets ?? .zero
         return EdgeInsets(top: max(geometryInsets.top, windowInsets.top),
-                          leading: max(geometryInsets.leading, windowInsets.left),
+                          leading: max(isMirrored ? geometryInsets.trailing : geometryInsets.leading, windowInsets.left),
                           bottom: max(geometryInsets.bottom, windowInsets.bottom),
-                          trailing: max(geometryInsets.trailing, windowInsets.right))
+                          trailing: max(isMirrored ? geometryInsets.leading : geometryInsets.trailing, windowInsets.right))
     }
 
     private func enterFullscreen() {

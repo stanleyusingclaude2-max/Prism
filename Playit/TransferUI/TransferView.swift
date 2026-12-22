@@ -26,11 +26,13 @@ struct TransferView: View {
                         ProgressView(library.importProgress).font(AppTypography.caption).tint(Theme.accent)
                     }
                 }
-                .padding(20)
+                .padding(.vertical, 20)
+                .insidePageMargins()
                 // A readable width on an iPad, centred; a phone is narrower.
                 .frame(maxWidth: 680)
                 .frame(maxWidth: .infinity)
             }
+            .readingPageMargins()
             .background(Theme.bg)
             .appBar(tr("传文件"), in: .tabRoot)
             .onAppear { store.refreshCapacity() }

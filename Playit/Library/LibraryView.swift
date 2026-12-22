@@ -68,6 +68,7 @@ struct LibraryView: View {
             },
             onPlay: onPlay, onTransfer: onTransfer
         )
+        .readingPageMargins()
     }
 }
 
@@ -81,6 +82,7 @@ private struct LibraryBrowser: View {
     let onTransfer: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.pageMargins) private var margins
     @ScaledMetric(relativeTo: .caption) private var scaledHeaderSymbolSize: CGFloat = 16
     @AppStorage("library.videoGrid") private var videoGrid = false
     @AppStorage("library.sort") private var sortRaw = MediaSort.importedAt.rawValue
@@ -187,7 +189,7 @@ private struct LibraryBrowser: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 if folderPath == nil {
                     categoryPicker
-                        .padding(.horizontal, 20)
+                        .padding(margins)
                         .padding(.bottom, 8)
                         .background(Theme.bg)
                 }
@@ -456,8 +458,11 @@ private struct LibraryBrowser: View {
         .frame(minHeight: 36)
     }
 
-    /// Around the header, the same in the list and in the grid.
-    private static let headerInsets = EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 16)
+    /// Around the header, the same in the list and in the grid. The arrow at its
+    /// end has 4 points of its own beside it.
+    private var headerInsets: EdgeInsets {
+        EdgeInsets(top: 4, leading: margins.leading, bottom: 4, trailing: max(0, margins.trailing - 4))
+    }
 
     /// The count and sort menu scroll away with the content instead of taking a fixed row.
     @ViewBuilder private var listHeader: some View {
@@ -551,7 +556,7 @@ private struct LibraryBrowser: View {
             listHeader
                 .listRowBackground(Theme.bg)
                 .listRowSeparator(.hidden)
-                .listRowInsets(Self.headerInsets)
+                .listRowInsets(headerInsets)
             ForEach(filteredFolders) { folder in folderRow(folder) }
             ForEach(filteredItems) { item in
                 mediaRow(item)
@@ -877,7 +882,7 @@ private struct LibraryBrowser: View {
         let columns = [GridItem(.adaptive(minimum: videos ? 150 : 104), spacing: videos ? 12 : 2)]
         return ScrollView {
             listHeader
-                .padding(Self.headerInsets)
+                .padding(headerInsets)
             LazyVGrid(columns: columns, spacing: videos ? 16 : 2) {
                 ForEach(filteredItems) { item in
                     Button { open(item) } label: { gridTile(item) }
@@ -889,7 +894,7 @@ private struct LibraryBrowser: View {
                 }
             }
             // In line with the count above, as the rows of the list are.
-            .padding(.horizontal, videos ? 20 : 0)
+            .padding(videos ? margins : EdgeInsets())
             .padding(.bottom)
         }
         .accessibilityIdentifier(videos ? "library.videoGrid" : "library.photoGrid")
@@ -1080,7 +1085,7 @@ private struct LibraryBrowser: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(margins)
             // The symbols of a toolbar in their 44-point places, like the player's.
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .libraryStatusBar()
@@ -1214,6 +1219,7 @@ private struct LibraryRow: ViewModifier {
     /// The width of the thumbnail or folder icon, which stands 12 points before
     /// the text.
     let picture: CGFloat
+    @Environment(\.pageMargins) private var margins
 
     func body(content: Content) -> some View {
         content
@@ -1223,7 +1229,7 @@ private struct LibraryRow: ViewModifier {
                 // category control and the line with the count end too.
                 Rectangle().fill(Theme.hairline).frame(height: 1)
                     .padding(.leading, (isSelecting ? SelectionMark.width + 12 : 0) + picture + 12)
-                    .padding(.trailing, 20 - Self.trailingInset(isSelecting: isSelecting))
+                    .padding(.trailing, margins.trailing - Self.trailingInset(isSelecting: isSelecting, margin: margins.trailing))
                     .allowsHitTesting(false)
             }
     }
@@ -1231,16 +1237,26 @@ private struct LibraryRow: ViewModifier {
     /// The "more" button brings space of its own beside its three dots. While
     /// selecting there is no button, and the row ends as far from the edge as
     /// it starts.
-    static func trailingInset(isSelecting: Bool) -> CGFloat { isSelecting ? 20 : 12 }
+    static func trailingInset(isSelecting: Bool, margin: CGFloat) -> CGFloat { isSelecting ? margin : max(0, margin - 8) }
 }
 
-private extension View {
-    /// What the list should know about a row with a `LibraryRow` in it.
-    func libraryListRow(isSelecting: Bool) -> some View {
-        listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: LibraryRow.trailingInset(isSelecting: isSelecting)))
+/// What the list should know about a row with a `LibraryRow` in it.
+private struct LibraryListRow: ViewModifier {
+    let isSelecting: Bool
+    @Environment(\.pageMargins) private var margins
+
+    func body(content: Content) -> some View {
+        content
+            .listRowInsets(EdgeInsets(
+                top: 0, leading: margins.leading, bottom: 0,
+                trailing: LibraryRow.trailingInset(isSelecting: isSelecting, margin: margins.trailing)))
             .listRowSeparator(.hidden)
             .listRowBackground(Theme.bg)
     }
+}
+
+private extension View {
+    func libraryListRow(isSelecting: Bool) -> some View { modifier(LibraryListRow(isSelecting: isSelecting)) }
 }
 
 private struct MediaRowDetails: View {
