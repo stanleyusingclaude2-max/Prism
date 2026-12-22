@@ -1755,6 +1755,10 @@ final class PlayitUITests: XCTestCase {
         let picture = app.images["保存的画面"]
         XCTAssertTrue(picture.waitForExistence(timeout: 15))
         XCTAssertGreaterThan(picture.frame.height, picture.frame.width, "The saved frame is upright")
+        // It leaves room for both rows of buttons.
+        XCTAssertTrue(app.buttons["player.frame.savePhotos"].isHittable)
+        XCTAssertTrue(app.buttons["player.frame.saveFiles"].isHittable)
+        keepScreenshot("rotated-saved-frame")
         app.buttons["player.frame.done"].tap()
         XCTAssertTrue(quickCapture.waitForExistence(timeout: 5))
     }

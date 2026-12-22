@@ -76,8 +76,9 @@ enum AppTypography {
             .scaledFont(for: uiFont(ofSize: pointSize, weight: weight), maximumPointSize: maximum)
     }
 
-    /// For a search field. It keeps its height at every text size, 44 points
-    /// from iOS 26 and 36 before, which cut the larger text off above and below.
+    /// For a search field. With the app's own font it keeps its height at every
+    /// text size, 44 points from iOS 26 and 36 before, and larger text was cut
+    /// off above and below. With the system's it grows with the text.
     static func searchField(at textSize: DynamicTypeSize) -> Font {
         // 33 points of text at the most, or 28.
         let largest: DynamicTypeSize

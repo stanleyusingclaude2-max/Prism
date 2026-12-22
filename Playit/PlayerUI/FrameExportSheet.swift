@@ -19,6 +19,7 @@ struct FrameExportSheet: View {
     @State private var savedPhoto = false
     @State private var photoError: String?
     @State private var photosDenied = false
+    @State private var pageHeight: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -33,6 +34,7 @@ struct FrameExportSheet: View {
                             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .strokeBorder(Theme.hairline, lineWidth: 0.5))
                             .accessibilityLabel("保存的画面")
+                            .frame(maxWidth: widest(preview))
                     }
                     Text("原始完整画面，不含显示增强和外挂字幕。")
                         .font(AppTypography.caption)
@@ -86,6 +88,7 @@ struct FrameExportSheet: View {
                 .padding(.vertical, 20)
                 .insidePageMargins()
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
             .readingPageMargins()
             .background(Theme.bg)
             .appBar(tr("保存原帧"))
@@ -114,6 +117,13 @@ struct FrameExportSheet: View {
                 return UIImage(cgImage: image)
             }.value
         }
+    }
+
+    /// A picture held upright filled the page and pushed the buttons out of it.
+    /// At this width it takes little more than half of the height.
+    private func widest(_ picture: UIImage) -> CGFloat? {
+        guard pageHeight > 0, picture.size.height > 0 else { return nil }
+        return pageHeight * 0.55 * picture.size.width / picture.size.height
     }
 
     private func saveToPhotos() {
