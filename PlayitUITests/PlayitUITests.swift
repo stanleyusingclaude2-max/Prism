@@ -4,6 +4,9 @@ final class PlayitUITests: XCTestCase {
     private var app: XCUIApplication!
     /// Audits every page of which a picture is kept.
     private var auditsPages = false
+    /// The app's own buttons that the audits found to take touches on less than
+    /// 44 points. What stands in the system's bars follows the system's sizes.
+    private var smallButtons: [String] = []
     /// The tests find controls by their Simplified Chinese text, whatever
     /// language the Simulator is set to.
     private static let chinese = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
@@ -791,11 +794,13 @@ final class PlayitUITests: XCTestCase {
     func testAccessibilityOfMainScreens() {
         auditsPages = true
         testCaptureMainScreens()
+        XCTAssertEqual(smallButtons, [])
     }
 
     func testAccessibilityOfSecondaryScreens() {
         auditsPages = true
         testCaptureSecondaryScreens()
+        XCTAssertEqual(smallButtons, [])
     }
 
     /// What the other two do not open.
@@ -830,6 +835,7 @@ final class PlayitUITests: XCTestCase {
         lock.tap()
         XCTAssertTrue(app.buttons["player.unlock"].waitForExistence(timeout: 5))
         keepScreenshot("35-locked")
+        XCTAssertEqual(smallButtons, [])
     }
 
     /// The Simulator has no motion sensors; `-prism-demo-tilt` swings the mark
@@ -1526,8 +1532,9 @@ final class PlayitUITests: XCTestCase {
             XCUIDevice.shared.press(.home)
             Thread.sleep(forTimeInterval: 3)
             app.activate()
+            XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
             XCTAssertTrue(app.switches["transfer.toggle"].firstMatch.waitForExistence(timeout: 10))
-            Thread.sleep(forTimeInterval: 1)
+            Thread.sleep(forTimeInterval: 2)
         }
         tab("传文件").tap()
         let status = app.staticTexts["transfer.status"]
@@ -1630,6 +1637,10 @@ final class PlayitUITests: XCTestCase {
         toggle.tap()
         let shown = app.descendants(matching: .any)["transfer.address"].firstMatch
         let noNetwork = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "请先让")).firstMatch
+        // A slow Simulator lost the tap while the app came back from the home
+        // screen.
+        let on = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: toggle)
+        if XCTWaiter().wait(for: [on], timeout: 8) != .completed, !noNetwork.exists { toggle.tap() }
         if !shown.waitForExistence(timeout: 20), noNetwork.exists {
             throw XCTSkip("This Mac has no network address the receiver could use.")
         }
@@ -2291,16 +2302,22 @@ final class PlayitUITests: XCTestCase {
             found.append("The audit stopped: \(error)")
         }
         // The audit only names controls below some 20 points.
-        func small(in element: XCUIElementSnapshot) {
+        func findSmall(in element: XCUIElementSnapshot, inBar: Bool) {
             let size = element.frame.size, controls: [XCUIElement.ElementType] = [.button, .link, .switch, .slider]
             if controls.contains(element.elementType), min(size.width, size.height) < 43.5, element.frame.maxX > 0,
                !element.frame.isEmpty {
                 found.append("Below 44 points | type \(element.elementType.rawValue) “\(element.label)” "
                              + "\(element.identifier) \(element.frame)")
+                // Without an identifier: the parts of the system's controls.
+                if element.elementType == .button, !inBar, !element.identifier.isEmpty {
+                    smallButtons.append("\(page): \(element.identifier) \(element.frame)")
+                }
             }
-            element.children.forEach(small)
+            for child in element.children {
+                findSmall(in: child, inBar: inBar || element.elementType == .navigationBar)
+            }
         }
-        if let everything = try? app.snapshot() { small(in: everything) }
+        if let everything = try? app.snapshot() { findSmall(in: everything, inBar: false) }
         found.forEach { print("AUDIT \(page): \($0)") }
         let report = XCTAttachment(string: found.joined(separator: "\n"))
         report.name = "audit-" + page

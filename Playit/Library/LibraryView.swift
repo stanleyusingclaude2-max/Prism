@@ -1107,14 +1107,14 @@ private struct LibraryBrowser: View {
                     ZStack(alignment: .trailing) {
                         selectAllTitle(true).hidden()
                         selectAllTitle(false).hidden()
-                        selectAllButton
+                        selectAllButton(.trailing)
                     }
                     selectionActions
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     selectionSummary(outside: outside)
                     HStack(spacing: 8) {
-                        selectAllButton
+                        selectAllButton(.leading)
                         Spacer()
                         selectionActions
                     }
@@ -1171,9 +1171,11 @@ private struct LibraryBrowser: View {
         }
     }
 
-    private var selectAllButton: some View {
+    /// "全选" is 30 points wide. The room beside it takes touches as well, on
+    /// the side where the word may not move away from what it lines up with.
+    private func selectAllButton(_ alignment: Alignment) -> some View {
         Button(action: toggleSelectAll) {
-            selectAllTitle(allVisibleSelected).touchArea()
+            selectAllTitle(allVisibleSelected).frame(minWidth: 44, alignment: alignment).touchArea()
         }
         .disabled(!canSelect)
         .accessibilityIdentifier("selection.all")
