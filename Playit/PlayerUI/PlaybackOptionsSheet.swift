@@ -77,22 +77,15 @@ struct PlaybackOptionsSheet: View {
 
     private var playbackSection: some View {
         Section {
-            ListPickerRow("播完后", systemImage: "repeat", identifier: "player.endAction", selection: $endAction) {
-                ForEach(PlaybackEndAction.allCases) { action in
-                    Text(action.title).tag(action)
-                }
-            }
+            ListPickerRow(tr("播完后"), systemImage: "repeat", identifier: "player.endAction", selection: $endAction,
+                          choices: PlaybackEndAction.allCases.map { (title: $0.title, value: $0) })
             .disabled(!controller.isReady)
             .surfaceRow()
 
-            ListPickerRow("长按倍速", systemImage: "hand.point.up.left", identifier: "player.holdSpeed", selection: Binding(
+            ListPickerRow(tr("长按倍速"), systemImage: "hand.point.up.left", identifier: "player.holdSpeed", selection: Binding(
                 get: { HoldPlaybackSpeed.resolve(holdSpeed) },
                 set: { holdSpeed = $0 }
-            )) {
-                ForEach(HoldPlaybackSpeed.choices, id: \.self) { speed in
-                    Text(verbatim: String(format: "%g×", speed)).tag(speed)
-                }
-            }
+            ), choices: HoldPlaybackSpeed.choices.map { (title: String(format: "%g×", $0), value: $0) })
             .surfaceRow()
 
             actionRow("A–B 区间循环", systemImage: "arrow.left.and.right", detail: abSummary,
@@ -103,7 +96,7 @@ struct PlaybackOptionsSheet: View {
                 NavigationLink {
                     PlaybackQueueView(entries: entries, index: index, onSelect: onSelect)
                 } label: {
-                    rowLabel("当前列表", systemImage: "list.bullet", detail: "\(index + 1) / \(entries.count)")
+                    rowLabel("当前列表", systemImage: "list.bullet", detail: number("\(index + 1) / \(entries.count)"))
                 }
                 .accessibilityIdentifier("player.queue")
                 .surfaceRow()
@@ -141,35 +134,24 @@ struct PlaybackOptionsSheet: View {
                 }
                 .surfaceRow()
             } else {
-                ListPickerRow("音轨", systemImage: "speaker.wave.2", identifier: "player.audioTrack", selection: Binding(
+                ListPickerRow(tr("音轨"), systemImage: "speaker.wave.2", identifier: "player.audioTrack", selection: Binding(
                     get: { selectedAudioTrack },
                     set: { controller.selectAudioTrack($0) }
-                )) {
-                    ForEach(controller.audioTracks) { track in
-                        Text(track.displayName).tag(track.id)
-                    }
-                }
+                ), choices: controller.audioTracks.map { (title: $0.displayName, value: $0.id) })
                 .disabled(!controller.isReady)
                 .surfaceRow()
             }
 
-            ListPickerRow("字幕", systemImage: "captions.bubble", identifier: "player.subtitleTrack", selection: Binding(
+            ListPickerRow(tr("字幕"), systemImage: "captions.bubble", identifier: "player.subtitleTrack", selection: Binding(
                 get: { selectedSubtitleTrack },
                 set: { controller.selectSubtitleTrack($0 == -1 ? nil : $0) }
-            )) {
-                Text("关闭字幕").tag(-1)
-                ForEach(controller.subtitleTracks) { track in
-                    Text(track.displayName).tag(track.id)
-                }
-            }
+            ), choices: [(title: tr("关闭字幕"), value: -1)]
+                + controller.subtitleTracks.map { (title: $0.displayName, value: $0.id) })
             .disabled(!controller.isReady)
             .surfaceRow()
 
-            ListPickerRow("字幕大小", systemImage: "textformat.size", identifier: "player.subtitleSize", selection: $subtitleScale) {
-                ForEach(SubtitleSize.allCases) { size in
-                    Text(size.title).tag(size.scale)
-                }
-            }
+            ListPickerRow(tr("字幕大小"), systemImage: "textformat.size", identifier: "player.subtitleSize", selection: $subtitleScale,
+                          choices: SubtitleSize.allCases.map { (title: $0.title, value: $0.scale) })
             .surfaceRow()
 
             actionRow("导入字幕文件", systemImage: "doc.badge.plus", identifier: "player.importSubtitle",
@@ -213,7 +195,7 @@ struct PlaybackOptionsSheet: View {
         }
     }
 
-    private func actionRow(_ title: LocalizedStringKey, systemImage: String, detail: String? = nil, identifier: String,
+    private func actionRow(_ title: LocalizedStringKey, systemImage: String, detail: Text? = nil, identifier: String,
                            enabled: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             rowLabel(title, systemImage: systemImage, detail: detail)
@@ -229,26 +211,28 @@ struct PlaybackOptionsSheet: View {
     /// where its own symbol ended, so no two rows lined up. Neutral icons keep
     /// the list calm; the accent marks values and states.
     @ViewBuilder
-    private func rowLabel(_ title: LocalizedStringKey, systemImage: String, detail: String? = nil) -> some View {
+    private func rowLabel(_ title: LocalizedStringKey, systemImage: String, detail: Text? = nil) -> some View {
         if let detail {
             ListValueRow(title, systemImage: systemImage) {
-                Text(detail)
-                    .font(AppTypography.numeric(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                detail.foregroundStyle(Theme.muted)
             }
         } else {
             ListRowLabel(title, systemImage: systemImage)
         }
     }
 
-    private var abSummary: String {
+    private var abSummary: Text {
         if let start = controller.loopStart, let end = controller.loopEnd {
-            return MediaFormatting.time(start, milliseconds: true) + "–" + MediaFormatting.time(end, milliseconds: true)
+            return number(MediaFormatting.time(start, milliseconds: true) + "–" + MediaFormatting.time(end, milliseconds: true))
         }
         if let start = controller.loopStart {
-            return "A " + MediaFormatting.time(start, milliseconds: true)
+            return number("A " + MediaFormatting.time(start, milliseconds: true))
         }
-        return tr("未设置")
+        return Text("未设置").font(AppTypography.subheadline)
+    }
+
+    private func number(_ text: String) -> Text {
+        Text(verbatim: text).font(AppTypography.numeric(.subheadline))
     }
 
     private var selectedAudioTrack: Int {
@@ -275,7 +259,7 @@ struct PlaybackOptionsSheet: View {
             parts.append(String(format: "%g fps", controller.nominalFPS))
         }
         parts.append(MediaFormatting.bytes(item.byteCount))
-        return parts.joined(separator: " · ")
+        return MediaFormatting.details(parts)
     }
 
     /// “硬件解码 · 丢帧 0 · 首帧 0.42 秒”: whether the phone's video decoder is in
@@ -293,7 +277,7 @@ struct PlaybackOptionsSheet: View {
             let seconds = String(format: "%.2f", locale: Localizer.shared.formattingLocale, delay)
             parts.append(tr("首帧 %@ 秒", seconds))
         }
-        return parts.joined(separator: " · ")
+        return MediaFormatting.details(parts)
     }
 }
 

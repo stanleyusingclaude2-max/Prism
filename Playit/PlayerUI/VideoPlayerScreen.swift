@@ -57,6 +57,7 @@ struct VideoPlayerScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("player.endAction") private var endAction: PlaybackEndAction = .stop
@@ -383,6 +384,9 @@ struct VideoPlayerScreen: View {
                     .accessibilityIdentifier("player.close")
                 Text(item.displayTitle)
                     .font(AppTypography.subheadline).lineLimit(1).truncationMode(.middle)
+                    // The buttons leave little room for a title in the largest
+                    // sizes, where "sample-motion" lost its middle.
+                    .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.65 : 1)
                     .shadow(color: .black.opacity(0.7), radius: 3)
                     .allowsHitTesting(false)
                     .accessibilityIdentifier("player.filename")
