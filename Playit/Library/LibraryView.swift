@@ -605,7 +605,7 @@ private struct LibraryBrowser: View {
                     .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                     Spacer(minLength: 8)
                     if !isSelecting {
-                        DesignIcon(name: "IconChevron", size: 14).foregroundStyle(Theme.subtle)
+                        DesignIcon(name: "IconChevron", size: 14, growsWith: .subheadline).foregroundStyle(Theme.subtle)
                             .flipsForRightToLeftLayoutDirection(true)
                     }
                 }
@@ -972,7 +972,7 @@ private struct LibraryBrowser: View {
                 }
                 Button { showPhotoPicker = true } label: {
                     Label("从相册导入", systemImage: "photo.on.rectangle")
-                        .padding(.horizontal, 12).frame(minHeight: 38)
+                        .padding(.horizontal, 12)
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("library.emptyPhotos")

@@ -42,7 +42,7 @@ struct FrameExportSheet: View {
                     Button(action: saveToPhotos) {
                         Label(savedPhoto ? "已保存到相册" : savingPhoto ? "正在保存…" : "保存到相册",
                               systemImage: savedPhoto ? "checkmark" : "photo")
-                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(savingPhoto || savedPhoto)
@@ -66,16 +66,18 @@ struct FrameExportSheet: View {
                     }
                     ButtonPair { singleLine in
                         Button { exportingToFiles = true } label: {
+                            // Both as tall as the taller one: the share symbol
+                            // stands higher than the folder in larger text.
                             Label("存储到文件", systemImage: "folder")
                                 .singleLineTitle(singleLine)
-                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
                         .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("player.frame.saveFiles")
                         ShareLink(item: url) {
                             Label("分享", systemImage: "square.and.arrow.up")
                                 .singleLineTitle(singleLine)
-                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
                         .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("player.frame.share")

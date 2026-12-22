@@ -11,6 +11,8 @@ struct TransferView: View {
     @State private var lastReceived: Int64 = 0
     @State private var lastSample = Date()
     @State private var bytesPerSecond: Double = 0
+    /// The middle of a caption's first line, for the dot of the status line.
+    @ScaledMetric(relativeTo: .caption) private var captionMiddle: CGFloat = 8
 
     var body: some View {
         NavigationStack {
@@ -52,7 +54,7 @@ struct TransferView: View {
     private var receiverCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
-                DesignIcon(name: "IconWifi", size: 26).foregroundStyle(store.isRunning ? Theme.accent : Theme.muted)
+                DesignIcon(name: "IconWifi", size: 26, growsWith: .subheadline).foregroundStyle(store.isRunning ? Theme.accent : Theme.muted)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Wi-Fi 传输").font(AppTypography.subheadline.weight(.semibold))
                     Text(store.isRunning ? "传输时请让 Prism 留在前台" : "电脑和手机连同一个 Wi-Fi")
@@ -78,7 +80,7 @@ struct TransferView: View {
                         Button {
                             UIPasteboard.general.string = address
                             copiedAddress = true
-                        } label: { DesignIcon(name: copiedAddress ? "IconCheck" : "IconCopy", size: 20) }
+                        } label: { DesignIcon(name: copiedAddress ? "IconCheck" : "IconCopy", size: 20, growsWith: .title2) }
                         .frame(minWidth: 44, minHeight: 44)
                         .accessibilityLabel(copiedAddress ? "地址已复制" : "复制完整传输地址")
                     }
@@ -95,19 +97,16 @@ struct TransferView: View {
                     .font(AppTypography.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(tr("手机可用空间 %@", store.freeBytes.map(MediaFormatting.bytes) ?? "—"))
-                        .foregroundStyle(Theme.muted)
-                    Spacer(minLength: 6)
-                    if let expiry = store.expiresAt, store.address != nil {
-                        TimelineView(.periodic(from: .now, by: 1)) { tick in
-                            let seconds = max(0, Int(ceil(expiry.timeIntervalSince(tick.date))))
-                            Label(tr("剩余 %@", MediaFormatting.time(Double(seconds))), systemImage: "timer")
-                                .foregroundStyle(seconds <= 300 ? Theme.danger : Theme.accent)
-                                .monospacedDigit()
-                                .accessibilityIdentifier("transfer.expiry")
-                        }
+                if let expiry = store.expiresAt, store.address != nil {
+                    // Side by side where both fit on the line. In Italian, in
+                    // Russian and in larger text they do not, and each broke in
+                    // a narrow column of its own.
+                    ViewThatFits(in: .horizontal) {
+                        HStack { freeSpace; Spacer(minLength: 6); timeLeft(until: expiry) }
+                        VStack(alignment: .leading, spacing: 6) { freeSpace; timeLeft(until: expiry) }
                     }
+                } else {
+                    freeSpace
                 }
                 // Turning the switch on lets the computer see this number. Apple
                 // asks for the person's permission before it leaves the device
@@ -121,12 +120,34 @@ struct TransferView: View {
             .font(AppTypography.caption)
             if store.isRunning || store.status != .idle {
                 HStack(alignment: .top, spacing: 8) {
-                    Circle().fill(store.isRunning ? Theme.accent : Theme.subtle).frame(width: 6, height: 6).padding(.top, 5)
+                    let dot = min(captionMiddle * 0.75, 12)
+                    Circle().fill(store.isRunning ? Theme.accent : Theme.subtle)
+                        .frame(width: dot, height: dot).padding(.top, captionMiddle - dot / 2)
                     Text(store.status.message).font(AppTypography.caption).foregroundStyle(Theme.muted)
                 }
             }
         }
         .padding(16).surfaceCard(cornerRadius: 16)
+    }
+
+    private var freeSpace: some View {
+        Text(tr("手机可用空间 %@", store.freeBytes.map(MediaFormatting.bytes) ?? "—"))
+            .foregroundStyle(Theme.muted)
+    }
+
+    private func timeLeft(until expiry: Date) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { tick in
+            let seconds = max(0, Int(ceil(expiry.timeIntervalSince(tick.date))))
+            let time = MediaFormatting.time(Double(seconds))
+            ZStack(alignment: .leading) {
+                // The font's digits differ in width. With room for the widest,
+                // the line does not twitch whenever a "1" comes along.
+                Label(tr("剩余 %@", String(time.map { $0.isNumber ? "8" : $0 })), systemImage: "timer").hidden()
+                Label(tr("剩余 %@", time), systemImage: "timer")
+                    .foregroundStyle(seconds <= 300 ? Theme.danger : Theme.accent)
+                    .accessibilityIdentifier("transfer.expiry")
+            }
+        }
     }
 
     /// Browsers accept "192.168.1.5:8080" without the scheme or trailing slash.
@@ -150,7 +171,7 @@ struct TransferView: View {
             ForEach(store.uploads) { upload in
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 12) {
-                        DesignIcon(name: upload.state == .completed ? "IconCheck" : "IconFile", size: 22)
+                        DesignIcon(name: upload.state == .completed ? "IconCheck" : "IconFile", size: 22, growsWith: .subheadline)
                             .foregroundStyle(upload.state == .completed ? Theme.success : Theme.muted)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(upload.name).font(AppTypography.subheadline).lineLimit(2)
@@ -189,7 +210,7 @@ struct TransferView: View {
 
     private func transferMethodLabel(_ title: LocalizedStringKey, icon: String, singleLine: Bool) -> some View {
         HStack(spacing: 8) {
-            DesignIcon(name: icon, size: 20).foregroundStyle(Theme.muted)
+            DesignIcon(name: icon, size: 20, growsWith: .subheadline).foregroundStyle(Theme.muted)
             Text(title)
                 .font(AppTypography.subheadline)
                 .foregroundStyle(Theme.text)

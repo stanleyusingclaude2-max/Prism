@@ -512,7 +512,7 @@ struct VideoPlayerScreen: View {
                 Image(systemName: "chevron.down").font(.caption2)
             }
             .font(AppTypography.numeric(.footnote, weight: .semibold))
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 12).padding(.vertical, 5)
             .frame(minWidth: 44, minHeight: 32)
             .foregroundStyle(size == 1 ? Theme.text : Theme.accent)
             .glass(Capsule(), darkness: 0.5)
@@ -532,7 +532,7 @@ struct VideoPlayerScreen: View {
                 Image(systemName: "camera")
             }
             .font(AppTypography.footnote)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 12).padding(.vertical, 5)
             .frame(minWidth: 44, minHeight: 32)
             .glass(Capsule(), darkness: 0.5)
             .frame(minHeight: 44)
@@ -554,7 +554,7 @@ struct VideoPlayerScreen: View {
         } label: {
             Text(rateLabel(rate))
                 .font(AppTypography.numeric(.footnote, weight: .semibold))
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 10).padding(.vertical, 5)
                 .frame(minWidth: 48, minHeight: 32)
                 .foregroundStyle(normal ? Theme.text : Theme.onAccent)
                 .background {
@@ -787,10 +787,10 @@ struct VideoPlayerScreen: View {
                     Haptics.light()
                 } label: {
                     HStack(spacing: 6) {
-                        DesignIcon(name: "IconCollapse", size: 15)
+                        DesignIcon(name: "IconCollapse", size: 15, growsWith: .caption)
                         Text("还原画面").font(AppTypography.caption)
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 12).padding(.vertical, 5)
                     .frame(minHeight: 32)
                     .glass(Capsule(), darkness: 0.4)
                     .frame(minHeight: 44)

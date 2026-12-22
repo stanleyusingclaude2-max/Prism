@@ -239,6 +239,7 @@ final class PlayitUITests: XCTestCase {
             tab("传文件").tap()
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(label)-3-transfer")
+            keepRunningReceiver("\(label)-3-transfer-on")
             tab("媒体库").tap()
             app.buttons["library.brand"].tap()
             let done = app.buttons["about.done"]
@@ -509,9 +510,9 @@ final class PlayitUITests: XCTestCase {
             "en": ("Library", "Transfer"), "zh-Hant": ("媒體庫", "傳檔案"), "ja": ("ライブラリ", "転送"),
             "de": ("Mediathek", "Übertragen"), "ru": ("Медиатека", "Передача"), "ar": ("المكتبة", "النقل"),
             "hi": ("लाइब्रेरी", "ट्रांसफ़र"), "th": ("คลัง", "ถ่ายโอน"), "vi": ("Thư viện", "Truyền"),
-            "tr": ("Arşiv", "Aktar"),
+            "tr": ("Arşiv", "Aktar"), "it": ("Libreria", "Trasferisci"),
         ]
-        for code in ["en", "zh-Hant", "ja", "de", "ru", "ar", "hi", "th", "vi", "tr"] {
+        for code in ["en", "zh-Hant", "ja", "de", "ru", "ar", "hi", "th", "vi", "tr", "it"] {
             let (library, transfer) = tabs[code]!
             app.terminate()
             app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(\(code))"]
@@ -523,6 +524,9 @@ final class PlayitUITests: XCTestCase {
             app.tabBars.buttons[transfer].tap()
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(code)-2-transfer")
+            // The free space and the time left are the longest pair of texts
+            // in Italian and Russian.
+            if ["it", "ru", "ar"].contains(code) { keepRunningReceiver("\(code)-2-transfer-on") }
             app.tabBars.buttons[library].tap()
             app.buttons["library.brand"].tap()
             XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5), code)
@@ -814,6 +818,23 @@ final class PlayitUITests: XCTestCase {
         tab("传文件").tap()
         toggle.tap()
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: shown)
+        waitForExpectations(timeout: 5)
+    }
+
+    /// Turns the receiver on for a picture and off again. Without a network
+    /// address the app says so instead, and there is nothing to picture.
+    private func keepRunningReceiver(_ name: String) {
+        let toggle = app.switches["transfer.toggle"].firstMatch
+        toggle.tap()
+        let address = app.descendants(matching: .any)["transfer.address"].firstMatch
+        guard address.waitForExistence(timeout: 20) else {
+            if app.alerts.firstMatch.exists { app.alerts.buttons.firstMatch.tap() }
+            return
+        }
+        Thread.sleep(forTimeInterval: 0.5)
+        keepScreenshot(name)
+        toggle.tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: address)
         waitForExpectations(timeout: 5)
     }
 

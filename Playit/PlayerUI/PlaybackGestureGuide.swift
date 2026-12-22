@@ -87,8 +87,8 @@ struct PlaybackGestureGuide: View {
     private func instructionIcon(_ instruction: Instruction) -> some View {
         if instruction.id == "frames" {
             HStack(spacing: 2) {
-                DesignIcon(name: "IconFrameprev", size: 18)
-                DesignIcon(name: "IconFramenext", size: 18)
+                DesignIcon(name: "IconFrameprev", size: 18, growsWith: .title3)
+                DesignIcon(name: "IconFramenext", size: 18, growsWith: .title3)
             }
         } else {
             Image(systemName: instruction.symbol)

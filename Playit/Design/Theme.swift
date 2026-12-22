@@ -96,6 +96,10 @@ struct AccentFillBackground<S: InsettableShape>: View {
 }
 
 /// The main action on a screen: the accent lit from the top.
+///
+/// The minimum height decides at the usual text sizes. The padding above and
+/// below the title counts from about twice that size on, where the title
+/// otherwise reached the button's edges.
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -104,6 +108,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .font(AppTypography.subheadline.weight(.semibold))
             .foregroundStyle(Theme.onAccent)
             .padding(.horizontal, 18)
+            .padding(.vertical, 8)
             .frame(minHeight: 44)
             .accentFill(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.78 : 1) : 0.45)
@@ -120,6 +125,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .font(AppTypography.subheadline)
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .frame(minHeight: 44)
             .surfaceCard(cornerRadius: 12, fill: configuration.isPressed ? Theme.border : Theme.raised)
             .opacity(isEnabled ? 1 : 0.45)
@@ -142,16 +148,30 @@ struct ProminentToolbarButton: ViewModifier {
     }
 }
 
+/// One of the app's own icons. Beside a text it can grow with that text's
+/// style, as the system's symbols do; in a round button it keeps its size.
 struct DesignIcon: View {
-    let name: String
-    var size: CGFloat = 22
+    private let name: String
+    private let size: CGFloat
+    private let growsWithText: Bool
+    @ScaledMetric private var scaledSize: CGFloat
+
+    init(name: String, size: CGFloat = 22, growsWith style: Font.TextStyle? = nil) {
+        self.name = name
+        self.size = size
+        growsWithText = style != nil
+        _scaledSize = ScaledMetric(wrappedValue: size, relativeTo: style ?? .body)
+    }
+
+    /// Never so large that the text loses much of its line.
+    private var side: CGFloat { growsWithText ? min(scaledSize, size * 1.75) : size }
 
     var body: some View {
         Image(name)
             .renderingMode(.template)
             .resizable()
             .scaledToFit()
-            .frame(width: size, height: size)
+            .frame(width: side, height: side)
             .accessibilityHidden(true)
     }
 }

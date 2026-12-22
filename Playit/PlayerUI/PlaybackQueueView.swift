@@ -32,7 +32,7 @@ struct PlaybackQueueView: View {
                                 .truncationMode(.middle)
                             Spacer(minLength: 8)
                             if position == index {
-                                DesignIcon(name: "IconPlay", size: 16)
+                                DesignIcon(name: "IconPlay", size: 16, growsWith: .subheadline)
                                     .foregroundStyle(Theme.accent)
                             }
                         }
