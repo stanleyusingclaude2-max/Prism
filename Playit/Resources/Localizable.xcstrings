@@ -6503,103 +6503,103 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الإطارات المُسقَطة: %lld"
+            "value" : "الإطارات المُسقَطة: %lld"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verworfene Bilder: %lld"
+            "value" : "Verworfene Bilder: %lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dropped frames: %lld"
+            "value" : "Dropped frames: %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotogramas perdidos: %lld"
+            "value" : "Fotogramas perdidos: %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Images perdues : %lld"
+            "value" : "Images perdues : %lld"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "छूटे फ़्रेम: %lld"
+            "value" : "छूटे फ़्रेम: %lld"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bingkai terlewat: %lld"
+            "value" : "Bingkai terlewat: %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotogrammi persi: %lld"
+            "value" : "Fotogrammi persi: %lld"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フレーム落ち %lld"
+            "value" : "フレーム落ち %lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "프레임 드롭 %lld"
+            "value" : "프레임 드롭 %lld"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quadros perdidos: %lld"
+            "value" : "Quadros perdidos: %lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пропущено кадров: %lld"
+            "value" : "Пропущено кадров: %lld"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เฟรมที่หลุด: %lld"
+            "value" : "เฟรมที่หลุด: %lld"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atlanan kare: %lld"
+            "value" : "Atlanan kare: %lld"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khung hình bị bỏ: %lld"
+            "value" : "Khung hình bị bỏ: %lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "丢帧 %lld"
+            "value" : "丢帧 %lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "掉格 %lld"
+            "value" : "掉格 %lld"
           }
         }
       }
@@ -48963,103 +48963,103 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الإطار الأول: %@ ث"
+            "value" : "الإطار الأول: %@ ث"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstes Bild: %@ s"
+            "value" : "Erstes Bild: %@ s"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First frame: %@ s"
+            "value" : "First frame: %@ s"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primer fotograma: %@ s"
+            "value" : "Primer fotograma: %@ s"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Première image : %@ s"
+            "value" : "Première image : %@ s"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पहला फ़्रेम: %@ सेकंड"
+            "value" : "पहला फ़्रेम: %@ सेकंड"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bingkai pertama: %@ dtk"
+            "value" : "Bingkai pertama: %@ dtk"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primo fotogramma: %@ s"
+            "value" : "Primo fotogramma: %@ s"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初のフレーム %@ 秒"
+            "value" : "最初のフレーム %@ 秒"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "첫 프레임 %@초"
+            "value" : "첫 프레임 %@초"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primeiro quadro: %@ s"
+            "value" : "Primeiro quadro: %@ s"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Первый кадр: %@ с"
+            "value" : "Первый кадр: %@ с"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เฟรมแรก: %@ วินาที"
+            "value" : "เฟรมแรก: %@ วินาที"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlk kare: %@ sn"
+            "value" : "İlk kare: %@ sn"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khung hình đầu: %@ giây"
+            "value" : "Khung hình đầu: %@ giây"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "首帧 %@ 秒"
+            "value" : "首帧 %@ 秒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第一格 %@ 秒"
+            "value" : "第一格 %@ 秒"
           }
         }
       }

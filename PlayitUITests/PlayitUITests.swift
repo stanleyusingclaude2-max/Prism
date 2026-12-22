@@ -1792,8 +1792,9 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         let label = decoding.label
         app.buttons["player.settingsDone"].tap()
-        guard let range = label.range(of: "首帧 [0-9.]+ 秒", options: .regularExpression) else { return label }
-        return label[range].replacingOccurrences(of: "首帧 ", with: "").replacingOccurrences(of: " 秒", with: "")
+        // The spaces beside the number do not break.
+        guard let range = label.range(of: #"首帧\s[0-9.]+\s秒"#, options: .regularExpression) else { return label }
+        return label[range].filter { $0.isNumber || $0 == "." }
     }
 
     private func assertPortraitPlayback(filename: String) {
