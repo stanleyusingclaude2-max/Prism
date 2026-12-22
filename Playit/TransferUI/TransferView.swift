@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct TransferView: View {
     @ObservedObject var store: TransferStore
     @ObservedObject var library: LibraryStore
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsFileImporter = false
     @State private var showsUSBHelp = false
     @State private var copiedAddress = false
@@ -65,29 +66,7 @@ struct TransferView: View {
                     .labelsHidden().tint(Theme.accent).accessibilityIdentifier("transfer.toggle")
             }
             if let address = store.address {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("在电脑浏览器地址栏输入").font(AppTypography.caption).foregroundStyle(Theme.muted)
-                    HStack(alignment: .center, spacing: 8) {
-                        Text(displayAddress(address))
-                            .font(AppTypography.numeric(.title2, weight: .semibold))
-                            .foregroundStyle(Theme.text)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .textSelection(.enabled)
-                            .accessibilityLabel(address)
-                            .accessibilityIdentifier("transfer.address")
-                        Spacer(minLength: 4)
-                        Button {
-                            UIPasteboard.general.string = address
-                            copiedAddress = true
-                        } label: { DesignIcon(name: copiedAddress ? "IconCheck" : "IconCopy", size: 20, growsWith: .title2) }
-                        .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityLabel(copiedAddress ? "地址已复制" : "复制完整传输地址")
-                    }
-                }
-                .padding(.horizontal, 14).padding(.vertical, 12)
-                .surfaceCard(cornerRadius: 12, fill: Theme.raised)
-                .onChange(of: address) { _, _ in copiedAddress = false }
+                addressCard(address)
             } else if store.status == .draining {
                 ProgressView("正在接收").font(AppTypography.caption).tint(Theme.accent)
             } else if store.isRunning {
@@ -128,6 +107,42 @@ struct TransferView: View {
             }
         }
         .padding(16).surfaceCard(cornerRadius: 16)
+    }
+
+    /// The address has to be typed on a computer, so it shrinks as far as it
+    /// must to stay whole. In the accessibility sizes it has a line of its own,
+    /// with the copy button above it.
+    private func addressCard(_ address: String) -> some View {
+        let hasOwnLine = dynamicTypeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text("在电脑浏览器地址栏输入").font(AppTypography.caption).foregroundStyle(Theme.muted)
+                if hasOwnLine { Spacer(minLength: 4); copyButton(address) }
+            }
+            HStack(spacing: 8) {
+                Text(displayAddress(address))
+                    .font(AppTypography.numeric(.title2, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.3)
+                    .textSelection(.enabled)
+                    .accessibilityLabel(address)
+                    .accessibilityIdentifier("transfer.address")
+                if !hasOwnLine { Spacer(minLength: 4); copyButton(address) }
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .surfaceCard(cornerRadius: 12, fill: Theme.raised)
+        .onChange(of: address) { _, _ in copiedAddress = false }
+    }
+
+    private func copyButton(_ address: String) -> some View {
+        Button {
+            UIPasteboard.general.string = address
+            copiedAddress = true
+        } label: { DesignIcon(name: copiedAddress ? "IconCheck" : "IconCopy", size: 20, growsWith: .title2) }
+        .frame(minWidth: 44, minHeight: 44)
+        .accessibilityLabel(copiedAddress ? "地址已复制" : "复制完整传输地址")
     }
 
     private var freeSpace: some View {
