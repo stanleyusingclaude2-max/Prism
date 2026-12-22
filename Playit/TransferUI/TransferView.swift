@@ -9,7 +9,6 @@ struct TransferView: View {
     @Environment(\.openedFiles) private var openedFiles
     @State private var showsFileImporter = false
     @State private var showsUSBHelp = false
-    @State private var isInSight = false
     @State private var copiedAddress = false
     @State private var lastReceived: Int64 = 0
     @State private var lastSample = Date()
@@ -37,16 +36,11 @@ struct TransferView: View {
             .readingPageMargins()
             .background(Theme.bg)
             .appBar(tr("传文件"), in: .tabRoot)
-            .onAppear {
-                isInSight = true
-                store.refreshCapacity()
-            }
-            .onDisappear { isInSight = false }
+            .onAppear { store.refreshCapacity() }
             .onReceive(store.$uploads) { uploads in updateSpeed(uploads) }
             .onChange(of: openedFiles) { _, _ in
                 showsFileImporter = false
                 showsUSBHelp = false
-                store.errorMessage = nil
             }
             .fileImporter(isPresented: $showsFileImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
                 switch result {
@@ -55,23 +49,9 @@ struct TransferView: View {
                 }
             }
             .sheet(isPresented: $showsUSBHelp) { usbHelp }
-            .alert("无法完成传输", isPresented: errorPresented) {
-                Button("知道了", role: .cancel, action: clearErrors)
-            } message: { Text(store.errorMessage ?? library.errorMessage ?? "") }
         }
         .foregroundStyle(Theme.text)
         .appTextStyle()
-    }
-
-    /// Only in sight, as the library's pages look at the library's message too.
-    private var errorPresented: Binding<Bool> {
-        Binding(get: { isInSight && (store.errorMessage != nil || library.errorMessage != nil) },
-                set: { if !$0 && isInSight { clearErrors() } })
-    }
-
-    private func clearErrors() {
-        store.errorMessage = nil
-        library.errorMessage = nil
     }
 
     /// One instruction at a time: off explains how to start; on shows the address

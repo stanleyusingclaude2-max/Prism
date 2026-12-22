@@ -1474,7 +1474,7 @@ final class PlayitUITests: XCTestCase {
     }
 
     /// An import takes minutes from a drive, and can fail while something else is
-    /// open. What the library has to say is then seen as well, and stays.
+    /// open. That stays open, and what the library has to say comes afterwards.
     func testAMessageOfTheLibraryWaitsForWhatIsOpen() throws {
         continueAfterFailure = true
         let note = FileManager.default.temporaryDirectory.appendingPathComponent("fail-on.txt")
@@ -1483,7 +1483,8 @@ final class PlayitUITests: XCTestCase {
         app.launchArguments = ["-prism-sample-media", "-prism-fail-on", note.path] + Self.chinese
         app.launch()
         XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
-        // The other page has an alert for the same message.
+        // Each page had an alert for the message once, and on iOS 17 the page out
+        // of sight took it away again.
         tab("传文件").tap()
         XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
         tab("媒体库").tap()
@@ -1501,18 +1502,19 @@ final class PlayitUITests: XCTestCase {
             try Data().write(to: note)
             expectation(for: NSPredicate { _, _ in !FileManager.default.fileExists(atPath: note.path) }, evaluatedWith: nil)
             waitForExpectations(timeout: 10)
-            if message.waitForExistence(timeout: 3) {
-                print("MESSAGE over \(place)")
-            } else {
-                close()
-                XCTAssertTrue(message.waitForExistence(timeout: 8), "\(place): \(app.debugDescription)")
-            }
+            // SwiftUI closed what was open for the alert, and after a film the
+            // alert went by itself.
+            XCTAssertFalse(message.waitForExistence(timeout: 4), place)
+            XCTAssertTrue(button.exists, "\(place) was closed")
+            close()
+            XCTAssertTrue(message.waitForExistence(timeout: 8), "\(place): \(app.debugDescription)")
             Thread.sleep(forTimeInterval: 2)
             keepScreenshot("55-message-\(place)")
             XCTAssertTrue(message.exists, "\(place): The message went away by itself.")
             if message.exists { message.buttons["好"].firstMatch.tap() }
             XCTAssertTrue(message.waitForNonExistence(timeout: 5), place)
-            if button.exists { close() }
+            Thread.sleep(forTimeInterval: 1)
+            XCTAssertFalse(message.exists, "\(place): The message came back.")
         }
         app.buttons["library.brand"].tap()
         try check("about", "about.done")
@@ -1909,7 +1911,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(brand.waitForExistence(timeout: 15))
         let refused = app.alerts["无法打开文件"]
         func dismissRefusal() {
-            refused.buttons["知道了"].firstMatch.tap()
+            refused.buttons["好"].firstMatch.tap()
             expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: refused)
             waitForExpectations(timeout: 10)
         }

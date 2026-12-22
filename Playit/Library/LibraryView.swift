@@ -117,7 +117,6 @@ private struct LibraryBrowser: View {
     @State private var reviewingSelection = false
     @State private var choosingScope = false
     @State private var pendingMove = false
-    @State private var isInSight = false
 
     private var selectionReady: Bool {
         completedRequest == request && (effectiveCategory != .folders || folderRevision == store.revision)
@@ -183,11 +182,7 @@ private struct LibraryBrowser: View {
     }
 
     // Each opaque property gives the compiler a separate type-checking boundary.
-    var body: some View {
-        browserWithErrorAlert
-            .onAppear { isInSight = true }
-            .onDisappear { isInSight = false }
-    }
+    var body: some View { browserWithSelectionDeleteAlert }
 
     private var browserContent: some View {
         resultsContent
@@ -268,7 +263,7 @@ private struct LibraryBrowser: View {
                     else { changed = true }
                 }
                 selectedFiles = surviving
-                if changed { store.errorMessage = tr("文件已更改，请重新选择。") }
+                if changed { store.report(tr("文件已更改，请重新选择。")) }
             }
     }
 
@@ -293,7 +288,6 @@ private struct LibraryBrowser: View {
         deleteItems = []
         folderToDelete = nil
         selectionDeletion = nil
-        store.errorMessage = nil
     }
 
     private var browserWithSheets: some View {
@@ -378,12 +372,6 @@ private struct LibraryBrowser: View {
             : tr("删除 %lld 个文件夹和 %lld 个文件？", pending.folders.count, pending.files.count)
     }
 
-    private var browserWithErrorAlert: some View {
-        browserWithSelectionDeleteAlert.alert("操作未完成", isPresented: errorPresented) {
-            Button("好", role: .cancel) { store.errorMessage = nil }
-        } message: { Text(store.errorMessage ?? "") }
-    }
-
     private var movePresented: Binding<Bool> {
         Binding(get: { !moveItems.isEmpty }, set: { if !$0 { moveItems = [] } })
     }
@@ -402,14 +390,6 @@ private struct LibraryBrowser: View {
 
     private var selectionDeletePresented: Binding<Bool> {
         Binding(get: { selectionDeletion != nil }, set: { if !$0 { selectionDeletion = nil } })
-    }
-
-    /// The page below a folder's and the one of the other tab look at the same
-    /// message, and only the one in sight may show it. On iOS 17 the others could
-    /// not, and cleared it half a second after it had come up.
-    private var errorPresented: Binding<Bool> {
-        Binding(get: { isInSight && store.errorMessage != nil },
-                set: { if !$0 && isInSight { store.errorMessage = nil } })
     }
 
     /// "2 个文件夹 · 6 个文件", leaving out a part that is zero.
@@ -447,7 +427,7 @@ private struct LibraryBrowser: View {
     private func importSelectedFiles(_ result: Result<[URL], Error>) {
         switch result {
         case .success(let urls): Task { await store.importFiles(urls, into: folderPath) }
-        case .failure(let error): store.errorMessage = userMessage(for: error)
+        case .failure(let error): store.report(userMessage(for: error))
         }
     }
 

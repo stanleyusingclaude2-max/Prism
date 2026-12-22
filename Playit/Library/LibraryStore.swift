@@ -183,6 +183,7 @@ final class LibraryStore: ObservableObject {
     @Published private(set) var revision = 0
     @Published private(set) var queryRevision = 0
     @Published private(set) var folderRemoval = FolderRemoval(revision: 0, paths: [])
+    /// What went wrong, until the app has said so.
     @Published var errorMessage: String?
     @Published private(set) var importProgress = ""
 
@@ -260,8 +261,15 @@ final class LibraryStore: ObservableObject {
         } catch {
             guard !refreshRequestedAgain else { return }
             if isLoading { isLoading = false }
-            errorMessage = userMessage(for: error)
+            report(userMessage(for: error))
         }
+    }
+
+    /// A message can wait a while for a film to close. One that follows it
+    /// joins it.
+    func report(_ message: String) {
+        guard let waiting = errorMessage else { errorMessage = message; return }
+        if !waiting.hasSuffix(message) { errorMessage = waiting + "\n" + message }
     }
 
     func cleanupEmptyFoldersOnLaunch() async {
@@ -282,7 +290,7 @@ final class LibraryStore: ObservableObject {
             guard !didCleanEmptyFoldersOnLaunch else { return }
             didCleanEmptyFoldersOnLaunch = true
             startupCleanupTask = nil
-            errorMessage = userMessage(for: error)
+            report(userMessage(for: error))
         }
     }
 
@@ -352,13 +360,13 @@ final class LibraryStore: ObservableObject {
             }
         }
         if unpublished { await refresh() }
-        var report = Array(failures.prefix(Self.reportedFailures))
-        if failures.count > report.count {
-            report.append(tr("另有 %lld 个文件未能导入。", failures.count - report.count))
+        var failed = Array(failures.prefix(Self.reportedFailures))
+        if failures.count > failed.count {
+            failed.append(tr("另有 %lld 个文件未能导入。", failures.count - failed.count))
         }
         do { try await worker.flushImports() }
-        catch { report.append(userMessage(for: error)) }
-        if !report.isEmpty { errorMessage = report.joined(separator: "\n") }
+        catch { failed.append(userMessage(for: error)) }
+        if !failed.isEmpty { report(failed.joined(separator: "\n")) }
     }
 
     /// A Files handoff can arrive before the launch scan finishes. A missing
@@ -380,12 +388,12 @@ final class LibraryStore: ObservableObject {
     func createFolder(named name: String, in folder: String?) async {
         await cleanupEmptyFoldersOnLaunch()
         do { try await worker.createFolder(name, in: folder); await refresh() }
-        catch { errorMessage = userMessage(for: error) }
+        catch { report(userMessage(for: error)) }
     }
 
     func rename(_ item: MediaItem, to name: String) async {
         do { try await worker.rename(item, to: name); await refresh() }
-        catch { errorMessage = userMessage(for: error); await refresh() }
+        catch { report(userMessage(for: error)); await refresh() }
     }
 
     func move(_ items: [MediaItem], to folder: String?) async -> Bool {
@@ -394,7 +402,7 @@ final class LibraryStore: ObservableObject {
             await refresh()
             return true
         } catch {
-            errorMessage = userMessage(for: error)
+            report(userMessage(for: error))
             await refresh()
             return false
         }
@@ -406,7 +414,7 @@ final class LibraryStore: ObservableObject {
             await refresh()
             return true
         } catch {
-            errorMessage = userMessage(for: error)
+            report(userMessage(for: error))
             await refresh()
             return false
         }
@@ -429,7 +437,7 @@ final class LibraryStore: ObservableObject {
         } catch {
             let message = userMessage(for: error)
             await refresh()
-            errorMessage = message
+            report(message)
             return false
         }
     }
@@ -460,7 +468,7 @@ final class LibraryStore: ObservableObject {
         } catch {
             let message = userMessage(for: error)
             await refresh()
-            errorMessage = message
+            report(message)
             return false
         }
     }
@@ -487,7 +495,7 @@ final class LibraryStore: ObservableObject {
                     let missing = await worker.missingFolders(in: ancestorFolders(of: [folder]))
                     if !Task.isCancelled { recordRemovedFolders(missing) }
                 }
-                else { errorMessage = userMessage(for: error) }
+                else { report(userMessage(for: error)) }
             }
             return FolderListing()
         }
@@ -501,7 +509,7 @@ final class LibraryStore: ObservableObject {
     func allFolders() async -> [MediaFolder] {
         await cleanupEmptyFoldersOnLaunch()
         do { return try await worker.allFolders() }
-        catch { errorMessage = userMessage(for: error); return [] }
+        catch { report(userMessage(for: error)); return [] }
     }
 
     /// The playback decoder can supply metadata for containers AVFoundation

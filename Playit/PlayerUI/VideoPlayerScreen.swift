@@ -302,7 +302,7 @@ struct VideoPlayerScreen: View {
         }
         .alert("无法完成播放操作", isPresented: Binding(get: { controller.errorMessage != nil }, set: { if !$0 { controller.errorMessage = nil } })) {
             Button("关闭播放器", action: closePlayer)
-            Button("知道了", role: .cancel) { controller.errorMessage = nil }
+            Button("好", role: .cancel) { controller.errorMessage = nil }
         } message: { Text(controller.errorMessage ?? "") }
         .accessibilityAction(named: Text("显示播放控件")) { refreshChrome(reveal: true) }
         .accessibilityAction(.escape) {

@@ -91,13 +91,8 @@ struct PlayitApp: App {
                     .tint(Theme.accent)
                 }
             }
-            .alert("无法打开文件", isPresented: Binding(
-                get: { openError != nil }, set: { if !$0 { openError = nil } }
-            )) {
-                Button("知道了", role: .cancel) { openError = nil }
-            } message: {
-                Text(openError ?? "")
-            }
+            .messageAlert(messages, waits: activeSession != nil || pendingSession != nil || openingFile)
+            .tint(Theme.accent)
             .onChange(of: scenePhase) { before, phase in
                 if phase == .active && initialLoadFinished { Task { await library.refresh() } }
                 updateIdleTimer()
@@ -112,6 +107,12 @@ struct PlayitApp: App {
             .environment(\.layoutDirection, language.layoutDirection)
             .typesettingLanguage(language.typesettingLanguage)
         }
+    }
+
+    private var messages: [AppMessage] {
+        [AppMessage(title: "无法打开文件", text: $openError),
+         AppMessage(title: "操作未完成", text: $library.errorMessage),
+         AppMessage(title: "无法完成传输", text: $transfer.errorMessage)]
     }
 
     private var presentedTabs: some View {
@@ -232,10 +233,7 @@ struct PlayitApp: App {
     /// this waits for it, three seconds at most.
     private func pagesToClose() async {
         for attempt in 0..<60 {
-            let covered = UIApplication.shared.connectedScenes
-                .flatMap { ($0 as? UIWindowScene)?.windows ?? [] }
-                .compactMap(\.rootViewController)
-                .filter { $0.presentedViewController != nil && !($0.presentedViewController is UISearchController) }
+            let covered = UIApplication.shared.coveredPages
             guard !covered.isEmpty, !Task.isCancelled else { return }
             // Share sheets and menus are the system's, and no page can close them.
             if attempt == 20 { covered.forEach { $0.dismiss(animated: true) } }
@@ -264,7 +262,7 @@ struct PlayitApp: App {
         guard let flag = arguments.firstIndex(of: "-prism-fail-on"), flag + 1 < arguments.count else { return }
         while !Task.isCancelled {
             if (try? FileManager.default.removeItem(atPath: arguments[flag + 1])) != nil {
-                library.errorMessage = userMessage(for: MediaLibraryError.fileNotFound)
+                library.report(userMessage(for: MediaLibraryError.fileNotFound))
             }
             try? await Task.sleep(for: .milliseconds(200))
         }
