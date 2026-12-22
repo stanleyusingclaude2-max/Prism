@@ -79,19 +79,17 @@ enum AppTypography {
     /// For a search field. It keeps its height at every text size, 44 points
     /// from iOS 26 and 36 before, which cut the larger text off above and below.
     static func searchField(at textSize: DynamicTypeSize) -> Font {
-        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(textSize))
-        let wanted = UIFontMetrics(forTextStyle: .body).scaledValue(for: 17, compatibleWith: traits)
-        if #available(iOS 26.0, *) {
-            let size = min(wanted, 34)
-            return usesSystemFont ? .system(size: size) : .custom(regularName, fixedSize: size)
+        // 33 points of text at the most, or 28.
+        let largest: DynamicTypeSize
+        if #available(iOS 26.0, *) { largest = .accessibility2 } else { largest = .accessibility1 }
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(min(textSize, largest)))
+        guard usesSystemFont else {
+            let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: 17, compatibleWith: traits)
+            return .custom(regularName, fixedSize: size)
         }
-        guard usesSystemFont else { return .custom(regularName, fixedSize: min(wanted, 28)) }
-        // Not `.system(size:)`: with a system font that belongs to no text
-        // style the field is 51 points high before iOS 26, not 36. The body
-        // style has 28 points at the first accessibility size.
-        let largest = UITraitCollection(preferredContentSizeCategory:
-            UIContentSizeCategory(min(textSize, .accessibility1)))
-        return Font(UIFont.preferredFont(forTextStyle: .body, compatibleWith: largest) as CTFont)
+        // Not `.system(size:)`: a system font that belongs to no text style
+        // makes the field half as high again, 62 points or 51.
+        return Font(UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits) as CTFont)
     }
 
     /// The font at exactly this size, for a control that works out its own.

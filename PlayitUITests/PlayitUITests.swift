@@ -811,8 +811,8 @@ final class PlayitUITests: XCTestCase {
             }
             app.buttons["about.done"].tap()
         }
-        // Six languages are drawn in the system font. Up to iOS 18 it once made
-        // their search field half as high again.
+        // Six languages are drawn in the system font, which once made their
+        // search field half as high again.
         let heights = fieldHeights.values.sorted()
         XCTAssertLessThan((heights.last ?? 0) - (heights.first ?? 0), 3,
                           "The search field's height depends on the language: \(fieldHeights)")
