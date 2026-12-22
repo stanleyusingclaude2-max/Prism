@@ -340,7 +340,7 @@ final class PlayitUITests: XCTestCase {
         topRow.tap()
         waitForPlayer()
         pausePlayback()
-        Thread.sleep(forTimeInterval: 1)
+        waitForFirstFrame()
         keepScreenshot("land-2-player", screen: true)
         app.buttons["player.options"].tap()
         let settingsDone = app.buttons["player.settingsDone"]
@@ -412,7 +412,7 @@ final class PlayitUITests: XCTestCase {
             topRow.tap()
             waitForPlayer()
             pausePlayback()
-            Thread.sleep(forTimeInterval: 1)
+            waitForFirstFrame()
             keepScreenshot("window-\(name)-5-player", screen: true)
             app.buttons["player.options"].tap()
             let lock = app.buttons["player.lock"]
@@ -1845,6 +1845,13 @@ final class PlayitUITests: XCTestCase {
         }
         XCTAssertEqual(playPause.label, "播放", "The video did not pause")
         showControls()
+    }
+
+    /// Paused before its first frame came, a video still shows its cover, which
+    /// is a picture from the first second, and offers no frame to save.
+    private func waitForFirstFrame() {
+        XCTAssertTrue(app.buttons["player.quickCapture"].waitForExistence(timeout: 20), "The first frame did not come")
+        Thread.sleep(forTimeInterval: 1)
     }
 
     /// Pauses with a step to the next frame, repeated like `tapControl`.
