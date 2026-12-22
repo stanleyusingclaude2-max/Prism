@@ -1020,19 +1020,12 @@ private struct LibraryBrowser: View {
     }
 
     @ToolbarContentBuilder private var navigationToolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                if isSelecting { endSelection() } else { beginSelection() }
-            } label: {
-                Text(isSelecting ? "完成" : "选择").font(AppTypography.subheadline)
-            }
-            .foregroundStyle(isSelecting ? Theme.accent : Theme.text)
-            // A page holding only folders can be selected from as well.
-            .disabled(!isSelecting && !canSelect)
-            .accessibilityLabel(isSelecting ? "完成选择" : effectiveCategory == .folders ? "选择文件夹或文件" : "选择文件")
-            .accessibilityIdentifier("library.select")
-        }
-        if !isSelecting {
+        // Not one item for "选择" and "完成": before iOS 26 the item kept its
+        // distance from the two that had left, 8 points short of the page's edge.
+        if isSelecting {
+            ToolbarItem(placement: .topBarTrailing) { selectButton }
+        } else {
+            ToolbarItem(placement: .topBarTrailing) { selectButton }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if let folderPath {
@@ -1070,6 +1063,19 @@ private struct LibraryBrowser: View {
                 .accessibilityLabel("导入和新建").accessibilityIdentifier("library.import")
             }
         }
+    }
+
+    private var selectButton: some View {
+        Button {
+            if isSelecting { endSelection() } else { beginSelection() }
+        } label: {
+            Text(isSelecting ? "完成" : "选择").font(AppTypography.subheadline)
+        }
+        .foregroundStyle(isSelecting ? Theme.accent : Theme.text)
+        // A page holding only folders can be selected from as well.
+        .disabled(!isSelecting && !canSelect)
+        .accessibilityLabel(isSelecting ? "完成选择" : effectiveCategory == .folders ? "选择文件夹或文件" : "选择文件")
+        .accessibilityIdentifier("library.select")
     }
 
     @ViewBuilder private var bottomStatus: some View {

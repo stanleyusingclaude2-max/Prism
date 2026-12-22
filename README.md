@@ -341,6 +341,8 @@ swift test --package-path Packages/PlayitTransferCore
 python3 scripts/check-localizations.py
 ```
 
+在 Mac 上还可以运行 `python3 scripts/check-symbols.py`，按系统自带的清单核对代码里的系统图标在 iOS 17 上都存在（缺的图标只会留下空位，编译时没有提示）。
+
 在 Mac 上选择可用的模拟器运行 Xcode Test，或执行：
 
 ```sh

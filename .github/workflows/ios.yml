@@ -80,6 +80,8 @@ jobs:
           wait $transfer || { cat /tmp/playit-transfer-tests.log; exit 1; }
       - name: Generate project from current sources
         run: python3 scripts/generate-project.py
+      - name: Check system icons against the oldest iOS
+        run: python3 scripts/check-symbols.py
       - uses: actions/cache@v4
         with:
           path: /tmp/playit-spm
