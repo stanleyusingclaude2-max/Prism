@@ -468,6 +468,7 @@ private struct LibraryBrowser: View {
                     Spacer()
                     layoutToggle
                 }
+                .frame(minHeight: 44)
             }
         } else {
             HStack {
@@ -561,6 +562,9 @@ private struct LibraryBrowser: View {
             }
         }
         .listStyle(.plain).scrollContentBackground(.hidden)
+        // The system's own minimum grows with the text, and the count stood
+        // lower here than above the grid. Every other row is higher than this.
+        .environment(\.defaultMinListRowHeight, 44)
         .refreshable { await store.refresh() }
         .scrollDismissesKeyboard(.interactively)
         .accessibilityIdentifier("library.list")
@@ -737,7 +741,6 @@ private struct LibraryBrowser: View {
                 if selectionCount > 0 {
                     LabeledContent("文件大小") {
                         Text(MediaFormatting.bytes(marked.mediaBytes(in: store.items)))
-                            .font(AppTypography.numeric(.body))
                             .foregroundStyle(Theme.muted)
                     }
                     .surfaceRow()

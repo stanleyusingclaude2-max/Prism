@@ -1,16 +1,10 @@
 Prism · 第三方组件说明 / Third-party notices
 
-Prism 的播放内核使用 MPVKit 的非 GPL 产品（LGPL），其中包含 libmpv、FFmpeg、
-libplacebo、MoltenVK 及其编解码与渲染依赖。各组件保留各自的许可条款。
+Prism 的播放内核使用 MPVKit 的非 GPL 产品（LGPL），其中包含 libmpv、FFmpeg、libplacebo、MoltenVK 及其编解码与渲染依赖。各组件保留各自的许可条款。
 
-The application uses the non-GPL MPVKit Swift Package product from
-https://github.com/mpvkit/MPVKit at revision
-98c3453e252922e3136422da3fbb2e341ed9edc8 (1.1.0-n9.0.2).
+The application uses the non-GPL MPVKit Swift Package product from https://github.com/mpvkit/MPVKit at revision 98c3453e252922e3136422da3fbb2e341ed9edc8 (1.1.0-n9.0.2).
 
-MPVKit supplies libmpv, FFmpeg, libplacebo, MoltenVK and their codec and
-rendering dependencies as binary frameworks. The package's LGPLv3 text is
-included in this app as "MPVKit · libmpv · FFmpeg (LGPL)". Each bundled
-library retains its own terms.
+MPVKit supplies libmpv, FFmpeg, libplacebo, MoltenVK and their codec and rendering dependencies as binary frameworks. The package's LGPLv3 text is included in this app as "MPVKit · libmpv · FFmpeg (LGPL)". Each bundled library retains its own terms.
 
 Upstream sources and notices:
 
@@ -22,15 +16,11 @@ Upstream sources and notices:
 - MoltenVK: https://github.com/KhronosGroup/MoltenVK
 - libplacebo: https://github.com/haasn/libplacebo
 
-Libraries in Prism.app/Frameworks (build 0.3.3, MPVKit 1.1.0-n9.0.2), with
-the licence each project usually ships under. The licence text in each
-upstream release is authoritative.
+Libraries in Prism.app/Frameworks (build 0.3.3, MPVKit 1.1.0-n9.0.2), with the licence each project usually ships under. The licence text in each upstream release is authoritative.
 
 - Libmpv (mpv): LGPL-2.1-or-later, built without GPL parts
   https://github.com/mpv-player/mpv
-- Libavcodec, Libavdevice, Libavfilter, Libavformat, Libavutil,
-  Libswresample, Libswscale (FFmpeg): LGPL-2.1-or-later, built without GPL
-  parts. https://ffmpeg.org/legal.html
+- Libavcodec, Libavdevice, Libavfilter, Libavformat, Libavutil, Libswresample, Libswscale (FFmpeg): LGPL-2.1-or-later, built without GPL parts. https://ffmpeg.org/legal.html
 - Libplacebo (libplacebo): LGPL-2.1-or-later
   https://code.videolan.org/videolan/libplacebo
 - Libbluray (libbluray): LGPL-2.1-or-later
@@ -53,15 +43,10 @@ upstream release is authoritative.
 - Libharfbuzz (HarfBuzz): MIT ("Old MIT"). https://github.com/harfbuzz/harfbuzz
 - Libunibreak (libunibreak): zlib. https://github.com/adah1972/libunibreak
 - lcms2 (Little CMS): MIT. https://www.littlecms.com
-- Libshaderc_combined (shaderc, glslang, SPIRV-Tools): Apache-2.0 and the
-  licences of its bundled components. https://github.com/google/shaderc
+- Libshaderc_combined (shaderc, glslang, SPIRV-Tools): Apache-2.0 and the licences of its bundled components. https://github.com/google/shaderc
 
-The corresponding source code of the LGPL components, together with the
-materials needed to relink Prism against modified versions of them, is
-available on request from the developer: s7anleyzn@gmail.com
+The corresponding source code of the LGPL components, together with the materials needed to relink Prism against modified versions of them, is available on request from the developer: s7anleyzn@gmail.com
 
 D-DIN typeface
 
-Prism bundles the unmodified D-DIN Regular and Bold OpenType fonts by Datto
-Inc., distributed under the SIL Open Font License 1.1 (see "D-DIN 字体").
-Author's public distribution: https://github.com/amcchord/datto-d-din
+Prism bundles the unmodified D-DIN Regular and Bold OpenType fonts by Datto Inc., distributed under the SIL Open Font License 1.1 (see "D-DIN 字体"). Author's public distribution: https://github.com/amcchord/datto-d-din

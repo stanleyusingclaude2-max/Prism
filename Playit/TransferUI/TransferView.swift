@@ -12,8 +12,8 @@ struct TransferView: View {
     @State private var lastReceived: Int64 = 0
     @State private var lastSample = Date()
     @State private var bytesPerSecond: Double = 0
-    /// The middle of a caption's first line, for the dot of the status line.
-    @ScaledMetric(relativeTo: .caption) private var captionMiddle: CGFloat = 8
+    /// The size of a caption's letters, for the dot of the status line.
+    @ScaledMetric(relativeTo: .caption) private var captionSize: CGFloat = 12
 
     var body: some View {
         NavigationStack {
@@ -98,10 +98,13 @@ struct TransferView: View {
             }
             .font(AppTypography.caption)
             if store.isRunning || store.status != .idle {
-                HStack(alignment: .top, spacing: 8) {
-                    let dot = min(captionMiddle * 0.75, 12)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    let dot = min(captionSize / 2, 12)
                     Circle().fill(store.isRunning ? Theme.accent : Theme.subtle)
-                        .frame(width: dot, height: dot).padding(.top, captionMiddle - dot / 2)
+                        .frame(width: dot, height: dot)
+                        // Half as high as the letters. The middle of their line
+                        // is not: it is lower in D-DIN than in the system font.
+                        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + captionSize * 0.36 }
                     Text(store.status.message).font(AppTypography.caption).foregroundStyle(Theme.muted)
                 }
             }

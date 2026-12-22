@@ -42,7 +42,7 @@ struct AboutView: View {
                     .accessibilityIdentifier("about.language")
                     .surfaceRow()
                     ListValueRow("版本", systemImage: "info.circle") {
-                        Text(version).font(AppTypography.numeric(.body)).foregroundStyle(Theme.muted)
+                        Text(verbatim: version).foregroundStyle(Theme.muted)
                     }
                     .surfaceRow()
                 }
@@ -150,6 +150,8 @@ private struct LicenseTextView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
+                // The texts are in English, whichever way the interface runs.
+                .environment(\.layoutDirection, .leftToRight)
         }
         .background(Theme.bg)
         .appBar(title)
