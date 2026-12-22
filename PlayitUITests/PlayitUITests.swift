@@ -193,12 +193,15 @@ final class PlayitUITests: XCTestCase {
         app.buttons["player.settingsDone"].tap()
     }
 
-    /// The main screens at the largest standard text size and at an
-    /// accessibility size, kept for checking that nothing is cut off. The
-    /// launch argument sets the size the way Settings does for this app.
+    /// The main screens at the largest standard text size, at an accessibility
+    /// size and at the largest one of all, kept for checking that nothing is
+    /// cut off. The launch argument sets the size the way Settings does for
+    /// this app.
     func testCaptureLargeText() {
         continueAfterFailure = true
-        for (label, size) in [("xxxl", "UICTContentSizeCategoryXXXL"), ("ax2", "UICTContentSizeCategoryAccessibilityL")] {
+        for (label, size) in [("xxxl", "UICTContentSizeCategoryXXXL"),
+                              ("ax2", "UICTContentSizeCategoryAccessibilityL"),
+                              ("ax5", "UICTContentSizeCategoryAccessibilityXXXL")] {
             app.terminate()
             app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName", size] + Self.chinese
             app.launch()
@@ -206,6 +209,12 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(motion.waitForExistence(timeout: 15), label)
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(label)-1-library")
+            let select = app.buttons["library.select"]
+            select.tap()
+            motion.tap()
+            Thread.sleep(forTimeInterval: 0.5)
+            keepScreenshot("\(label)-1-selecting")
+            select.tap()
             app.buttons["所有图片"].tap()
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(label)-2-images")
@@ -237,7 +246,12 @@ final class PlayitUITests: XCTestCase {
             }
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(label)-6-options")
-            settingsDone.tap()
+            let loop = app.buttons["player.abLoop"]
+            revealByScrolling(loop)
+            loop.tap()
+            XCTAssertTrue(app.buttons["player.loopStart"].waitForExistence(timeout: 5), label)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(label)-7-ab-loop")
         }
     }
 
@@ -519,6 +533,40 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons["folder.\(parent)"])
         waitForExpectations(timeout: 10)
+        XCTAssertFalse(app.alerts["操作未完成"].exists)
+    }
+
+    /// A search covers subfolders at any depth and says where each one is.
+    /// Until 0.3.12 it compared only the folders already on screen.
+    func testFolderSearchFindsSubfoldersAndSaysWhereTheyAre() {
+        let parent = "UITest-Search-" + UUID().uuidString
+        app.buttons["文件夹"].tap()
+        createEmptyFolder(named: parent)
+        app.buttons["folder.\(parent)"].tap()
+        XCTAssertTrue(app.navigationBars[parent].waitForExistence(timeout: 5))
+        createEmptyFolder(named: "Harbour", in: parent)
+        app.navigationBars[parent].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
+
+        let search = searchField
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        // Keyboards add a space after a suggested word.
+        search.typeText("harbour ")
+        let found = app.buttons["folder.\(parent)/Harbour"]
+        XCTAssertTrue(found.waitForExistence(timeout: 10))
+        XCTAssertTrue(found.label.contains(parent), found.label)
+        XCTAssertFalse(app.buttons["folder.\(parent)"].exists)
+        keepScreenshot("folder-search")
+
+        found.tap()
+        XCTAssertTrue(app.navigationBars["Harbour"].waitForExistence(timeout: 5))
+        app.buttons["library.settings"].tap()
+        app.buttons["folder.deleteCurrent"].tap()
+        XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
+        app.buttons["folder.confirmDelete"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["没有找到“harbour”"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.alerts["操作未完成"].exists)
     }
 
@@ -917,8 +965,9 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["player.frame.saveFiles"].waitForExistence(timeout: 15))
         app.buttons["player.frame.done"].tap()
         let playPause = app.buttons["player.playPause"]
+        // On a slow Simulator the sheet took more than 5 seconds to go.
         expectation(for: NSPredicate(format: "label == %@", "播放"), evaluatedWith: playPause)
-        waitForExpectations(timeout: 5)
+        waitForExpectations(timeout: 15)
     }
 
     /// A portrait video stored sideways: 看清 and a saved frame are upright.
