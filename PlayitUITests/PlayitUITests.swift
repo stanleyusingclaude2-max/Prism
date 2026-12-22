@@ -347,7 +347,12 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(app.buttons["transfer.usbHelpDone"].waitForExistence(timeout: 8), label)
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(label)-13-usb")
-            app.swipeUp()
+            // Inside the half-open sheet, which a swipe from the middle of the
+            // screen misses. The first drag opens it all the way.
+            for _ in 0..<2 {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
+            }
             keepSheet("\(label)-13b-usb-end", closedBy: "transfer.usbHelpDone")
 
             tab("媒体库").tap()
