@@ -22,16 +22,13 @@ struct ListRowLabel: View {
     }
 }
 
-/// A row with a value after its title, such as the version number.
-/// LabeledContent keeps the value on the title's line while both fit and
-/// otherwise puts it under the title; with the icon inside its label it went
-/// under the icon instead. With a ViewThatFits making that choice, the
-/// player's "更多" sheet stopped opening at the largest text sizes in the
-/// simulator.
+/// A row with a value after its title, such as the version number: at the end
+/// of the title's line while both fit there, and under the title otherwise.
 struct ListValueRow<Value: View>: View {
     private let title: ListRowTitle
     private let systemImage: String
     private let value: Value
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(_ title: LocalizedStringKey, systemImage: String, @ViewBuilder value: () -> Value) {
         self.title = ListRowTitle(title)
@@ -49,12 +46,85 @@ struct ListValueRow<Value: View>: View {
     var body: some View {
         HStack(spacing: 12) {
             ListRowIcon(systemImage: systemImage)
-            LabeledContent {
-                value
-            } label: {
+            TitleAndValue(isStacked: dynamicTypeSize.isAccessibilitySize) {
                 title
+                value
             }
             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Places a title and its value as LabeledContent does on iOS 26.
+///
+/// LabeledContent itself did not do so on iOS 18. In the 更多 sheet it kept both
+/// on one line at every size, which left "停…" of "停在末尾" at the largest one,
+/// and on the about page it put the address under its title in a row high enough
+/// for one line. With a ViewThatFits making the choice, the 更多 sheet stopped
+/// opening at the largest text sizes in the simulator.
+private struct TitleAndValue: Layout {
+    /// Under each other even where both would fit on one line.
+    let isStacked: Bool
+
+    /// The least space between the two on one line.
+    private static let gap: CGFloat = 8
+    private static let lineSpacing: CGFloat = 2
+
+    // Both decisions follow the proposal: the bounds can differ from it by a
+    // fraction of a point, and the row would then have the height of the other
+    // arrangement.
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let title = subviews.first, let value = subviews.last, subviews.count == 2 else { return .zero }
+        let width = proposal.width ?? widthOfOneLine(title, value)
+        if fitsOnOneLine(title, value, in: proposal.width) {
+            let line = Line(title, value)
+            return CGSize(width: width, height: line.height)
+        }
+        let lines = ProposedViewSize(width: width, height: nil)
+        return CGSize(width: width, height: title.sizeThatFits(lines).height + Self.lineSpacing
+            + value.sizeThatFits(lines).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let title = subviews.first, let value = subviews.last, subviews.count == 2 else { return }
+        if fitsOnOneLine(title, value, in: proposal.width) {
+            let line = Line(title, value)
+            title.place(at: CGPoint(x: bounds.minX, y: bounds.minY + line.titleTop), proposal: .unspecified)
+            value.place(at: CGPoint(x: bounds.maxX, y: bounds.minY + line.valueTop), anchor: .topTrailing,
+                        proposal: .unspecified)
+        } else {
+            let lines = ProposedViewSize(width: bounds.width, height: nil)
+            title.place(at: bounds.origin, proposal: lines)
+            value.place(at: CGPoint(x: bounds.minX, y: bounds.minY + title.sizeThatFits(lines).height + Self.lineSpacing),
+                        proposal: lines)
+        }
+    }
+
+    private func fitsOnOneLine(_ title: LayoutSubview, _ value: LayoutSubview, in width: CGFloat?) -> Bool {
+        guard !isStacked else { return false }
+        guard let width else { return true }
+        return widthOfOneLine(title, value) <= width
+    }
+
+    private func widthOfOneLine(_ title: LayoutSubview, _ value: LayoutSubview) -> CGFloat {
+        title.sizeThatFits(.unspecified).width + Self.gap + value.sizeThatFits(.unspecified).width
+    }
+
+    /// Both on one line, their letters standing on it together.
+    private struct Line {
+        let titleTop: CGFloat
+        let valueTop: CGFloat
+        let height: CGFloat
+
+        init(_ title: LayoutSubview, _ value: LayoutSubview) {
+            let titleSize = title.dimensions(in: .unspecified)
+            let valueSize = value.dimensions(in: .unspecified)
+            let baseline = max(titleSize[.firstTextBaseline], valueSize[.firstTextBaseline])
+            titleTop = baseline - titleSize[.firstTextBaseline]
+            valueTop = baseline - valueSize[.firstTextBaseline]
+            height = max(titleTop + titleSize.height, valueTop + valueSize.height)
         }
     }
 }
