@@ -321,9 +321,17 @@ private struct LibraryBrowser: View {
                 .accessibilityIdentifier("folder.nameInput")
             Button("取消", role: .cancel) { newFolderName = "" }
             Button("创建", action: createFolder)
-                .disabled(newFolderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(waitsForFolderName)
                 .accessibilityIdentifier("folder.create")
         }
+    }
+
+    /// On iOS 17 a button that is disabled when its alert comes up closes the alert
+    /// and does nothing else, even once it can be tapped. There it always can be,
+    /// and the library says that a folder needs a name.
+    private var waitsForFolderName: Bool {
+        guard #available(iOS 18.0, *) else { return false }
+        return newFolderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var browserWithRenameAlert: some View {

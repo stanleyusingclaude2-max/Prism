@@ -268,6 +268,9 @@ def main() -> int:
     info = plistlib.loads((ROOT / "Playit/Resources/Info.plist").read_bytes())
     require(info.get("UIFileSharingEnabled") and info.get("LSSupportsOpeningDocumentsInPlace"), "USB/File app sharing must remain enabled")
     require(bool(info.get("NSLocalNetworkUsageDescription")), "Local-network permission purpose is missing")
+    # The pages ask for a dark interface themselves. Alerts and keyboards on iOS 17
+    # only go by this key, and the light ones hid the app's pale buttons and text.
+    require(info.get("UIUserInterfaceStyle") == "Dark", "The app is dark only; UIUserInterfaceStyle must say so")
     require({"UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"} <= set(info["UISupportedInterfaceOrientations"]), "Phone orientation declaration is incomplete")
     privacy = plistlib.loads((ROOT / "Playit/Resources/PrivacyInfo.xcprivacy").read_bytes())
     require(privacy.get("NSPrivacyTracking") is False, "Unexpected privacy tracking declaration")

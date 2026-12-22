@@ -169,7 +169,7 @@ final class PlayitUITests: XCTestCase {
         // Until 0.3.13 "+" was a dark icon on the dark bar before iOS 26. It
         // could be tapped, so every other check passed.
         for identifier in ["library.select", "library.settings", "library.import"] {
-            XCTAssertGreaterThan(brightestPart(of: app.buttons[identifier]), 0.7, "\(identifier) can hardly be seen")
+            XCTAssertGreaterThan(brightness(of: app.buttons[identifier]).brightest, 0.7, "\(identifier) can hardly be seen")
         }
         // The other video layout too, then back: the layout is remembered.
         let toggle = app.buttons["library.toggleLayout"]
@@ -567,11 +567,11 @@ final class PlayitUITests: XCTestCase {
         // The displays take a moment to change places, and after three seconds
         // the first picture of the inner one was still black.
         let opened = Date()
-        while brightestPart(of: app) < 0.3, Date().timeIntervalSince(opened) < 30 {
+        while brightness(of: app).brightest < 0.3, Date().timeIntervalSince(opened) < 30 {
             Thread.sleep(forTimeInterval: 0.5)
         }
         print("The inner display showed the app after \(Date().timeIntervalSince(opened)) seconds")
-        XCTAssertGreaterThan(brightestPart(of: app), 0.3, "The inner display stayed black")
+        XCTAssertGreaterThan(brightness(of: app).brightest, 0.3, "The inner display stayed black")
         XCTAssertGreaterThan(app.frame.width, closedWidth, "The phone did not open")
         keepScreenshot("open-1-library")
         let search = searchField.frame
@@ -1242,7 +1242,23 @@ final class PlayitUITests: XCTestCase {
     func testEmptyFolderDeletionCanBeCancelledAndConfirmed() {
         let name = "UITest-Delete-" + UUID().uuidString
         app.buttons["文件夹"].tap()
-        createEmptyFolder(named: name)
+
+        // A folder needs a name. The button waits for one; on iOS 17 it cannot, and
+        // the library says so.
+        let prompt = askForFolder()
+        prompt.buttons["创建"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 1)
+        if #available(iOS 18.0, *) {
+            XCTAssertTrue(prompt.exists, "The button must do nothing without a name.")
+            prompt.buttons["取消"].firstMatch.tap()
+        } else {
+            let refusal = app.alerts["操作未完成"]
+            XCTAssertTrue(refusal.waitForExistence(timeout: 5))
+            refusal.buttons["好"].firstMatch.tap()
+        }
+        XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5))
+
+        createEmptyFolder(named: name, picture: "39-new-folder")
         let folder = app.buttons["folder.\(name)"]
 
         app.buttons["folder.options.\(name)"].tap()
@@ -2735,10 +2751,11 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
-    /// How bright the brightest part of an element is on the screen, from 0 to
-    /// 1. An icon almost as dark as the bar still exists and can be tapped.
-    private func brightestPart(of element: XCUIElement) -> Double {
-        guard let image = element.screenshot().image.cgImage else { return 0 }
+    /// How bright an element is on the screen, from 0 to 1: its brightest part, and
+    /// the part halfway between the dark and the light ones. An icon almost as dark
+    /// as the bar still exists and can be tapped.
+    private func brightness(of element: XCUIElement) -> (brightest: Double, median: Double) {
+        guard let image = element.screenshot().image.cgImage else { return (0, 0) }
         // A whole screen is made smaller first: all of its pixels take seconds.
         let scale = min(1, 200 / Double(max(image.width, image.height)))
         let width = max(1, Int(Double(image.width) * scale)), height = max(1, Int(Double(image.height) * scale))
@@ -2750,10 +2767,10 @@ final class PlayitUITests: XCTestCase {
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
             return true
         }
-        guard drawn else { return 0 }
+        guard drawn else { return (0, 0) }
         // The last byte of each pixel says nothing.
-        let brightest = pixels.indices.lazy.filter { $0 % 4 != 3 }.map { pixels[$0] }.max() ?? 0
-        return Double(brightest) / 255
+        let values = pixels.indices.filter { $0 % 4 != 3 }.map { pixels[$0] }.sorted()
+        return (Double(values[values.count - 1]) / 255, Double(values[values.count / 2]) / 255)
     }
 
     /// Selects all of the library's videos and leaves the selection again. The
@@ -2794,7 +2811,7 @@ final class PlayitUITests: XCTestCase {
     /// A field higher than the room the bar gave it exists too, but iOS 27.0
     /// drew neither the icon nor the text in it.
     private func checkSearchFieldShowsItsPrompt(_ name: String) {
-        XCTAssertGreaterThan(brightestPart(of: searchField), 0.3, "\(name): the search field is empty")
+        XCTAssertGreaterThan(brightness(of: searchField).brightest, 0.3, "\(name): the search field is empty")
     }
 
     private func enableLooping() {
@@ -2904,18 +2921,27 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
-    private func createEmptyFolder(named name: String, in parent: String? = nil) {
+    /// The prompt for the name of a new folder.
+    private func askForFolder() -> XCUIElement {
         app.buttons["library.import"].tap()
         XCTAssertTrue(app.buttons["folder.new"].waitForExistence(timeout: 5))
         app.buttons["folder.new"].tap()
         let prompt = app.alerts["新建文件夹"]
         XCTAssertTrue(prompt.waitForExistence(timeout: 5))
+        return prompt
+    }
+
+    private func createEmptyFolder(named name: String, in parent: String? = nil, picture: String? = nil) {
+        let prompt = askForFolder()
         // iOS 26 releases differ: some drop the identifiers of an alert's text
         // field and buttons, others list each button twice, nested.
         let field = prompt.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText(name)
+        if let picture { keepScreenshot(picture) }
+        // On iOS 17 it was light, with the app's light text and pale buttons on it.
+        XCTAssertLessThan(brightness(of: prompt).median, 0.5, "The prompt is not dark.")
         prompt.buttons["创建"].firstMatch.tap()
         let path = parent.map { $0 + "/" + name } ?? name
         XCTAssertTrue(app.buttons["folder.\(path)"].waitForExistence(timeout: 10))
