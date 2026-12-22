@@ -91,6 +91,9 @@ final class PlayitUITests: XCTestCase {
     func testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid() {
         let brand = app.buttons["library.brand"]
         XCTAssertTrue(brand.waitForExistence(timeout: 5))
+        // The mark is 25 points wide. A name that could shrink became a thin
+        // line beside it.
+        XCTAssertGreaterThan(brand.frame.width, 60)
         brand.tap()
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         app.buttons["about.done"].tap()
@@ -626,7 +629,9 @@ final class PlayitUITests: XCTestCase {
         createEmptyFolder(named: "Harbour", in: parent)
         // The page says which folder it is. On an iPad the tabs stand where the
         // title would be, and the system leaves the title out.
-        XCTAssertTrue(app.navigationBars[parent].staticTexts[parent].exists)
+        let title = app.navigationBars[parent].staticTexts[parent]
+        XCTAssertTrue(title.exists)
+        XCTAssertGreaterThan(title.frame.width, 100)
         keepScreenshot("folder-page")
         app.navigationBars[parent].buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
