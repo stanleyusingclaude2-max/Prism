@@ -1272,16 +1272,16 @@ private struct MediaRowDetails: View {
 
     var body: some View {
         Group {
-            if showsFolder {
+            if dynamicTypeSize.isAccessibilitySize {
+                // The row is as high as its text here. The list rounds that
+                // height, and for a fraction of a point ViewThatFits left out
+                // the details of a file whose name took two lines on iOS 18.
+                if showsFolder { complete } else { compact }
+            } else if showsFolder {
                 ViewThatFits(in: .vertical) {
                     // Keep the folder context when the title fits in the available
                     // slot. A wrapping title or large text uses the compact variant.
-                    VStack(alignment: .leading, spacing: 3) {
-                        filename
-                        metadata
-                        folder
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
+                    complete
                     compact
                     titleOnly
                 }
@@ -1296,6 +1296,15 @@ private struct MediaRowDetails: View {
         // The row's 64 points hold two lines of filename, the details and
         // the folder only at the font's own spacing.
         .lineSpacing(0)
+    }
+
+    private var complete: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            filename
+            metadata
+            folder
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var compact: some View {
