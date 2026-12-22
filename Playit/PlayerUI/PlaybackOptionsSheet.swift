@@ -58,14 +58,13 @@ struct PlaybackOptionsSheet: View {
             .foregroundStyle(Theme.text)
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
-            .navigationTitle("更多")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.bg, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .appBar(tr("更多"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { dismiss() }
                         .font(AppTypography.body)
+                        // White, as in the other sheets.
+                        .foregroundStyle(Theme.text)
                         .accessibilityIdentifier("player.settingsDone")
                 }
             }
@@ -110,10 +109,10 @@ struct PlaybackOptionsSheet: View {
                 .surfaceRow()
             }
         } header: {
-            Text("播放设置").font(AppTypography.caption)
+            Text("播放设置").sectionCaption()
         } footer: {
             if entries.count > 1 {
-                Text("在画面上上下滑动，可切换上一个或下一个视频。").font(AppTypography.caption)
+                Text("在画面上上下滑动，可切换上一个或下一个视频。").sectionCaption()
             }
         }
     }
@@ -176,7 +175,7 @@ struct PlaybackOptionsSheet: View {
             actionRow("导入字幕文件", systemImage: "doc.badge.plus", identifier: "player.importSubtitle",
                       enabled: controller.isReady, action: onImportSubtitle)
         } header: {
-            Text("音轨与字幕").font(AppTypography.caption)
+            Text("音轨与字幕").sectionCaption()
         }
     }
 
@@ -210,7 +209,7 @@ struct PlaybackOptionsSheet: View {
             .padding(.vertical, 4)
             .surfaceRow()
         } header: {
-            Text("文件信息").font(AppTypography.caption)
+            Text("文件信息").sectionCaption()
         }
     }
 

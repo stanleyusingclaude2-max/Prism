@@ -84,13 +84,12 @@ struct FrameExportSheet: View {
                 .padding(20)
             }
             .background(Theme.bg)
-            .navigationTitle("保存原帧")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.bg, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .appBar(tr("保存原帧"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { dismiss() }
+                        // White, as in the other sheets.
+                        .foregroundStyle(Theme.text)
                         .accessibilityIdentifier("player.frame.done")
                 }
             }

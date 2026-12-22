@@ -95,6 +95,27 @@ final class FrameNumberingTests: XCTestCase {
         XCTAssertEqual(numbering.estimatedNumber(at: 1.9), 58)
     }
 
+    /// Paused at its end, a 3-second video at 30 fps shows its 90th frame, and
+    /// the time read there is 3.000: that is where a 91st would be.
+    func testTheEndOfTheFileCountsNoFrameBeyondTheLast() throws {
+        let numbering = try XCTUnwrap(FrameNumbering(fps: 30))
+        XCTAssertEqual(numbering.estimatedNumber(at: 3), 91)
+        XCTAssertEqual(numbering.estimatedNumber(at: 3, duration: 3), 90)
+        XCTAssertEqual(numbering.estimatedNumber(at: 89.0 / 30, duration: 3), 90)
+        XCTAssertEqual(numbering.estimatedNumber(at: 88.0 / 30, duration: 3), 89)
+        // 300 frames at 29.97 fps last 10.01 seconds.
+        let film = try XCTUnwrap(FrameNumbering(fps: 30_000.0 / 1001))
+        XCTAssertEqual(film.estimatedNumber(at: 10.01, duration: 10.01), 300)
+        // Frames that sit late in their period end late as well.
+        var late = try XCTUnwrap(FrameNumbering(fps: 30))
+        XCTAssertTrue(late.observe(frameAt: 0.5 / 30))
+        XCTAssertEqual(late.estimatedNumber(at: 90.5 / 30, duration: 90.5 / 30), 90)
+        // An unknown length limits nothing.
+        for unknown in [0, -1, .nan, .infinity] as [Double] {
+            XCTAssertEqual(numbering.estimatedNumber(at: 3, duration: unknown), 91)
+        }
+    }
+
     func testInvalidTimesAreIgnored() throws {
         var numbering = try XCTUnwrap(FrameNumbering(fps: 30))
         XCTAssertFalse(numbering.observe(frameAt: -1))

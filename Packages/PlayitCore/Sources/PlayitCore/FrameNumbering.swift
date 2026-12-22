@@ -36,8 +36,15 @@ public struct FrameNumbering: Equatable, Sendable {
     }
 
     /// Estimated 1-based number. Always label this as an estimate in the UI.
-    public func estimatedNumber(at time: Double) -> Int? {
-        index(at: time).map { $0 + 1 }
+    ///
+    /// At the end of a file mpv reports the end itself, a frame period after
+    /// the last frame, which stays on screen. `duration`, where it is known,
+    /// keeps the number from counting a frame that does not exist.
+    public func estimatedNumber(at time: Double, duration: Double = 0) -> Int? {
+        guard let index = index(at: time) else { return nil }
+        let frames = (duration * fps - phase).rounded()
+        guard frames.isFinite, frames >= 1, frames < 1e12 else { return index + 1 }
+        return min(index + 1, Int(frames))
     }
 
     /// The time to seek to (exactly) for frame `index`: half a period before

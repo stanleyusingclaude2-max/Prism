@@ -4,7 +4,7 @@ import UIKit
 /// D-DIN (Datto Inc., SIL OFL 1.1) is the app's text family. The bundled, unmodified
 /// open-source fonts cover Latin text and numbers; Core Text supplies the system
 /// fonts for characters outside that font's glyph repertoire (Chinese, Japanese,
-/// Korean, Cyrillic, Arabic, Devanagari, Thai).
+/// Korean).
 enum AppTypography {
     static let regularName = "D-DIN"
     static let boldName = "D-DIN-Bold"
@@ -14,10 +14,12 @@ enum AppTypography {
     /// every word, which would mix two typefaces letter by letter. Arabic,
     /// Devanagari and Thai stack marks above and below the line; with D-DIN as
     /// the primary font their lines were spaced by D-DIN's short ascent and
-    /// descent and nearly touched.
+    /// descent and nearly touched. Russian has all its letters from the system
+    /// font already, and the odd Latin word among them ("E-mail для отзывов")
+    /// stood out in D-DIN's narrower and lighter ones.
     static var usesSystemFont: Bool {
         switch Localizer.shared.language {
-        case .turkish, .vietnamese, .arabic, .hindi, .thai: return true
+        case .turkish, .vietnamese, .arabic, .hindi, .thai, .russian: return true
         default: return false
         }
     }
@@ -65,8 +67,8 @@ enum AppTypography {
         return .custom(name, size: size, relativeTo: relativeTo)
     }
 
-    /// Matching font for UIKit-backed navigation bars and tab labels. SwiftUI
-    /// content should use the semantic Font properties.
+    /// Matching font for the UIKit-backed tab labels. SwiftUI content should
+    /// use the semantic Font properties.
     static func uiFont(for style: UIFont.TextStyle, weight: UIFont.Weight = .regular) -> UIFont {
         let defaultTraits = UITraitCollection(preferredContentSizeCategory: .large)
         let pointSize = UIFont.preferredFont(forTextStyle: style, compatibleWith: defaultTraits).pointSize
@@ -86,5 +88,12 @@ extension View {
     /// sheet (a full-screen cover does not inherit them).
     func appTextStyle() -> some View {
         font(AppTypography.body).lineSpacing(AppTypography.lineSpacing)
+    }
+
+    /// The heading above a section of a grouped list and the note below it, a
+    /// level under the white titles of its rows. They took the white that the
+    /// sheets set for everything in them.
+    func sectionCaption() -> some View {
+        font(AppTypography.caption).foregroundStyle(Theme.muted)
     }
 }

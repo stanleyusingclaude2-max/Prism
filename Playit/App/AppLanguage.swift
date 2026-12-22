@@ -271,19 +271,14 @@ struct LanguagePicker: View {
                 }
             } footer: {
                 Text("App 里的文字会立即切换；系统提供的按钮和面板在下次打开 App 时切换。")
-                    .font(AppTypography.caption)
+                    .sectionCaption()
             }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
-        // A plain string: with a localization key the navigation bar kept the
-        // previous language's title after choosing Arabic here.
-        .navigationTitle(tr("语言"))
-        .navigationBarTitleDisplayMode(.inline)
         // Here rather than in LanguageSheet, so the page opened from 关于 has
         // the same bar as the sheet.
-        .toolbarBackground(Theme.bg, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .appBar(tr("语言"))
     }
 
     private func row<Title: View, Subtitle: View>(

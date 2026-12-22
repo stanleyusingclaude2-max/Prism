@@ -12,10 +12,7 @@ struct PlaybackGestureGuide: View {
         NavigationStack {
             guideContent
                 .background(Theme.bg)
-                .navigationTitle("操作手势")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbarBackground(Theme.bg, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
+                .appBar(tr("操作手势"))
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("完成") { dismiss() }

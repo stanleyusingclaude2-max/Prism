@@ -1196,7 +1196,7 @@ private struct PlaybackTimeRow: View {
     }
 
     @ViewBuilder private var estimate: some View {
-        if let number = frameNumbering?.estimatedNumber(at: clock.time) {
+        if let number = frameNumbering?.estimatedNumber(at: clock.time, duration: duration) {
             Text(tr("约第 %lld 帧", number))
                 .foregroundStyle(Theme.muted)
                 .accessibilityIdentifier("player.frameNumber")

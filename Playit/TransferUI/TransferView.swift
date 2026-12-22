@@ -29,10 +29,7 @@ struct TransferView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Theme.bg)
-            .navigationTitle("传文件")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.bg, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .appBar(tr("传文件"), in: .tabRoot)
             .onAppear { store.refreshCapacity() }
             .onReceive(store.$uploads) { uploads in updateSpeed(uploads) }
             .fileImporter(isPresented: $showsFileImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
@@ -225,9 +222,7 @@ struct TransferView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
-            .navigationTitle("USB 传文件").navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.bg, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .appBar(tr("USB 传文件"))
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { showsUSBHelp = false } } }
         }
         .tint(Theme.accent)
@@ -240,8 +235,7 @@ struct TransferView: View {
             Image(systemName: systemImage).accessibilityHidden(true)
             Text(title)
         }
-        .font(AppTypography.caption)
-        .foregroundStyle(Theme.muted)
+        .sectionCaption()
     }
 
     private func usbStep(_ text: LocalizedStringKey) -> some View {

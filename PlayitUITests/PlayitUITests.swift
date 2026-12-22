@@ -176,6 +176,14 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         capture("05-about")
+        // A page opened inside the sheet, with a title too long for the bar.
+        let license = app.buttons["about.license.THIRD-PARTY-NOTICES"]
+        revealByScrolling(license)
+        license.tap()
+        Thread.sleep(forTimeInterval: 1)
+        capture("05b-about-license")
+        app.navigationBars["第三方组件说明"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         app.buttons["about.done"].tap()
 
         // The player comes last: an Intel Mac's Simulator cannot run its
@@ -610,6 +618,10 @@ final class PlayitUITests: XCTestCase {
         app.buttons["folder.\(parent)"].tap()
         XCTAssertTrue(app.navigationBars[parent].waitForExistence(timeout: 5))
         createEmptyFolder(named: "Harbour", in: parent)
+        // The page says which folder it is. On an iPad the tabs stand where the
+        // title would be, and the system leaves the title out.
+        XCTAssertTrue(app.navigationBars[parent].staticTexts[parent].exists)
+        keepScreenshot("folder-page")
         app.navigationBars[parent].buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
 

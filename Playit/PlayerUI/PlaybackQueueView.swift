@@ -44,17 +44,14 @@ struct PlaybackQueueView: View {
                     .surfaceRow(position == index ? Theme.raised : Theme.surface)
                 }
             } header: {
-                Text("第 \(index + 1) 个，共 \(entries.count) 个视频").font(AppTypography.caption)
+                Text("第 \(index + 1) 个，共 \(entries.count) 个视频").sectionCaption()
             }
         }
         .appTextStyle()
         .foregroundStyle(Theme.text)
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
-        .navigationTitle("当前列表")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Theme.bg, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .appBar(tr("当前列表"))
     }
 
     /// The same row as the "更多" sheet's: a neutral icon in a 28 pt column and

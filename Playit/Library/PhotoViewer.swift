@@ -46,11 +46,8 @@ struct PhotoViewer: View {
                 }
             }
             .background(Color.black.ignoresSafeArea())
-            .navigationTitle(current?.displayTitle ?? tr("图片"))
-            .navigationBarTitleDisplayMode(.inline)
+            .appBar(current?.displayTitle ?? tr("图片"), background: Color.black.opacity(0.6))
             .toolbar(chromeHidden ? .hidden : .visible, for: .navigationBar)
-            .toolbarBackground(Color.black.opacity(0.6), for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 // White like the video player's controls; the tint would have
                 // made both the accent colour over every photo.

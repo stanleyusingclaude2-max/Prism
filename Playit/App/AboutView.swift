@@ -69,29 +69,24 @@ struct AboutView: View {
                     }
                     .surfaceRow()
                 } header: {
-                    Text("联系与反馈").font(AppTypography.caption)
+                    Text("联系与反馈").sectionCaption()
                 } footer: {
-                    Text("长按邮箱地址可以复制。").font(AppTypography.caption)
+                    Text("长按邮箱地址可以复制。").sectionCaption()
                 }
                 Section {
                     licenseLink("第三方组件说明", systemImage: "doc.text", resource: "THIRD-PARTY-NOTICES")
                     licenseLink("MPVKit · libmpv · FFmpeg (LGPL)", systemImage: "play.rectangle", resource: "MPVKit-LICENSE")
                     licenseLink("D-DIN 字体（SIL OFL 1.1）", systemImage: "textformat", resource: "D-DIN-OFL")
                 } header: {
-                    Text("开源许可").font(AppTypography.caption)
+                    Text("开源许可").sectionCaption()
                 } footer: {
                     Text("Prism 的播放内核使用以上开源组件。对应源码的获取地址见“第三方组件说明”。")
-                        .font(AppTypography.caption)
+                        .sectionCaption()
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
-            // Bar text as plain strings: a localization key in a bar kept its old
-            // language when the language changed inside this sheet.
-            .navigationTitle(tr("关于 Prism"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.bg, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .appBar(tr("关于 Prism"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(tr("完成")) { dismiss() }
@@ -109,12 +104,13 @@ struct AboutView: View {
         .typesettingLanguage(language.typesettingLanguage)
     }
 
-    private func licenseLink(_ title: LocalizedStringKey, systemImage: String, resource: String) -> some View {
+    private func licenseLink(_ title: String, systemImage: String, resource: String) -> some View {
         NavigationLink {
-            LicenseTextView(title: title, resource: resource)
+            LicenseTextView(title: tr(title), resource: resource)
         } label: {
-            rowLabel(title, systemImage: systemImage)
+            rowLabel(LocalizedStringKey(title), systemImage: systemImage)
         }
+        .accessibilityIdentifier("about.license." + resource)
         .surfaceRow()
     }
 
@@ -143,7 +139,7 @@ struct AboutView: View {
 }
 
 private struct LicenseTextView: View {
-    let title: LocalizedStringKey
+    let title: String
     let resource: String
 
     var body: some View {
@@ -156,8 +152,7 @@ private struct LicenseTextView: View {
                 .padding(16)
         }
         .background(Theme.bg)
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .appBar(title)
     }
 
     private var text: String {

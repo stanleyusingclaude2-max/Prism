@@ -211,18 +211,16 @@ private struct LibraryBrowser: View {
     private var browserLayout: some View {
         browserContent
             .background(Theme.bg)
-            .navigationTitle(folderPath.map { ($0 as NSString).lastPathComponent } ?? "Prism")
             // Inline everywhere: on iOS 26 the large title was laid out but not drawn,
             // leaving an empty band above the search field.
-            .navigationBarTitleDisplayMode(.inline)
+            .appBar(folderPath.map { ($0 as NSString).lastPathComponent } ?? "Prism",
+                    in: folderPath == nil ? .tabRoot : .tabPage)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
                         prompt: Text(searchPlaceholder))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
             .toolbar { navigationToolbar }
             .prismBrandToolbar(isVisible: folderPath == nil) { showsAbout = true }
-            .toolbarBackground(Theme.bg, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomStatus }
     }
 
@@ -591,7 +589,9 @@ private struct LibraryBrowser: View {
                         .foregroundStyle(Theme.muted).frame(width: 56, height: 56)
                         .surfaceCard(cornerRadius: 12)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(folder.name).font(AppTypography.subheadline).foregroundStyle(Theme.text)
+                        // The weight of the file names in the same list.
+                        Text(folder.name)
+                            .font(AppTypography.subheadline.weight(.medium)).foregroundStyle(Theme.text)
                             .lineLimit(2)
                         Text(Self.summary(of: folder))
                             .font(AppTypography.caption).foregroundStyle(Theme.subtle)
@@ -765,10 +765,7 @@ private struct LibraryBrowser: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
-            .navigationTitle(tr("已选 %lld 项", selectionCount))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.bg, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .appBar(tr("已选 %lld 项", selectionCount))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { reviewingSelection = false }
@@ -1311,10 +1308,12 @@ private struct MoveDestinationSheet: View {
                 if isLoading { ProgressView("正在读取文件夹…").surfaceRow() }
             }
             .scrollContentBackground(.hidden).background(Theme.bg)
-            .navigationTitle("移动到文件夹").navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.bg, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } } }
+            .appBar(tr("移动到文件夹"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }.foregroundStyle(Theme.text)
+                }
+            }
             .task { folders = await store.allFolders(); isLoading = false }
         }
         .appTextStyle()

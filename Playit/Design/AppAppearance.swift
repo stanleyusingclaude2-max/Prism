@@ -5,18 +5,9 @@ import UIKit
 enum AppAppearance {
     static func install() {
         let accent = Theme.uiAccent
-        let text = UIColor(named: "TextPrimary") ?? .label
         let muted = UIColor(named: "Muted") ?? .secondaryLabel
 
         UIBarButtonItem.appearance().tintColor = accent
-        UINavigationBar.appearance().titleTextAttributes = [
-            .foregroundColor: text,
-            .font: AppTypography.uiFont(for: .headline, weight: .semibold)
-        ]
-        UINavigationBar.appearance().largeTitleTextAttributes = [
-            .foregroundColor: text,
-            .font: AppTypography.uiFont(for: .largeTitle, weight: .bold)
-        ]
 
         let tab = UITabBarAppearance()
         tab.configureWithDefaultBackground()

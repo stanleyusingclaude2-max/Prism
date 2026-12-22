@@ -79,6 +79,9 @@ struct ListPickerRow<Selection: Hashable, Choices: View>: View {
                 ListRowTitle(title)
             }
             .pickerStyle(.menu)
+            // The chosen value, like the values of the other rows. The title
+            // sets its own colour, and the arrows keep the accent.
+            .foregroundStyle(Theme.muted)
             .accessibilityIdentifier(identifier)
             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
