@@ -71,31 +71,59 @@ private struct AppBar: ViewModifier {
 
 private struct LeadingBarTitle: ViewModifier {
     let title: String?
+    @State private var barWidth: CGFloat = 0
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        let page = content.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             // A name rather than a control: no Liquid Glass platter behind it.
-            content.toolbar {
+            page.toolbar {
                 if let title {
-                    ToolbarItem(placement: .topBarLeading) { AppBarTitle(title: title) }
+                    ToolbarItem(placement: .topBarLeading) { name(title) }
                         .sharedBackgroundVisibility(.hidden)
                 }
             }
         } else {
-            content.toolbar {
+            page.toolbar {
                 if let title {
-                    ToolbarItem(placement: .topBarLeading) { AppBarTitle(title: title) }
+                    ToolbarItem(placement: .topBarLeading) { name(title) }
                 }
             }
         }
         #else
-        content.toolbar {
+        page.toolbar {
             if let title {
-                ToolbarItem(placement: .topBarLeading) { AppBarTitle(title: title) }
+                ToolbarItem(placement: .topBarLeading) { name(title) }
             }
         }
         #endif
+    }
+
+    /// Up to the tabs in the middle of the bar: about 90 to 120 points on each
+    /// side of it, and the back button takes 76 at the start.
+    private func name(_ title: String) -> some View {
+        BarItemWidth(limit: max(100, barWidth / 2 - 200)) { AppBarTitle(title: title) }
+    }
+}
+
+/// As wide as the text in it, up to a limit.
+///
+/// The bar gives an item at its start no more than the least width the item can
+/// do with. A text that may shrink or be cut can do with next to none: "Prism"
+/// became a thin line beside the mark.
+private struct BarItemWidth: Layout {
+    let limit: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let text = subviews.first else { return .zero }
+        let whole = text.sizeThatFits(.unspecified)
+        return whole.width <= limit ? whole : text.sizeThatFits(ProposedViewSize(width: limit, height: nil))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

@@ -154,47 +154,62 @@ extension View {
     /// The name is part of this item rather than the bar's title: iOS 26 put the
     /// title beside the mark while the buttons left no room in the middle, and
     /// in the middle as soon as a selection hid two of them.
-    @ViewBuilder
     func prismBrandToolbar(isVisible: Bool, onTap: @escaping () -> Void) -> some View {
+        modifier(PrismBrandToolbar(isVisible: isVisible, onTap: onTap))
+    }
+}
+
+private struct PrismBrandToolbar: ViewModifier {
+    let isVisible: Bool
+    let onTap: () -> Void
+    @State private var barWidth: CGFloat?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
         if isVisible {
+            let page = content.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
             #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
                 // A logo rather than a control: no Liquid Glass platter behind it.
-                self.toolbar {
-                    ToolbarItem(placement: .topBarLeading) { PrismBrandButton(action: onTap) }
+                page.toolbar {
+                    ToolbarItem(placement: .topBarLeading) { button }
                         .sharedBackgroundVisibility(.hidden)
                 }
             } else {
-                self.toolbar {
-                    ToolbarItem(placement: .topBarLeading) { PrismBrandButton(action: onTap) }
-                }
+                page.toolbar { ToolbarItem(placement: .topBarLeading) { button } }
             }
             #else
-            self.toolbar {
-                ToolbarItem(placement: .topBarLeading) { PrismBrandButton(action: onTap) }
-            }
+            page.toolbar { ToolbarItem(placement: .topBarLeading) { button } }
             #endif
         } else {
-            self
+            content
         }
+    }
+
+    /// In a narrower bar, on a small phone with Display Zoom, "Sélectionner"
+    /// and the two buttons after it need the name's room.
+    private var button: some View {
+        PrismBrandButton(showsName: (barWidth ?? .infinity) >= 360, action: onTap)
     }
 }
 
 private struct PrismBrandButton: View {
+    let showsName: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
                 PrismBrandMark()
-                Text(verbatim: "Prism")
-                    .font(AppTypography.headline)
-                    .foregroundStyle(Theme.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                if showsName {
+                    Text(verbatim: "Prism")
+                        .font(AppTypography.headline)
+                        .foregroundStyle(Theme.text)
+                        // See `BarItemWidth`: a name that may shrink disappears.
+                        .fixedSize()
+                }
             }
-            // One size for the name, like the drawing beside it. "Sélectionner"
-            // needs the rest of the bar in larger text.
+            // One size for the name, like the drawing beside it.
             .dynamicTypeSize(.large)
         }
         .buttonStyle(.plain)
