@@ -138,6 +138,7 @@
 | [51146731235](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51146731235) | 219dfbc | `macos-15`，iPhone 15 Pro，iOS 17.5，6 项中 4 项通过：`testAccessibilityOfPanels`、`testDamagedFilesSaySoAndLeadBack`、`testPagesInsideSheetsStayOpenWhenTheDeviceTurns` 和 `testTheCurrentListOpensAtTheCurrentVideo`。`testATakenNameIsSaidOnceAndChangesNothing` 不通过：提示弹出约半秒就自己消失（第 32 条）。`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 不通过：选中阿拉伯语后每一行变高，刚选的那一行滑出了屏幕；现在列表会把它带回来 |
 | [51146045833](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51146045833) | 219dfbc | `xcode-27`，iPhone 18 Pro，iOS 27.3，临时加入的两项实验，写出搜索框内部的状态和每个页面的标识：切换到阿拉伯语后，系统把放大镜挂在搜索框末尾一侧，又不显示，七种做法都没有用（第 31 条）；改变字号时，打开着的面板没有重做（第 35 条）。实验代码随后删去 |
 | [51146014852](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51146014852) | 219dfbc | `macos-26-intel`，iPhone，iOS 26，同样两项实验：放大镜的情况和 iOS 27.3 一样；每改变一次字号，「关于」、看图和「移动到文件夹」整个面板都重做一遍（第 35 条） |
+| [51136220099](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51136220099) | 95c331e | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，后半套 15 项，13 项通过，2 项因设备不适用跳过（iPhone Duo 和 iPad 小窗口）。291 张截图里的 17 种语言、AX2 和 AX5 字号、320 点宽的窄页面和拖动中的画面都没有发现新的问题 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
