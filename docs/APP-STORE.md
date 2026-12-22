@@ -11,7 +11,7 @@
 
 ## 上传前（在 Mac 上）
 
-1. 用 Xcode 打开 `Prism.xcodeproj`，在 Signing & Capabilities 里选择你的开发者团队。
+1. 用 Xcode 26 或更新版本打开 `Prism.xcodeproj`，在 Signing & Capabilities 里选择你的开发者团队。Apple 从 2026 年 4 月 28 日起只接受用 iOS 26 或更新的 SDK 构建的 App，[2027 年 4 月起要求 iOS 27 SDK](https://developer.apple.com/app-store/submitting/)，也就是 Xcode 27。工程已经满足 iOS 27 SDK 新增的两条要求：Info.plist 有启动画面（`UILaunchScreen`），App 采用场景生命周期。
 2. Bundle Identifier 现在是 `com.playit.app`，很可能已被占用，改成自己的（例如 `com.你的名字.prism`）。上架后不能再改。改的时候同时修改 `scripts/generate-project.py` 里的 `PRODUCT_BUNDLE_IDENTIFIER`，否则下次重新生成工程会被改回去。
 3. 编译并运行测试：
    ```sh
@@ -29,11 +29,12 @@
 
 - App 名称：“Prism”大概率已被占用，可以用“Prism 视频播放器”之类；桌面上的名字仍是 Prism。
 - 主要语言：简体中文。可以为其他语言另外填写名称、描述、关键词和截图（App Store Connect → 版本页面右上角的语言菜单）；没填的语言显示主要语言的内容。
-- 截图：iPhone 6.9 英寸必需。App 同时支持 iPad，所以还要 13 英寸 iPad 截图；如果不想适配 iPad，可以把 `TARGETED_DEVICE_FAMILY` 改为 `1`（只支持 iPhone）。
+- 截图：[Apple 现在的要求](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)是 iPhone 至少一张灵动岛中等屏幕的截图（例如 iPhone 17 Pro，1206×2622）；App 同时支持 iPad，所以还要至少一张 13 英寸 iPad 的截图（2064×2752）。如果不想适配 iPad，可以把 `TARGETED_DEVICE_FAMILY` 改为 `1`（只支持 iPhone）。用 iOS 27.1 或更新的 SDK 构建的 App，2027 年 4 月起还必须有 iPhone Duo 的截图：外屏 1398×2034，内屏 2007×2853。
 - 技术支持网址：https://stanleyusingclaude2-max.github.io/Prism/support.html
 - 隐私政策网址：https://stanleyusingclaude2-max.github.io/Prism/privacy.html
 - App 隐私：选择“不收集数据”，与隐私清单一致。
-- 年龄分级：按问卷如实填写。
+- 年龄分级：按问卷如实填写。2026 年 11 月 16 日起[问卷多了两项](https://developer.apple.com/news/?id=yxkh08us)：与他人共享所在位置、约会与交友，Prism 都没有。所有 App 须在 2027 年 1 月 12 日前填好。
+- 欧盟“交易商”（trader）声明：第一次提交新 App 时，App Store Connect 会问你是不是[《数字服务法》所说的交易商](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)。选“是”的话，地址、电话和邮箱会公开显示在欧盟的产品页上。是否属于交易商由你自己判断，Apple 不代为认定。
 - 审核备注：审核员手机里没有视频，写明测试方法，例如“在‘传文件’页开启 Wi-Fi 传输，用同一网络的电脑浏览器上传视频；或从‘文件’App 导入。本地网络权限只用于局域网内接收文件。”
 
 ## 上传之后
