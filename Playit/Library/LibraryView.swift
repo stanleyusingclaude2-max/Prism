@@ -459,9 +459,9 @@ private struct LibraryBrowser: View {
     }
 
     /// Around the header, the same in the list and in the grid. The arrow at its
-    /// end has 4 points of its own beside it.
+    /// end has a little space of its own beside it.
     private var headerInsets: EdgeInsets {
-        EdgeInsets(top: 4, leading: margins.leading, bottom: 4, trailing: max(0, margins.trailing - 4))
+        EdgeInsets(top: 4, leading: margins.leading, bottom: 4, trailing: max(0, margins.trailing - 1.3))
     }
 
     /// The count and sort menu scroll away with the content instead of taking a fixed row.
@@ -527,12 +527,19 @@ private struct LibraryBrowser: View {
         } label: {
             HStack(spacing: 6) {
                 DesignIcon(name: "IconSort", size: headerSymbolSize)
-                Text(sort.title + (direction == .ascending ? " ↑" : " ↓"))
-                    .font(AppTypography.caption)
-                    // "Reproducidos recientemente ↓" at a large text size.
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                    .minimumScaleFactor(0.7)
-                    .multilineTextAlignment(.leading)
+                HStack(spacing: 3) {
+                    Text(verbatim: sort.title)
+                        .font(AppTypography.caption)
+                        // "Reproducidos recientemente" at a large text size.
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.leading)
+                    // D-DIN has no arrows. The one of the font that stood in
+                    // for it had more or less space beside it, and in seven
+                    // languages it ended 3 points past the page's margin.
+                    Text(verbatim: direction == .ascending ? "↑" : "↓")
+                        .font(.system(.caption))
+                }
             }
             .foregroundStyle(Theme.muted)
             .frame(minHeight: 32)
