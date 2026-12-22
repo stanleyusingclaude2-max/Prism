@@ -5,11 +5,17 @@ struct PlaybackQueueView: View {
     let entries: [PlaybackEntry]
     let index: Int
     let onSelect: (Int) -> Void
+    @State private var hasAppeared = false
 
     var body: some View {
         ScrollViewReader { page in
-            // The first three are in sight anyway, below the two steps.
-            list.onAppear { if index > 2 { page.scrollTo(index, anchor: .center) } }
+            list
+                .onAppear { hasAppeared = true }
+                // Only now the list has rows to scroll to.
+                .onChange(of: hasAppeared) { _, _ in
+                    // The first three are in sight anyway, below the two steps.
+                    if index > 2 { page.scrollTo(index, anchor: .center) }
+                }
         }
     }
 
