@@ -1975,69 +1975,6 @@ final class PlayitUITests: XCTestCase {
     }
 
     /// Where the app looks for the path of a file that is handed to it.
-    func testExperimentRefusalOverPages() throws {
-        let text = FileManager.default.temporaryDirectory.appendingPathComponent("说明.txt")
-        try Data("Prism".utf8).write(to: text)
-        defer { try? FileManager.default.removeItem(at: text) }
-        try experiment("about-text", text)
-        try experiment("picture-text", text)
-        // The player does not run on an Intel Mac.
-        try experiment("prompt-text", text)
-        try experiment("film-text", text)
-    }
-
-    func testExperimentFilmOverPages() throws {
-        let film = FileManager.default.temporaryDirectory.appendingPathComponent("外来视频.mp4")
-        try longVideo().write(to: film)
-        defer { try? FileManager.default.removeItem(at: film) }
-        for page in ["about", "picture", "prompt", "menu", "film", "options"] { try experiment(page + "-film", film) }
-    }
-
-    /// Hands a file over while the app closes nothing by itself.
-    private func experiment(_ name: String, _ file: URL) throws {
-        continueAfterFailure = true
-        app.terminate()
-        app.launchArguments = ["-prism-sample-media", "-prism-keep-pages"] + Self.chinese + handOverArguments
-        app.launch()
-        let brand = app.buttons["library.brand"]
-        XCTAssertTrue(brand.waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 15))
-        let page: XCUIElement
-        switch name.components(separatedBy: "-")[0] {
-        case "about":
-            page = app.buttons["about.done"]
-            brand.tap()
-        case "picture":
-            page = app.buttons["photo.close"]
-            app.buttons["所有图片"].tap()
-            app.buttons["media.sample-still.png"].tap()
-        case "prompt":
-            page = app.alerts["新建文件夹"]
-            app.buttons["library.import"].tap()
-            app.buttons["folder.new"].tap()
-        case "menu":
-            page = app.buttons["folder.new"]
-            app.buttons["library.import"].tap()
-        case "options":
-            page = app.buttons["player.settingsDone"]
-            app.buttons["media.sample-motion.mp4"].tap()
-            waitForPlayer()
-            tapControl(app.buttons["player.options"]) { page.exists }
-        default:
-            page = app.staticTexts["sample-motion"].firstMatch
-            app.buttons["media.sample-motion.mp4"].tap()
-            waitForPlayer()
-        }
-        XCTAssertTrue(page.waitForExistence(timeout: 10), name)
-        try handOver(file)
-        let refused = app.alerts["无法打开文件"], title = app.staticTexts["外来视频"].firstMatch
-        let answer = name.hasSuffix("text") ? refused : title
-        let shown = answer.waitForExistence(timeout: 15)
-        Thread.sleep(forTimeInterval: 3)
-        print("EXPERIMENT \(name): shown \(shown), still there \(answer.exists), page open \(page.exists)")
-        keepScreenshot("60-" + name)
-    }
-
     private let handOverNote = FileManager.default.temporaryDirectory.appendingPathComponent("handed-over.txt")
     private var handOverArguments: [String] { ["-prism-open-on-return", handOverNote.path] }
 
