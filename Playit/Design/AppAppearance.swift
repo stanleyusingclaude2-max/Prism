@@ -51,6 +51,13 @@ struct AppWindowTint: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             applyTint()
+            #if DEBUG
+            // UI tests see the pages as narrow as on an iPhone whose Display
+            // Zoom is set to larger text. No Simulator has that setting.
+            if ProcessInfo.processInfo.arguments.contains("-prism-narrow-window"), let window {
+                DispatchQueue.main.async { window.frame.size.width = 320 }
+            }
+            #endif
         }
 
         func applyTint() { window?.tintColor = Theme.uiAccent }

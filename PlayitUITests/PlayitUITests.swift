@@ -766,6 +766,56 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
+    /// An iPhone shown larger (Display Zoom) gives a page 320 points, less than
+    /// any screen by itself, and a window on an iPad can be as narrow. Kept for
+    /// reviewing layouts, in the languages with the longest texts.
+    func testCaptureNarrowPage() {
+        continueAfterFailure = true
+        for code in ["zh-Hans", "de", "es", "ru"] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-prism-narrow-window", "-AppleLanguages", "(\(code))"]
+            app.launch()
+            let rotated = app.buttons["media.sample-rotated.mov"]
+            XCTAssertTrue(rotated.waitForExistence(timeout: 15), code)
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("narrow-\(code)-1-library", screen: true)
+            XCTAssertEqual(searchField.frame.maxX, 304, accuracy: 1, "\(code): the page is not 320 points wide")
+            app.buttons["library.select"].tap()
+            rotated.tap()
+            Thread.sleep(forTimeInterval: 0.5)
+            keepScreenshot("narrow-\(code)-2-selecting", screen: true)
+            app.buttons["library.select"].tap()
+            app.tabBars.buttons.element(boundBy: 1).tap()
+            Thread.sleep(forTimeInterval: 1)
+            keepRunningReceiver("narrow-\(code)-3-transfer")
+            app.tabBars.buttons.element(boundBy: 0).tap()
+            app.buttons["library.brand"].tap()
+            let aboutDone = app.buttons["about.done"]
+            XCTAssertTrue(aboutDone.waitForExistence(timeout: 5), code)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("narrow-\(code)-4-about", screen: true)
+            aboutDone.tap()
+            rotated.tap()
+            waitForPlayer()
+            let capture = app.buttons["player.quickCapture"]
+            if !capture.exists { tapControl(app.buttons["player.playPause"]) { capture.exists } }
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("narrow-\(code)-5-player", screen: true)
+            capture.tap()
+            let frameDone = app.buttons["player.frame.done"]
+            XCTAssertTrue(frameDone.waitForExistence(timeout: 15), code)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("narrow-\(code)-6-frame", screen: true)
+            frameDone.tap()
+            let options = app.buttons["player.options"]
+            XCTAssertTrue(options.waitForExistence(timeout: 5), code)
+            options.tap()
+            XCTAssertTrue(app.buttons["player.settingsDone"].waitForExistence(timeout: 8), code)
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("narrow-\(code)-7-options", screen: true)
+        }
+    }
+
     func testEmptyFolderDeletionCanBeCancelledAndConfirmed() {
         let name = "UITest-Delete-" + UUID().uuidString
         app.buttons["文件夹"].tap()
@@ -1625,7 +1675,6 @@ final class PlayitUITests: XCTestCase {
         done.tap()
     }
 
-    /// `screen` takes the whole screen instead of the app's window.
     /// Back from the page with this title. An iPhone Duo shows the back button
     /// among those at the side of the screen, not in the bar with the title.
     private func goBack(from title: String) {
@@ -1646,6 +1695,7 @@ final class PlayitUITests: XCTestCase {
         return true
     }
 
+    /// `screen` takes the whole screen instead of the app's window.
     private func keepScreenshot(_ name: String, screen: Bool = false) {
         let shot = XCTAttachment(screenshot: screen ? XCUIScreen.main.screenshot() : app.screenshot())
         shot.name = name
