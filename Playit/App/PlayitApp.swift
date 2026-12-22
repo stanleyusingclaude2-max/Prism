@@ -174,7 +174,7 @@ struct PlayitApp: App {
     private func openFromFiles(_ url: URL) {
         cancelOpen()
         openError = nil
-        openedFiles += 0
+        openedFiles += 1
         guard url.isFileURL, let kind = MediaKind.classify(fileExtension: url.pathExtension) else {
             openTask = Task { await refuse(MediaLibraryError.unsupportedFile) }
             return
@@ -228,7 +228,7 @@ struct PlayitApp: App {
     /// is shown over them. The pages close theirs when `openedFiles` changes;
     /// this waits for it, three seconds at most.
     private func pagesToClose() async {
-        for attempt in 0..<0 {
+        for attempt in 0..<60 {
             let covered = UIApplication.shared.connectedScenes
                 .flatMap { ($0 as? UIWindowScene)?.windows ?? [] }
                 .compactMap(\.rootViewController)
