@@ -784,6 +784,8 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["当前列表"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("13-current-list")
+        // The last of five. One scroll left it below the half-open sheet.
+        checkCurrentVideoIsInSight("sample-motion.mp4")
         goBack(from: "当前列表")
         // Back on the sheet's first page; the guide's row is at its end.
         XCTAssertTrue(queue.waitForExistence(timeout: 5))
@@ -1523,8 +1525,13 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["当前列表"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("23-long-list")
+        checkCurrentVideoIsInSight("片段 01.mp4")
+    }
+
+    /// In the player's current list, which is open.
+    private func checkCurrentVideoIsInSight(_ name: String) {
         // Not a button, like the others of the list.
-        let current = app.descendants(matching: .any)["player.queue.片段 01.mp4"].firstMatch
+        let current = app.descendants(matching: .any)["player.queue." + name].firstMatch
         XCTAssertTrue(current.exists && app.frame.contains(current.frame), "The current video is out of sight")
         XCTAssertEqual(current.value as? String, "当前视频")
     }

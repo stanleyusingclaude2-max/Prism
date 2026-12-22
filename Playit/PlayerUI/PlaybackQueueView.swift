@@ -5,16 +5,25 @@ struct PlaybackQueueView: View {
     let entries: [PlaybackEntry]
     let index: Int
     let onSelect: (Int) -> Void
-    @State private var hasAppeared = false
+    /// How often the list was sent to the current video.
+    @State private var scrolls = 0
 
     var body: some View {
         ScrollViewReader { page in
             list
-                .onAppear { hasAppeared = true }
-                // Only now the list has rows to scroll to.
-                .onChange(of: hasAppeared) { _, _ in
+                .onChange(of: scrolls) { _, _ in page.scrollTo(index, anchor: .center) }
+                .task {
                     // The first three are in sight anyway, below the two steps.
-                    if index > 2 { page.scrollTo(index, anchor: .center) }
+                    guard index > 2 else { return }
+                    // A list scrolls by the heights it expects, and its rows
+                    // only get their own once they are in sight: after a single
+                    // scroll the last of five videos stood below the sheet's
+                    // edge. The next ones go by the rows measured until then,
+                    // and all is done before the page has slid in.
+                    while scrolls < 5 {
+                        scrolls += 1
+                        try? await Task.sleep(for: .milliseconds(50))
+                    }
                 }
         }
     }
