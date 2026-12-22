@@ -213,8 +213,10 @@ final class PlayitUITests: XCTestCase {
             app.terminate()
             app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName", size] + Self.chinese
             app.launch()
-            let motion = app.buttons["media.sample-motion.mp4"]
-            XCTAssertTrue(motion.waitForExistence(timeout: 15), label)
+            // Three rows fit at the largest size, and the list makes the others
+            // only when they come into view.
+            let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+            XCTAssertTrue(topRow.waitForExistence(timeout: 15), label)
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(label)-1-library")
             if label == "ax5" {
@@ -224,11 +226,8 @@ final class PlayitUITests: XCTestCase {
             }
             let select = app.buttons["library.select"]
             select.tap()
-            // Three rows fit at the largest size, and the list drops the ones
-            // out of sight once the selection bar has taken its place.
-            revealByScrolling(motion)
-            motion.tap()
-            XCTAssertTrue(motion.isSelected, label)
+            topRow.tap()
+            XCTAssertTrue(topRow.isSelected, label)
             Thread.sleep(forTimeInterval: 0.5)
             keepScreenshot("\(label)-1-selecting")
             select.tap()
@@ -247,7 +246,8 @@ final class PlayitUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(label)-4-about")
             done.tap()
-            revealByScrolling(motion)
+            let motion = app.buttons["media.sample-motion.mp4"]
+            scrollClear(motion)
             motion.tap()
             waitForPlayer()
             pausePlayback()
@@ -284,6 +284,7 @@ final class PlayitUITests: XCTestCase {
             app.buttons["player.options"].tap()
             let guide = app.buttons["player.openGestureGuide"]
             revealByScrolling(guide)
+            keepScreenshot("\(label)-6b-options-end")
             guide.tap()
             let guideDone = app.buttons["player.gestureGuide.done"]
             XCTAssertTrue(guideDone.waitForExistence(timeout: 5), label)
@@ -1047,9 +1048,12 @@ final class PlayitUITests: XCTestCase {
         let holdSpeed = app.buttons["player.holdSpeed"]
         tapControl(app.buttons["player.options"]) { holdSpeed.exists }
         XCTAssertTrue(shows(holdSpeed, "2×"), "2× is the default")
+        XCTAssertGreaterThanOrEqual(holdSpeed.frame.height, 40, "The row opens its menu wherever it is touched")
         holdSpeed.tap()
         let triple = app.buttons["3×"].firstMatch
         XCTAssertTrue(triple.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 0.5)
+        keepScreenshot("hold-speed-menu")
         triple.tap()
         expectation(for: NSPredicate { _, _ in self.shows(holdSpeed, "3×") }, evaluatedWith: nil)
         waitForExpectations(timeout: 5)
@@ -1072,9 +1076,9 @@ final class PlayitUITests: XCTestCase {
         app.buttons["player.settingsDone"].tap()
     }
 
-    /// A menu picker shows its choice as its value, or in its label.
+    /// A row that opens a menu gives its choice as its value.
     private func shows(_ picker: XCUIElement, _ choice: String) -> Bool {
-        (picker.value as? String)?.contains(choice) == true || picker.label.contains(choice)
+        (picker.value as? String)?.contains(choice) == true
     }
 
     func testPortraitVideoFillsUprightScreenWithoutRotateButton() {
@@ -1457,6 +1461,17 @@ final class PlayitUITests: XCTestCase {
             attempts += 1
         }
         XCTAssertTrue(element.exists)
+    }
+
+    /// Brings a row out from under the bar at the bottom of the screen, where a
+    /// tap meant for the row lands on the bar.
+    private func scrollClear(_ row: XCUIElement) {
+        revealByScrolling(row)
+        for _ in 0..<2 where row.frame.midY > app.frame.height * 0.7 {
+            // A drag, as a swipe can carry the row past the top.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+                .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+        }
     }
 
     private func createEmptyFolder(named name: String, in parent: String? = nil) {
