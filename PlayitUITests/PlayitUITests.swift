@@ -422,7 +422,8 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(lock.waitForNonExistence(timeout: 5), name)
             // A tap on the picture shows the button to unlock for three seconds,
             // hardly enough here to look it up and tap it. The next tap goes to
-            // the place where it was seen.
+            // the place where it was seen. An element's frame counts from the
+            // app's corner, wherever its window stands on the screen.
             let locked = app.windows.firstMatch, unlock = app.buttons["player.unlock"]
             let picture = locked.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             var seen: CGRect?
@@ -431,7 +432,7 @@ final class PlayitUITests: XCTestCase {
                 seen = (try? unlock.snapshot())?.frame
             }
             keepScreenshot("window-\(name)-7-locked", screen: true)
-            let button = try XCTUnwrap(seen, "\(name): no button to unlock"), origin = locked.frame.origin
+            let button = try XCTUnwrap(seen, "\(name): no button to unlock"), origin = app.frame.origin
             let place = locked.coordinate(withNormalizedOffset: .zero)
                 .withOffset(CGVector(dx: button.midX - origin.x, dy: button.midY - origin.y))
             let close = app.buttons["player.close"]
