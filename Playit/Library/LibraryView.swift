@@ -1223,12 +1223,13 @@ private func locationText(_ folderPath: String) -> String {
 
 /// Keeps the search field above a list that rests at its top.
 ///
-/// On iOS 27.3 the system left it out there, after the launch and after a
-/// change of tabs, until the list was pulled down. While the list moves the
-/// field comes and goes with it, as it does on the earlier systems.
+/// On iOS 27 the system left it out there until the list was pulled down: on
+/// 27.0 on an iPad after a change of tabs, on 27.3 after the launch as well.
+/// While the list moves the field comes and goes with it, as it does on the
+/// earlier systems.
 private struct SearchFieldAboveList: ViewModifier {
     nonisolated static var isNeeded: Bool {
-        if #available(iOS 27.3, *) { return true }
+        if #available(iOS 27.0, *) { return true }
         return false
     }
 
@@ -1239,7 +1240,7 @@ private struct SearchFieldAboveList: ViewModifier {
     @State private var barsWithField: CGFloat = 0
 
     func body(content: Content) -> some View {
-        if #available(iOS 27.3, *) {
+        if #available(iOS 27.0, *) {
             content.onScrollPhaseChange { _, phase, context in
                 guard !isSearching else { return }
                 let geometry = context.geometry

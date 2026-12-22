@@ -533,7 +533,8 @@ final class PlayitUITests: XCTestCase {
 
     /// The search field goes away while a list scrolls, and stands above it when
     /// the list is at its top. On an iPhone Duo with iOS 27.3 it was missing
-    /// from the start, and again after a change of tabs.
+    /// from the start, and again after a change of tabs; on an iPad with 27.0
+    /// after a change of tabs.
     func testTheSearchFieldStandsAboveEveryList() {
         let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
         XCTAssertTrue(topRow.waitForExistence(timeout: 15))
