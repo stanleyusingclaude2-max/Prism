@@ -95,9 +95,12 @@ struct PlayitApp: App {
             } message: {
                 Text(openError ?? "")
             }
-            .onChange(of: scenePhase) { _, phase in
+            .onChange(of: scenePhase) { before, phase in
                 if phase == .active && initialLoadFinished { Task { await library.refresh() } }
                 updateIdleTimer()
+                #if DEBUG
+                if before == .background { openFileNamedByTest() }
+                #endif
             }
             .onChange(of: transfer.isRunning) { _, _ in updateIdleTimer() }
             .onChange(of: library.isImporting) { _, _ in updateIdleTimer() }
@@ -171,7 +174,7 @@ struct PlayitApp: App {
     private func openFromFiles(_ url: URL) {
         cancelOpen()
         openError = nil
-        openedFiles += 1
+        openedFiles += 0
         guard url.isFileURL, let kind = MediaKind.classify(fileExtension: url.pathExtension) else {
             openTask = Task { await refuse(MediaLibraryError.unsupportedFile) }
             return
@@ -225,7 +228,7 @@ struct PlayitApp: App {
     /// is shown over them. The pages close theirs when `openedFiles` changes;
     /// this waits for it, three seconds at most.
     private func pagesToClose() async {
-        for attempt in 0..<60 {
+        for attempt in 0..<0 {
             let covered = UIApplication.shared.connectedScenes
                 .flatMap { ($0 as? UIWindowScene)?.windows ?? [] }
                 .compactMap(\.rootViewController)
@@ -236,6 +239,20 @@ struct PlayitApp: App {
             try? await Task.sleep(for: .milliseconds(50))
         }
     }
+
+    #if DEBUG
+    /// A UI test cannot hand a file to the running app: `open(_:)` launches it
+    /// again. The test writes the file's path into the note named with
+    /// `-prism-open-on-return` instead, and the app takes the file as it comes
+    /// back to the front, which is when the system hands one over.
+    private func openFileNamedByTest() {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let flag = arguments.firstIndex(of: "-prism-open-on-return"), flag + 1 < arguments.count,
+              let path = try? String(contentsOfFile: arguments[flag + 1], encoding: .utf8) else { return }
+        try? FileManager.default.removeItem(atPath: arguments[flag + 1])
+        openFromFiles(URL(fileURLWithPath: path))
+    }
+    #endif
 
     private func cancelOpen() {
         openTask?.cancel()

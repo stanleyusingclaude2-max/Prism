@@ -1797,29 +1797,35 @@ final class PlayitUITests: XCTestCase {
     /// "Open in Prism" in the Files app or a share sheet. A page left open in the
     /// app makes way: the tabs cannot show anything while it is.
     func testWhatAnotherAppOpensIsAnsweredOverAnOpenPage() throws {
-        let note = FileManager.default.temporaryDirectory.appendingPathComponent("说明.txt")
-        try Data("Prism".utf8).write(to: note)
-        defer { try? FileManager.default.removeItem(at: note) }
-        let refused = app.alerts["无法打开文件"], done = app.buttons["about.done"]
+        let text = FileManager.default.temporaryDirectory.appendingPathComponent("说明.txt")
+        try Data("Prism".utf8).write(to: text)
+        defer { try? FileManager.default.removeItem(at: text) }
+        app.terminate()
+        app.launchArguments += handOverArguments
+        app.launch()
+        let brand = app.buttons["library.brand"], done = app.buttons["about.done"]
+        XCTAssertTrue(brand.waitForExistence(timeout: 15))
+        let refused = app.alerts["无法打开文件"]
+        func dismissRefusal() {
+            refused.buttons["知道了"].firstMatch.tap()
+            expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: refused)
+            waitForExpectations(timeout: 10)
+        }
 
         // First with nothing open: this shows that the file reaches the app.
-        app.open(note)
-        XCTAssertTrue(refused.waitForExistence(timeout: 20), app.debugDescription)
-        refused.buttons["知道了"].firstMatch.tap()
-        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: refused)
-        waitForExpectations(timeout: 10)
+        try handOver(text)
+        XCTAssertTrue(refused.waitForExistence(timeout: 20))
+        dismissRefusal()
 
-        app.buttons["library.brand"].tap()
+        brand.tap()
         XCTAssertTrue(done.waitForExistence(timeout: 5))
-        app.open(note)
+        try handOver(text)
         XCTAssertTrue(refused.waitForExistence(timeout: 20), "The open page holds the message back")
-        keepScreenshot("45-not-a-film")
-        refused.buttons["知道了"].firstMatch.tap()
-        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: refused)
-        waitForExpectations(timeout: 10)
         XCTAssertFalse(done.exists)
+        keepScreenshot("45-not-a-film")
+        dismissRefusal()
         // And the page can be opened again.
-        app.buttons["library.brand"].tap()
+        brand.tap()
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         done.tap()
     }
@@ -1831,7 +1837,7 @@ final class PlayitUITests: XCTestCase {
         let film = folder.appendingPathComponent("外来视频.mp4"), second = folder.appendingPathComponent("另一个.mp4")
         for file in [film, second] { try longVideo().write(to: file) }
         defer { for file in [film, second] { try? FileManager.default.removeItem(at: file) } }
-        let (address, session) = try receiverOfAnEmptyLibrary()
+        let (address, session) = try receiverOfAnEmptyLibrary(handOverArguments)
         let picture = app.screenshot().pngRepresentation
         let saved = try answer(from: address, upload("截图.png", address, session), body: picture)
         XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
@@ -1841,7 +1847,7 @@ final class PlayitUITests: XCTestCase {
         let closePicture = app.buttons["photo.close"]
         XCTAssertTrue(closePicture.waitForExistence(timeout: 10))
 
-        app.open(film)
+        try handOver(film)
         XCTAssertTrue(app.buttons["player.nextFrame"].waitForExistence(timeout: 20), "The open picture holds the film back")
         waitForPlayer()
         stepToPause()
@@ -1853,10 +1859,9 @@ final class PlayitUITests: XCTestCase {
         keep.tap()
         expectation(for: NSPredicate(format: "label == %@", "已保存到媒体库"), evaluatedWith: keep)
         waitForExpectations(timeout: 15)
-        app.buttons["player.settingsDone"].tap()
 
-        // Another one takes the place of the first.
-        app.open(second)
+        // Another one takes the place of the first, whose sheet is still open.
+        try handOver(second)
         XCTAssertTrue(app.staticTexts["另一个"].waitForExistence(timeout: 20))
         waitForPlayer()
         stepToPause()
@@ -1867,10 +1872,25 @@ final class PlayitUITests: XCTestCase {
         XCTAssertFalse(app.buttons["media.另一个.mp4"].exists)
     }
 
+    /// Where the app looks for the path of a file that is handed to it.
+    private let handOverNote = FileManager.default.temporaryDirectory.appendingPathComponent("handed-over.txt")
+    private var handOverArguments: [String] { ["-prism-open-on-return", handOverNote.path] }
+
+    /// Hands a file to the running app, as another app does: Prism leaves the
+    /// front and comes back with it. `app.open(_:)` would launch it again, with
+    /// nothing open.
+    private func handOver(_ file: URL) throws {
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 3)
+        try file.path.write(to: handOverNote, atomically: true, encoding: .utf8)
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
+    }
+
     /// Starts again with an empty library and the receiver switched on.
-    private func receiverOfAnEmptyLibrary() throws -> (address: URL, session: String) {
+    private func receiverOfAnEmptyLibrary(_ arguments: [String] = []) throws -> (address: URL, session: String) {
         app.terminate()
-        app.launchArguments = ["-prism-empty-library"] + Self.chinese
+        app.launchArguments = ["-prism-empty-library"] + Self.chinese + arguments
         app.launch()
         XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
         tab("传文件").tap()
