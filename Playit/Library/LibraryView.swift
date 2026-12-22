@@ -1065,7 +1065,7 @@ private struct LibraryBrowser: View {
     @ViewBuilder private var bottomStatus: some View {
         if isDeletingFolder {
             HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text("正在删除文件夹…").font(AppTypography.caption); Spacer() }
-                .padding().libraryStatusBar()
+                .padding(margins).padding(.vertical).libraryStatusBar()
         } else if isSelecting {
             // Shown before the import status: these buttons are what the
             // person is working with, and an import can take a while.
@@ -1107,7 +1107,7 @@ private struct LibraryBrowser: View {
             }
         } else if store.isImporting {
             HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text(store.importProgress).font(AppTypography.caption); Spacer() }
-                .padding().libraryStatusBar()
+                .padding(margins).padding(.vertical).libraryStatusBar()
         }
     }
 

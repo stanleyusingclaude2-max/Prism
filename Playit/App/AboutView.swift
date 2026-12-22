@@ -149,10 +149,12 @@ private struct LicenseTextView: View {
                 .foregroundStyle(Theme.text)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
                 // The texts are in English, whichever way the interface runs.
                 .environment(\.layoutDirection, .leftToRight)
+                .padding(.vertical, 16)
+                .insidePageMargins()
         }
+        .readingPageMargins()
         .background(Theme.bg)
         .appBar(title)
     }
