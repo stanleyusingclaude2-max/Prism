@@ -320,6 +320,79 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
+    /// The pages the test above does not open. The accessibility audit named
+    /// texts in some of them that might be cut off when they grow.
+    func testCaptureLargeTextPanels() {
+        continueAfterFailure = true
+        for (label, size) in [("ax2", "UICTContentSizeCategoryAccessibilityL"),
+                              ("ax5", "UICTContentSizeCategoryAccessibilityXXXL")] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName", size] + Self.chinese
+            app.launch()
+            let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+            XCTAssertTrue(topRow.waitForExistence(timeout: 15), label)
+            let select = app.buttons["library.select"]
+            select.tap()
+            topRow.tap()
+            app.buttons["selection.review"].tap()
+            keepSheet("\(label)-11-review", closedBy: "selection.reviewDone")
+            app.buttons["selection.move"].tap()
+            keepSheet("\(label)-12-move", closedBy: "move.cancel")
+            select.tap()
+
+            tab("传文件").tap()
+            let usb = app.buttons["transfer.usbHelp"]
+            scrollClear(usb)
+            usb.tap()
+            XCTAssertTrue(app.buttons["transfer.usbHelpDone"].waitForExistence(timeout: 8), label)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(label)-13-usb")
+            app.swipeUp()
+            keepSheet("\(label)-13b-usb-end", closedBy: "transfer.usbHelpDone")
+
+            tab("媒体库").tap()
+            app.buttons["library.settings"].tap()
+            app.buttons["语言"].tap()
+            keepSheet("\(label)-14-languages", closedBy: "language.done")
+            app.buttons["library.brand"].tap()
+            let license = app.buttons["about.license.D-DIN-OFL"], font = "D-DIN 字体（SIL OFL 1.1）"
+            revealByScrolling(license)
+            keepScreenshot("\(label)-15-about-end")
+            license.tap()
+            XCTAssertTrue(app.navigationBars[font].waitForExistence(timeout: 8), label)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(label)-15b-license")
+            goBack(from: font)
+            app.buttons["about.done"].tap()
+
+            app.buttons["所有图片"].tap()
+            let photo = app.buttons["media.sample-still.png"]
+            XCTAssertTrue(photo.waitForExistence(timeout: 8), label)
+            photo.tap()
+            keepSheet("\(label)-16-photo", closedBy: "photo.close")
+            app.buttons["所有视频"].tap()
+            let search = searchField, clear = app.buttons["清除搜索"]
+            search.tap()
+            search.typeText("zzz-no-match")
+            XCTAssertTrue(clear.waitForExistence(timeout: 10), label)
+            Thread.sleep(forTimeInterval: 0.5)
+            keepScreenshot("\(label)-17-no-results")
+            clear.tap()
+
+            XCTAssertTrue(topRow.waitForExistence(timeout: 10), label)
+            topRow.tap()
+            waitForPlayer()
+            pausePlayback()
+            app.buttons["player.options"].tap()
+            let queue = app.buttons["player.queue"]
+            scrollClear(queue)
+            queue.tap()
+            XCTAssertTrue(app.navigationBars["当前列表"].waitForExistence(timeout: 8), label)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(label)-18-current-list")
+        }
+    }
+
     /// The library and the player held sideways (on an iPad, its landscape
     /// layout), kept for review.
     func testCaptureLandscape() {
