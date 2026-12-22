@@ -164,6 +164,9 @@ jobs:
           xcrun simctl boot '${{ steps.simulator.outputs.id }}' || true
           xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
       - name: Run simulator UI tests
+        # Below the job's limit: a simulator that hangs then still leaves the
+        # log and the results of the tests before.
+        timeout-minutes: 60
         shell: bash
         env:
           ONLY: ${{ inputs.only }}
