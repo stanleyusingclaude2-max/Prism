@@ -933,6 +933,50 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
+    /// What shows only while a finger is down: the time while it moves across
+    /// the picture, the speed while it rests there, and the time while it drags
+    /// the timeline, on the bar and well above it. Last, the button after two
+    /// fingers have made the picture larger. Kept for reviewing layouts.
+    func testCaptureUnderAFinger() {
+        continueAfterFailure = true
+        func at(_ element: XCUIElement, _ x: Double, _ y: Double) -> XCUICoordinate {
+            element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
+        }
+        for code in ["zh-Hans", "fr", "ru"] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(\(code))"]
+            app.launch()
+            let motion = app.buttons["media.sample-motion.mp4"]
+            XCTAssertTrue(motion.waitForExistence(timeout: 15), code)
+            motion.tap()
+            waitForPlayer()
+            let capture = app.buttons["player.quickCapture"]
+            if !capture.exists { tapControl(app.buttons["player.playPause"]) { capture.exists } }
+            let video = app.descendants(matching: .any)["player.video"]
+            let timeline = app.descendants(matching: .any)["player.timeline"]
+            rewindToStart()
+            keepScreenshots("\(code)-13-swipe") {
+                at(video, 0.35, 0.43).press(forDuration: 0.05, thenDragTo: at(video, 0.6, 0.43),
+                                            withVelocity: .slow, thenHoldForDuration: 2)
+            }
+            rewindToStart()
+            keepScreenshots("\(code)-14-hold") { at(video, 0.5, 0.43).press(forDuration: 2) }
+            rewindToStart()
+            keepScreenshots("\(code)-15-scrub") {
+                at(timeline, 0.1, 0.5).press(forDuration: 0.05, thenDragTo: at(timeline, 0.4, 0.5),
+                                             withVelocity: .slow, thenHoldForDuration: 2)
+            }
+            keepScreenshots("\(code)-16-fine") {
+                at(timeline, 0.4, 0.5).press(forDuration: 0.05, thenDragTo: at(timeline, 0.6, 0.5).withOffset(CGVector(dx: 0, dy: -180)),
+                                             withVelocity: .slow, thenHoldForDuration: 2)
+            }
+            video.pinch(withScale: 2.5, velocity: 2)
+            XCTAssertTrue(app.buttons["player.resetZoom"].waitForExistence(timeout: 5), code)
+            Thread.sleep(forTimeInterval: 0.5)
+            keepScreenshot("\(code)-17-zoomed")
+        }
+    }
+
     /// An iPhone shown larger (Display Zoom) gives a page 320 points, less than
     /// any screen by itself, and a window on an iPad can be as narrow. Kept for
     /// reviewing layouts, in the languages with the longest texts.
@@ -1933,6 +1977,22 @@ final class PlayitUITests: XCTestCase {
         add(shot)
     }
 
+    /// Pictures of what is gone once the finger is lifted. The gesture keeps
+    /// this thread busy, so another one takes them. Four are kept.
+    private func keepScreenshots(_ name: String, during gesture: () -> Void) {
+        let camera = Camera()
+        camera.start()
+        gesture()
+        let pictures = camera.stop()
+        let step = max(1, (pictures.count + 3) / 4)
+        for (index, picture) in pictures.enumerated() where index % step == 0 {
+            let shot = XCTAttachment(screenshot: picture)
+            shot.name = "\(name)-\(index / step + 1)"
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+    }
+
     /// How bright the brightest part of an element is on the screen, from 0 to
     /// 1. An icon almost as dark as the bar still exists and can be tapped.
     private func brightestPart(of element: XCUIElement) -> Double {
@@ -2198,5 +2258,35 @@ final class PlayitUITests: XCTestCase {
 
     private func seconds(_ value: String) -> Double {
         value.split(separator: ":").reduce(0) { $0 * 60 + (Double($1) ?? 0) }
+    }
+}
+
+/// Takes one picture of the screen after the other, on a thread of its own.
+private final class Camera: NSObject {
+    private let lock = NSLock()
+    private var running = true
+    private var pictures: [XCUIScreenshot] = []
+
+    func start() {
+        Thread(target: self, selector: #selector(work), object: nil).start()
+    }
+
+    func stop() -> [XCUIScreenshot] {
+        lock.lock()
+        defer { lock.unlock() }
+        running = false
+        return pictures
+    }
+
+    @objc private func work() {
+        var goesOn = true
+        while goesOn {
+            let picture = XCUIScreen.main.screenshot()
+            lock.lock()
+            pictures.append(picture)
+            goesOn = running
+            lock.unlock()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
     }
 }
