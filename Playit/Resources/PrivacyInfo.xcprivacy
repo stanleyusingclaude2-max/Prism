@@ -11,7 +11,8 @@
              3B52.1: files the person picks or opens from the Files app (size and dates before import or playback). -->
         <dict><key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryFileTimestamp</string><key>NSPrivacyAccessedAPITypeReasons</key><array><string>C617.1</string><string>3B52.1</string></array></dict>
         <!-- E174.1: refuse an import or upload that would not fit.
-             85F4.1: show the free space on the Transfer page. -->
+             85F4.1: show the free space on the Transfer page and, while Wi-Fi transfer is
+             on, on the upload page in the person's own browser. The switch says so. -->
         <dict><key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryDiskSpace</string><key>NSPrivacyAccessedAPITypeReasons</key><array><string>E174.1</string><string>85F4.1</string></array></dict>
         <!-- 35F9.1: ProcessInfo.systemUptime measures elapsed time for control
              auto-hide, seek timing and probe timeouts. Nothing leaves the device. -->

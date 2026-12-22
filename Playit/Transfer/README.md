@@ -13,18 +13,18 @@ TransferStore(rootURL: mediaRootURL) {
 - `status`（`TransferStatus`，显示时按 App 当前语言取文字）、`errorMessage` 用于用户反馈；后者可赋值为 nil 清除。
 - `uploads: [TransferUpload]` 包含 `id`、`name`、`receivedBytes`、`totalBytes`、`progress`、`state` 和 `errorMessage`。
 - `TransferUpload.State` 是 `.receiving`、`.completed`、`.failed`。
-- `freeBytes` 可读；`refreshCapacity()` 手动刷新可用空间。
+- `freeBytes` 可读，读不到时为 nil；`refreshCapacity()` 在后台线程重新读取。数值来自 `StorageCapacity`（PlayitCore），包含系统可以自动腾出的空间，网页显示和放不放得下的判断都用它。
 
 App 需在 Info.plist 设置 `NSLocalNetworkUsageDescription`。服务只在前台运行，进入后台时停止并清理未完成文件。App 可在 `isRunning` 时设置 `UIApplication.shared.isIdleTimerDisabled`，关闭后恢复。无需后台模式或 Bonjour 服务声明。
 
 监听进入 `.waiting` 时保留接收器，隐藏尚不可用的地址并显示网络／本地网络权限提示。网络监视器的首次不可用快照不立即取消服务；已经建立的 Wi-Fi 断开或地址改变后停止接收。接收事件由串行队列按顺序交给主线程，并使用会话代次隔离已关闭接收器的回调。
 
-浏览器页面是内嵌 `UploadPage.html`，不依赖外部脚本、字体服务或 CDN。英文与数字使用 App 随包的 D-DIN Regular/Bold，中文回退系统无衬线字体；字体由当前接收会话的固定同源路由提供，强调色保持 `#9EDCFF`。每次使用原始 `File` 对象发送一个文件，通过 XHR 显示真实进度，文件串行排队，支持拖放、批量选择、取消和失败重试。
+浏览器页面由 `UploadPage.html()` 生成，按 App 当前语言填入文字，不依赖外部脚本、字体服务或 CDN。英文与数字使用 App 随包的 D-DIN Regular/Bold，中文回退系统无衬线字体；字体由当前接收会话的固定同源路由提供，强调色和 App 一致（`#9ED8FA`）。每次使用原始 `File` 对象发送一个文件，通过 XHR 显示真实进度，文件串行排队，支持拖放、批量选择、取消和失败重试。
 
 ## 协议与限制
 
 - `GET` / `HEAD /` 和 `/<token>`：302 跳转到 `/<token>/`，避免漏输会话路径或末尾斜杠导致 404；跳转仍受 Host、会话有效期及 Origin 校验。
-- `GET /<token>/`：网页；`GET /<token>/status`：可用空间和会话到期时间。
+- `GET /<token>/`：网页；`GET /<token>/status`：可用空间和会话到期时间；带 `X-Prism-Upload-ID` 时另返回该任务已保存的文件名，带 `X-Prism-File-Size` 时另返回 `fits`，即这么大的文件现在放不放得下。网页在发送每个文件前先问一次：放不下时手机会在浏览器还在发送时关闭连接，507 的回答可能丢失。
 - `GET` / `HEAD /<token>/fonts/D-DIN.otf` 和 `/<token>/fonts/D-DIN-Bold.otf`：仅提供这两个固定 Bundle 字体，响应类型为 `font/otf`。字体请求同样受 Host、会话有效期及 Origin 校验；CSP 仅允许同源字体，不接受任意资源路径。
 - `POST /<token>/upload?name=<URL编码文件名>`：`Content-Type: application/octet-stream`、`X-Playit-Upload: 1` 和明确的 Content-Length。浏览器自动发送同源 Origin。
 - 成功返回 201 JSON `{message, filename}`；同名文件自动加序号（从 (2) 开始，和媒体库的其他导入一样），不覆盖现有文件。名称超过文件系统的上限时从末尾截短，保留编号和扩展名。

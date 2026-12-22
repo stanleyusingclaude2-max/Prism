@@ -727,6 +727,87 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(app.navigationBars.buttons.matching(identifier: "从文件导入").count, 0)
     }
 
+    /// The receiver itself: turned on in the app, then asked what the upload
+    /// page in a computer's browser asks it.
+    func testWiFiTransferSaysWhatFitsAndTakesAFile() throws {
+        tab("传文件").tap()
+        let toggle = app.switches["transfer.toggle"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["开启后，网页上也会显示可用空间。"].exists)
+        toggle.tap()
+        let shown = app.descendants(matching: .any)["transfer.address"].firstMatch
+        let noNetwork = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "请先让")).firstMatch
+        if !shown.waitForExistence(timeout: 20), noNetwork.exists {
+            throw XCTSkip("This Mac has no network address the receiver could use.")
+        }
+        let address = try XCTUnwrap(URL(string: shown.label), shown.label)
+        keepScreenshot("17-transfer-on")
+
+        // The address alone leads to the page of this session.
+        let redirect = try answer(from: address, ["GET / HTTP/1.1"])
+        XCTAssertTrue(redirect.hasPrefix("HTTP/1.1 302"), redirect)
+        let session = try XCTUnwrap(redirect.components(separatedBy: "\r\n").first { $0.hasPrefix("Location: ") })
+            .replacingOccurrences(of: "Location: ", with: "")
+        let page = try answer(from: address, ["GET \(session) HTTP/1.1"])
+        XCTAssertTrue(page.hasPrefix("HTTP/1.1 200"), page)
+        XCTAssertTrue(page.contains("把视频或图片拖到这里"))
+
+        // The page asks about each file before it sends it.
+        let small = try answer(from: address, ["GET \(session)status HTTP/1.1", "X-Prism-File-Size: 1000"])
+        XCTAssertTrue(small.contains("\"fits\":true"), small)
+        let huge = try answer(from: address, ["GET \(session)status HTTP/1.1", "X-Prism-File-Size: 1000000000000000"])
+        XCTAssertTrue(huge.contains("\"fits\":false"), huge)
+
+        // A red dot. The page sends a file again when the answer got lost.
+        let image = try XCTUnwrap(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
+        let id = UUID().uuidString
+        let name = "电脑传来的 👨‍👩‍👧 " + id.prefix(8)
+        let upload = try XCTUnwrap("\(name).png".addingPercentEncoding(withAllowedCharacters: .alphanumerics))
+        for _ in 1...2 {
+            let saved = try answer(from: address, [
+                "POST \(session)upload?name=\(upload) HTTP/1.1", "Origin: http://\(address.host ?? ""):\(address.port ?? 0)",
+                "Content-Type: application/octet-stream", "X-Playit-Upload: 1", "X-Prism-Upload-ID: \(id)"
+            ], body: image)
+            XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+            XCTAssertTrue(saved.contains("\(name).png"), saved)
+        }
+        // One that cannot fit is refused at once, before its content arrives.
+        let refused = try answer(from: address, [
+            "POST \(session)upload?name=huge.mp4 HTTP/1.1", "Origin: http://\(address.host ?? ""):\(address.port ?? 0)",
+            "Content-Type: application/octet-stream", "X-Playit-Upload: 1", "Content-Length: 1000000000000000"
+        ])
+        XCTAssertTrue(refused.hasPrefix("HTTP/1.1 507"), refused)
+
+        tab("媒体库").tap()
+        app.buttons["所有图片"].tap()
+        XCTAssertTrue(app.buttons["media.\(name).png"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["media.\(name) (2).png"].exists)
+        tab("传文件").tap()
+        toggle.tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: shown)
+        waitForExpectations(timeout: 5)
+    }
+
+    /// Sends one request and returns the whole answer; the receiver closes the
+    /// connection after it. Plain streams, because URLSession wants HTTPS.
+    private func answer(from address: URL, _ lines: [String], body: Data? = nil) throws -> String {
+        let host = try XCTUnwrap(address.host), port = try XCTUnwrap(address.port)
+        var input: InputStream?, output: OutputStream?
+        Stream.getStreamsToHost(withName: host, port: port, inputStream: &input, outputStream: &output)
+        let source = try XCTUnwrap(input), sink = try XCTUnwrap(output)
+        source.open(); sink.open()
+        defer { source.close(); sink.close() }
+        var head = lines + ["Host: \(host):\(port)"]
+        if let body { head.append("Content-Length: \(body.count)") }
+        let request = [UInt8](Data((head.joined(separator: "\r\n") + "\r\n\r\n").utf8) + (body ?? Data()))
+        XCTAssertEqual(sink.write(request, maxLength: request.count), request.count, "\(String(describing: sink.streamError))")
+        var received = Data(), buffer = [UInt8](repeating: 0, count: 65_536)
+        while case let count = source.read(&buffer, maxLength: buffer.count), count > 0 {
+            received.append(buffer, count: count)
+        }
+        return String(decoding: received, as: UTF8.self)
+    }
+
     func testPinchZoomAndResetKeepPausedVideo() {
         openVideo("sample-motion.mp4")
         stepToPause()

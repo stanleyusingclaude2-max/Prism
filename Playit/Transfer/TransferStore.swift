@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import PlayitCore
 import UIKit
 
 struct TransferUpload: Identifiable, Sendable {
@@ -68,12 +69,14 @@ final class TransferStore: ObservableObject {
     @Published private(set) var status = TransferStatus.idle
     @Published private(set) var uploads: [TransferUpload] = []
     @Published var errorMessage: String?
-    @Published private(set) var freeBytes: Int64 = 0
+    /// `nil` until it has been read.
+    @Published private(set) var freeBytes: Int64?
 
     private let rootURL: URL
     private let onImport: @MainActor () -> Void
     private var receiver: TransferReceiver?
     private var generation = UUID()
+    private var capacityTask: Task<Void, Never>?
     private var backgroundObserver: NSObjectProtocol?
 
     init(rootURL: URL, onImport: @escaping @MainActor () -> Void) {
@@ -144,8 +147,16 @@ final class TransferStore: ObservableObject {
         refreshCapacity()
     }
 
+    /// Off the main thread, because the system may first have to add up what it
+    /// could clear.
     func refreshCapacity() {
-        freeBytes = TransferReceiver.availableBytes(at: rootURL)
+        capacityTask?.cancel()
+        capacityTask = Task { [rootURL] in
+            let available = await Task.detached(priority: .userInitiated) {
+                StorageCapacity.available(at: rootURL)
+            }.value
+            if !Task.isCancelled { freeBytes = available }
+        }
     }
 
     private func receive(_ event: TransferReceiver.Event) {

@@ -97,18 +97,28 @@ struct TransferView: View {
                 Text("开启后，在电脑浏览器输入这里显示的地址，把视频或图片拖进网页即可上传。")
                     .font(AppTypography.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
-            HStack {
-                Text(tr("手机可用空间 %@", MediaFormatting.bytes(store.freeBytes)))
-                    .foregroundStyle(Theme.muted)
-                Spacer(minLength: 6)
-                if let expiry = store.expiresAt, store.address != nil {
-                    TimelineView(.periodic(from: .now, by: 1)) { tick in
-                        let seconds = max(0, Int(ceil(expiry.timeIntervalSince(tick.date))))
-                        Label(tr("剩余 %@", MediaFormatting.time(Double(seconds))), systemImage: "timer")
-                            .foregroundStyle(seconds <= 300 ? Theme.danger : Theme.accent)
-                            .monospacedDigit()
-                            .accessibilityIdentifier("transfer.expiry")
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(tr("手机可用空间 %@", store.freeBytes.map(MediaFormatting.bytes) ?? "—"))
+                        .foregroundStyle(Theme.muted)
+                    Spacer(minLength: 6)
+                    if let expiry = store.expiresAt, store.address != nil {
+                        TimelineView(.periodic(from: .now, by: 1)) { tick in
+                            let seconds = max(0, Int(ceil(expiry.timeIntervalSince(tick.date))))
+                            Label(tr("剩余 %@", MediaFormatting.time(Double(seconds))), systemImage: "timer")
+                                .foregroundStyle(seconds <= 300 ? Theme.danger : Theme.accent)
+                                .monospacedDigit()
+                                .accessibilityIdentifier("transfer.expiry")
+                        }
                     }
+                }
+                // Turning the switch on lets the computer see this number. Apple
+                // asks for the person's permission before it leaves the device
+                // (reason 85F4.1 in PrivacyInfo.xcprivacy).
+                if !store.isRunning {
+                    Text("开启后，网页上也会显示可用空间。")
+                        .foregroundStyle(Theme.subtle)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .font(AppTypography.caption)

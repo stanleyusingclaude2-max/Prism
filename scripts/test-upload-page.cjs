@@ -28,7 +28,7 @@ class Element extends EventTarget {
 
 async function page(online = true) {
   const ui = {}, document = new Element(), requests = [], timers = {};
-  const phone = { saved: new Map(), online, now: 0, expiresAt: 3600, freeBytes: 1e9 };
+  const phone = { saved: new Map(), online, now: 0, expiresAt: 3600, freeBytes: 1e9, asked: [] };
   document.body = new Element();
   document.getElementById = id => ui[id] ??= new Element();
   document.createElement = () => new Element();
@@ -37,23 +37,32 @@ async function page(online = true) {
     open() {}
     setRequestHeader(key, value) { if (key === 'X-Prism-Upload-ID') this.id = value; }
     send(file) { this.file = file; requests.push(this); }
-    fail() { this.dispatchEvent(new Event('error')); }
-    finish(code = 201, data = {}) { this.status = code; this.responseText = JSON.stringify(data); this.dispatchEvent(new Event('load')); }
+    async fail() { this.dispatchEvent(new Event('error')); await settle(); }
+    async finish(code = 201, data = {}) {
+      this.status = code; this.responseText = JSON.stringify(data);
+      this.dispatchEvent(new Event('load')); await settle();
+    }
   }
   vm.runInNewContext(script, {
     crypto: require('node:crypto').webcrypto, document, window: new Element(), location: {host: 'phone.test', pathname: '/sample/'},
     setInterval: (fn, delay) => { timers[delay] = fn; }, setTimeout, clearTimeout, AbortController,
     Date: {now: () => phone.now}, XMLHttpRequest: Upload,
     fetch: async (_, options) => {
+      const size = options.headers['X-Prism-File-Size'];
+      if (size) phone.asked.push(Number(size));
+      if (phone.hold) await phone.hold;
       if (!phone.online) throw new Error('Offline');
-      return { ok: true, status: 200, json: async () => ({filename: phone.saved.get(options.headers['X-Prism-Upload-ID']), freeBytes: phone.freeBytes, expiresAt: phone.expiresAt, serverTime: phone.now / 1000}) };
+      return { ok: true, status: 200, json: async () => ({
+        filename: phone.saved.get(options.headers['X-Prism-Upload-ID']), freeBytes: phone.freeBytes,
+        ...(size && {fits: Number(size) <= phone.freeBytes}), expiresAt: phone.expiresAt, serverTime: phone.now / 1000}) };
     }
   });
   await settle();
   return {ui, phone, requests, timers,
-    enqueue(count, size = 4) {
+    async enqueue(count, size = 4) {
       ui.picker.files = Array.from({length: count}, (_, n) => ({name: n + '.mp4', size}));
       ui.picker.dispatchEvent(new Event('change'));
+      await settle();
     },
     states: () => ui.queue.children.map(row => row.className.split(' ')[1])
   };
@@ -61,8 +70,8 @@ async function page(online = true) {
 
 test('first network error holds seven further files until explicit, successful reconnect', async () => {
   const p = await page();
-  p.enqueue(8);
-  p.requests[0].fail();
+  await p.enqueue(8);
+  await p.requests[0].fail();
   assert.equal(p.requests.length, 1);
   assert.deepEqual(p.states(), ['paused', ...Array(7).fill('waiting')]);
   p.phone.online = false;
@@ -74,39 +83,40 @@ test('first network error holds seven further files until explicit, successful r
   await settle();
   assert.equal(p.requests[1].file, p.requests[0].file);
   assert.equal(p.requests[1].id, p.requests[0].id);
-  for (let i = 1; i <= 8; i++) p.requests[i].finish();
+  for (let i = 1; i <= 8; i++) await p.requests[i].finish();
   assert.deepEqual(p.states(), Array(8).fill('completed'));
   assert.equal(p.requests.length, 9);
 });
 
 test('offline page holds the entire queue', async () => {
   const p = await page(false);
-  p.enqueue(8);
+  await p.enqueue(8);
   assert.equal(p.requests.length, 0);
   assert.equal(p.ui.reconnect.hidden, false);
 });
 
 test('single file errors allow the queue to advance, retry only failed files', async () => {
   const p = await page();
-  p.enqueue(3);
-  p.requests[0].finish(415);
-  p.requests[1].finish();
-  p.requests[2].finish(500);
+  await p.enqueue(3);
+  await p.requests[0].finish(415);
+  await p.requests[1].finish();
+  await p.requests[2].finish(500);
   await settle();
   assert.deepEqual(p.states(), ['failed','completed','failed']);
   p.ui.retryAll.click();
-  p.requests[3].finish();
-  p.requests[4].finish();
+  await settle();
+  await p.requests[3].finish();
+  await p.requests[4].finish();
   assert.deepEqual(p.requests.map(x => x.file.name), ['0.mp4','1.mp4','2.mp4','0.mp4','2.mp4']);
   assert.deepEqual(p.states(), Array(3).fill('completed'));
 });
 
 test('expiry drains the active file and prevents all further starts', async () => {
   const p = await page();
-  p.enqueue(3);
+  await p.enqueue(3);
   p.phone.now = 3600001;
   p.timers[1000]();
-  p.requests[0].finish();
+  await p.requests[0].finish();
   assert.equal(p.ui.reconnect.hidden, true);
   assert.equal(p.ui.picker.disabled, true);
   assert.equal(p.requests.length, 1);
@@ -115,8 +125,8 @@ test('expiry drains the active file and prevents all further starts', async () =
 
 test('server rejection of expired address ends retries', async () => {
   const p = await page();
-  p.enqueue(2);
-  p.requests[0].finish(403);
+  await p.enqueue(2);
+  await p.requests[0].finish(403);
   assert.equal(p.ui.reconnect.hidden, true);
   assert.equal(p.requests.length, 1);
   assert.equal(p.ui.picker.disabled, true);
@@ -124,26 +134,26 @@ test('server rejection of expired address ends retries', async () => {
 
 test('lost acknowledgement recovers the saved name without resending the file', async () => {
   const p = await page();
-  p.enqueue(2);
+  await p.enqueue(2);
   const id = p.requests[0].id;
   assert.match(id, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
   p.phone.saved.set(id, '0 (1).mp4');
-  p.requests[0].fail();
+  await p.requests[0].fail();
   p.ui.reconnect.click();
   await settle();
   assert.deepEqual(p.states(), ['completed', 'uploading']);
   assert.equal(p.requests[1].file.name, '1.mp4');
   assert.match(p.ui.queue.children[0].children[0].children[0].children[1].textContent, /0 \(1\).mp4/);
-  p.requests[1].finish();
-  p.enqueue(1);
+  await p.requests[1].finish();
+  await p.enqueue(1);
   assert.notEqual(id, p.requests[2].id);
 });
 
 for (const code of [429, 507]) {
   test('server ' + code + ' pauses without claiming a disconnect', async () => {
     const p = await page();
-    p.enqueue(2);
-    p.requests[0].finish(code, {message: 'Please wait'});
+    await p.enqueue(2);
+    await p.requests[0].finish(code, {message: 'Please wait'});
     assert.equal(p.ui.connectionLabel.textContent, labels.connected);
     assert.equal(p.ui.reconnect.textContent, labels.retry);
     assert.equal(p.ui.banner.textContent, 'Please wait');
@@ -151,15 +161,15 @@ for (const code of [429, 507]) {
     p.ui.reconnect.click();
     await settle();
     assert.equal(p.requests[0].id, p.requests[1].id);
-    p.requests[1].finish();
-    p.requests[2].finish();
+    await p.requests[1].finish();
+    await p.requests[2].finish();
     assert.deepEqual(p.states(), ['completed', 'completed']);
   });
 }
 
 test('a file larger than the free space is held back with the reason, not sent', async () => {
   const p = await page();
-  p.enqueue(1, 2e9);
+  await p.enqueue(1, 2e9);
   assert.equal(p.requests.length, 0);
   assert.deepEqual(p.states(), ['paused']);
   assert.equal(p.ui.banner.textContent, labels.noSpace);
@@ -173,26 +183,90 @@ test('a file larger than the free space is held back with the reason, not sent',
   p.ui.reconnect.click();
   await settle();
   assert.equal(p.requests.length, 1);
-  p.requests[0].finish();
+  await p.requests[0].finish();
   assert.deepEqual(p.states(), ['completed']);
 });
 
-test('a batch is sent as far as the space reaches, asking again when it gets tight', async () => {
+test('the phone is asked about every file, just before it is sent', async () => {
   const p = await page();
-  p.enqueue(3, 4e8);
+  await p.enqueue(3, 4e8);
+  assert.deepEqual(p.phone.asked, [4e8]);
   p.phone.freeBytes = 6e8;
-  p.requests[0].finish();
+  await p.requests[0].finish();
   assert.equal(p.requests.length, 2);
   p.phone.freeBytes = 2e8;
-  p.requests[1].finish();
-  // What was sent since the last answer might have filled the phone.
+  await p.requests[1].finish();
   assert.equal(p.requests.length, 2);
-  await settle();
+  assert.deepEqual(p.phone.asked, [4e8, 4e8, 4e8]);
   assert.deepEqual(p.states(), ['completed', 'completed', 'paused']);
   assert.equal(p.ui.banner.textContent, labels.noSpace);
+  assert.equal(p.ui.capacity.textContent, '200.0 MB');
   p.phone.freeBytes = 1e9;
   p.ui.reconnect.click();
   await settle();
-  p.requests[2].finish();
+  await p.requests[2].finish();
   assert.deepEqual(p.states(), Array(3).fill('completed'));
+});
+
+test('a file cancelled while the phone is asked is not sent, the next one is', async () => {
+  const p = await page();
+  let answer;
+  p.phone.hold = new Promise(resolve => { answer = resolve; });
+  await p.enqueue(2);
+  assert.deepEqual(p.states(), ['waiting', 'waiting']);
+  const cancel = p.ui.queue.children[0].children[0].children[2].children[1];
+  cancel.click();
+  assert.deepEqual(p.states(), ['cancelled', 'waiting']);
+  p.phone.hold = null; answer();
+  await settle();
+  assert.deepEqual(p.requests.map(x => x.file.name), ['1.mp4']);
+  assert.deepEqual(p.states(), ['cancelled', 'uploading']);
+});
+
+test('a phone that does not answer pauses the queue before anything is sent', async () => {
+  const p = await page();
+  p.phone.online = false;
+  await p.enqueue(2);
+  assert.equal(p.requests.length, 0);
+  assert.deepEqual(p.states(), ['waiting', 'waiting']);
+  assert.equal(p.ui.banner.textContent, labels.unreachable);
+  assert.equal(p.ui.reconnect.hidden, false);
+  p.phone.online = true;
+  p.ui.reconnect.click();
+  await settle();
+  assert.equal(p.requests.length, 1);
+});
+
+test('a session that ends while the phone is asked sends nothing more', async () => {
+  const p = await page();
+  let answer;
+  p.phone.hold = new Promise(resolve => { answer = resolve; });
+  await p.enqueue(1);
+  p.phone.now = 3600001;
+  p.timers[1000]();
+  p.phone.hold = null; answer();
+  await settle();
+  assert.equal(p.requests.length, 0);
+  assert.deepEqual(p.states(), ['waiting']);
+  assert.equal(p.ui.banner.textContent, labels.expired);
+});
+
+test('an answer from before a pause is not used after reconnecting', async () => {
+  const p = await page();
+  let refuse;
+  p.phone.hold = new Promise((_, reject) => { refuse = reject; });
+  await p.enqueue(1);
+  // The phone drops out, then comes back while the first question is still open.
+  p.phone.hold = null; p.phone.online = false;
+  p.timers[10000]();
+  await settle();
+  assert.equal(p.ui.banner.textContent, labels.unreachable);
+  p.phone.online = true;
+  p.ui.reconnect.click();
+  await settle();
+  assert.equal(p.requests.length, 0);
+  refuse(new Error('Timed out'));
+  await settle();
+  assert.equal(p.ui.banner.textContent, '');
+  assert.deepEqual(p.states(), ['uploading']);
 });

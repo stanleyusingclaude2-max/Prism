@@ -51,13 +51,6 @@ final class TransferReceiver: @unchecked Sendable {
         }
     }
 
-    static func availableBytes(at rootURL: URL) -> Int64 {
-        let path = FileManager.default.fileExists(atPath: rootURL.path)
-            ? rootURL.path : rootURL.deletingLastPathComponent().path
-        let attributes = try? FileManager.default.attributesOfFileSystem(forPath: path)
-        return (attributes?[.systemFreeSize] as? NSNumber)?.int64Value ?? 0
-    }
-
     /// A fixed port keeps the computer's address (and a browser bookmark) the
     /// same between sessions. If another app holds it, the system picks one.
     private static let preferredPort: NWEndpoint.Port = 8080
@@ -225,11 +218,14 @@ final class TransferReceiver: @unchecked Sendable {
             case .page:
                 client.respond(200, body: Data(UploadPage.html().utf8), type: "text/html; charset=utf-8", headOnly: head.method == "HEAD")
             case .status:
-                var result: [String: Any] = ["freeBytes": Self.availableBytes(at: rootURL),
-                                             "expiresAt": lifetime.expiresAt.timeIntervalSince1970,
+                var result: [String: Any] = ["expiresAt": lifetime.expiresAt.timeIntervalSince1970,
                                              "serverTime": Date().timeIntervalSince1970]
+                result["freeBytes"] = StorageCapacity.available(at: rootURL)
                 if let raw = head.headers["x-prism-upload-id"], let id = UUID(uuidString: raw) {
                     result["filename"] = receipts[id]?.savedName
+                }
+                if let raw = head.headers["x-prism-file-size"], let size = Int64(raw) {
+                    result["fits"] = hasRoom(for: size)
                 }
                 client.respondJSON(200, result, headOnly: head.method == "HEAD")
             case .font(let resourceName):
@@ -293,9 +289,7 @@ final class TransferReceiver: @unchecked Sendable {
                 client.reject(429, tr("同时接收的文件过多，请稍后重试。"))
                 return
             }
-            let reserved = active.reduce(Int64(0)) { $0 + $1.remainingBytes }
-            let available = Self.availableBytes(at: rootURL)
-            guard available > safetyMargin, length <= available - safetyMargin - reserved else {
+            guard hasRoom(for: length) else {
                 client.reject(507, tr("手机剩余空间不足，请清理空间后重试。"))
                 return
             }
@@ -322,6 +316,13 @@ final class TransferReceiver: @unchecked Sendable {
         } catch {
             client.reject(500, tr("无法创建接收文件：%@", userMessage(for: error)))
         }
+    }
+
+    /// Whether a file of this size fits beside the ones being received.
+    private func hasRoom(for byteCount: Int64) -> Bool {
+        guard let available = StorageCapacity.available(at: rootURL) else { return true }
+        let reserved = connections.values.reduce(Int64(0)) { $0 + $1.remainingBytes }
+        return byteCount <= available - safetyMargin - reserved
     }
 
     /// Saves a complete upload under its own name, or the next free number,

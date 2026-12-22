@@ -885,8 +885,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     }
 
     private func ensureFreeSpace(byteCount: Int64) throws {
-        let attributes = try fileManager.attributesOfFileSystem(forPath: rootURL.path)
-        if let available = attributes[.systemFreeSize] as? NSNumber, available.int64Value < byteCount {
+        if let available = StorageCapacity.available(at: rootURL), available < byteCount {
             throw MediaLibraryError.insufficientSpace
         }
     }

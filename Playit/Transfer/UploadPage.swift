@@ -178,22 +178,19 @@ enum UploadPage {
       }
       const allowed = new Set('mp4 mov m4v mkv avi webm ts mts m2ts mpg mpeg wmv flv 3gp jpg jpeg png heic heif gif webp tif tiff bmp'.split(' '));
       let active = null;
-      let polling = false, connected = false, paused = false, expired = false;
+      let polling = false, asking = false, connected = false, paused = false, expired = false;
       let deadline = null, failureRevision = 0;
-      // Free space in the phone's last answer, and what was sent after it.
-      let freeBytes = null, sentSince = 0;
-      // The phone keeps this much free beside a file (TransferReceiver.safetyMargin).
-      const margin = 8 * 1024 * 1024;
       const retryable = job => job.state === 'failed' && !job.retry.disabled;
       $('host').textContent = location.host;
+      // Counted and rounded as the phone does it: both show the same free space.
       function bytes(value) {
         const number = Number(value);
         if (!Number.isFinite(number) || number < 0) return '—';
-        if (number < 1024) return number + ' B';
+        if (number < 1000) return number + ' B';
         const units = ['KB', 'MB', 'GB', 'TB'];
-        let amount = number / 1024, index = 0;
-        while (amount >= 1024 && index < units.length - 1) { amount /= 1024; index++; }
-        return amount.toFixed(amount >= 100 ? 0 : 1) + ' ' + units[index];
+        let amount = number / 1000, index = 0;
+        while (amount >= 1000 && index < units.length - 1) { amount /= 1000; index++; }
+        return amount.toFixed(Math.min(index, 2)) + ' ' + units[index];
       }
       function banner(message) {
         $('banner').textContent = message || '';
@@ -234,7 +231,6 @@ enum UploadPage {
           const result = await response.json();
           if (revision !== failureRevision) return;
           $('capacity').textContent = bytes(result.freeBytes);
-          freeBytes = Number.isFinite(result.freeBytes) ? result.freeBytes : null; sentSince = 0;
           if (Number.isFinite(result.expiresAt)) {
             deadline = Number.isFinite(result.serverTime) ? Date.now() + (result.expiresAt - result.serverTime) * 1000 : result.expiresAt * 1000;
             tick();
@@ -326,16 +322,38 @@ enum UploadPage {
         summary();
         drain();
       }
-      function drain() {
+      // Asks the phone whether a file fits before sending it. The phone refuses
+      // one that does not, but hangs up while the browser is still sending, and
+      // that answer can get lost on the way (RFC 9112, 9.6): it then read as a
+      // broken connection.
+      async function fits(file) {
+        const revision = failureRevision;
+        const abort = new AbortController();
+        const timeout = setTimeout(() => abort.abort(), 8000);
+        try {
+          const response = await fetch(root + 'status', { cache: 'no-store', headers: { 'X-Prism-File-Size': String(file.size) }, signal: abort.signal });
+          if ([403,404,410].includes(response.status)) { suspend(T.closed, true); return false; }
+          if (!response.ok) throw new Error();
+          const result = await response.json();
+          $('capacity').textContent = bytes(result.freeBytes);
+          return result.fits !== false;
+        } catch (_) {
+          if (revision === failureRevision) suspend(T.unreachable);
+          return false;
+        } finally { clearTimeout(timeout); }
+      }
+      async function drain() {
         tick();
-        if (active || paused || !connected || expired) return;
+        if (active || asking || paused || !connected || expired) return;
         const job = jobs.find(item => item.state === 'waiting');
         if (!job) return;
-        // The phone refuses a file that does not fit and hangs up while the
-        // browser is still sending. That answer can get lost on the way
-        // (RFC 9112, 9.6) and would read as a broken connection.
-        if (freeBytes !== null && job.file.size + margin > freeBytes - sentSince) {
-          if (sentSince) { status(); return; }  // Asks again, then comes back here.
+        const revision = failureRevision;
+        asking = true;
+        const room = await fits(job.file);
+        asking = false;
+        // Paused, expired or cancelled while the phone was asked: starts over.
+        if (revision !== failureRevision || job.state !== 'waiting') { drain(); return; }
+        if (!room) {
           job.state = 'paused'; job.error = T.noSpace; render(job);
           suspend(T.noSpace, false, true);
           return;
@@ -351,12 +369,12 @@ enum UploadPage {
         function finish(state, message, result) {
           if (settled) return; settled = true;
           job.state = state; job.error = message || null; job.xhr = null;
-          if (state === 'completed') { job.loaded = job.file.size; job.savedAs = result && result.filename; sentSince += job.file.size; }
+          if (state === 'completed') { job.loaded = job.file.size; job.savedAs = result && result.filename; }
           active = null;
           if (state === 'paused' || expired) suspend(message || T.connectionLost, expired, [429,503,507].includes(xhr.status));
           render(job);
           drain();
-          if (!active && !paused) status();
+          if (!active && !asking && !paused) status();
         }
         xhr.addEventListener('load', () => {
           let result = {}; try { result = JSON.parse(xhr.responseText); } catch (_) {}
