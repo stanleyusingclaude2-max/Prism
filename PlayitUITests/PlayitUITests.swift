@@ -327,13 +327,16 @@ final class PlayitUITests: XCTestCase {
     /// texts in some of them that might be cut off when they grow.
     func testCaptureLargeTextPanels() {
         continueAfterFailure = true
-        for (label, size) in [("ax2", "UICTContentSizeCategoryAccessibilityL"),
-                              ("ax5", "UICTContentSizeCategoryAccessibilityXXXL")] {
+        let sizes = [("ax2", "UICTContentSizeCategoryAccessibilityL"), ("ax5", "UICTContentSizeCategoryAccessibilityXXXL")]
+        let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+        func launch(_ label: String, _ size: String) {
             app.terminate()
             app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName", size] + Self.chinese
             app.launch()
-            let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
             XCTAssertTrue(topRow.waitForExistence(timeout: 15), label)
+        }
+        for (label, size) in sizes {
+            launch(label, size)
             let select = app.buttons["library.select"]
             select.tap()
             topRow.tap()
@@ -386,8 +389,10 @@ final class PlayitUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.5)
             keepScreenshot("\(label)-17-no-results")
             clear.tap()
-
-            XCTAssertTrue(topRow.waitForExistence(timeout: 10), label)
+        }
+        // At the end, because the player does not run on an Intel Mac.
+        for (label, size) in sizes {
+            launch(label, size)
             topRow.tap()
             waitForPlayer()
             pausePlayback()
@@ -2308,8 +2313,11 @@ final class PlayitUITests: XCTestCase {
                !element.frame.isEmpty {
                 found.append("Below 44 points | type \(element.elementType.rawValue) “\(element.label)” "
                              + "\(element.identifier) \(element.frame)")
-                // Without an identifier: the parts of the system's controls.
-                if element.elementType == .button, !inBar, !element.identifier.isEmpty {
+                // The app's own identifiers have a point in them, the system's
+                // ("SheetGrabber") do not. From iOS 26 a half-open sheet is
+                // drawn at 96 percent, which makes 42 points of 44.
+                if element.elementType == .button, !inBar, element.identifier.contains("."),
+                   min(size.width, size.height) < 42 {
                     smallButtons.append("\(page): \(element.identifier) \(element.frame)")
                 }
             }
