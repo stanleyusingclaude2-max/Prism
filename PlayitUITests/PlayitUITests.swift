@@ -378,8 +378,9 @@ final class PlayitUITests: XCTestCase {
         // stops halfway: that skips a `defer`.
         addTeardownBlock { self.dragWindowCorner(to: CGPoint(x: screen.maxX - 2, y: screen.maxY - 2)) }
 
+        // An iPad mini's screen is narrower than the first of these.
         for (name, corner) in [("medium", CGPoint(x: 820, y: 1000)), ("small", CGPoint(x: 540, y: 900)),
-                               ("least", CGPoint(x: 90, y: 260))] {
+                               ("least", CGPoint(x: 90, y: 260))] where corner.x < screen.width - 100 {
             dragWindowCorner(to: corner)
             let window = app.windows.firstMatch.frame
             XCTAssertLessThan(window.width, screen.width - 100, "\(name): the window did not get smaller")
