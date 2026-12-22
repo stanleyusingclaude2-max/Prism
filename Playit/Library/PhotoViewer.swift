@@ -329,6 +329,8 @@ private final class PhotoPageController: UIViewController {
         config.image = UIImage(systemName: "arrow.clockwise")
         config.imagePadding = 8
         config.contentInsets = .init(top: 12, leading: 16, bottom: 12, trailing: 16)
+        config.titleTextAttributesTransformer = Self.appFont(.subheadline)
+        config.subtitleTextAttributesTransformer = Self.appFont(.caption1)
         failure.configuration = config
         failure.addTarget(self, action: #selector(retry), for: .touchUpInside)
         failure.accessibilityIdentifier = "photo.retry"
@@ -355,6 +357,14 @@ private final class PhotoPageController: UIViewController {
             }
         }
         load(dimension: MediaThumbnailLoader.photoDimension)
+    }
+
+    private static func appFont(_ style: UIFont.TextStyle) -> UIConfigurationTextAttributesTransformer {
+        UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.uiKit.font = AppTypography.uiFont(for: style, upTo: 34)
+            return attributes
+        }
     }
 
     @objc private func retry() { load(dimension: requestedDimension) }

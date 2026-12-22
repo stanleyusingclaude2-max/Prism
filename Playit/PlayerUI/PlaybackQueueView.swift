@@ -8,8 +8,8 @@ struct PlaybackQueueView: View {
 
     var body: some View {
         ScrollViewReader { page in
-            // The first few are in sight anyway, below the two steps.
-            list.onAppear { if index > 5 { page.scrollTo(index, anchor: .center) } }
+            // The first three are in sight anyway, below the two steps.
+            list.onAppear { if index > 2 { page.scrollTo(index, anchor: .center) } }
         }
     }
 
@@ -23,32 +23,20 @@ struct PlaybackQueueView: View {
             }
             Section {
                 ForEach(entries.indices, id: \.self) { position in
-                    let entry = entries[position]
-                    Button { onSelect(position) } label: {
-                        HStack(spacing: 12) {
-                            // A smaller radius for the smaller picture, in proportion
-                            // to the library's rows.
-                            MediaThumbnail(item: entry.item, url: entry.url, showsDuration: false,
-                                           cornerRadius: 6)
-                                .frame(width: 64, height: 40)
-                                .clipped()
-                                .fixedSize()
-                            Text(entry.item.displayTitle)
-                                .font(AppTypography.subheadline)
-                                .lineLimit(2)
-                                .truncationMode(.middle)
-                            Spacer(minLength: 8)
-                            if position == index {
-                                DesignIcon(name: "IconPlay", size: 16, growsWith: .subheadline)
-                                    .foregroundStyle(Theme.accent)
-                            }
+                    let isCurrent = position == index
+                    Group {
+                        // The current video is no button. As one that was off it
+                        // was greyed, and stood out less than all the others.
+                        if isCurrent {
+                            videoRow(entries[position], isCurrent: true)
+                                .accessibilityElement(children: .combine)
+                        } else {
+                            Button { onSelect(position) } label: { videoRow(entries[position], isCurrent: false) }
                         }
-                        .foregroundStyle(Theme.text)
                     }
-                    .disabled(position == index)
-                    .accessibilityValue(position == index ? tr("当前视频") : "")
-                    .accessibilityIdentifier("player.queue." + entry.id)
-                    .surfaceRow(position == index ? Theme.raised : Theme.surface)
+                    .accessibilityValue(isCurrent ? tr("当前视频") : "")
+                    .accessibilityIdentifier("player.queue." + entries[position].id)
+                    .surfaceRow(isCurrent ? Theme.raised : Theme.surface)
                 }
             } header: {
                 Text("第 \(index + 1) 个，共 \(entries.count) 个视频").sectionCaption()
@@ -59,6 +47,27 @@ struct PlaybackQueueView: View {
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
         .appBar(tr("当前列表"))
+    }
+
+    private func videoRow(_ entry: PlaybackEntry, isCurrent: Bool) -> some View {
+        HStack(spacing: 12) {
+            // A smaller radius for the smaller picture, in proportion to the
+            // library's rows.
+            MediaThumbnail(item: entry.item, url: entry.url, showsDuration: false, cornerRadius: 6)
+                .frame(width: 64, height: 40)
+                .clipped()
+                .fixedSize()
+            Text(entry.item.displayTitle)
+                .font(AppTypography.subheadline)
+                .lineLimit(2)
+                .truncationMode(.middle)
+            Spacer(minLength: 8)
+            if isCurrent {
+                DesignIcon(name: "IconPlay", size: 16, growsWith: .subheadline)
+                    .foregroundStyle(Theme.accent)
+            }
+        }
+        .foregroundStyle(Theme.text)
     }
 
     /// The same row as the "更多" sheet's: a neutral icon in a 28 pt column and

@@ -1434,8 +1434,10 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["当前列表"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("23-long-list")
-        let current = app.buttons["player.queue.片段 01.mp4"]
+        // Not a button, like the others of the list.
+        let current = app.descendants(matching: .any)["player.queue.片段 01.mp4"].firstMatch
         XCTAssertTrue(current.exists && app.frame.contains(current.frame), "The current video is out of sight")
+        XCTAssertEqual(current.value as? String, "当前视频")
     }
 
     /// The line that gives the reason never showed: something else switched the
@@ -1493,13 +1495,16 @@ final class PlayitUITests: XCTestCase {
         turnAndBack("当前列表")
     }
 
-    /// A file that is called a video and is none, as after a download that broke
-    /// off. It arrives in a library of its own, which the other tests never see.
-    func testADamagedVideoSaysSoAndLeadsBack() throws {
+    /// Files that are called a video and a picture and are neither, as after a
+    /// download that broke off. They arrive in a library of their own, which the
+    /// other tests never see.
+    func testDamagedFilesSaySoAndLeadBack() throws {
         let (address, session) = try receiverOfAnEmptyLibrary()
-        let name = "没有下载完的视频.mp4"
-        let saved = try answer(from: address, upload(name, address, session), body: Data(count: 60_000))
-        XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        let name = "没有下载完的视频.mp4", picture = "没有下载完的图片.jpg"
+        for file in [name, picture] {
+            let saved = try answer(from: address, upload(file, address, session), body: Data(count: 60_000))
+            XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        }
         tab("媒体库").tap()
         let row = app.buttons["media.\(name)"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
@@ -1512,6 +1517,16 @@ final class PlayitUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label == '返回媒体库' AND identifier != 'player.close'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 10))
         XCTAssertTrue(row.exists)
+
+        app.buttons["所有图片"].tap()
+        let tile = app.buttons["media.\(picture)"]
+        XCTAssertTrue(tile.waitForExistence(timeout: 10))
+        tile.tap()
+        XCTAssertTrue(app.buttons["photo.retry"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("24-damaged-photo")
+        app.buttons["photo.close"].tap()
+        XCTAssertTrue(tile.waitForExistence(timeout: 10))
     }
 
     /// Starts again with an empty library and the receiver switched on.

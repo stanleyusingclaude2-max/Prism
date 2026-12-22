@@ -75,8 +75,10 @@ struct PrecisionTimeline: View {
             .accessibilityValue(accessibilityDescription)
             .accessibilityAdjustableAction { direction in
                 guard enabled, duration > 0 else { return }
-                let delta: Double = direction == .increment ? 1 : -1
-                let value = min(max(0, time + delta), duration)
+                // A second at a time in a short clip. That took 60 swipes for
+                // every minute of a film; from a quarter of an hour on it is ten.
+                let step = min(max(1, (duration / 90).rounded()), 10)
+                let value = min(max(0, time + (direction == .increment ? step : -step)), duration)
                 onBegin(); onChange(value); onCommit(value)
             }
             .accessibilityIdentifier("player.timeline")
