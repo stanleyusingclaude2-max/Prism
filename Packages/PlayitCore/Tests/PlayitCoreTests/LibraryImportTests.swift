@@ -58,6 +58,12 @@ final class LibraryImportTests: XCTestCase {
     func testNamesBeyondTheLimitAreCutBeforeTheExtension() throws {
         _ = try repository.createFolder(named: "旅行")
         let input = try source()
+        #if canImport(Darwin)
+        // Apple's file system takes 255 characters whatever their bytes, 4 of
+        // them for ".MOV" here. The system splits é into two and 한 into three
+        // before it stores them, and the emoji is four characters joined up.
+        let fitting = ["a": 251, "海": 251, "é": 125, "한": 83, "🏃‍♂️": 50]
+        #endif
         for character in ["a", "海", "é", "한", "🏃‍♂️"] {
             let stem = String(repeating: character, count: 400)
             let first = try repository.importFile(from: input, named: stem + ".MOV", into: "旅行")
@@ -70,9 +76,7 @@ final class LibraryImportTests: XCTestCase {
             let longer = root.appendingPathComponent("旅行").appendingPathComponent(kept + character + ".MOV")
             XCTAssertTrue(MediaFilename.isTooLong(longer), "\(kept.count) of “\(character)” kept")
             #if canImport(Darwin)
-            // Apple's file system takes 255 characters whatever their bytes; a
-            // joined emoji counts as several.
-            XCTAssertGreaterThanOrEqual(kept.count, character == "🏃‍♂️" ? 45 : 251, character)
+            XCTAssertGreaterThanOrEqual(kept.count, fitting[character]!, character)
             #endif
         }
         XCTAssertEqual(try repository.scan().count, 10)

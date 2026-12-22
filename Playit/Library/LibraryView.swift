@@ -944,10 +944,11 @@ private struct LibraryBrowser: View {
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("library.emptyPhotos")
-                HStack(spacing: 20) {
-                    Button("从文件导入") { showImporter = true }
+                ButtonPair(spacing: 20) { singleLine in
+                    Button { showImporter = true } label: { Text("从文件导入").singleLineTitle(singleLine) }
                         .accessibilityIdentifier("library.emptyFiles")
-                    Button("从电脑传入", action: onTransfer)
+                    Button(action: onTransfer) { Text("从电脑传入").singleLineTitle(singleLine) }
+                        .accessibilityIdentifier("library.emptyComputer")
                 }
                 .font(AppTypography.subheadline)
             } else {

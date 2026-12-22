@@ -262,6 +262,23 @@ final class PlayitUITests: XCTestCase {
                 XCTAssertTrue(app.buttons["player.rate.\(rate)"].waitForExistence(timeout: 5), "\(label) \(rate)")
             }
             keepScreenshot("\(label)-8-rates")
+            app.buttons["player.rate"].tap()
+            app.buttons["player.options"].tap()
+            let guide = app.buttons["player.openGestureGuide"]
+            revealByScrolling(guide)
+            guide.tap()
+            let guideDone = app.buttons["player.gestureGuide.done"]
+            XCTAssertTrue(guideDone.waitForExistence(timeout: 5), label)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(label)-9-gestures")
+            guideDone.tap()
+            let capture = app.buttons["player.quickCapture"]
+            XCTAssertTrue(capture.waitForExistence(timeout: 10), label)
+            capture.tap()
+            XCTAssertTrue(app.buttons["player.frame.savePhotos"].waitForExistence(timeout: 15), label)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(label)-10-frame")
+            app.buttons["player.frame.done"].tap()
         }
     }
 
@@ -439,6 +456,27 @@ final class PlayitUITests: XCTestCase {
 
     /// The main screens in several languages, launched the way iOS Settings
     /// starts the app in a chosen language, kept for reviewing layouts.
+    /// What a new installation shows, in the languages with the longest texts
+    /// and at the largest text size.
+    func testCaptureFirstScreen() {
+        continueAfterFailure = true
+        let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        for code in ["zh-Hans", "en", "de", "fr", "es", "ru", "hi", "ax5"] {
+            app.terminate()
+            app.launchArguments = ["-prism-empty-library", "-AppleLanguages", code == "ax5" ? "(zh-Hans)" : "(\(code))"]
+                + (code == "ax5" ? largest : [])
+            app.launch()
+            let links = [app.buttons["library.emptyFiles"], app.buttons["library.emptyComputer"]]
+            XCTAssertTrue(links[0].waitForExistence(timeout: 15), code)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("first-\(code)")
+            guard code != "ax5" else { continue }
+            for link in links {
+                XCTAssertLessThan(link.frame.height, 30, "\(code): “\(link.label)” takes two lines")
+            }
+        }
+    }
+
     func testCaptureLanguages() {
         // One language that fails to load must not lose the others' screenshots.
         continueAfterFailure = true

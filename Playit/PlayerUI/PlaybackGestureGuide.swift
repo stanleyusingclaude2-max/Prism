@@ -3,6 +3,10 @@ import SwiftUI
 @MainActor
 struct PlaybackGestureGuide: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The icon column grows with the icons; at a fixed width the larger ones
+    /// ran into the text.
+    @ScaledMetric(relativeTo: .title3) private var iconWidth: CGFloat = 38
 
     var body: some View {
         NavigationStack {
@@ -58,10 +62,15 @@ struct PlaybackGestureGuide: View {
     }
 
     private func instructionRow(_ instruction: Instruction) -> some View {
-        HStack(alignment: .top, spacing: 14) {
+        // At the accessibility sizes a column of icons would leave the text a
+        // few characters a line; the icon then stands above it.
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
+        return layout {
             instructionIcon(instruction)
                 .foregroundStyle(Theme.accent)
-                .frame(width: 38, height: 30)
+                .frame(width: stacked ? nil : iconWidth, height: stacked ? nil : iconWidth * 30 / 38)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
                 Text(instruction.title).font(AppTypography.subheadline.weight(.semibold))

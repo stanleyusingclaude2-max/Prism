@@ -35,14 +35,18 @@ struct PlayitApp: App {
     init() {
         // Picks the language bundle before any store looks text up.
         _ = LanguageSettings.shared
-        let root = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let arguments = ProcessInfo.processInfo.arguments
+        // UI tests see the first screen of a new installation with an empty
+        // folder in place of the library.
+        let root = arguments.contains("-prism-empty-library")
+            ? FileManager.default.temporaryDirectory.appendingPathComponent("EmptyLibrary-" + UUID().uuidString, isDirectory: true)
+            : FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let store = LibraryStore(rootURL: root)
         _library = StateObject(wrappedValue: store)
         _transfer = StateObject(wrappedValue: TransferStore(rootURL: root) {
             Task { await store.refresh() }
         })
         AppAppearance.install()
-        let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-prism-sample-media") || arguments.contains("-playit-sample-media") {
             // UI tests start every launch from the default end action and
             // long-press speed: 单条循环 chosen in one test would otherwise loop

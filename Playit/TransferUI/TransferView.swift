@@ -168,29 +168,16 @@ struct TransferView: View {
         }
     }
 
-    /// Side by side while both titles fit on one line, one above the other
-    /// otherwise: at the largest text sizes, and in longer languages, a title
-    /// broke after a few characters.
     private var otherMethods: some View {
-        ViewThatFits(in: .horizontal) {
-            // Titles on one line: ViewThatFits checks the two buttons' widths
-            // together, and the row then halves its width between them, so a
-            // title that only just fitted broke in its half.
-            HStack(spacing: 12) { methodButtons(singleLine: true) }
-                // Both buttons take the height of the taller one.
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 12) { methodButtons(singleLine: false) }
+        ButtonPair { singleLine in
+            Button { showsFileImporter = true } label: {
+                transferMethodLabel("从文件导入", icon: "IconFolder", singleLine: singleLine)
+            }.accessibilityIdentifier("transfer.fileImport")
+            Button { showsUSBHelp = true } label: {
+                transferMethodLabel("USB 传输", icon: "IconTransfer", singleLine: singleLine)
+            }.accessibilityIdentifier("transfer.usbHelp")
         }
         .buttonStyle(TransferMethodButtonStyle())
-    }
-
-    @ViewBuilder private func methodButtons(singleLine: Bool) -> some View {
-        Button { showsFileImporter = true } label: {
-            transferMethodLabel("从文件导入", icon: "IconFolder", singleLine: singleLine)
-        }.accessibilityIdentifier("transfer.fileImport")
-        Button { showsUSBHelp = true } label: {
-            transferMethodLabel("USB 传输", icon: "IconTransfer", singleLine: singleLine)
-        }.accessibilityIdentifier("transfer.usbHelp")
     }
 
     private func transferMethodLabel(_ title: LocalizedStringKey, icon: String, singleLine: Bool) -> some View {
@@ -199,8 +186,7 @@ struct TransferView: View {
             Text(title)
                 .font(AppTypography.subheadline)
                 .foregroundStyle(Theme.text)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: singleLine, vertical: false)
+                .singleLineTitle(singleLine)
         }
         .frame(maxWidth: .infinity)
     }

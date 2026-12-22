@@ -45,15 +45,17 @@ struct FrameExportSheet: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(savingPhoto || savedPhoto)
                     .accessibilityIdentifier("player.frame.savePhotos")
-                    HStack(spacing: 12) {
+                    ButtonPair { singleLine in
                         Button { exportingToFiles = true } label: {
                             Label("存储到文件", systemImage: "folder")
+                                .singleLineTitle(singleLine)
                                 .frame(maxWidth: .infinity, minHeight: 36)
                         }
                         .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("player.frame.saveFiles")
                         ShareLink(item: url) {
                             Label("分享", systemImage: "square.and.arrow.up")
+                                .singleLineTitle(singleLine)
                                 .frame(maxWidth: .infinity, minHeight: 36)
                         }
                         .buttonStyle(SecondaryButtonStyle())
