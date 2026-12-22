@@ -1214,23 +1214,9 @@ final class PlayitUITests: XCTestCase {
     /// page in a computer's browser asks it.
     func testWiFiTransferSaysWhatFitsAndTakesAFile() throws {
         tab("传文件").tap()
-        let toggle = app.switches["transfer.toggle"].firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["开启后，网页上也会显示可用空间。"].exists)
-        toggle.tap()
-        let shown = app.descendants(matching: .any)["transfer.address"].firstMatch
-        let noNetwork = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "请先让")).firstMatch
-        if !shown.waitForExistence(timeout: 20), noNetwork.exists {
-            throw XCTSkip("This Mac has no network address the receiver could use.")
-        }
-        let address = try XCTUnwrap(URL(string: shown.label), shown.label)
+        XCTAssertTrue(app.staticTexts["开启后，网页上也会显示可用空间。"].waitForExistence(timeout: 5))
+        let (address, session) = try startReceiver()
         keepScreenshot("17-transfer-on")
-
-        // The address alone leads to the page of this session.
-        let redirect = try answer(from: address, ["GET / HTTP/1.1"])
-        XCTAssertTrue(redirect.hasPrefix("HTTP/1.1 302"), redirect)
-        let session = try XCTUnwrap(redirect.components(separatedBy: "\r\n").first { $0.hasPrefix("Location: ") })
-            .replacingOccurrences(of: "Location: ", with: "")
         let page = try answer(from: address, ["GET \(session) HTTP/1.1"])
         XCTAssertTrue(page.hasPrefix("HTTP/1.1 200"), page)
         XCTAssertTrue(page.contains("把视频或图片拖到这里"))
@@ -1245,29 +1231,19 @@ final class PlayitUITests: XCTestCase {
         let image = try XCTUnwrap(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
         let id = UUID().uuidString
         let name = "电脑传来的 👨‍👩‍👧 " + id.prefix(8)
-        let upload = try XCTUnwrap("\(name).png".addingPercentEncoding(withAllowedCharacters: .alphanumerics))
         for _ in 1...2 {
-            let saved = try answer(from: address, [
-                "POST \(session)upload?name=\(upload) HTTP/1.1", "Origin: http://\(address.host ?? ""):\(address.port ?? 0)",
-                "Content-Type: application/octet-stream", "X-Playit-Upload: 1", "X-Prism-Upload-ID: \(id)"
-            ], body: image)
+            let saved = try answer(from: address, upload("\(name).png", address, session) + ["X-Prism-Upload-ID: \(id)"],
+                                   body: image)
             XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
             XCTAssertTrue(saved.contains("\(name).png"), saved)
         }
         // One that cannot fit is refused at once, before its content arrives.
-        let refused = try answer(from: address, [
-            "POST \(session)upload?name=huge.mp4 HTTP/1.1", "Origin: http://\(address.host ?? ""):\(address.port ?? 0)",
-            "Content-Type: application/octet-stream", "X-Playit-Upload: 1", "Content-Length: 1000000000000000"
-        ])
+        let refused = try answer(from: address, upload("huge.mp4", address, session) + ["Content-Length: 1000000000000000"])
         XCTAssertTrue(refused.hasPrefix("HTTP/1.1 507"), refused)
 
         // Half a file: a row that is being received, then one that failed.
         let long = "2026 年春天和家人一起旅行时拍的录像，第三天清晨在海边等日出，下午收拾行李的片段 第二部分.mp4"
-        let path = try XCTUnwrap(long.addingPercentEncoding(withAllowedCharacters: .alphanumerics))
-        try sendHalf(of: 4_000_000, to: address, [
-            "POST \(session)upload?name=\(path) HTTP/1.1", "Origin: http://\(address.host ?? ""):\(address.port ?? 0)",
-            "Content-Type: application/octet-stream", "X-Playit-Upload: 1"
-        ]) {
+        try sendHalf(of: 4_000_000, to: address, upload(long, address, session)) {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+%")).firstMatch
                 .waitForExistence(timeout: 5))
             Thread.sleep(forTimeInterval: 3)
@@ -1283,9 +1259,60 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["media.\(name).png"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["media.\(name) (2).png"].exists)
         tab("传文件").tap()
+        app.switches["transfer.toggle"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["transfer.address"].firstMatch.waitForNonExistence(timeout: 5))
+    }
+
+    /// A file that is called a video and is none, as after a download that broke
+    /// off. It arrives in a library of its own, which the other tests never see.
+    func testADamagedVideoSaysSoAndLeadsBack() throws {
+        app.terminate()
+        app.launchArguments = ["-prism-empty-library"] + Self.chinese
+        app.launch()
+        XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
+        tab("传文件").tap()
+        let (address, session) = try startReceiver()
+        let name = "没有下载完的视频.mp4"
+        let saved = try answer(from: address, upload(name, address, session), body: Data(count: 60_000))
+        XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        tab("媒体库").tap()
+        let row = app.buttons["media.\(name)"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("20-damaged-row")
+        row.tap()
+        XCTAssertTrue(app.staticTexts["无法打开视频"].waitForExistence(timeout: 30))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("21-damaged-player")
+        app.buttons.matching(NSPredicate(format: "label == '返回媒体库' AND identifier != 'player.close'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 10))
+        XCTAssertTrue(row.exists)
+    }
+
+    /// Turns the receiver on, on the transfer page, and follows its address to
+    /// the page of this session.
+    private func startReceiver() throws -> (address: URL, session: String) {
+        let toggle = app.switches["transfer.toggle"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         toggle.tap()
-        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: shown)
-        waitForExpectations(timeout: 5)
+        let shown = app.descendants(matching: .any)["transfer.address"].firstMatch
+        let noNetwork = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "请先让")).firstMatch
+        if !shown.waitForExistence(timeout: 20), noNetwork.exists {
+            throw XCTSkip("This Mac has no network address the receiver could use.")
+        }
+        let address = try XCTUnwrap(URL(string: shown.label), shown.label)
+        let redirect = try answer(from: address, ["GET / HTTP/1.1"])
+        XCTAssertTrue(redirect.hasPrefix("HTTP/1.1 302"), redirect)
+        let session = try XCTUnwrap(redirect.components(separatedBy: "\r\n").first { $0.hasPrefix("Location: ") })
+        return (address, session.replacingOccurrences(of: "Location: ", with: ""))
+    }
+
+    /// What the page sends ahead of a file.
+    private func upload(_ name: String, _ address: URL, _ session: String) -> [String] {
+        let path = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        return ["POST \(session)upload?name=\(path) HTTP/1.1",
+                "Origin: http://\(address.host ?? ""):\(address.port ?? 0)",
+                "Content-Type: application/octet-stream", "X-Playit-Upload: 1"]
     }
 
     /// Turns the receiver on for a picture and off again. Without a network
