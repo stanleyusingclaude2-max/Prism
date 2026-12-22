@@ -620,9 +620,11 @@ final class MPVEngine {
         queue.async { [self] in setString("sid", id.map(String.init) ?? "no") }
     }
 
-    func addSubtitle(_ url: URL) {
+    /// Without a title, mpv lists the track under the name of its file, and
+    /// Prism's copy of a picked subtitle has a random one.
+    func addSubtitle(_ url: URL, title: String) {
         queue.async { [self] in
-            let result = command(["sub-add", url.path, "select"])
+            let result = command(["sub-add", url.path, "select", title])
             if result < 0 { onEvent(.error(tr("无法加载字幕：%@", errorDescription(result)))) }
         }
     }

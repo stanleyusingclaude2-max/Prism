@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import Network
+import PlayitCore
 import PlayitTransferCore
 
 /// One private queue owns every mutable socket, reservation and file handle.
@@ -323,24 +324,14 @@ final class TransferReceiver: @unchecked Sendable {
         }
     }
 
+    /// Saves a complete upload under its own name, or the next free number,
+    /// numbered and shortened as the library does with every other import.
     fileprivate func commit(temporaryURL: URL, filename: String, byteCount: Int64, requestID: UUID?) throws -> String {
-        let fileManager = FileManager.default
-        let stem = (filename as NSString).deletingPathExtension
-        let fileExtension = (filename as NSString).pathExtension
-        for index in 0..<10_000 {
-            let candidate = index == 0 ? filename : "\(stem) (\(index)).\(fileExtension)"
-            let destination = rootURL.appendingPathComponent(candidate, isDirectory: false)
-            do {
-                try fileManager.moveItem(at: temporaryURL, to: destination)
-                if let requestID {
-                    receipts.record(id: requestID, originalName: filename, byteCount: byteCount, savedName: candidate)
-                }
-                return candidate
-            } catch let error as NSError where error.domain == NSCocoaErrorDomain && error.code == NSFileWriteFileExistsError {
-                continue
-            }
+        let savedName = try MediaFilename.place(temporaryURL, named: filename, in: rootURL).lastPathComponent
+        if let requestID {
+            receipts.record(id: requestID, originalName: filename, byteCount: byteCount, savedName: savedName)
         }
-        throw CocoaError(.fileWriteFileExists)
+        return savedName
     }
 }
 

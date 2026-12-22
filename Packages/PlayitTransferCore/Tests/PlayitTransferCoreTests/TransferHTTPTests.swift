@@ -136,8 +136,26 @@ final class TransferHTTPTests: XCTestCase {
         XCTAssertEqual(try TransferFilePolicy.validatedFilename("猫的照片.heic"), "猫的照片.heic")
     }
 
+    /// Everything a computer's own file system accepts and the library can
+    /// hold. All but the first two were refused until 0.3.12.
+    func testOrdinaryNamesFromComputersAreAccepted() throws {
+        let long = String(repeating: "海", count: 200) + ".mp4"
+        for name in ["clip (1).mp4", "a.b.c.mov", "晨跑🏃‍♂️.mp4", "می‌خواهم.mkv", long,
+                     "12:21 家庭聚会.mov"] {  // Shown as 12/21 in Finder.
+            XCTAssertEqual(try TransferFilePolicy.validatedFilename(name), name)
+        }
+        XCTAssertEqual(try TransferFilePolicy.validatedFilename(" clip.mp4 "), "clip.mp4")
+        let encoded = try XCTUnwrap(long.addingPercentEncoding(withAllowedCharacters: .alphanumerics))
+        XCTAssertEqual(try TransferFilePolicy.uploadFilename(target: "/token/upload?name=" + encoded, token: "token"), long)
+        let request = "POST /token/upload?name=\(encoded) HTTP/1.1\r\nHost: 192.168.1.8:8080\r\n\r\n"
+        XCTAssertNotNil(try TransferRequestHead.parse(Data(request.utf8)))
+    }
+
     func testPathTraversalAndInvalidFileTypesAreRejected() {
-        let bad = ["../escape.mp4", "/escape.mp4", "a/b.mp4", "a\\b.mp4", "a:b.mp4", ".hidden.mp4", ".", "..", "clip.mp4\0", "clip.mp4 ", " clip.mp4", "a\n.mp4", "x.exe", "x.html", String(repeating: "a", count: 241) + ".mp4"]
+        let bad = ["../escape.mp4", "/escape.mp4", "a/b.mp4", "a\\b.mp4", ".hidden.mp4", " .hidden.mp4", ".", "..", "", " ",
+                   "clip.mp4\0", "a\n.mp4", "a\u{85}.mp4", "x.exe", "x.html", "mp4",
+                   // A slash is still a slash when a combining mark follows it.
+                   "..\u{2F}\u{301}escape.mp4", ".\u{301}hidden.mp4"]
         for name in bad { XCTAssertThrowsError(try TransferFilePolicy.validatedFilename(name), name) }
     }
 

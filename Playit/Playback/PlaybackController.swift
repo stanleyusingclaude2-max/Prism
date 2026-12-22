@@ -828,7 +828,7 @@ final class PlaybackController: ObservableObject {
         do {
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent("PrismFrames", isDirectory: true)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            removeExpiredPrismFrames(in: directory)
+            removeDayOldFiles(in: directory)
             let name = "Prism-" + UUID().uuidString.prefix(8) + ".png"
             let url = directory.appendingPathComponent(name)
             isExportingFrame = true
@@ -866,19 +866,15 @@ final class PlaybackController: ObservableObject {
             errorMessage = tr("请选择 SRT、ASS、SSA 或 VTT 字幕文件。")
             return
         }
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let fm = FileManager.default
-            let directory = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("SubtitleImports", isDirectory: true)
-            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
-            let destination = directory.appendingPathComponent(UUID().uuidString)
-                .appendingPathExtension(url.pathExtension)
-            try fm.copyItem(at: url, to: destination)
-            engine.addSubtitle(destination)
-        } catch {
-            errorMessage = tr("无法导入字幕：%@", userMessage(for: error))
+        Task { [weak self] in
+            do {
+                // The file may still have to come from iCloud or a server.
+                let copy = try await Task.detached(priority: .userInitiated) { try copySubtitle(from: url) }.value
+                guard let self, !self.stopped else { return }
+                self.engine.addSubtitle(copy, title: url.deletingPathExtension().lastPathComponent)
+            } catch {
+                self?.errorMessage = tr("无法导入字幕：%@", userMessage(for: error))
+            }
         }
     }
 
@@ -1106,7 +1102,23 @@ final class PlaybackController: ObservableObject {
     }
 }
 
-private func removeExpiredPrismFrames(in directory: URL) {
+/// Copies a subtitle to where the player can read it without the permission
+/// that came with the picked file. The copy is written anew instead of cloned:
+/// a clone keeps the date of the original, and the clean-up goes by that date.
+private func copySubtitle(from url: URL) throws -> URL {
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("SubtitleImports", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let copy = directory.appendingPathComponent(UUID().uuidString).appendingPathExtension(url.pathExtension)
+    try coordinatedRead(of: url) { try Data(contentsOf: $0) }.write(to: copy)
+    removeDayOldFiles(in: directory)
+    return copy
+}
+
+/// Clears out what earlier sessions left in a folder of temporary files.
+private func removeDayOldFiles(in directory: URL) {
     DispatchQueue.global(qos: .utility).async {
         let cutoff = Date().addingTimeInterval(-24 * 60 * 60)
         let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.creationDateKey])

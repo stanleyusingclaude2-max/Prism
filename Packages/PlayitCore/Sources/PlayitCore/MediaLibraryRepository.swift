@@ -6,7 +6,7 @@ import Glibc
 #endif
 
 private func parentPath(of relative: String) -> String {
-    guard let slash = relative.lastIndex(of: "/") else { return "" }
+    guard let slash = relative.unicodeScalars.lastIndex(of: "/") else { return "" }
     return String(relative[..<slash])
 }
 
@@ -26,7 +26,7 @@ public struct MediaFolderIndex: Sendable, Equatable {
             let count = totals[path] ?? (videos: 0, images: 0)
             totals[parent, default: (0, 0)].videos += count.videos
             totals[parent, default: (0, 0)].images += count.images
-            let name = path.lastIndex(of: "/").map { String(path[path.index(after: $0)...]) } ?? path
+            let name = parent.isEmpty ? path : (path as NSString).lastPathComponent
             children[parent, default: []].append(MediaFolder(path: path, name: name, videoCount: count.videos, imageCount: count.images))
         }
         knownPaths = paths
@@ -41,8 +41,11 @@ public struct MediaFolderIndex: Sendable, Equatable {
         childrenByParent[path ?? ""] ?? []
     }
 
-    public var all: [MediaFolder] {
-        var result = children()
+    public var all: [MediaFolder] { descendants() }
+
+    /// The folders in `path` and in its subfolders, the nearest first.
+    public func descendants(of path: String? = nil) -> [MediaFolder] {
+        var result = children(in: path)
         var cursor = 0
         while cursor < result.count {
             let path = result[cursor].path
@@ -60,10 +63,12 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     public let rootURL: URL
 
     private let fileManager = FileManager()
+    private let copyFile: (URL, URL) throws -> Void
     private let lock = NSRecursiveLock()
     private var catalog: [String: Record]?
     private var hasPendingImports = false
     private let indexFilename = ".playit-index.json"
+    private static let importPrefix = ".playit-import-"
 
     private struct Record: Codable, Equatable {
         var importedAt: Date
@@ -76,15 +81,28 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         // Optional keys added in 0.3.1; older catalogs decode them as nil.
         var playbackPosition: Double?
         var lastPlayedAt: Date?
+        /// How `pixelWidth` and `pixelHeight` were read; nil before 0.3.13.
+        var metadataVersion: Int?
     }
+
+    /// 2: a photo's size is the one shown, after the rotation its camera
+    /// recorded. Sizes read by older versions are read again.
+    private static let metadataVersion = 2
 
     private let resourceKeys: Set<URLResourceKey> = [
         .isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .isHiddenKey,
         .fileSizeKey, .creationDateKey, .contentModificationDateKey
     ]
 
-    public init(rootURL: URL) {
+    public convenience init(rootURL: URL) {
+        let fileManager = FileManager()
+        self.init(rootURL: rootURL, copyFile: { try fileManager.copyItem(at: $0, to: $1) })
+    }
+
+    /// Tests pass a copy they can pause or interrupt.
+    init(rootURL: URL, copyFile: @escaping (URL, URL) throws -> Void) {
         self.rootURL = rootURL.standardizedFileURL.resolvingSymlinksInPath()
+        self.copyFile = copyFile
     }
 
     public func scan() throws -> [MediaItem] { try scanSnapshot().items }
@@ -122,39 +140,61 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         }
     }
 
+    /// Copies into a hidden file first and moves it into place when it is whole.
+    /// The library stays usable during a long copy, from a drive or a server
+    /// for example, and never shows half a file if the app is closed meanwhile.
     private func copyImport(from sourceURL: URL, named filename: String, into folder: String?, deferIndex: Bool) throws -> MediaItem {
-        try serialized {
+        let requested = filename.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard sourceURL.isFileURL,
+              let kind = MediaKind.classify(fileExtension: (requested as NSString).pathExtension)
+        else { throw MediaLibraryError.unsupportedFile }
+        let staged = rootURL.appendingPathComponent(Self.importPrefix + UUID().uuidString, isDirectory: false)
+        let name = try serialized {
             try prepare()
-            guard sourceURL.isFileURL,
-                  let kind = MediaKind.classify(fileExtension: (filename as NSString).pathExtension)
-            else { throw MediaLibraryError.unsupportedFile }
             let sourceValues = try sourceURL.resourceValues(forKeys: resourceKeys)
             guard sourceValues.isRegularFile == true, sourceValues.isSymbolicLink != true
             else { throw MediaLibraryError.unsupportedFile }
-
-            let destinationFolder = try resolvedPath(folder ?? "", allowRoot: true)
-            try requireDirectory(destinationFolder)
-            let name = try validatedName(filename)
-            let destination = uniqueDestination(name: name, in: destinationFolder)
+            try requireDirectory(try resolvedPath(folder ?? "", allowRoot: true))
+            let name = try validatedName(requested)
             try ensureFreeSpace(byteCount: Int64(sourceValues.fileSize ?? 0))
-            do {
-                try fileManager.copyItem(at: sourceURL, to: destination)
-            } catch {
-                if (error as NSError).domain == NSCocoaErrorDomain,
-                   (error as NSError).code == CocoaError.Code.fileWriteOutOfSpace.rawValue {
-                    throw MediaLibraryError.insufficientSpace
-                }
-                throw error
+            return name
+        }
+
+        // Finds nothing once the file has been moved into place.
+        defer { try? fileManager.removeItem(at: staged) }
+        do {
+            try copyFile(sourceURL, staged)
+        } catch {
+            if (error as NSError).domain == NSCocoaErrorDomain,
+               (error as NSError).code == CocoaError.Code.fileWriteOutOfSpace.rawValue {
+                throw MediaLibraryError.insufficientSpace
             }
-            let relative = try relativePath(of: destination)
-            let before = catalog?[relative]
-            catalog?[relative] = Record(importedAt: Date())
+            throw error
+        }
+        // A copy keeps the lock of a locked or read-only original, and a
+        // locked file can be neither moved, renamed nor deleted.
+        try? fileManager.setAttributes([.immutable: false], ofItemAtPath: staged.path)
+
+        return try serialized {
+            let destinationFolder = try resolvedPath(folder ?? "", allowRoot: true)
+            // Moving the last file out of a folder removes the folder, and that
+            // can happen while a file is being copied for it.
+            try fileManager.createDirectory(at: destinationFolder, withIntermediateDirectories: true)
+            try requireDirectory(destinationFolder)
+            let destination = try MediaFilename.place(staged, named: name, in: destinationFolder)
             do {
-                let item = try item(at: destination, relativePath: relative, kind: kind)
-                if deferIndex { hasPendingImports = true } else { try saveCatalog() }
-                return item
+                let relative = try relativePath(of: destination)
+                let before = catalog?[relative]
+                catalog?[relative] = Record(importedAt: Date())
+                do {
+                    let item = try item(at: destination, relativePath: relative, kind: kind)
+                    if deferIndex { hasPendingImports = true } else { try saveCatalog() }
+                    return item
+                } catch {
+                    catalog?[relative] = before
+                    throw error
+                }
             } catch {
-                catalog?[relative] = before
                 try? fileManager.removeItem(at: destination)
                 throw error
             }
@@ -168,6 +208,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             let parent = try resolvedPath(folder ?? "", allowRoot: true)
             try requireDirectory(parent)
             let destination = parent.appendingPathComponent(try validatedName(name), isDirectory: true)
+            guard !MediaFilename.isTooLong(destination) else { throw MediaLibraryError.nameTooLong }
             guard !entryExists(destination) else {
                 throw MediaLibraryError.destinationExists(destination.lastPathComponent)
             }
@@ -190,6 +231,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             }
             let destination = source.deletingLastPathComponent().appendingPathComponent(filename)
             if source.path == destination.path { return try item(at: source, relativePath: original.relativePath) }
+            guard !MediaFilename.isTooLong(destination) else { throw MediaLibraryError.nameTooLong }
             guard !entryExists(destination) else { throw MediaLibraryError.destinationExists(filename) }
             let oldCatalog = catalog ?? [:]
             let newRelative = try relativePath(of: destination)
@@ -376,17 +418,14 @@ public final class MediaLibraryRepository: @unchecked Sendable {
 
     /// Returns immediate subfolders; counts include all their descendants.
     public func folders(in folder: String? = nil) throws -> [MediaFolder] {
-        try serialized {
-            try prepare()
-            let directory = try resolvedPath(folder ?? "", allowRoot: true)
-            try requireDirectory(directory)
-            return try scanLocked(includeItems: false).folders.children(in: folder)
-        }
+        try folderIndex(containing: folder).children(in: folder)
     }
 
-    public func folderIndex() throws -> MediaFolderIndex {
+    /// The library's folders. Throws when `folder` is not one of them.
+    public func folderIndex(containing folder: String? = nil) throws -> MediaFolderIndex {
         try serialized {
             try prepare()
+            try requireDirectory(try resolvedPath(folder ?? "", allowRoot: true))
             return try scanLocked(includeItems: false).folders
         }
     }
@@ -462,6 +501,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         record.duration = duration.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
         record.pixelWidth = pixelWidth.flatMap { $0 > 0 ? $0 : nil }
         record.pixelHeight = pixelHeight.flatMap { $0 > 0 ? $0 : nil }
+        record.metadataVersion = Self.metadataVersion
         record.byteCount = current.byteCount
         record.modifiedAt = current.modifiedAt
         catalog?[original.relativePath] = record
@@ -504,6 +544,16 @@ public final class MediaLibraryRepository: @unchecked Sendable {
                 try? JSONDecoder().decode([String: Record].self, from: $0)
             } ?? [:]
             recoverDeletions()
+            removeInterruptedImports()
+        }
+    }
+
+    /// Copies cut off when the app was closed. Their originals are untouched.
+    private func removeInterruptedImports() {
+        let names = (try? fileManager.contentsOfDirectory(atPath: rootURL.path)) ?? []
+        for name in names where name.hasPrefix(Self.importPrefix)
+            && UUID(uuidString: String(name.dropFirst(Self.importPrefix.count))) != nil {
+            try? fileManager.removeItem(at: rootURL.appendingPathComponent(name))
         }
     }
 
@@ -581,6 +631,10 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             // A replaced file is a different video; its old resume point is meaningless.
             record.playbackPosition = nil
             record.lastPlayedAt = nil
+        }
+        if actualKind == .image, (record.metadataVersion ?? 1) < Self.metadataVersion {
+            record.pixelWidth = nil
+            record.pixelHeight = nil
         }
         record.fileNumber = number
         record.byteCount = size
@@ -776,15 +830,11 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             guard allowRoot else { throw MediaLibraryError.invalidPath }
             return rootURL
         }
-        guard !relativePath.hasPrefix("/"), !relativePath.contains("\\") else { throw MediaLibraryError.invalidPath }
-        let components = relativePath.split(separator: "/", omittingEmptySubsequences: false)
-        guard !components.isEmpty else { throw MediaLibraryError.invalidPath }
-        for component in components {
-            let name = String(component)
-            guard !name.isEmpty, !name.hasPrefix("."),
-                  name.rangeOfCharacter(from: .controlCharacters) == nil,
-                  name.utf8.count <= 255 else { throw MediaLibraryError.invalidPath }
-        }
+        let components = relativePath.unicodeScalars
+            .split(separator: "/", omittingEmptySubsequences: false).map { String($0) }
+        // Length is left to the file system: a file it holds must not be
+        // missing from the library because of its long name.
+        guard components.allSatisfy(MediaFilename.isValid) else { throw MediaLibraryError.invalidPath }
         let candidate = rootURL.appendingPathComponent(relativePath).standardizedFileURL
         let canonical = candidate.resolvingSymlinksInPath()
         guard canonical.path.hasPrefix(rootURL.path + "/"), canonical.path == candidate.path else {
@@ -793,7 +843,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         // Also reject symlinks that point back inside the library.
         var ancestor = rootURL
         for component in components {
-            ancestor.appendPathComponent(String(component))
+            ancestor.appendPathComponent(component)
             if let values = try? ancestor.resourceValues(forKeys: [.isSymbolicLinkKey]), values.isSymbolicLink == true {
                 throw MediaLibraryError.invalidPath
             }
@@ -811,13 +861,8 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     }
 
     private func validatedName(_ name: String) throws -> String {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !trimmed.hasPrefix("."),
-              !trimmed.contains("/"), !trimmed.contains("\\"),
-              trimmed.rangeOfCharacter(from: .controlCharacters) == nil,
-              trimmed.utf8.count <= 240
-        else { throw MediaLibraryError.invalidName }
-        return trimmed
+        guard let name = MediaFilename.validated(name) else { throw MediaLibraryError.invalidName }
+        return name
     }
 
     private func requireDirectory(_ url: URL) throws {
@@ -829,18 +874,14 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         fileManager.fileExists(atPath: url.path) || (try? fileManager.attributesOfItem(atPath: url.path)) != nil
     }
 
-    private func uniqueDestination(name: String, in directory: URL, excluding reserved: Set<String> = []) -> URL {
-        var candidate = directory.appendingPathComponent(name)
-        let ext = (name as NSString).pathExtension
-        let stem = (name as NSString).deletingPathExtension
-        var suffix = 2
+    private func uniqueDestination(name: String, in directory: URL, excluding reserved: Set<String>) -> URL {
         let rootPrefix = rootURL.path.count + 1
-        while entryExists(candidate) || (!reserved.isEmpty && reserved.contains(String(candidate.path.dropFirst(rootPrefix)))) {
-            let renamed = stem + " (\(suffix))" + (ext.isEmpty ? "" : "." + ext)
-            candidate = directory.appendingPathComponent(renamed)
-            suffix += 1
+        var number = 1
+        while true {
+            let candidate = MediaFilename.destination(for: name, number: number, in: directory)
+            if !entryExists(candidate), !reserved.contains(String(candidate.path.dropFirst(rootPrefix))) { return candidate }
+            number += 1
         }
-        return candidate
     }
 
     private func ensureFreeSpace(byteCount: Int64) throws {

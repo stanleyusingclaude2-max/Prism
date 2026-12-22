@@ -16,24 +16,16 @@ final class PlaybackFileAccess: @unchecked Sendable {
     }
 
     func prepare() throws -> PlaybackEntry {
-        var coordinationError: NSError?
-        var result: Result<PlaybackEntry, Error>?
-        // File providers can fetch a placeholder here. Never wait on the UI thread.
-        NSFileCoordinator().coordinate(readingItemAt: source, options: [], error: &coordinationError) { url in
-            result = Result {
-                let values = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey])
-                guard values.isRegularFile == true else { throw MediaLibraryError.unsupportedFile }
-                let reader = try FileHandle(forReadingFrom: url)
-                try reader.close()
-                let item = MediaItem(relativePath: UUID().uuidString, filename: source.lastPathComponent, kind: .video,
-                                     byteCount: Int64(values.fileSize ?? 0),
-                                     modifiedAt: values.contentModificationDate ?? Date())
-                return PlaybackEntry(item: item, url: url, fileAccess: self)
-            }
+        try coordinatedRead(of: source) { url in
+            let values = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey])
+            guard values.isRegularFile == true else { throw MediaLibraryError.unsupportedFile }
+            let reader = try FileHandle(forReadingFrom: url)
+            try reader.close()
+            let item = MediaItem(relativePath: UUID().uuidString, filename: source.lastPathComponent, kind: .video,
+                                 byteCount: Int64(values.fileSize ?? 0),
+                                 modifiedAt: values.contentModificationDate ?? Date())
+            return PlaybackEntry(item: item, url: url, fileAccess: self)
         }
-        if let coordinationError { throw coordinationError }
-        guard let result else { throw MediaLibraryError.fileNotFound }
-        return try result.get()
     }
 }
 

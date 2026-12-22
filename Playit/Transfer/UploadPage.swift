@@ -309,7 +309,7 @@ enum UploadPage {
         actions.append(job.retry, job.cancel); top.append(details, job.stateLabel, actions);
         job.progress = document.createElement('progress'); job.progress.max = 1; job.progress.value = 0;
         job.row.append(top, job.progress); $('queue').appendChild(job.row);
-        const extension = file.name.split('.').pop().toLowerCase();
+        const extension = file.name.trim().split('.').pop().toLowerCase();
         if (!allowed.has(extension)) { job.state = 'failed'; job.error = T.unsupported; job.retry.disabled = true; }
         if (file.size === 0) { job.state = 'failed'; job.error = T.emptyFile; job.retry.disabled = true; }
         return job;

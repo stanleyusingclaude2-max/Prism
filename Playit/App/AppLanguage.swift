@@ -231,6 +231,7 @@ func userMessage(for error: Error) -> String {
     switch error {
     case .invalidPath: return tr("文件路径无效，无法访问媒体库之外的位置。")
     case .invalidName: return tr("名称不能为空，也不能包含斜杠或使用隐藏文件名称。")
+    case .nameTooLong: return tr("名称太长，请缩短后重试。")
     case .unsupportedFile: return tr("此文件不是支持导入的视频或图片。")
     case .fileChanged: return tr("文件已更改，请重新选择。")
     case .fileNotFound: return tr("文件已被移动或删除，请刷新媒体库。")

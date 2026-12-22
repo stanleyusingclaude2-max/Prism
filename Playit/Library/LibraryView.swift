@@ -79,7 +79,7 @@ private struct LibraryBrowser: View {
     @AppStorage("library.sort") private var sortRaw = MediaSort.importedAt.rawValue
     @AppStorage("library.direction") private var directionRaw = SortDirection.descending.rawValue
     @State private var query = ""
-    @State private var folders: [MediaFolder] = []
+    @State private var listing = FolderListing()
     @State private var showImporter = false
     @State private var showPhotoPicker = false
     @State private var showCreateFolder = false
@@ -134,21 +134,29 @@ private struct LibraryBrowser: View {
     /// Inside a folder the browser always shows that folder's own contents; the
     /// "all videos / all images" summaries belong to the library root.
     private var effectiveCategory: LibraryCategory { folderPath == nil ? category : .folders }
+    /// Keyboards add a space after a suggested word, and spaces alone are not a
+    /// search.
+    private var searchText: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var request: LibraryQueryRequest {
-        LibraryQueryRequest(category: effectiveCategory, search: query, folder: folderPath, sort: sort,
+        LibraryQueryRequest(category: effectiveCategory, search: searchText, folder: folderPath, sort: sort,
                             direction: direction, revision: store.queryRevision)
     }
     private var filteredItems: [MediaItem] {
         resultsCategory == effectiveCategory && resultsFolder == folderPath ? results : []
     }
+    /// The folders on screen. A search finds those in subfolders too, as it does
+    /// with files. Only names can be compared, so any other order keeps them
+    /// from A to Z.
     private var filteredFolders: [MediaFolder] {
         guard effectiveCategory == .folders else { return [] }
-        return folders.filter { query.isEmpty || $0.name.localizedStandardContains(query) }
+        let search = searchText
+        let shown = search.isEmpty ? listing.children : listing.descendants.filter { $0.name.localizedStandardContains(search) }
+        return sort == .name && direction == .descending ? shown.reversed() : shown
     }
     private var selectedItems: [MediaItem] {
         selectedFiles.values.sorted { $0.id.localizedStandardCompare($1.id) == .orderedAscending }
     }
-    private var selectedFolderList: [MediaFolder] { folders.filter { selectedFolders.contains($0.path) } }
+    private var selectedFolderList: [MediaFolder] { listing.descendants.filter { selectedFolders.contains($0.path) } }
     private var selectionCount: Int { selectedFiles.count + selectedFolders.count }
     private var canSelect: Bool { selectionReady && hasResults }
     private var allVisibleSelected: Bool { canSelect && marked.covers(visibleScope) }
@@ -159,7 +167,7 @@ private struct LibraryBrowser: View {
         case .videos: return tr("%lld 个视频", filteredItems.count)
         case .images: return tr("%lld 张图片", filteredItems.count)
         case .folders:
-            if query.isEmpty { return Self.summary(folders: filteredFolders.count, files: filteredItems.count) }
+            if searchText.isEmpty { return Self.summary(folders: filteredFolders.count, files: filteredItems.count) }
             return tr("找到 %lld 项", filteredFolders.count + filteredItems.count)
         }
     }
@@ -218,7 +226,7 @@ private struct LibraryBrowser: View {
             .task(id: "\(folderPath ?? ""): \(store.revision): \(isDeletingFolder): \(effectiveCategory.rawValue)") { await reloadFolders() }
             .task(id: request) { await updateResults() }
             .onChange(of: store.items.isEmpty) { wasEmpty, isEmpty in
-                guard wasEmpty, !isEmpty, folderPath == nil, query.isEmpty, category != .folders,
+                guard wasEmpty, !isEmpty, folderPath == nil, searchText.isEmpty, category != .folders,
                       let kind = store.items.first?.kind,
                       store.items.allSatisfy({ $0.kind == kind }) else { return }
                 category = kind == .image ? .images : .videos
@@ -381,9 +389,9 @@ private struct LibraryBrowser: View {
         let revision = store.revision
         let snapshot = await store.folders(in: folderPath)
         guard !Task.isCancelled else { return }
-        folders = snapshot
+        listing = snapshot
         folderRevision = revision
-        selectedFolders.formIntersection(Set(snapshot.map(\.path)))
+        selectedFolders.formIntersection(Set(snapshot.descendants.map(\.path)))
     }
 
     private func importSelectedFiles(_ result: Result<[URL], Error>) {
@@ -521,6 +529,7 @@ private struct LibraryBrowser: View {
 
     private func folderRow(_ folder: MediaFolder) -> some View {
         let isSelected = selectedFolders.contains(folder.path)
+        let parent = (folder.path as NSString).deletingLastPathComponent
         return HStack(spacing: 8) {
             // In selection mode a tap marks the folder instead of opening it.
             Button {
@@ -543,6 +552,12 @@ private struct LibraryBrowser: View {
                             .lineLimit(2)
                         Text(Self.summary(of: folder))
                             .font(AppTypography.caption).foregroundStyle(Theme.subtle)
+                        // Only a search finds a folder that is not in this one.
+                        if parent != (folderPath ?? "") {
+                            Text(verbatim: locationText(parent))
+                                .font(AppTypography.caption).foregroundStyle(Theme.subtle)
+                                .lineLimit(1).truncationMode(.middle)
+                        }
                     }
                     .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                     Spacer(minLength: 8)
@@ -594,7 +609,7 @@ private struct LibraryBrowser: View {
         isDeletingFolder = true
         Task {
             let deleted = await store.deleteFolder(folder)
-            if deleted { folders.removeAll { $0.path == folder.path || $0.path.hasPrefix(folder.path + "/") } }
+            if deleted { listing.remove([folder.path]) }
             isDeletingFolder = false
             if deleted { onFolderDeleted(folder.path) }
         }
@@ -610,7 +625,11 @@ private struct LibraryBrowser: View {
     private func performBulkAction(includeHidden: Bool) {
         guard selectionReady else { return }
         let scope = includeHidden ? marked : marked.restricted(to: visibleScope)
-        let chosenFolders = folders.filter { scope.folders.contains($0.path) }
+        let markedFolders = listing.descendants.filter { scope.folders.contains($0.path) }
+        // A folder inside another marked one goes with it and is not counted twice.
+        let chosenFolders = markedFolders.filter { folder in
+            !markedFolders.contains { folder.path.hasPrefix($0.path + "/") }
+        }
         let chosenItems = selectedItems.filter { scope.files.contains($0.id) }
         guard !chosenFolders.isEmpty || !chosenItems.isEmpty else { return }
         if pendingMove {
@@ -622,7 +641,7 @@ private struct LibraryBrowser: View {
             deleteItems = chosenItems
             return
         }
-        // Files inside a selected folder go with it and are not counted twice.
+        // Neither are the files in it.
         let files = chosenItems.filter { item in
             !chosenFolders.contains { item.folderPath == $0.path || item.folderPath.hasPrefix($0.path + "/") }
         }
@@ -637,7 +656,7 @@ private struct LibraryBrowser: View {
             let paths = pending.folders.map(\.path)
             let deleted = await store.deleteSelection(folders: pending.folders, files: pending.files)
             if deleted {
-                folders.removeAll { folder in paths.contains { folder.path == $0 || folder.path.hasPrefix($0 + "/") } }
+                listing.remove(paths)
                 endSelection()
             }
             isDeletingFolder = false
@@ -734,7 +753,7 @@ private struct LibraryBrowser: View {
                         .foregroundStyle(Theme.text)
                         .lineLimit(2)
                         .truncationMode(.middle)
-                    Text(verbatim: location.isEmpty ? tr("本地媒体库") : location.replacingOccurrences(of: "/", with: " / "))
+                    Text(verbatim: locationText(location))
                         .font(AppTypography.caption)
                         .foregroundStyle(Theme.subtle)
                         .lineLimit(1)
@@ -877,21 +896,29 @@ private struct LibraryBrowser: View {
         .contentShape(Rectangle())
     }
 
+    /// The folders of this page have not been read yet, so it cannot say that
+    /// there are none.
+    private var isReadingFolders: Bool { effectiveCategory == .folders && folderRevision != store.revision }
+
     private var emptyState: some View {
         VStack(spacing: 16) {
             Spacer()
             if store.isLoading || isSearching {
                 ProgressView(store.isLoading ? "正在读取媒体库…" : "正在检索…").tint(Theme.accent)
-            } else if !query.isEmpty {
+            } else if isReadingFolders {
+                ProgressView("正在读取文件夹…").tint(Theme.accent)
+            } else if !searchText.isEmpty {
                 // The same icon size and colour as the empty pages below, and
                 // centred lines when a long name or a translation wraps.
                 Image(systemName: "magnifyingglass").font(.system(size: 40)).foregroundStyle(Theme.subtle)
-                Text("没有找到“\(query)”").font(AppTypography.headline).foregroundStyle(Theme.text)
+                Text("没有找到“\(searchText)”").font(AppTypography.headline).foregroundStyle(Theme.text)
                     .multilineTextAlignment(.center).lineLimit(3)
-                Text("试试其他名称，或切换媒体类型。").font(AppTypography.subheadline).foregroundStyle(Theme.muted)
+                // Only the library's first page has media types to switch between.
+                Text(folderPath == nil ? "试试其他名称，或切换媒体类型。" : "试试其他名称。")
+                    .font(AppTypography.subheadline).foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
                 Button("清除搜索") { query = "" }.buttonStyle(SecondaryButtonStyle())
-            } else if folderPath == nil && store.items.isEmpty && folders.isEmpty {
+            } else if folderPath == nil && store.items.isEmpty && listing.children.isEmpty {
                 // The first screen a new user sees: the mark, then one way in.
                 PrismBrandMark(height: 96)
                     .padding(.bottom, 4)
@@ -1065,7 +1092,7 @@ private struct LibraryBrowser: View {
         let snapshot = store.items
         let (result, ids) = await Task.detached(priority: .userInitiated) {
             var filtered = MediaQuery(kind: request.category.kind, search: request.search, folderPath: request.folder, sort: request.sort, direction: request.direction).apply(to: snapshot)
-            if request.category == .folders && request.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if request.category == .folders && request.search.isEmpty {
                 filtered = filtered.filter { $0.folderPath == (request.folder ?? "") }
             }
             return (filtered, Set(filtered.map(\.id)))
@@ -1078,6 +1105,11 @@ private struct LibraryBrowser: View {
         resultsFolder = request.folder
         isSearching = false
     }
+}
+
+/// Where a file or folder is, for the line under its name.
+private func locationText(_ folderPath: String) -> String {
+    folderPath.isEmpty ? tr("本地媒体库") : folderPath.replacingOccurrences(of: "/", with: " / ")
 }
 
 private struct MediaRowDetails: View {
@@ -1132,7 +1164,7 @@ private struct MediaRowDetails: View {
     }
 
     private var folder: some View {
-        Text(item.folderPath.isEmpty ? tr("本地媒体库") : item.folderPath.replacingOccurrences(of: "/", with: " / "))
+        Text(verbatim: locationText(item.folderPath))
             .font(AppTypography.caption)
             .foregroundStyle(Theme.subtle)
             .lineLimit(1)

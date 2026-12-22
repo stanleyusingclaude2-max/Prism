@@ -141,6 +141,16 @@
 			path = "Design";
 			sourceTree = "<group>";
 		};
+		C792AD11A9083B667D2FE63C = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "CoordinatedRead.swift";
+			sourceTree = "<group>";
+		};
+		4BF8B5C3A6E426139A1E7FEF = {
+			isa = "PBXBuildFile";
+			fileRef = C792AD11A9083B667D2FE63C;
+		};
 		C8BBAA7465E25976519B5D93 = {
 			isa = "PBXFileReference";
 			lastKnownFileType = "sourcecode.swift";
@@ -204,6 +214,7 @@
 		1ACD34B2A13D4CA786F5FB28 = {
 			isa = "PBXGroup";
 			children = (
+				C792AD11A9083B667D2FE63C,
 				C8BBAA7465E25976519B5D93,
 				37BFBE91012DC8F1E50E6F72,
 				7E9E39DAE79BFC68F4B24414,
@@ -728,6 +739,7 @@
 				10EE9A57A5889BA2EB7A8A84,
 				2D54C923620D1D46F9730FEB,
 				3C0144084A240647DF5A2B7B,
+				4BF8B5C3A6E426139A1E7FEF,
 				526930764CF82D57311B34D9,
 				0E701BC5C694ECB991D3B313,
 				DAF35DAFE44324767047EEAA,

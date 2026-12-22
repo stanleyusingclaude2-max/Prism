@@ -113,6 +113,7 @@ public struct MediaFolder: Identifiable, Hashable, Sendable {
 public enum MediaLibraryError: LocalizedError, Equatable {
     case invalidPath
     case invalidName
+    case nameTooLong
     case unsupportedFile
     case fileChanged
     case fileNotFound
@@ -124,6 +125,7 @@ public enum MediaLibraryError: LocalizedError, Equatable {
         switch self {
         case .invalidPath: return "文件路径无效，无法访问媒体库之外的位置。"
         case .invalidName: return "名称不能为空，也不能包含斜杠或使用隐藏文件名称。"
+        case .nameTooLong: return "名称太长，请缩短后重试。"
         case .unsupportedFile: return "此文件不是支持导入的视频或图片。"
         case .fileChanged: return "文件已更改，请重新选择。"
         case .fileNotFound: return "文件已被移动或删除，请刷新媒体库。"

@@ -3,7 +3,8 @@
 
 * Every entry in Playit/Resources/Localizable.xcstrings and InfoPlist.xcstrings
   is translated into every language listed in Info.plist (CFBundleLocalizations),
-  with the same format arguments as its key; plural forms include "other".
+  with the same format arguments as its key; plural forms and texts that differ
+  by device include "other", and only the text for other devices says iPhone.
 * Every Simplified Chinese string literal in the app's Swift code, the keys of
   Text("…"), Button("…"), tr("…") and the like, has an entry in
   Localizable.xcstrings. An interpolation in a literal matches any format
@@ -33,6 +34,7 @@ CJK = re.compile(r"[㐀-鿿＀-￯　-〿]")
 SPECIFIER = re.compile(r"%(?:(\d+)\$)?([+]?(?:lld|ld|d|@|lf|f))")
 ANY_SPECIFIER = r"%(?:\d+\$)?[+]?(?:lld|ld|d|@|lf|f)"
 PLURAL_CATEGORIES = {"zero", "one", "two", "few", "many", "other"}
+DEVICES = {"ipad", "iphone", "other"}
 
 problems: list[str] = []
 
@@ -63,6 +65,10 @@ def check_unit(where: str, key: str, unit: dict, substituted: bool = False) -> N
             for case, case_unit in cases.items():
                 if kind == "plural" and case not in PLURAL_CATEGORIES:
                     problems.append(f"{where}: unknown plural category {case}")
+                if kind == "device" and case not in DEVICES:
+                    problems.append(f"{where}: unexpected device {case}")
+                if case == "ipad" and "iPhone" in json.dumps(case_unit, ensure_ascii=False):
+                    problems.append(f"{where}: the text for iPad says iPhone")
                 check_unit(f"{where}[{case}]", key, case_unit, substituted)
         return
     if not string_unit:
@@ -304,7 +310,13 @@ def check_app(app: Path, languages: list[str], strings: dict, info_strings: dict
                 continue
             unit = entry.get("localizations", {}).get(language)
             simple = unit is not None and "stringUnit" in unit and "substitutions" not in unit
-            if simple:
+            devices = (unit or {}).get("variations", {}).get("device")
+            if devices:
+                expected = {device: case["stringUnit"]["value"] for device, case in devices.items()}
+                compiled = plurals.get(key, {}).get("NSStringDeviceSpecificRuleType")
+                if compiled != expected:
+                    problems.append(f"{language}.lproj: “{key[:30]}” by device is {compiled!r}, expected {expected!r}")
+            elif simple:
                 expected = unit["stringUnit"]["value"]
                 if table.get(key) != expected:
                     problems.append(f"{language}.lproj: “{key[:30]}” is {table.get(key)!r}, expected {expected!r}")

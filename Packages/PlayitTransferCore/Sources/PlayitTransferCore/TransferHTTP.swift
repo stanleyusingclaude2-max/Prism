@@ -118,13 +118,20 @@ public enum TransferFilePolicy {
         }
     }
 
+    /// The name to save an upload under, by the rules the library has for every
+    /// import (`MediaFilename` in PlayitCore): spaces around it are dropped,
+    /// and what is hidden or could point to another place is refused. Length
+    /// is left to the receiver, which cuts a name the file system cannot take.
+    /// Control characters are told by value, because
+    /// `CharacterSet.controlCharacters` also holds the joiner inside emoji
+    /// such as 🏃‍♂️.
     public static func validatedFilename(_ input: String) throws -> String {
         let name = input.precomposedStringWithCanonicalMapping
-        guard !name.isEmpty, name.utf8.count <= 240,
-              name != ".", name != "..", !name.hasPrefix("."),
-              !name.contains("/"), !name.contains("\\"), !name.contains(":"),
-              !name.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains),
-              name == name.trimmingCharacters(in: .whitespacesAndNewlines),
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let first = name.unicodeScalars.first, first != ".",
+              !name.unicodeScalars.contains(where: {
+                  $0 == "/" || $0 == "\\" || $0.value < 0x20 || (0x7F...0x9F).contains($0.value)
+              }),
               (name as NSString).lastPathComponent == name else {
             throw TransferHTTPError.invalidFilename
         }

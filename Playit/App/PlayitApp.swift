@@ -96,6 +96,7 @@ struct PlayitApp: App {
                 updateIdleTimer()
             }
             .onChange(of: transfer.isRunning) { _, _ in updateIdleTimer() }
+            .onChange(of: library.isImporting) { _, _ in updateIdleTimer() }
             .environment(\.locale, language.locale)
             .environment(\.layoutDirection, language.layoutDirection)
             .typesettingLanguage(language.typesettingLanguage)
@@ -129,8 +130,11 @@ struct PlayitApp: App {
         }
     }
 
+    /// Locking the screen pauses whatever the app is doing: a transfer, a film,
+    /// or the import of a large file, which can take minutes from a drive.
     private func updateIdleTimer() {
-        UIApplication.shared.isIdleTimerDisabled = scenePhase == .active && (transfer.isRunning || playerKeepsScreenOn)
+        UIApplication.shared.isIdleTimerDisabled = scenePhase == .active
+            && (transfer.isRunning || library.isImporting || playerKeepsScreenOn)
     }
 
     private func playFromLibrary(_ selected: MediaItem, _ orderedVideos: [MediaItem]) {

@@ -1,7 +1,6 @@
 import Foundation
 import Combine
 import AVFoundation
-import ImageIO
 import PlayitCore
 
 private func ancestorFolders(of folders: [String]) -> Set<String> {
@@ -25,6 +24,22 @@ private func isMissingFileError(_ error: Error) -> Bool {
 struct FolderRemoval: Equatable {
     let revision: UInt64
     let paths: Set<String>
+}
+
+/// The folders directly in a folder, and those at any depth below it for a
+/// search. Both are in the order of their names.
+struct FolderListing: Sendable {
+    var children: [MediaFolder] = []
+    var descendants: [MediaFolder] = []
+
+    /// Takes deleted folders and everything in them off both lists.
+    mutating func remove(_ paths: [String]) {
+        func isGone(_ folder: MediaFolder) -> Bool {
+            paths.contains { folder.path == $0 || folder.path.hasPrefix($0 + "/") }
+        }
+        children.removeAll(where: isGone)
+        descendants.removeAll(where: isGone)
+    }
 }
 
 private enum LibraryImportSource {
@@ -60,12 +75,26 @@ private actor LibraryWorker {
         directoryIndex = fresh
         return fresh
     }
-    func importItem(_ source: LibraryImportSource, into folder: String?) async throws {
+
+    /// Copying from a drive, a server or iCloud can take minutes. It runs on a
+    /// queue of its own rather than in the actor, so folders keep opening, and
+    /// files can be renamed, moved and deleted, while a large video comes in.
+    private static let copyQueue = DispatchQueue(label: "playit.library.copy", qos: .userInitiated, attributes: .concurrent)
+
+    private nonisolated func copy(_ url: URL, _ importFile: @escaping @Sendable (URL) throws -> MediaItem) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            Self.copyQueue.async {
+                continuation.resume(with: Result { _ = try coordinatedRead(of: url, importFile) })
+            }
+        }
+    }
+
+    nonisolated func importItem(_ source: LibraryImportSource, into folder: String?) async throws {
         switch source {
         case .file(let url):
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            try repository.importBatchItem(from: url, into: folder)
+            try await copy(url) { [repository] in try repository.importBatchItem(from: $0, into: folder) }
         case .photo(let provider):
             try await provider.importPhotoSelection(into: repository, folder: folder)
         }
@@ -77,15 +106,8 @@ private actor LibraryWorker {
         try repository.openedMediaPath(for: url)
     }
 
-    func importOpenedVideo(_ url: URL) throws {
-        var coordinationError: NSError?
-        var copyResult: Result<MediaItem, Error>?
-        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { coordinatedURL in
-            copyResult = Result { try repository.importFile(from: coordinatedURL, into: nil) }
-        }
-        if let coordinationError { throw coordinationError }
-        guard let copyResult else { throw MediaLibraryError.fileNotFound }
-        _ = try copyResult.get()
+    nonisolated func importOpenedVideo(_ url: URL) async throws {
+        try await copy(url) { [repository] in try repository.importFile(from: $0, into: nil) }
     }
     func createFolder(_ name: String, in folder: String?) throws { _ = try repository.createFolder(named: name, in: folder) }
     func rename(_ item: MediaItem, to name: String) throws { _ = try repository.rename(item: item, to: name) }
@@ -106,13 +128,20 @@ private actor LibraryWorker {
         return missingFolders(in: ancestorFolders(of: folders + items.map(\.folderPath)))
     }
     func cleanupEmptyFolders() throws -> Set<String> { Set(try repository.cleanupEmptyFolders()) }
-    func folders(in folder: String?) throws -> [MediaFolder] {
-        let index = try currentFolders()
+    func folders(in folder: String?) throws -> FolderListing {
+        var index = try currentFolders()
         if let folder, !index.contains(folder) {
             // Preserve the browser's missing-folder handling after an external removal.
-            return try repository.folders(in: folder)
+            index = try repository.folderIndex(containing: folder)
         }
-        return index.children(in: folder)
+        let children = index.children(in: folder)
+        let descendants = index.descendants(of: folder)
+        // Without subfolders below them, the children are in order already.
+        guard descendants.count > children.count else { return FolderListing(children: children, descendants: children) }
+        return FolderListing(children: children, descendants: descendants.sorted {
+            let byName = $0.name.localizedStandardCompare($1.name)
+            return byName == .orderedSame ? $0.path < $1.path : byName == .orderedAscending
+        })
     }
 
     func missingFolders(in candidates: Set<String>) -> Set<String> {
@@ -284,6 +313,10 @@ final class LibraryStore: ObservableObject {
         await batch.value
     }
 
+    /// The first files that failed say what is wrong; an alert that lists
+    /// hundreds more is taller than the screen.
+    private static let reportedFailures = 5
+
     private func performImport(_ sources: [LibraryImportSource], into folder: String?) async {
         var failures: [String] = []
         var lastPublish = ContinuousClock.now
@@ -314,9 +347,13 @@ final class LibraryStore: ObservableObject {
             }
         }
         if unpublished { await refresh() }
+        var report = Array(failures.prefix(Self.reportedFailures))
+        if failures.count > report.count {
+            report.append(tr("另有 %lld 个文件未能导入。", failures.count - report.count))
+        }
         do { try await worker.flushImports() }
-        catch { failures.append(userMessage(for: error)) }
-        if !failures.isEmpty { errorMessage = failures.joined(separator: "\n") }
+        catch { report.append(userMessage(for: error)) }
+        if !report.isEmpty { errorMessage = report.joined(separator: "\n") }
     }
 
     /// A Files handoff can arrive before the launch scan finishes. A missing
@@ -430,12 +467,12 @@ final class LibraryStore: ObservableObject {
         folderRemoval = FolderRemoval(revision: folderRemoval.revision &+ 1, paths: paths)
     }
 
-    func folders(in folder: String?) async -> [MediaFolder] {
+    func folders(in folder: String?) async -> FolderListing {
         await cleanupEmptyFoldersOnLaunch()
-        guard !Task.isCancelled, !isDeletingFolderPath(folder) else { return [] }
+        guard !Task.isCancelled, !isDeletingFolderPath(folder) else { return FolderListing() }
         do {
             let snapshot = try await worker.folders(in: folder)
-            guard !Task.isCancelled, !isDeletingFolderPath(folder) else { return [] }
+            guard !Task.isCancelled, !isDeletingFolderPath(folder) else { return FolderListing() }
             return snapshot
         } catch {
             // A cancelled browser or a directory being removed must not publish
@@ -447,7 +484,7 @@ final class LibraryStore: ObservableObject {
                 }
                 else { errorMessage = userMessage(for: error) }
             }
-            return []
+            return FolderListing()
         }
     }
 
@@ -598,11 +635,9 @@ private enum MediaMetadata {
     static func read(_ original: MediaItem, at url: URL) async -> MediaItem {
         var item = original
         if item.kind == .image {
-            if let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] {
-                item.pixelWidth = properties[kCGImagePropertyPixelWidth] as? Int
-                item.pixelHeight = properties[kCGImagePropertyPixelHeight] as? Int
-            }
+            let size = PhotoPixelSize.read(at: url)
+            item.pixelWidth = size?.width
+            item.pixelHeight = size?.height
         } else {
             if (item.duration ?? 0) <= 0 { item.duration = nil }
             let asset = AVURLAsset(url: url)
