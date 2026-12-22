@@ -189,6 +189,10 @@ final class LibraryStore: ObservableObject {
     private let worker: LibraryWorker
     private var refreshTask: Task<Void, Never>?
     private var refreshRequestedAgain = false
+    /// What the app learned about files since the running scan began. The scan's
+    /// result has none of it: rows lost their lengths again when the next file
+    /// of a transfer arrived while they were being read.
+    private var learnedDuringScan: [MediaItem.ID: MediaItem] = [:]
     /// The folders as of the last scan the library published. A superseded
     /// scan does not count: its changes are published by the scan after it.
     private var shownFolders: MediaFolderIndex?
@@ -238,6 +242,7 @@ final class LibraryStore: ObservableObject {
         if revision == 0 { isLoading = true }
         await cleanupEmptyFoldersOnLaunch()
         do {
+            learnedDuringScan.removeAll()
             let scan = try await worker.scan(comparingTo: items, folders: shownFolders)
             // A request that arrived during the scan may follow a delete or move
             // this scan missed. Its scan replaces this one, so stale rows never return.
@@ -247,11 +252,11 @@ final class LibraryStore: ObservableObject {
             // or folder changed, the list, the search results and the selection
             // stay as they are; each rescan used to rebuild all of them.
             guard scan.changed || revision == 0 else { return }
-            items = scan.items
+            items = scan.items.updated(with: learnedDuringScan)
             shownFolders = scan.folders
             revision += 1
             queryRevision += 1
-            loadMissingMetadata(in: scan.items)
+            loadMissingMetadata(in: items)
         } catch {
             guard !refreshRequestedAgain else { return }
             if isLoading { isLoading = false }
@@ -509,6 +514,7 @@ final class LibraryStore: ObservableObject {
         if let height, height > 0 { item.pixelHeight = height }
         guard item != items[index] else { return }
         items[index] = item
+        learn([item])
         queryRevision += 1
         try? await worker.saveMetadata(item)
     }
@@ -524,9 +530,15 @@ final class LibraryStore: ObservableObject {
         item.lastPlayedAt = Date()
         if (item.duration ?? 0) <= 0, duration.isFinite, duration > 0 { item.duration = duration }
         items[index] = item
+        learn([item])
         // Library rows show the watched share on their thumbnails.
         queryRevision += 1
         try? await worker.savePlaybackPosition(item)
+    }
+
+    private func learn(_ changed: [MediaItem]) {
+        guard refreshTask != nil else { return }
+        for item in changed { learnedDuringScan[item.id] = item }
     }
 
     /// The latest remembered position for a library item, validated for resuming.
@@ -625,6 +637,7 @@ final class LibraryStore: ObservableObject {
         }
         guard !changed.isEmpty else { return }
         items = updated
+        learn(changed)
         queryRevision += 1
         // Unsupported container metadata is optional, never a playback failure.
         try? await worker.saveMetadata(batch: changed)

@@ -1438,6 +1438,29 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(current.exists && app.frame.contains(current.frame), "The current video is out of sight")
     }
 
+    /// The line that gives the reason never showed: something else switched the
+    /// receiver off a second time, and then it only said that it was off. It
+    /// said so to people who had never switched it on, too.
+    func testLeavingTheAppSaysWhyReceivingStopped() throws {
+        func leaveAndComeBack() {
+            XCUIDevice.shared.press(.home)
+            Thread.sleep(forTimeInterval: 3)
+            app.activate()
+            XCTAssertTrue(app.switches["transfer.toggle"].firstMatch.waitForExistence(timeout: 10))
+            Thread.sleep(forTimeInterval: 1)
+        }
+        tab("传文件").tap()
+        let status = app.staticTexts["transfer.status"]
+        leaveAndComeBack()
+        XCTAssertFalse(status.exists, "Off, and never on")
+        _ = try startReceiver()
+        XCTAssertTrue(status.exists)
+        leaveAndComeBack()
+        XCTAssertEqual(status.label, "锁屏或离开 Prism 后会停止接收，请重新开启传输。")
+        XCTAssertEqual(app.switches["transfer.toggle"].firstMatch.value as? String, "0")
+        keepScreenshot("36-receiving-stopped")
+    }
+
     /// Such a page closed by itself when the row that had opened it left the
     /// list underneath: the audit's larger text did that to a licence.
     func testPagesInsideSheetsStayOpenWhenTheDeviceTurns() {

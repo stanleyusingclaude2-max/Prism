@@ -25,7 +25,7 @@ struct TransferUpload: Identifiable, Sendable {
 /// line follows the app's language.
 enum TransferStatus: Equatable, Sendable {
     case idle
-    case pausedInBackground
+    case stoppedInBackground
     case noWiFi
     case starting
     case stopped
@@ -50,7 +50,7 @@ enum TransferStatus: Equatable, Sendable {
     var message: String {
         switch self {
         case .idle: return tr("开启后，电脑浏览器即可传入视频和图片")
-        case .pausedInBackground: return tr("已暂停接收：请回到 App 后重新开启传输")
+        case .stoppedInBackground: return tr("锁屏或离开 Prism 后会停止接收，请重新开启传输。")
         case .noWiFi: return tr("尚未连接可用的 Wi-Fi 网络")
         case .starting: return tr("正在开启 Wi-Fi 传输…")
         case .stopped: return tr("Wi-Fi 传输已关闭")
@@ -99,7 +99,7 @@ final class TransferStore: ObservableObject {
             Task { @MainActor in
                 guard let self, self.isRunning else { return }
                 self.stop()
-                self.status = .pausedInBackground
+                self.status = .stoppedInBackground
             }
         }
     }

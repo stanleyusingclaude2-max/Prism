@@ -20999,113 +20999,6 @@
         }
       }
     },
-    "已暂停接收：请回到 App 后重新开启传输" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تم إيقاف الاستقبال مؤقتًا: عُد إلى التطبيق وفعّل النقل مرة أخرى"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfang pausiert: Kehre zur App zurück und schalte die Übertragung wieder ein"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Receiving paused. Return to the app and turn the transfer on again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recepción en pausa: vuelve a la app y activa de nuevo la transferencia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réception en pause : revenez dans l’app et réactivez le transfert"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "रिसीव करना रोका गया: ऐप पर लौटें और ट्रांसफ़र फिर से चालू करें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penerimaan dijeda. Kembali ke app dan nyalakan transfer lagi."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ricezione in pausa: torna all’app e riattiva il trasferimento"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "受信を一時停止しました：App に戻って転送をもう一度オンにしてください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수신 일시 정지됨: 앱으로 돌아와 전송을 다시 켜십시오"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recebimento pausado: volte ao app e ative a transferência novamente"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прием приостановлен: вернитесь в приложение и снова включите передачу"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "หยุดรับชั่วคราว: กลับมาที่แอปแล้วเปิดการถ่ายโอนอีกครั้ง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alım duraklatıldı: Uygulamaya dönüp aktarımı yeniden açın"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đã tạm dừng nhận: hãy quay lại ứng dụng và bật lại tính năng truyền"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已暂停接收：请回到 App 后重新开启传输"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已暫停接收：請回到 App 後重新開啟傳輸"
-          }
-        }
-      }
-    },
     "已经是最后一个视频" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -48204,6 +48097,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鎖定觸控"
+          }
+        }
+      }
+    },
+    "锁屏或离开 Prism 后会停止接收，请重新开启传输。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتوقف الاستقبال عند مغادرة Prism أو قفل الشاشة. فعّل النقل مرة أخرى."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Empfang endet, wenn du Prism verlässt oder den Bildschirm sperrst. Schalte die Übertragung wieder ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receiving stops when you leave Prism or lock the screen. Turn the transfer on again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recepción se detiene al salir de Prism o bloquear la pantalla. Vuelve a activar la transferencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réception s’arrête lorsque vous quittez Prism ou verrouillez l’écran. Réactivez le transfert."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prism छोड़ने या स्क्रीन लॉक करने पर रिसीव करना रुक जाता है। ट्रांसफ़र फिर से चालू करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penerimaan berhenti saat Anda meninggalkan Prism atau mengunci layar. Nyalakan transfer lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ricezione si interrompe quando esci da Prism o blocchi lo schermo. Riattiva il trasferimento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prism から離れるか画面をロックすると、受信は停止します。転送をもう一度オンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prism에서 나가거나 화면을 잠그면 수신이 중단됩니다. 전송을 다시 켜십시오."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O recebimento para quando você sai do Prism ou bloqueia a tela. Ative a transferência novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прием останавливается, когда вы выходите из Prism или блокируете экран. Снова включите передачу."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรับจะหยุดเมื่อคุณออกจาก Prism หรือล็อกหน้าจอ โปรดเปิดการถ่ายโอนอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prism’den çıktığınızda veya ekranı kilitlediğinizde alım durur. Aktarımı yeniden açın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Việc nhận sẽ dừng khi bạn rời Prism hoặc khóa màn hình. Hãy bật lại tính năng truyền."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁屏或离开 Prism 后会停止接收，请重新开启传输。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎖定螢幕或離開 Prism 後會停止接收，請重新開啟傳輸。"
           }
         }
       }

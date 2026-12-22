@@ -113,6 +113,7 @@ struct TransferView: View {
                         // to the next, however long their names are.
                         .lineLimit(store.status.namesFile ? 1 : nil)
                         .truncationMode(.middle)
+                        .accessibilityIdentifier("transfer.status")
                 }
             }
         }

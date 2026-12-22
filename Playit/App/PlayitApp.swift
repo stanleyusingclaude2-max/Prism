@@ -95,7 +95,6 @@ struct PlayitApp: App {
                 Text(openError ?? "")
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .background { transfer.stop() }
                 if phase == .active && initialLoadFinished { Task { await library.refresh() } }
                 updateIdleTimer()
             }

@@ -206,6 +206,29 @@ final class MediaLibraryRepositoryTests: XCTestCase {
         XCTAssertNil(results["d.mp4"])
     }
 
+    /// A file arrives while the one before it is being read. The scan that
+    /// follows began before the length of that one was known.
+    func testAScanTakesOverWhatWasLearnedWhileItRan() throws {
+        var video = try repository.importFile(from: source("a.mp4"))
+        var replaced = try repository.importFile(from: source("b.mp4"))
+        try Data([8, 9]).write(to: repository.url(for: replaced))
+        _ = try repository.importFile(from: source("c.mp4"))
+        let scanned = try repository.scan()
+
+        video.duration = 60
+        video.playbackPosition = 20
+        replaced.duration = 999
+        let updated = scanned.updated(with: [video.id: video, replaced.id: replaced])
+        XCTAssertEqual(updated.map(\.id), scanned.map(\.id))
+        let results = Dictionary(uniqueKeysWithValues: updated.map { ($0.filename, $0) })
+        XCTAssertEqual(results["a.mp4"]?.duration, 60)
+        XCTAssertEqual(results["a.mp4"]?.playbackPosition, 20)
+        XCTAssertEqual(results["b.mp4"]?.byteCount, 2)
+        XCTAssertNil(results["b.mp4"]?.duration)
+        XCTAssertNotNil(results["c.mp4"])
+        XCTAssertEqual(scanned.updated(with: [:]), scanned)
+    }
+
     func testLateDecoderResultCannotAttachToAReplacedFile() throws {
         let oldVersion = try repository.importFile(from: source("clip.mp4"))
         try Data([8, 9]).write(to: repository.url(for: oldVersion))

@@ -92,6 +92,20 @@ public struct MediaItem: Identifiable, Codable, Hashable, Sendable {
     public var fileExtension: String { (filename as NSString).pathExtension.lowercased() }
 }
 
+extension Array where Element == MediaItem {
+    /// The files a scan found, with what the app learned about them while the
+    /// scan ran: lengths, sizes in pixels, and where a video was left. The index
+    /// had none of that yet when the scan read it. A file that was replaced
+    /// meanwhile stays as the scan found it.
+    public func updated(with learned: [MediaItem.ID: MediaItem]) -> [MediaItem] {
+        guard !learned.isEmpty else { return self }
+        return map { item in
+            guard let known = learned[item.id], known.matchesVersion(of: item) else { return item }
+            return known
+        }
+    }
+}
+
 public struct MediaFolder: Identifiable, Hashable, Sendable {
     public var id: String { path }
     public let path: String
