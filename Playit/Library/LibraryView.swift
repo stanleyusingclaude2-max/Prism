@@ -28,6 +28,12 @@ private struct LibraryQueryRequest: Hashable, Sendable {
     let sort: MediaSort
     let direction: SortDirection
     let revision: Int
+
+    /// Whether both look for the same files. Their order, and what an import
+    /// or a metadata pass has changed since, are left out.
+    func looksForTheSame(as other: LibraryQueryRequest) -> Bool {
+        category == other.category && search == other.search && folder == other.folder
+    }
 }
 
 struct LibraryView: View {
@@ -101,7 +107,6 @@ private struct LibraryBrowser: View {
     @State private var results: [MediaItem] = []
     @State private var resultsCategory: LibraryCategory = .videos
     @State private var resultsFolder: String?
-    @State private var isSearching = true
     @State private var completedRequest: LibraryQueryRequest?
     @State private var folderRevision = -1
     @State private var reviewingSelection = false
@@ -109,8 +114,7 @@ private struct LibraryBrowser: View {
     @State private var pendingMove = false
 
     private var selectionReady: Bool {
-        completedRequest == request && !isSearching &&
-            (effectiveCategory != .folders || folderRevision == store.revision)
+        completedRequest == request && (effectiveCategory != .folders || folderRevision == store.revision)
     }
 
     @State private var resultIDs = Set<String>()
@@ -385,7 +389,9 @@ private struct LibraryBrowser: View {
     }
 
     private func reloadFolders() async {
-        guard effectiveCategory == .folders, store.revision > 0, !isDeletingFolder, !Task.isCancelled else { return }
+        // The folders may change while the page shows videos or images.
+        guard effectiveCategory == .folders else { folderRevision = -1; return }
+        guard store.revision > 0, !isDeletingFolder, !Task.isCancelled else { return }
         let revision = store.revision
         let snapshot = await store.folders(in: folderPath)
         guard !Task.isCancelled else { return }
@@ -896,9 +902,13 @@ private struct LibraryBrowser: View {
         .contentShape(Rectangle())
     }
 
-    /// The folders of this page have not been read yet, so it cannot say that
-    /// there are none.
-    private var isReadingFolders: Bool { effectiveCategory == .folders && folderRevision != store.revision }
+    /// The page has no answer yet to what is asked now, so it cannot say that
+    /// there is nothing. Later changes in the library do not count: an import
+    /// makes one every two seconds, and each flashed a spinner on an empty page.
+    private var isSearching: Bool { completedRequest?.looksForTheSame(as: request) != true }
+    private var isReadingFolders: Bool {
+        effectiveCategory == .folders && folderRevision < 0 && store.revision > 0
+    }
 
     private var emptyState: some View {
         VStack(spacing: 16) {
@@ -1084,7 +1094,6 @@ private struct LibraryBrowser: View {
 
     private func updateResults() async {
         let request = request
-        isSearching = true
         if !request.search.isEmpty {
             do { try await Task.sleep(for: .milliseconds(120)) }
             catch { return }
@@ -1103,7 +1112,6 @@ private struct LibraryBrowser: View {
         completedRequest = request
         resultsCategory = request.category
         resultsFolder = request.folder
-        isSearching = false
     }
 }
 
