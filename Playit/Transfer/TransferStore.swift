@@ -39,6 +39,14 @@ enum TransferStatus: Equatable, Sendable {
     case draining
     case expired
 
+    /// The list below has the whole name of the file this one is about.
+    var namesFile: Bool {
+        switch self {
+        case .receiving, .saved: return true
+        default: return false
+        }
+    }
+
     var message: String {
         switch self {
         case .idle: return tr("开启后，电脑浏览器即可传入视频和图片")

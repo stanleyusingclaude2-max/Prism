@@ -469,6 +469,7 @@ struct VideoPlayerScreen: View {
                             loopStart: controller.loopStart, loopEnd: controller.loopEnd,
                             enabled: controller.isReady && !controller.isLocked && controlsAreVisible &&
                                 !controller.isScreenSeeking && !controller.isExportingFrame,
+                            followsPicture: controller.isScreenSeeking,
                             onBegin: {
                                 controller.beginScrubbing()
                                 refreshChrome(reveal: true)
@@ -1291,6 +1292,7 @@ private struct PlaybackTimelineBar: View {
     let loopStart: Double?
     let loopEnd: Double?
     let enabled: Bool
+    let followsPicture: Bool
     let onBegin: () -> Void
     let onChange: (Double) -> Void
     let onCommit: (Double) -> Void
@@ -1298,7 +1300,8 @@ private struct PlaybackTimelineBar: View {
 
     var body: some View {
         PrecisionTimeline(time: clock.time, duration: duration, loopStart: loopStart, loopEnd: loopEnd,
-                          enabled: enabled, onBegin: onBegin, onChange: onChange, onCommit: onCommit,
+                          enabled: enabled, followsPicture: followsPicture,
+                          onBegin: onBegin, onChange: onChange, onCommit: onCommit,
                           onSpeedChange: onSpeedChange)
     }
 }
@@ -1338,14 +1341,17 @@ private struct FineScrubPill: View {
 /// rest of the player does not re-render for each touch sample.
 private struct ScreenSeekPreview: View {
     @ObservedObject var clock: PlaybackClock
-    private var delta: Double { clock.screenSeekDelta }
+    private var isBackward: Bool { clock.time < clock.screenSeekStart }
 
     var body: some View {
+        // The difference between the times shown. Rounded by itself, the way
+        // was "+1" while the time below still read 0:00.
+        let seconds = ScreenSeekState.wholeSeconds(from: clock.screenSeekStart, to: clock.time)
         VStack(spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: delta < 0 ? "arrow.left" : "arrow.right")
-                Text(delta < 0 ? "快退" : "快进")
-                Text(tr("%+lld 秒", Int(exactly: delta.rounded()) ?? 0))
+                Image(systemName: isBackward ? "arrow.left" : "arrow.right")
+                Text(isBackward ? "快退" : "快进")
+                Text(seconds == 0 ? tr("%lld 秒", 0) : tr("%+lld 秒", seconds))
             }
             .font(AppTypography.numeric(.subheadline))
             .foregroundStyle(Theme.accent)

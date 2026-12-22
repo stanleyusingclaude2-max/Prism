@@ -63,6 +63,16 @@ final class ScreenSeekStateTests: XCTestCase {
         XCTAssertEqual(ScreenSeekState(startTime: 20, duration: 10, viewportWidth: 400)?.startTime, 10)
     }
 
+    func testWholeSecondsAreTheDifferenceBetweenTheTimesShown() {
+        XCTAssertEqual(ScreenSeekState.wholeSeconds(from: 0, to: 0.8), 0)
+        XCTAssertEqual(ScreenSeekState.wholeSeconds(from: 5.9, to: 6.1), 1)
+        XCTAssertEqual(ScreenSeekState.wholeSeconds(from: 6.1, to: 5.9), -1)
+        XCTAssertEqual(ScreenSeekState.wholeSeconds(from: 3, to: 1.2), -2)
+        XCTAssertEqual(ScreenSeekState.wholeSeconds(from: 10.9, to: 75.2), 65)
+        XCTAssertEqual(ScreenSeekState.wholeSeconds(from: .nan, to: 1), 0)
+        XCTAssertEqual(ScreenSeekState.wholeSeconds(from: 0, to: .infinity), 0)
+    }
+
     func testDirectionThresholdAcceptsSmallAndSlightlyDiagonalHorizontalMoves() {
         XCTAssertTrue(ScreenSeekState.shouldBegin(horizontal: 12, vertical: 2))
         XCTAssertTrue(ScreenSeekState.shouldBegin(horizontal: -12, vertical: 2))

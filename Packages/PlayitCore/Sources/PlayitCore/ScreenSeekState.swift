@@ -26,6 +26,12 @@ public struct ScreenSeekState: Equatable, Sendable {
         return min(max(startTime + fraction * secondsPerViewport, 0), duration)
     }
 
+    /// The seconds from one time to the other as both are shown, without their
+    /// fractions: from 0:05.9 to 0:06.1 it is one, from 0:00 to 0:00.8 none.
+    public static func wholeSeconds(from start: Double, to end: Double) -> Int {
+        Int(exactly: end.rounded(.down) - start.rounded(.down)) ?? 0
+    }
+
     /// A small, mainly horizontal movement is enough to start seeking. This is
     /// a recognition threshold, not a one-shot reason to reject the whole touch.
     public static func shouldBegin(horizontal: Double, vertical: Double) -> Bool {

@@ -11,6 +11,9 @@ struct PrecisionTimeline: View {
     var loopStart: Double? = nil
     var loopEnd: Double? = nil
     let enabled: Bool
+    /// A drag across the picture moves the bar. It cannot be touched meanwhile,
+    /// but it looks as it does under a finger: it shows where the drag has got to.
+    var followsPicture = false
     let onBegin: () -> Void
     let onChange: (Double) -> Void
     let onCommit: (Double) -> Void
@@ -23,8 +26,8 @@ struct PrecisionTimeline: View {
         GeometryReader { geometry in
             let width = max(1, geometry.size.width)
             let progress = fraction(time)
-            let trackHeight: CGFloat = dragging ? 5 : 3
-            let thumb: CGFloat = dragging ? 18 : 14
+            let trackHeight: CGFloat = moves ? 5 : 3
+            let thumb: CGFloat = moves ? 18 : 14
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.22)).frame(height: trackHeight)
                 if let start = loopStart {
@@ -79,8 +82,8 @@ struct PrecisionTimeline: View {
             .accessibilityIdentifier("player.timeline")
         }
         .frame(height: Self.height)
-        .opacity(enabled ? 1 : 0.35)
-        .animation(.easeOut(duration: 0.12), value: dragging)
+        .opacity(enabled || followsPicture ? 1 : 0.35)
+        .animation(.easeOut(duration: 0.12), value: moves)
         .onDisappear {
             guard dragging else { return }
             dragging = false
@@ -89,6 +92,8 @@ struct PrecisionTimeline: View {
             onCommit(time)
         }
     }
+
+    private var moves: Bool { dragging || followsPicture }
 
     /// The time under the finger. Held above the bar, the drag slows down;
     /// each change of speed is felt and reported.

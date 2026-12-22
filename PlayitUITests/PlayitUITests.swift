@@ -944,7 +944,7 @@ final class PlayitUITests: XCTestCase {
         func at(_ element: XCUIElement, _ x: Double, _ y: Double) -> XCUICoordinate {
             element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
         }
-        for code in ["zh-Hans", "fr", "ru"] {
+        for code in ["zh-Hans", "fr", "ru", "ar"] {
             app.terminate()
             app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(\(code))"]
             app.launch()

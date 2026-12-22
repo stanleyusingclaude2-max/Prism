@@ -109,6 +109,10 @@ struct TransferView: View {
                         // is not: it is lower in D-DIN than in the system font.
                         .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + middleOfLetters }
                     Text(store.status.message).font(AppTypography.caption).foregroundStyle(Theme.muted)
+                        // On one line the card keeps its height from one file
+                        // to the next, however long their names are.
+                        .lineLimit(store.status.namesFile ? 1 : nil)
+                        .truncationMode(.middle)
                 }
             }
         }
@@ -186,7 +190,7 @@ struct TransferView: View {
                     .font(AppTypography.subheadline.weight(.medium))
                 Spacer()
                 if bytesPerSecond > 0 {
-                    Text(MediaFormatting.bytes(Int64(bytesPerSecond)) + "/s").font(AppTypography.numeric(.caption)).foregroundStyle(Theme.accent)
+                    Text(tr("%@/秒", MediaFormatting.bytes(Int64(bytesPerSecond)))).font(AppTypography.numeric(.caption)).foregroundStyle(Theme.accent)
                 }
             }
             ForEach(store.uploads) { upload in

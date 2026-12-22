@@ -11,10 +11,9 @@ import UIKit
 @MainActor
 final class PlaybackClock: ObservableObject {
     @Published fileprivate(set) var time: Double = 0
-    /// How far a drag across the picture has moved from where it began. It
-    /// changes with every finger movement, so it lives here too: on the
-    /// controller it would re-render the whole player for each touch sample.
-    @Published fileprivate(set) var screenSeekDelta: Double = 0
+    /// Where a drag across the picture began. How far it has gone is the way
+    /// from here to `time`, which follows the finger.
+    @Published fileprivate(set) var screenSeekStart: Double = 0
 }
 
 /// UI-facing playback state. All libmpv access is isolated on MPVEngine's serial queue.
@@ -414,7 +413,7 @@ final class PlaybackController: ObservableObject {
         // As for a drag on the timeline (see beginScrubbing).
         resumeAfterInterruption = false
         screenSeek = state
-        setScreenSeekDelta(0)
+        clock.screenSeekStart = state.startTime
         isScreenSeeking = true
         isScreenSeekTouchActive = true
         reachedEnd = false
@@ -434,7 +433,6 @@ final class PlaybackController: ObservableObject {
     func updateScreenSeeking(horizontalTranslation: Double) {
         guard isScreenSeekTouchActive, let state = screenSeek,
               let target = state.target(horizontalTranslation: horizontalTranslation) else { return }
-        setScreenSeekDelta(target - state.startTime)
         scrub(to: target)
     }
 
@@ -445,7 +443,6 @@ final class PlaybackController: ObservableObject {
             cancelScreenSeeking()
             return
         }
-        setScreenSeekDelta(target - state.startTime)
         screenSeekSession.endTouch()
         // A second drag may start while the final exact frame is still decoding.
         // The preview remains visible, but it no longer owns the user's finger.
@@ -466,11 +463,6 @@ final class PlaybackController: ObservableObject {
         screenSeekSession.cancel()
         isScreenSeekTouchActive = false
         isScreenSeeking = false
-        setScreenSeekDelta(0)
-    }
-
-    private func setScreenSeekDelta(_ delta: Double) {
-        if clock.screenSeekDelta != delta { clock.screenSeekDelta = delta }
     }
 
     func stepFrame(_ direction: Int) {
