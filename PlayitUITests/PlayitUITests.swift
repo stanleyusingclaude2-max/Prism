@@ -795,6 +795,7 @@ final class PlayitUITests: XCTestCase {
             keepScreenshot("\(code)-1-library")
             fieldHeights[code] = searchField.frame.height
             checkSearchFieldShowsItsPrompt(code)
+            selectEverything("\(code)-1b-selecting")
             app.tabBars.buttons[transfer].tap()
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(code)-2-transfer")
@@ -873,11 +874,7 @@ final class PlayitUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("narrow-\(code)-1-library", screen: true)
             XCTAssertEqual(searchField.frame.maxX, 304, accuracy: 1, "\(code): the page is not 320 points wide")
-            app.buttons["library.select"].tap()
-            rotated.tap()
-            Thread.sleep(forTimeInterval: 0.5)
-            keepScreenshot("narrow-\(code)-2-selecting", screen: true)
-            app.buttons["library.select"].tap()
+            selectEverything("narrow-\(code)-2-selecting", screen: true)
             app.tabBars.buttons.element(boundBy: 1).tap()
             Thread.sleep(forTimeInterval: 1)
             keepRunningReceiver("narrow-\(code)-3-transfer")
@@ -1815,6 +1812,24 @@ final class PlayitUITests: XCTestCase {
         // The last byte of each pixel says nothing.
         let brightest = pixels.indices.lazy.filter { $0 % 4 != 3 }.map { pixels[$0] }.max() ?? 0
         return Double(brightest) / 255
+    }
+
+    /// Selects all of the library's videos and leaves the selection again. The
+    /// bar's count stays in one line in every language ("5 éléments
+    /// sélectionnés" stood in pieces), and its buttons stay where they are while
+    /// the number and the words change.
+    private func selectEverything(_ name: String, screen: Bool = false) {
+        let done = app.buttons["library.select"], all = app.buttons["selection.all"]
+        done.tap()
+        XCTAssertTrue(all.waitForExistence(timeout: 5), name)
+        Thread.sleep(forTimeInterval: 0.5)
+        let row = all.frame.midY
+        all.tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        keepScreenshot(name, screen: screen)
+        XCTAssertLessThan(app.buttons["selection.review"].frame.height, 60, "\(name): the count stands in pieces")
+        XCTAssertEqual(all.frame.midY, row, accuracy: 4, "\(name): the buttons moved")
+        done.tap()
     }
 
     /// A field higher than the room the bar gave it exists too, but iOS 27.0

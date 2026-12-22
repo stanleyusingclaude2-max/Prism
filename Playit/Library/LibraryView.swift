@@ -1086,27 +1086,34 @@ private struct LibraryBrowser: View {
             // Shown before the import status: these buttons are what the
             // person is working with, and an import can take a while.
             let outside = hiddenCount
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    // Side by side, the count and "全选" broke into pieces in
-                    // the longer languages.
-                    VStack(alignment: .leading, spacing: 0) {
+            // One row for everything broke "5 éléments sélectionnés" and
+            // "Tout sélectionner" into pieces on every phone, and the words of
+            // other languages in larger text or on a narrow page.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    // Both with the room for what a few more taps make of them,
+                    // so that the buttons stay where they are meanwhile.
+                    ZStack(alignment: .leading) {
+                        selectionCountLine(filteredItems.count + filteredFolders.count + outside).hidden()
                         selectionSummary(outside: outside)
-                        HStack(spacing: 8) {
-                            selectAllButton
-                            Spacer()
-                            selectionActions
-                        }
                     }
-                    .padding(.vertical, 2)
-                } else {
-                    HStack(spacing: 8) {
-                        selectionSummary(outside: outside)
-                        Spacer()
+                    Spacer()
+                    ZStack(alignment: .trailing) {
+                        selectAllTitle(true).hidden()
+                        selectAllTitle(false).hidden()
                         selectAllButton
+                    }
+                    selectionActions
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    selectionSummary(outside: outside)
+                    HStack(spacing: 8) {
+                        selectAllButton
+                        Spacer()
                         selectionActions
                     }
                 }
+                .padding(.vertical, 2)
             }
             .padding(margins)
             // The symbols of a toolbar in their 44-point places, like the player's.
@@ -1131,10 +1138,7 @@ private struct LibraryBrowser: View {
     private func selectionSummary(outside: Int) -> some View {
         Button { reviewingSelection = true } label: {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    Text("已选 \(selectionCount) 项").font(AppTypography.subheadline)
-                    if selectionCount > 0 { Image(systemName: "chevron.up").font(.caption2) }
-                }
+                selectionCountLine(selectionCount)
                 if outside > 0 {
                     Text(tr("%lld 项不在当前结果中", outside))
                         .font(AppTypography.caption).foregroundStyle(Theme.muted)
@@ -1154,11 +1158,25 @@ private struct LibraryBrowser: View {
         .disabled(selectionCount == 0)
     }
 
+    private func selectionCountLine(_ count: Int) -> some View {
+        HStack(spacing: 4) {
+            Text("已选 \(count) 项").font(AppTypography.subheadline)
+            if count > 0 { Image(systemName: "chevron.up").font(.caption2) }
+        }
+    }
+
     private var selectAllButton: some View {
-        Button(allVisibleSelected ? "取消全选" : "全选", action: toggleSelectAll)
-            .font(AppTypography.subheadline)
-            .disabled(!canSelect)
-            .accessibilityIdentifier("selection.all")
+        Button(action: toggleSelectAll) {
+            selectAllTitle(allVisibleSelected)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .disabled(!canSelect)
+        .accessibilityIdentifier("selection.all")
+    }
+
+    private func selectAllTitle(_ allSelected: Bool) -> some View {
+        Text(allSelected ? "取消全选" : "全选").font(AppTypography.subheadline)
     }
 
     /// What can be done with the selection.

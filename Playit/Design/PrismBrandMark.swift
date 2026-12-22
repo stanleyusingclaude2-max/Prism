@@ -211,6 +211,10 @@ private struct PrismBrandButton: View {
             }
             // One size for the name, like the drawing beside it.
             .dynamicTypeSize(.large)
+            // The bar centers what is narrower, and the mark by itself stood
+            // 6 points further in than beside the name.
+            .frame(minWidth: 44, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("关于 Prism")
