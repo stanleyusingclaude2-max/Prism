@@ -11,10 +11,12 @@ struct PlaybackQueueView: View {
     var body: some View {
         ScrollViewReader { page in
             list
-                .onChange(of: scrolls) { _, _ in page.scrollTo(index, anchor: .center) }
+                .onChange(of: scrolls) { _, _ in
+                    // To one of the first three no further than needed, so that
+                    // the two steps above it stay where there is room for them.
+                    page.scrollTo(index, anchor: index > 2 ? .center : nil)
+                }
                 .task {
-                    // The first three are in sight anyway, below the two steps.
-                    guard index > 2 else { return }
                     // A list scrolls by the heights it expects, and its rows
                     // only get their own once they are in sight: after a single
                     // scroll the last of five videos stood below the sheet's

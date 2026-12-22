@@ -390,10 +390,11 @@ final class PlayitUITests: XCTestCase {
             keepScreenshot("\(label)-17-no-results")
             clear.tap()
         }
-        // At the end, because the player does not run on an Intel Mac.
+        // At the end, because the player does not run on an Intel Mac. In such
+        // text the list has to scroll even to its second video.
         for (label, size) in sizes {
             launch(label, size)
-            topRow.tap()
+            app.buttons["media.sample-portrait.mov"].tap()
             waitForPlayer()
             pausePlayback()
             app.buttons["player.options"].tap()
@@ -403,6 +404,7 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(app.navigationBars["当前列表"].waitForExistence(timeout: 8), label)
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(label)-18-current-list")
+            checkCurrentVideoIsInSight("sample-portrait.mov")
         }
     }
 
