@@ -506,8 +506,8 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
-    /// The main screens in several languages, launched the way iOS Settings
-    /// starts the app in a chosen language, kept for reviewing layouts.
+    /// The main screens in the other sixteen languages, launched the way iOS
+    /// Settings starts the app in a chosen language, kept for reviewing layouts.
     func testCaptureLanguages() {
         // One language that fails to load must not lose the others' screenshots.
         continueAfterFailure = true
@@ -515,9 +515,11 @@ final class PlayitUITests: XCTestCase {
             "en": ("Library", "Transfer"), "zh-Hant": ("媒體庫", "傳檔案"), "ja": ("ライブラリ", "転送"),
             "de": ("Mediathek", "Übertragen"), "ru": ("Медиатека", "Передача"), "ar": ("المكتبة", "النقل"),
             "hi": ("लाइब्रेरी", "ट्रांसफ़र"), "th": ("คลัง", "ถ่ายโอน"), "vi": ("Thư viện", "Truyền"),
-            "tr": ("Arşiv", "Aktar"), "it": ("Libreria", "Trasferisci"),
+            "tr": ("Arşiv", "Aktar"), "it": ("Libreria", "Trasferisci"), "fr": ("Bibliothèque", "Transférer"),
+            "es": ("Biblioteca", "Transferir"), "pt-BR": ("Biblioteca", "Transferir"), "ko": ("보관함", "전송"),
+            "id": ("Pustaka", "Transfer"),
         ]
-        for code in ["en", "zh-Hant", "ja", "de", "ru", "ar", "hi", "th", "vi", "tr", "it"] {
+        for code in ["en", "zh-Hant", "ja", "de", "ru", "ar", "hi", "th", "vi", "tr", "it", "fr", "es", "pt-BR", "ko", "id"] {
             let (library, transfer) = tabs[code]!
             app.terminate()
             app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(\(code))"]
