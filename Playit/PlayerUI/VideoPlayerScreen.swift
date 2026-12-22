@@ -361,6 +361,7 @@ struct VideoPlayerScreen: View {
             if let loadFailure {
                 VStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle").font(AppTypography.title2)
+                        .accessibilityHidden(true)
                     Text("无法打开视频").font(AppTypography.headline)
                     Text(loadFailure).font(AppTypography.caption).multilineTextAlignment(.center)
                     Button("返回媒体库", action: closePlayer).buttonStyle(PrimaryButtonStyle())

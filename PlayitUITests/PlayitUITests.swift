@@ -2,6 +2,8 @@ import XCTest
 
 final class PlayitUITests: XCTestCase {
     private var app: XCUIApplication!
+    /// Audits every page of which a picture is kept.
+    private var auditsPages = false
     /// The tests find controls by their Simplified Chinese text, whatever
     /// language the Simulator is set to.
     private static let chinese = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
@@ -147,16 +149,10 @@ final class PlayitUITests: XCTestCase {
     /// Screenshots of the main screens, kept in the test results for reviewing
     /// the interface. Run alone with the "only" input of the UI-test workflow.
     func testCaptureMainScreens() {
-        func capture(_ name: String) {
-            let shot = XCTAttachment(screenshot: app.screenshot())
-            shot.name = name
-            shot.lifetime = .keepAlways
-            add(shot)
-        }
         let motion = app.buttons["media.sample-motion.mp4"]
         XCTAssertTrue(motion.waitForExistence(timeout: 15))
         Thread.sleep(forTimeInterval: 1.5)
-        capture("01-library-videos")
+        keepScreenshot("01-library-videos")
         // The page's own parts begin and end where the system's search field
         // does, on every device.
         let search = searchField.frame
@@ -174,30 +170,30 @@ final class PlayitUITests: XCTestCase {
         if toggle.waitForExistence(timeout: 5) {
             toggle.tap()
             Thread.sleep(forTimeInterval: 1.5)
-            capture(app.scrollViews["library.videoGrid"].exists ? "01b-library-video-grid" : "01b-library-video-list")
+            keepScreenshot(app.scrollViews["library.videoGrid"].exists ? "01b-library-video-grid" : "01b-library-video-list")
             toggle.tap()
         }
         app.buttons["所有图片"].tap()
         XCTAssertTrue(app.buttons["media.sample-still.png"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
-        capture("02-library-images")
+        keepScreenshot("02-library-images")
         app.buttons["文件夹"].tap()
         Thread.sleep(forTimeInterval: 1.5)
-        capture("03-library-folders")
+        keepScreenshot("03-library-folders")
         tab("传文件").tap()
         Thread.sleep(forTimeInterval: 1.5)
-        capture("04-transfer")
+        keepScreenshot("04-transfer")
         tab("媒体库").tap()
         app.buttons["library.brand"].tap()
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
-        capture("05-about")
+        keepScreenshot("05-about")
         // A page opened inside the sheet, with a title too long for the bar.
         let license = app.buttons["about.license.THIRD-PARTY-NOTICES"]
         revealByScrolling(license)
         license.tap()
         Thread.sleep(forTimeInterval: 1)
-        capture("05b-about-license")
+        keepScreenshot("05b-about-license")
         goBack(from: "第三方组件说明")
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         app.buttons["about.done"].tap()
@@ -210,10 +206,10 @@ final class PlayitUITests: XCTestCase {
         waitForPlayer()
         pausePlayback()
         Thread.sleep(forTimeInterval: 1)
-        capture("06-player-paused")
+        keepScreenshot("06-player-paused")
         app.buttons["player.options"].tap()
         Thread.sleep(forTimeInterval: 1.5)
-        capture("07-player-options")
+        keepScreenshot("07-player-options")
         app.buttons["player.settingsDone"].tap()
     }
 
@@ -710,6 +706,16 @@ final class PlayitUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("12-gesture-guide")
         app.buttons["player.gestureGuide.done"].tap()
+    }
+
+    func testAccessibilityOfMainScreens() {
+        auditsPages = true
+        testCaptureMainScreens()
+    }
+
+    func testAccessibilityOfSecondaryScreens() {
+        auditsPages = true
+        testCaptureSecondaryScreens()
     }
 
     /// The Simulator has no motion sensors; `-prism-demo-tilt` swings the mark
@@ -1981,6 +1987,30 @@ final class PlayitUITests: XCTestCase {
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
+        if auditsPages { audit(name) }
+    }
+
+    /// What XCTest's own audit finds on the page: controls without a name or
+    /// too small to tap, text that is cut off or hard to read.
+    private func audit(_ page: String) {
+        var found: [String] = []
+        do {
+            try app.performAccessibilityAudit { issue in
+                var element = "-"
+                if let subject = issue.element, subject.exists {
+                    element = "type \(subject.elementType.rawValue) “\(subject.label)” \(subject.identifier) \(subject.frame)"
+                }
+                found.append("\(issue.compactDescription) | \(element) | \(issue.detailedDescription)")
+                return true
+            }
+        } catch {
+            found.append("The audit stopped: \(error)")
+        }
+        found.forEach { print("AUDIT \(page): \($0)") }
+        let report = XCTAttachment(string: found.joined(separator: "\n"))
+        report.name = "audit-" + page
+        report.lifetime = .keepAlways
+        add(report)
     }
 
     /// Pictures of what is gone once the finger is lifted. The gesture keeps

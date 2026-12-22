@@ -974,6 +974,7 @@ private struct LibraryBrowser: View {
                 // The same icon size and colour as the empty pages below, and
                 // centred lines when a long name or a translation wraps.
                 Image(systemName: "magnifyingglass").font(.system(size: 40)).foregroundStyle(Theme.subtle)
+                    .accessibilityHidden(true)
                 Text("没有找到“\(searchText)”").font(AppTypography.headline).foregroundStyle(Theme.text)
                     .multilineTextAlignment(.center).lineLimit(3)
                 // Only the library's first page has media types to switch between.
@@ -1009,6 +1010,7 @@ private struct LibraryBrowser: View {
             } else {
                 Image(systemName: effectiveCategory == .folders ? "folder" : effectiveCategory == .images ? "photo.on.rectangle" : "film.stack")
                     .font(.system(size: 40)).foregroundStyle(Theme.subtle)
+                    .accessibilityHidden(true)
                 Text(folderPath != nil ? "文件夹是空的" : effectiveCategory == .images ? "还没有图片" : effectiveCategory == .folders ? "整理你的本地媒体" : "把喜欢的片段带过来")
                     .font(AppTypography.headline).foregroundStyle(Theme.text).multilineTextAlignment(.center)
                 Text("使用右上角“+”导入文件，或前往“传文件”从电脑传入。")

@@ -63,6 +63,9 @@ struct PhotoViewer: View {
                         ShareLink(item: store.url(for: current)) {
                             Image(systemName: "square.and.arrow.up").foregroundStyle(Theme.text)
                         }
+                        // The symbol's own name follows the phone, not the
+                        // language chosen in the app.
+                        .accessibilityLabel("分享")
                     }
                 }
             }
