@@ -103,6 +103,8 @@
 | [51053400768](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51053400768) | ad0072c | `xcode-27`，**iPad mini**，iOS 27.0，选了 3 项，没有结果：App 编译通过，测试开始后整台虚拟机停住，到 75 分钟的时限被取消，日志和截图都没有留下。其中两项重新运行。 |
 | [51071323467](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51071323467) | 254ef79 | `macos-latest`，iPhone 17 Pro，iOS 26.4，单独重跑 `testShaderCacheFirstFrameTimes`：通过（220 秒）。没有着色器缓存时第一次打开 5.88 秒、第二次 0.97 秒，有缓存时 2.41 秒和 0.46 秒（模拟器上的数字，只能互相比较）。至此完整 UI 测试的 58 项在 iOS 26.4 的 iPhone 上，56 项通过，2 项按机型跳过，其中 `testCaptureSmallWindow` 在 iPad 上通过，`testCaptureFoldingPhone` 在 iPhone Duo 上通过。 |
 | [51071803696](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51071803696) | a7b4987 | `macos-15`，iPhone 16 Pro，**iOS 18.5**：最后两次改动涉及的 5 项全部通过（`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`、`testCaptureMainScreens`、`testCaptureUnderAFinger`、`testRotatedVideoGivesUprightFrames`、`testTheSearchFieldStandsAboveEveryList`）。截图里“Prism”的名字、「保存原帧」的三个按钮、滑动时的提示和进度条都和 iOS 26 上一样。 |
+| [51080726183](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51080726183) | 75c1b0c | `xcode-27`，iPhone 18 Pro，**iOS 27.3**：`testCaptureFirstScreen`（207 秒）、`testTheSearchFieldMakesRoomWhileTheListScrolls`（41 秒）、`testTheSearchFieldStandsAboveEveryList`（63 秒）全部通过。截图里俄语、印地语，以及 XXXL 和 AX5 字号的俄语、阿拉伯语，搜索框高度正常，提示文字看得见。 |
+| [51062395372](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51062395372) | bd85028 | `xcode-27`，iPhone 18 Pro，iOS 27.0，选了 4 项，没有结果：到 75 分钟的时限被取消，日志来不及上传。以后的运行加了监视内存和 CPU 的脚本，并先上传日志。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
