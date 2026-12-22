@@ -1067,7 +1067,7 @@ private struct LibraryBrowser: View {
                 if dynamicTypeSize.isAccessibilitySize {
                     // Side by side, the count and "全选" broke into pieces in
                     // the longer languages.
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 0) {
                         selectionSummary(outside: outside)
                         HStack(spacing: 8) {
                             selectAllButton
@@ -1075,7 +1075,7 @@ private struct LibraryBrowser: View {
                             selectionActions
                         }
                     }
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 2)
                 } else {
                     HStack(spacing: 8) {
                         selectionSummary(outside: outside)
@@ -1119,7 +1119,10 @@ private struct LibraryBrowser: View {
                     Text(MediaFormatting.bytes(selectedFiles.values.reduce(0) { $0 + $1.byteCount }))
                         .font(AppTypography.caption).foregroundStyle(Theme.muted)
                 }
-            }.frame(minHeight: 44)
+            }
+            // Two lines of larger text fill the bar and stood against its edge.
+            .padding(.vertical, 5)
+            .frame(minHeight: 44)
         }
         .accessibilityLabel(tr("已选 %lld 项", selectionCount))
         .accessibilityValue(outside > 0 ? tr("%lld 项不在当前结果中", outside) : "")
