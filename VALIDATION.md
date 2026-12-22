@@ -87,6 +87,7 @@
 | [51032389970](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51032389970) | 737f2e3 | `macos-latest`，iPad Pro 13-inch (M5)，iPadOS 26.4，`testCaptureSmallWindow`。中等大小的窗口（637 pt 宽）七个画面都正常。测试在解锁一步失败：「解锁」轻点后显示 3 秒，模拟器查找这个按钮花的时间更长，1250123 改为记下它的位置直接点。编译前比对图标的一步第一次在 Mac 上运行，69 个图标在 iOS 17.0 上都有。 |
 | [51033049430](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51033049430) | e630904 | `macos-15`，iPhone 16 Pro，iOS 18.5，选了 3 项，全部通过：`testCaptureFirstScreen`（176 秒）、`testCaptureLanguages`（315 秒）、`testCaptureNarrowPage`（170 秒）。各语言的搜索框都是 36 pt 高，六种用系统字体的语言在大字号下随文字变高，文字完整；「完成」的右端和搜索框相差不到 1 pt。 |
 | [51039150749](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51039150749) | 7d025e2 | `macos-15`，iPhone 15 Pro，iOS 17.5，选了 2 项，全部通过：`testCaptureNarrowPage`（159 秒）、`testCaptureSecondaryScreens`（67 秒）。第一次看到改过的多选底栏：320 pt 宽的页面上，德语、西班牙语和俄语分成两行，词都完整，中文仍是一行。「双指捏合」有了图标，「完成」和搜索框的右端对齐，单独的棱镜标志和搜索框的左端对齐。 |
+| [51035697727](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51035697727) | fa79a2c | `macos-latest`，iPhone 17 Pro，iOS 26.4，截图用的一半，12 项：10 项通过，`testCaptureFoldingPhone` 和 `testCaptureSmallWindow` 在普通 iPhone 上按设计跳过。`testCaptureLanguages` 484 秒，`testCaptureLargeText` 327 秒，`testCaptureNarrowPage` 213 秒，`testCaptureFirstScreen` 206 秒，`testCapturePlayerLanguages` 189 秒，`testShaderCacheFirstFrameTimes` 125 秒，其余不到 90 秒。16 种语言的多选底栏里词都完整，法语、日语和泰语分成两行，其余一行。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
