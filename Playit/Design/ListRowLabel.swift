@@ -73,6 +73,7 @@ struct ListPickerRow<Selection: Hashable>: View {
     private let selection: Binding<Selection>
     private let choices: [(title: String, value: Selection)]
     @Environment(\.isEnabled) private var isEnabled
+    @State private var valuePlace = ValuePlace()
 
     /// `title` and the titles of the choices are in the interface's language.
     init(_ title: String, systemImage: String, identifier: String, selection: Binding<Selection>,
@@ -97,12 +98,13 @@ struct ListPickerRow<Selection: Hashable>: View {
                     .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Theme.accent)
             }
+            .background(ValuePlaceMarker(place: valuePlace))
         }
         .opacity(isEnabled ? 1 : 0.45)
         .accessibilityHidden(true)
         .overlay {
             ChoiceMenuButton(label: title, value: value, identifier: identifier,
-                             titles: choices.map { $0.title }, chosen: chosen,
+                             titles: choices.map { $0.title }, chosen: chosen, valuePlace: valuePlace,
                              choose: { selection.wrappedValue = choices[$0].value })
                 // Into the space around the row's content too: a line of text
                 // is half as high as a finger needs. iOS 26 leaves 15 points
@@ -112,6 +114,24 @@ struct ListPickerRow<Selection: Hashable>: View {
                 .padding(.vertical, -15)
         }
     }
+}
+
+/// Where the value of a row stands: at the row's end, or under the title where
+/// both do not fit on one line. A menu opens beside it.
+private final class ValuePlace {
+    weak var view: UIView?
+}
+
+private struct ValuePlaceMarker: UIViewRepresentable {
+    let place: ValuePlace
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { place.view = view }
 }
 
 /// A clear button that opens a menu of choices, with a tick at the chosen one.
@@ -127,6 +147,7 @@ private struct ChoiceMenuButton: UIViewRepresentable {
     let identifier: String
     let titles: [String]
     let chosen: Int?
+    let valuePlace: ValuePlace
     let choose: (Int) -> Void
 
     @MainActor final class Coordinator {
@@ -145,13 +166,10 @@ private struct ChoiceMenuButton: UIViewRepresentable {
     }
 
     func updateUIView(_ button: MenuButton, context: Context) {
-        let environment = context.environment
-        button.isEnabled = environment.isEnabled
+        button.isEnabled = context.environment.isEnabled
         button.accessibilityLabel = label
         button.accessibilityValue = value
-        // The value stands at the row's end, or under the title in the
-        // accessibility sizes.
-        button.opensAtRight = (environment.layoutDirection == .leftToRight) != environment.dynamicTypeSize.isAccessibilitySize
+        button.valuePlace = valuePlace
 
         let coordinator = context.coordinator
         coordinator.choose = choose
@@ -173,12 +191,14 @@ private struct ChoiceMenuButton: UIViewRepresentable {
     }
 
     final class MenuButton: UIButton {
-        var opensAtRight = true
+        var valuePlace: ValuePlace?
 
         override func menuAttachmentPoint(for configuration: UIContextMenuConfiguration) -> CGPoint {
-            let margin = ChoiceMenuButton.sideMargin
-            return CGPoint(x: opensAtRight ? bounds.maxX - margin : bounds.minX + margin,
-                           y: super.menuAttachmentPoint(for: configuration).y)
+            var point = super.menuAttachmentPoint(for: configuration)
+            guard let value = valuePlace?.view, let window, value.window === window else { return point }
+            let place = value.convert(value.bounds, to: self)
+            point.x = place.midX > bounds.midX ? place.maxX : place.minX
+            return point
         }
     }
 }

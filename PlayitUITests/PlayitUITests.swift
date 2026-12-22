@@ -543,6 +543,44 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
+    /// The player and its 更多 sheet in languages with longer texts, another
+    /// script or the other direction, kept for reviewing layouts.
+    func testCapturePlayerLanguages() {
+        continueAfterFailure = true
+        for code in ["ar", "es", "pt-BR", "ru", "vi"] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(\(code))"]
+            app.launch()
+            let motion = app.buttons["media.sample-motion.mp4"]
+            XCTAssertTrue(motion.waitForExistence(timeout: 15), code)
+            motion.tap()
+            waitForPlayer()
+            // This button stands beside the timeline only while the video is
+            // paused, whatever the play button's name in this language.
+            let capture = app.buttons["player.quickCapture"]
+            if !capture.exists { tapControl(app.buttons["player.playPause"]) { capture.exists } }
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(code)-4-player")
+            app.buttons["player.options"].tap()
+            let holdSpeed = app.buttons["player.holdSpeed"]
+            guard holdSpeed.waitForExistence(timeout: 8) else {
+                keepScreenshot("\(code)-5-options-missing")
+                XCTFail("The 更多 sheet did not open in \(code)")
+                continue
+            }
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("\(code)-5-options")
+            holdSpeed.tap()
+            let double = app.buttons["2×"].firstMatch
+            XCTAssertTrue(double.waitForExistence(timeout: 5), code)
+            Thread.sleep(forTimeInterval: 0.5)
+            keepScreenshot("\(code)-5-options-menu")
+            double.tap()
+            revealByScrolling(app.buttons["player.openGestureGuide"])
+            keepScreenshot("\(code)-5b-options-end")
+        }
+    }
+
     func testEmptyFolderDeletionCanBeCancelledAndConfirmed() {
         let name = "UITest-Delete-" + UUID().uuidString
         app.buttons["文件夹"].tap()
