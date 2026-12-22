@@ -1219,10 +1219,11 @@ private struct LibraryRow: ViewModifier {
         content
             .padding(.vertical, 10)
             .overlay(alignment: .bottom) {
-                // From the start of the text to 16 points from the edge.
+                // From the start of the text to the page's margin, where the
+                // category control and the line with the count end too.
                 Rectangle().fill(Theme.hairline).frame(height: 1)
                     .padding(.leading, (isSelecting ? SelectionMark.width + 12 : 0) + picture + 12)
-                    .padding(.trailing, 16 - Self.trailingInset(isSelecting: isSelecting))
+                    .padding(.trailing, 20 - Self.trailingInset(isSelecting: isSelecting))
                     .allowsHitTesting(false)
             }
     }

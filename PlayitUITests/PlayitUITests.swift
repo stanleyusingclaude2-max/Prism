@@ -681,9 +681,13 @@ final class PlayitUITests: XCTestCase {
         // tabs stand where the title would be: iPadOS 26 leaves the title out,
         // while iPadOS 18 puts it in a row below them.
         keepScreenshot("folder-page")
-        let titles = app.navigationBars[parent].staticTexts.matching(NSPredicate(format: "label == %@", parent))
-        XCTAssertEqual(titles.count, 1)
-        XCTAssertGreaterThan(titles.firstMatch.frame.width, 100)
+        // A bar item is an element around the text in it, so the name may be
+        // found twice, but only in one place.
+        let titles = app.navigationBars[parent].staticTexts
+            .matching(NSPredicate(format: "label == %@", parent)).allElementsBoundByIndex.map(\.frame)
+        let title = titles.first ?? .zero
+        XCTAssertGreaterThan(title.width, 100)
+        XCTAssertTrue(titles.allSatisfy { $0.contains(CGPoint(x: title.midX, y: title.midY)) }, "\(titles)")
         app.navigationBars[parent].buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
 
