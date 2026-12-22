@@ -67,12 +67,13 @@ enum AppTypography {
         return .custom(name, size: size, relativeTo: relativeTo)
     }
 
-    /// Matching font for the UIKit-backed tab labels. SwiftUI content should
-    /// use the semantic Font properties.
-    static func uiFont(for style: UIFont.TextStyle, weight: UIFont.Weight = .regular) -> UIFont {
+    /// Matching font for the UIKit-backed tab labels, up to a size that still
+    /// fits. SwiftUI content should use the semantic Font properties.
+    static func uiFont(for style: UIFont.TextStyle, weight: UIFont.Weight = .regular, upTo maximum: CGFloat) -> UIFont {
         let defaultTraits = UITraitCollection(preferredContentSizeCategory: .large)
         let pointSize = UIFont.preferredFont(forTextStyle: style, compatibleWith: defaultTraits).pointSize
-        return UIFontMetrics(forTextStyle: style).scaledFont(for: uiFont(ofSize: pointSize, weight: weight))
+        return UIFontMetrics(forTextStyle: style)
+            .scaledFont(for: uiFont(ofSize: pointSize, weight: weight), maximumPointSize: maximum)
     }
 
     /// The font at exactly this size, for a control that works out its own.

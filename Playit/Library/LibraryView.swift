@@ -214,7 +214,7 @@ private struct LibraryBrowser: View {
             // Inline everywhere: on iOS 26 the large title was laid out but not drawn,
             // leaving an empty band above the search field.
             .appBar(folderPath.map { ($0 as NSString).lastPathComponent } ?? "Prism",
-                    in: folderPath == nil ? .tabRoot : .tabPage)
+                    in: folderPath == nil ? .library : .tabPage)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
                         prompt: Text(searchPlaceholder))
             .autocorrectionDisabled()
@@ -372,7 +372,7 @@ private struct LibraryBrowser: View {
         var parts: [String] = []
         if folders > 0 { parts.append(tr("%lld 个文件夹", folders)) }
         if files > 0 || folders == 0 { parts.append(tr("%lld 个文件", files)) }
-        return parts.joined(separator: " · ")
+        return MediaFormatting.details(parts)
     }
 
     /// A folder's contents, counted through its subfolders, without zero parts.
@@ -380,7 +380,7 @@ private struct LibraryBrowser: View {
         var parts: [String] = []
         if folder.videoCount > 0 { parts.append(tr("%lld 个视频", folder.videoCount)) }
         if folder.imageCount > 0 { parts.append(tr("%lld 张图片", folder.imageCount)) }
-        return parts.isEmpty ? tr("没有视频或图片") : parts.joined(separator: " · ")
+        return parts.isEmpty ? tr("没有视频或图片") : MediaFormatting.details(parts)
     }
 
     private func applyLanguage() {
@@ -453,6 +453,9 @@ private struct LibraryBrowser: View {
         .frame(minHeight: 36)
     }
 
+    /// Around the header, the same in the list and in the grid.
+    private static let headerInsets = EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 16)
+
     /// The count and sort menu scroll away with the content instead of taking a fixed row.
     @ViewBuilder private var listHeader: some View {
         let count = Text(countText).font(AppTypography.caption).foregroundStyle(Theme.subtle)
@@ -473,6 +476,9 @@ private struct LibraryBrowser: View {
                 layoutToggle
                 sortMenu
             }
+            // As high as the layout button, which only the videos have: the
+            // count would otherwise jump when another category is chosen.
+            .frame(minHeight: 44)
         }
     }
 
@@ -541,13 +547,11 @@ private struct LibraryBrowser: View {
             listHeader
                 .listRowBackground(Theme.bg)
                 .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 16))
+                .listRowInsets(Self.headerInsets)
             ForEach(filteredFolders) { folder in folderRow(folder) }
             ForEach(filteredItems) { item in
                 mediaRow(item)
-                    .listRowBackground(Theme.bg)
-                    .listRowSeparatorTint(Theme.hairline)
-                    .listRowInsets(rowInsets)
+                    .libraryListRow(isSelecting: isSelecting)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if !isSelecting {
                             Button(role: .destructive) { deleteItems = [item] } label: { Label("删除", systemImage: "trash") }
@@ -560,14 +564,6 @@ private struct LibraryBrowser: View {
         .refreshable { await store.refresh() }
         .scrollDismissesKeyboard(.interactively)
         .accessibilityIdentifier("library.list")
-    }
-
-    /// The "more" button brings space of its own beside its three dots. While
-    /// selecting there is no button, and the row ends as far from the edge as
-    /// it starts. The change also makes the list place its separators again:
-    /// they had stayed where the text starts without the check marks.
-    private var rowInsets: EdgeInsets {
-        EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: isSelecting ? 20 : 12)
     }
 
     private func folderRow(_ folder: MediaFolder) -> some View {
@@ -602,7 +598,6 @@ private struct LibraryBrowser: View {
                                 .lineLimit(1).truncationMode(.middle)
                         }
                     }
-                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                     Spacer(minLength: 8)
                     if !isSelecting {
                         DesignIcon(name: "IconChevron", size: 14, growsWith: .subheadline).foregroundStyle(Theme.subtle)
@@ -625,12 +620,11 @@ private struct LibraryBrowser: View {
                 .accessibilityIdentifier("folder.options.\(folder.path)")
             }
         }
+        .modifier(LibraryRow(isSelecting: isSelecting, picture: 56))
         .disabled(isDeletingFolder)
         .contextMenu { if !isSelecting { folderMenuActions(folder) } }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) { if !isSelecting { folderActions(folder) } }
-        .listRowBackground(Theme.bg)
-        .listRowSeparatorTint(Theme.hairline)
-        .listRowInsets(rowInsets)
+        .libraryListRow(isSelecting: isSelecting)
     }
 
     @ViewBuilder private func folderMenuActions(_ folder: MediaFolder) -> some View {
@@ -742,7 +736,7 @@ private struct LibraryBrowser: View {
             List {
                 if selectionCount > 0 {
                     LabeledContent("文件大小") {
-                        Text(ByteCountFormatter.string(fromByteCount: marked.mediaBytes(in: store.items), countStyle: .file))
+                        Text(MediaFormatting.bytes(marked.mediaBytes(in: store.items)))
                             .font(AppTypography.numeric(.body))
                             .foregroundStyle(Theme.muted)
                     }
@@ -826,8 +820,6 @@ private struct LibraryBrowser: View {
                     MediaRowDetails(item: item, showsFolder: item.folderPath != (folderPath ?? ""))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 64, alignment: .center)
-                        // The separator starts under the text, not the thumbnail.
-                        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 64)
@@ -849,6 +841,7 @@ private struct LibraryBrowser: View {
             }
         }
         .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 64)
+        .modifier(LibraryRow(isSelecting: isSelecting, picture: 96))
         .contextMenu { if !isSelecting { fileActions(item) } }
     }
 
@@ -878,8 +871,7 @@ private struct LibraryBrowser: View {
         let columns = [GridItem(.adaptive(minimum: videos ? 150 : 104), spacing: videos ? 12 : 2)]
         return ScrollView {
             listHeader
-                .padding(.horizontal, 20)
-                .padding(.vertical, 6)
+                .padding(Self.headerInsets)
             LazyVGrid(columns: columns, spacing: videos ? 16 : 2) {
                 ForEach(filteredItems) { item in
                     Button { open(item) } label: { gridTile(item) }
@@ -965,7 +957,9 @@ private struct LibraryBrowser: View {
                 PrismBrandMark(height: 96)
                     .padding(.bottom, 4)
                 VStack(spacing: 6) {
+                    // Both wrap in the longer languages and in larger text.
                     Text("导入视频或图片").font(AppTypography.headline).foregroundStyle(Theme.text)
+                        .multilineTextAlignment(.center)
                     Text("文件只在本机播放，Prism 不会上传。")
                         .font(AppTypography.subheadline).foregroundStyle(Theme.muted)
                         .multilineTextAlignment(.center)
@@ -987,7 +981,7 @@ private struct LibraryBrowser: View {
                 Image(systemName: effectiveCategory == .folders ? "folder" : effectiveCategory == .images ? "photo.on.rectangle" : "film.stack")
                     .font(.system(size: 40)).foregroundStyle(Theme.subtle)
                 Text(folderPath != nil ? "文件夹是空的" : effectiveCategory == .images ? "还没有图片" : effectiveCategory == .folders ? "整理你的本地媒体" : "把喜欢的片段带过来")
-                    .font(AppTypography.headline).foregroundStyle(Theme.text)
+                    .font(AppTypography.headline).foregroundStyle(Theme.text).multilineTextAlignment(.center)
                 Text("使用右上角“+”导入文件，或前往“传文件”从电脑传入。")
                     .font(AppTypography.subheadline).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
             }
@@ -1106,8 +1100,7 @@ private struct LibraryBrowser: View {
                     Text(tr("%lld 项不在当前结果中", outside))
                         .font(AppTypography.caption).foregroundStyle(Theme.muted)
                 } else if !selectedFiles.isEmpty && selectedFolders.isEmpty {
-                    Text(ByteCountFormatter.string(fromByteCount: selectedFiles.values.reduce(0) { $0 + $1.byteCount },
-                                                   countStyle: .file))
+                    Text(MediaFormatting.bytes(selectedFiles.values.reduce(0) { $0 + $1.byteCount }))
                         .font(AppTypography.caption).foregroundStyle(Theme.muted)
                 }
             }.frame(minHeight: 44)
@@ -1188,6 +1181,7 @@ private func locationText(_ folderPath: String) -> String {
 
 /// The circle before each row while selecting.
 private struct SelectionMark: View {
+    static let width: CGFloat = 20
     let isSelected: Bool
 
     var body: some View {
@@ -1195,7 +1189,45 @@ private struct SelectionMark: View {
             .foregroundStyle(Theme.accent)
             // Any larger, it runs into the thumbnail beside it.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .frame(width: 20, height: 44)
+            .frame(width: Self.width, height: 44)
+    }
+}
+
+/// The space above and below a folder or a file in the list, and the line under
+/// it.
+///
+/// The line is drawn here. The list placed its own when it made a row, and they
+/// stayed where the text starts without the check marks when a selection began.
+private struct LibraryRow: ViewModifier {
+    let isSelecting: Bool
+    /// The width of the thumbnail or folder icon, which stands 12 points before
+    /// the text.
+    let picture: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.vertical, 10)
+            .overlay(alignment: .bottom) {
+                // From the start of the text to 16 points from the edge.
+                Rectangle().fill(Theme.hairline).frame(height: 1)
+                    .padding(.leading, (isSelecting ? SelectionMark.width + 12 : 0) + picture + 12)
+                    .padding(.trailing, 16 - Self.trailingInset(isSelecting: isSelecting))
+                    .allowsHitTesting(false)
+            }
+    }
+
+    /// The "more" button brings space of its own beside its three dots. While
+    /// selecting there is no button, and the row ends as far from the edge as
+    /// it starts.
+    static func trailingInset(isSelecting: Bool) -> CGFloat { isSelecting ? 20 : 12 }
+}
+
+private extension View {
+    /// What the list should know about a row with a `LibraryRow` in it.
+    func libraryListRow(isSelecting: Bool) -> some View {
+        listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: LibraryRow.trailingInset(isSelecting: isSelecting)))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Theme.bg)
     }
 }
 
@@ -1384,9 +1416,8 @@ private struct MediaRowLayoutPreview: View {
                         .fixedSize()
                 }
                 .frame(height: 64)
-                .listRowBackground(Theme.bg)
-                .listRowSeparatorTint(Theme.hairline)
-                .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 12))
+                .modifier(LibraryRow(isSelecting: false, picture: 96))
+                .libraryListRow(isSelecting: false)
             }
         }
         .listStyle(.plain)

@@ -5,7 +5,10 @@ import UIKit
 enum AppBarPlace {
     /// A sheet or a full-screen cover, with a bar of its own.
     case sheet
-    /// The first page of a tab.
+    /// The library's first page. The mark and the name "Prism" stand at the
+    /// start of its bar (`prismBrandToolbar`).
+    case library
+    /// The first page of another tab.
     case tabRoot
     /// A page opened from the first page of a tab.
     case tabPage
@@ -48,7 +51,15 @@ private struct AppBar: ViewModifier {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 if !tabsStandInTheBar {
-                    ToolbarItem(placement: .principal) { AppBarTitle(title: title) }
+                    ToolbarItem(placement: .principal) {
+                        if place == .library {
+                            // Something has to stand here, or the system draws
+                            // the title in its own font.
+                            Color.clear.frame(width: 1, height: 1).accessibilityHidden(true)
+                        } else {
+                            AppBarTitle(title: title)
+                        }
+                    }
                 }
             }
             // The chosen tab names the first page. A folder opened from it

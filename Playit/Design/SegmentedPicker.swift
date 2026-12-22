@@ -115,15 +115,24 @@ final class FittingSegmentedControl: UISegmentedControl {
             ((titleForSegment(at: index) ?? "") as NSString).size(withAttributes: [.font: sample]).width / 100
         }
         guard width > 0, let widest = widths.max(), widest > 0 else { return Fit(size: wanted) }
-        let count = CGFloat(widths.count)
-        // The system cuts a title off when less than about 5 points are left on each side.
-        let equal = (width / count - 10) / widest
-        if equal >= wanted { return Fit(size: wanted) }
-        // One long title, such as "Изображения" beside "Видео" and "Папки",
-        // gets the room the short ones do not need.
-        let byContent = (width - 16 * count) / widths.reduce(0, +)
-        return byContent > equal * 1.1
-            ? Fit(size: min(wanted, byContent), byContent: true)
-            : Fit(size: equal)
+        let count = CGFloat(widths.count), total = widths.reduce(0, +)
+        /// The titles at up to this size, with this much room on both sides of each.
+        func titles(upTo limit: CGFloat, margin: CGFloat) -> Fit {
+            let equal = (width / count - 2 * margin) / widest
+            if equal >= limit { return Fit(size: limit) }
+            // One long title, such as "Изображения" beside "Видео" and "Папки",
+            // gets the room the short ones do not need.
+            let byContent = (width - (2 * margin + 6) * count) / total
+            return byContent > equal * 1.1
+                ? Fit(size: min(limit, byContent), byContent: true)
+                : Fit(size: equal)
+        }
+        // The system cuts a title off when less than about 5 points are left on
+        // each side. A long title may come that close before it gets smaller
+        // than at the usual text size. Larger ones keep more room: with 5
+        // points they filled the chosen segment from edge to edge.
+        let close = titles(upTo: min(wanted, 15), margin: 5)
+        let roomy = titles(upTo: wanted, margin: 10)
+        return roomy.size > close.size ? roomy : close
     }
 }

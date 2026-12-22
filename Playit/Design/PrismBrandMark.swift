@@ -147,8 +147,13 @@ enum PrismMarkDrawing {
 }
 
 extension View {
-    /// Shows the mark in the top-left corner of the library's root screen.
-    /// Tapping it opens "About Prism", the same page as "设置 → 关于与开源许可".
+    /// Shows the mark and the app's name in the top-left corner of the library's
+    /// root screen. Tapping them opens "About Prism", the same page as
+    /// "设置 → 关于与开源许可".
+    ///
+    /// The name is part of this item rather than the bar's title: iOS 26 put the
+    /// title beside the mark while the buttons left no room in the middle, and
+    /// in the middle as soon as a selection hid two of them.
     @ViewBuilder
     func prismBrandToolbar(isVisible: Bool, onTap: @escaping () -> Void) -> some View {
         if isVisible {
@@ -180,7 +185,14 @@ private struct PrismBrandButton: View {
 
     var body: some View {
         Button(action: action) {
-            PrismBrandMark()
+            HStack(spacing: 10) {
+                PrismBrandMark()
+                Text(verbatim: "Prism")
+                    .font(AppTypography.headline)
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("关于 Prism")

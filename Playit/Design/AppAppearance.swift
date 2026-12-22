@@ -9,13 +9,17 @@ enum AppAppearance {
 
         UIBarButtonItem.appearance().tintColor = accent
 
+        // The bar keeps its height at every text size. Labels larger than this
+        // ran into the icons above them.
+        let label = AppTypography.uiFont(for: .caption2, upTo: 13)
+        let chosenLabel = AppTypography.uiFont(for: .caption2, weight: .bold, upTo: 13)
         let tab = UITabBarAppearance()
         tab.configureWithDefaultBackground()
         for appearance in [tab.stackedLayoutAppearance, tab.inlineLayoutAppearance, tab.compactInlineLayoutAppearance] {
             appearance.normal.iconColor = muted
-            appearance.normal.titleTextAttributes = [.foregroundColor: muted, .font: AppTypography.uiFont(for: .caption2)]
+            appearance.normal.titleTextAttributes = [.foregroundColor: muted, .font: label]
             appearance.selected.iconColor = accent
-            appearance.selected.titleTextAttributes = [.foregroundColor: accent, .font: AppTypography.uiFont(for: .caption2, weight: .bold)]
+            appearance.selected.titleTextAttributes = [.foregroundColor: accent, .font: chosenLabel]
         }
         UITabBar.appearance().standardAppearance = tab
         UITabBar.appearance().scrollEdgeAppearance = tab
