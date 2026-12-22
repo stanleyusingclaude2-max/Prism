@@ -271,6 +271,40 @@ private final class PageLoadingTasks {
     deinit { cancel() }
 }
 
+/// What a page says where its picture cannot be shown, or over a picture whose
+/// sharper version for a closer look did not load. SwiftUI draws it: UIKit sets
+/// lines of Chinese in D-DIN as close as D-DIN's own, each touching the next.
+/// The page is UIKit's, so the language chosen in the app does not reach its
+/// texts by themselves; `tr` looks them up in it.
+private struct PhotoFailure: View {
+    let showsPicture: Bool
+    let retry: () -> Void
+
+    var body: some View {
+        Group {
+            if showsPicture {
+                Button(action: retry) {
+                    Label { Text(tr("高清加载失败，点此重试")) } icon: { Image(systemName: "arrow.clockwise") }
+                        .font(AppTypography.subheadline)
+                        .foregroundStyle(Theme.text)
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .frame(minHeight: 44)
+                        .glass(RoundedRectangle(cornerRadius: 12, style: .continuous), darkness: 0.55)
+                        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("photo.retry")
+                .padding(24)
+            } else {
+                FailureCard(title: tr("无法预览此图片"), reason: tr("文件可能损坏，或图片编码暂不受系统支持。"),
+                            buttonTitle: tr("重试"), buttonIdentifier: "photo.retry", action: retry)
+            }
+        }
+        // As over a video: a card in larger text would not fit a phone on its side.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+
 /// One photo page. The grid's thumbnail, when it is still in memory, appears
 /// at once. A larger decode is requested only after zooming in.
 private final class PhotoPageController: UIViewController {
@@ -282,7 +316,7 @@ private final class PhotoPageController: UIViewController {
     private let url: URL
     private let photo = ZoomablePhotoContainer()
     private let spinner = UIActivityIndicatorView(style: .medium)
-    private let failure = UIButton(type: .system)
+    private var failure: UIHostingController<PhotoFailure>?
     private let loading = PageLoadingTasks()
     private var requestedDimension = MediaThumbnailLoader.photoDimension
     private var canLoadDetail = false
@@ -320,32 +354,9 @@ private final class PhotoPageController: UIViewController {
         spinner.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(spinner)
 
-        var config = UIButton.Configuration.filled()
-        config.baseBackgroundColor = UIColor.black.withAlphaComponent(0.82)
-        config.baseForegroundColor = .white
-        config.cornerStyle = .medium
-        config.titleAlignment = .center
-        config.titleLineBreakMode = .byWordWrapping
-        config.image = UIImage(systemName: "arrow.clockwise")
-        config.imagePadding = 8
-        config.contentInsets = .init(top: 12, leading: 16, bottom: 12, trailing: 16)
-        config.titleTextAttributesTransformer = Self.appFont(.subheadline)
-        config.subtitleTextAttributesTransformer = Self.appFont(.caption1)
-        failure.configuration = config
-        failure.addTarget(self, action: #selector(retry), for: .touchUpInside)
-        failure.accessibilityIdentifier = "photo.retry"
-        failure.isHidden = true
-        failure.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(failure)
-
         NSLayoutConstraint.activate([
             spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            failure.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            failure.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            failure.leadingAnchor.constraint(greaterThanOrEqualTo: view.layoutMarginsGuide.leadingAnchor),
-            failure.trailingAnchor.constraint(lessThanOrEqualTo: view.layoutMarginsGuide.trailingAnchor),
-            failure.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
+            spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
 
         // The grid's picture, else the list row's, shows until the page decodes.
@@ -359,15 +370,42 @@ private final class PhotoPageController: UIViewController {
         load(dimension: MediaThumbnailLoader.photoDimension)
     }
 
-    private static func appFont(_ style: UIFont.TextStyle) -> UIConfigurationTextAttributesTransformer {
-        UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.uiKit.font = AppTypography.uiFont(for: style, upTo: 34)
-            return attributes
-        }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        placeFailure()
     }
 
-    @objc private func retry() { load(dimension: requestedDimension) }
+    private func showFailure() {
+        removeFailure()
+        let notice = UIHostingController(rootView: PhotoFailure(showsPicture: photo.hasImage) { [weak self] in
+            guard let self else { return }
+            load(dimension: requestedDimension)
+        })
+        notice.safeAreaRegions = []
+        notice.view.backgroundColor = .clear
+        addChild(notice)
+        view.addSubview(notice.view)
+        notice.didMove(toParent: self)
+        failure = notice
+        placeFailure()
+        if view.window != nil { UIAccessibility.post(notification: .layoutChanged, argument: notice.view) }
+    }
+
+    /// In the middle, and no larger than it is: beside it the page takes taps.
+    private func placeFailure() {
+        guard let failure else { return }
+        let size = failure.sizeThatFits(in: view.bounds.size)
+        failure.view.frame = CGRect(x: view.bounds.midX - size.width / 2, y: view.bounds.midY - size.height / 2,
+                                    width: size.width, height: size.height).integral
+    }
+
+    private func removeFailure() {
+        guard let failure else { return }
+        failure.willMove(toParent: nil)
+        failure.view.removeFromSuperview()
+        failure.removeFromParent()
+        self.failure = nil
+    }
 
     private func loadDetailIfNeeded() {
         guard canLoadDetail, photo.isMagnified else { return }
@@ -378,7 +416,7 @@ private final class PhotoPageController: UIViewController {
     private func load(dimension: Int) {
         loading.cancel()
         requestedDimension = dimension
-        failure.isHidden = true
+        removeFailure()
         view.isAccessibilityElement = true
         view.accessibilityLabel = item.filename
         let item = item
@@ -400,12 +438,7 @@ private final class PhotoPageController: UIViewController {
         spinner.stopAnimating()
         guard let image else {
             view.isAccessibilityElement = false
-            failure.configuration?.title = photo.hasImage ? tr("高清加载失败，点此重试") : tr("无法预览此图片\n文件可能损坏，或图片编码暂不受系统支持。")
-            failure.configuration?.subtitle = photo.hasImage ? nil : tr("重试")
-            failure.accessibilityLabel = photo.hasImage ? tr("高清加载失败，点此重试")
-                : tr("%@，无法预览", item.filename) + " " + tr("重试")
-            failure.isHidden = false
-            if view.window != nil { UIAccessibility.post(notification: .layoutChanged, argument: failure) }
+            showFailure()
             return
         }
         photo.setImage(image, resetZoom: false)

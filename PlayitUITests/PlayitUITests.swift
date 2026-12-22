@@ -842,8 +842,14 @@ final class PlayitUITests: XCTestCase {
         tapControl(app.buttons["player.options"]) { loop.exists }
         revealByScrolling(lock)
         lock.tap()
-        XCTAssertTrue(app.buttons["player.unlock"].waitForExistence(timeout: 5))
+        let unlock = app.buttons["player.unlock"]
+        XCTAssertTrue(unlock.waitForExistence(timeout: 5))
         keepScreenshot("35-locked")
+        // The notice, for the two seconds it shows, stands below the button.
+        if let notice = (try? app.staticTexts["player.notice"].snapshot())?.frame,
+           let button = (try? unlock.snapshot())?.frame {
+            XCTAssertGreaterThanOrEqual(notice.minY, button.maxY)
+        }
         XCTAssertEqual(smallButtons, [])
     }
 
@@ -1574,7 +1580,8 @@ final class PlayitUITests: XCTestCase {
         }
         app.buttons["library.brand"].tap()
         let license = app.buttons["about.license.D-DIN-OFL"], font = "D-DIN 字体（SIL OFL 1.1）"
-        revealByScrolling(license)
+        // On iOS 18 it begins under the bar at the screen's lower edge.
+        scrollClear(license)
         license.tap()
         XCTAssertTrue(app.navigationBars[font].waitForExistence(timeout: 5))
         turnAndBack(font)
@@ -1612,8 +1619,10 @@ final class PlayitUITests: XCTestCase {
         row.tap()
         XCTAssertTrue(app.staticTexts["无法打开视频"].waitForExistence(timeout: 30))
         Thread.sleep(forTimeInterval: 1)
+        // An alert in front of it said the same once more.
+        XCTAssertFalse(app.alerts.firstMatch.exists)
         keepScreenshot("21-damaged-player")
-        app.buttons.matching(NSPredicate(format: "label == '返回媒体库' AND identifier != 'player.close'")).firstMatch.tap()
+        app.buttons["player.failure.close"].tap()
         XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 10))
         XCTAssertTrue(row.exists)
 
@@ -1621,6 +1630,10 @@ final class PlayitUITests: XCTestCase {
         let tile = app.buttons["media.\(picture)"]
         XCTAssertTrue(tile.waitForExistence(timeout: 10))
         tile.tap()
+        XCTAssertTrue(app.buttons["photo.retry"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["无法预览此图片"].exists)
+        // It is still damaged, and says so again.
+        app.buttons["photo.retry"].tap()
         XCTAssertTrue(app.buttons["photo.retry"].waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("24-damaged-photo")
@@ -2104,7 +2117,13 @@ final class PlayitUITests: XCTestCase {
         // The system asks in its own language.
         let refuse = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons
             .matching(NSPredicate(format: "label BEGINSWITH %@ OR label == %@", "Don", "不允许")).firstMatch
-        if refuse.waitForExistence(timeout: 10) { refuse.tap() }
+        if refuse.waitForExistence(timeout: 10) {
+            // A tap while the question is still coming up is lost.
+            for _ in 0..<3 where refuse.exists {
+                refuse.tap()
+                _ = refuse.waitForNonExistence(timeout: 3)
+            }
+        }
         let settings = app.buttons["player.frame.openSettings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         XCTAssertLessThan(settings.frame.minY, app.buttons["player.frame.saveFiles"].frame.minY)

@@ -78,6 +78,9 @@ final class PlaybackController: ObservableObject {
     @Published private(set) var isTemporaryFastPlayback = false
     @Published private(set) var isVideoZoomed = false
     @Published var errorMessage: String?
+    /// Why the video did not open, or cannot go on. An `errorMessage` leaves the
+    /// video as it is; after this there is none.
+    @Published private(set) var failureMessage: String?
     @Published private(set) var frameStepAvailable = false
     @Published private(set) var nominalFPS: Double = 0
     /// Numbers the paused frame (“第 N 帧”); nil when the frame rate is unknown.
@@ -176,7 +179,7 @@ final class PlaybackController: ObservableObject {
     func load() async {
         guard !loadRequested, !stopped else { return }
         guard url.isFileURL else {
-            errorMessage = tr("请选择手机中的本地视频文件。")
+            failureMessage = tr("请选择手机中的本地视频文件。")
             return
         }
         loadRequested = true
@@ -220,7 +223,7 @@ final class PlaybackController: ObservableObject {
         let wait = Self.posterDelay - (ProcessInfo.processInfo.systemUptime - openedAt)
         posterTask = Task { @MainActor [weak self] in
             if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
-            guard let self, !Task.isCancelled, !self.didPresentFrame, !self.stopped, self.errorMessage == nil else { return }
+            guard let self, !Task.isCancelled, !self.didPresentFrame, !self.stopped, self.failureMessage == nil else { return }
             self.renderView.posterPicture = poster
         }
     }
@@ -1029,7 +1032,7 @@ final class PlaybackController: ObservableObject {
             errorMessage = message
         case .failed(let message):
             pause()
-            errorMessage = message
+            failureMessage = message
             isReady = false
             frameStepAvailable = false
             // The error shows over black, not over a picture of the video.

@@ -78,7 +78,6 @@ struct VideoPlayerScreen: View {
     @State private var waitsForOptionsDismissal = false
     @State private var framePresentation: FramePresentation?
     @State private var externalSaveState: ExternalSaveState = .available
-    @State private var loadFailure: String?
     @State private var isFullscreen = false
     @State private var interfaceIsLandscape = false
     @State private var showsABEditor = false
@@ -185,7 +184,6 @@ struct VideoPlayerScreen: View {
         playerWithTasks
         .onChange(of: controller.isReady) { _, ready in
             guard ready else { return }
-            loadFailure = nil
             reportMetadata()
             applyEndAction()
             applySubtitleScale()
@@ -228,8 +226,9 @@ struct VideoPlayerScreen: View {
             if phase == .background { savePlaybackPosition() }
             if phase == .active { refreshChrome(reveal: true) }
         }
-        .onChange(of: controller.errorMessage) { _, error in
-            if let error, !controller.isReady { loadFailure = error }
+        .onChange(of: controller.failureMessage) { _, failure in
+            // VoiceOver would not notice the card that now says so.
+            if let failure { announce(tr("无法打开视频") + "\n" + failure) }
         }
         .onDisappear {
             cancelAutoHide()
@@ -318,7 +317,7 @@ struct VideoPlayerScreen: View {
             isSwitchingVideo
     }
     private var needsLoadingIndicator: Bool {
-        loadFailure == nil && (!controller.isReady || controller.isExportingFrame)
+        controller.failureMessage == nil && (!controller.isReady || controller.isExportingFrame)
     }
     private var chromeContext: PlaybackChromeState.Context {
         // The controls stay up until there is a picture: the 3 seconds before
@@ -332,7 +331,7 @@ struct VideoPlayerScreen: View {
               isVoiceOverRunning: voiceOverEnabled,
               // Inline editors keep the controls up until they are closed.
               isPresentingOptions: isPresentingOptions || showsABEditor || showsRatePicker,
-              hasError: controller.errorMessage != nil || loadFailure != nil)
+              hasError: controller.errorMessage != nil || controller.failureMessage != nil)
     }
 
     // MARK: Layout
@@ -358,16 +357,9 @@ struct VideoPlayerScreen: View {
                 ScreenSeekPreview(clock: controller.clock)
             }
             if controller.isLocked { lockOverlay(safeArea: topRowArea) }
-            if let loadFailure {
-                VStack(spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle").font(AppTypography.title2)
-                        .accessibilityHidden(true)
-                    Text("无法打开视频").font(AppTypography.headline)
-                    Text(loadFailure).font(AppTypography.caption).multilineTextAlignment(.center)
-                    Button("返回媒体库", action: closePlayer).buttonStyle(PrimaryButtonStyle())
-                }
-                .padding(24).glass(RoundedRectangle(cornerRadius: 18, style: .continuous), darkness: 0.55)
-                .padding(24)
+            if let failure = controller.failureMessage {
+                FailureCard(title: tr("无法打开视频"), reason: failure, buttonTitle: tr("返回媒体库"),
+                            buttonIdentifier: "player.failure.close", action: closePlayer)
             } else if showsLoadingIndicator {
                 ProgressView(isSwitchingVideo ? "正在切换视频…" : controller.isExportingFrame ? "正在保存当前帧…" : "正在打开视频…")
                     .tint(Theme.accent)
@@ -687,6 +679,7 @@ struct VideoPlayerScreen: View {
         // layout, and so the place of A and B, stays the same throughout.
         let canClear = controller.loopStart != nil
         Button { controller.clearABLoop() } label: { abActionLabel("清除") }
+            .buttonStyle(.plain)
             .font(AppTypography.footnote)
             .foregroundStyle(Theme.danger)
             .opacity(canClear ? 1 : 0)
@@ -695,6 +688,7 @@ struct VideoPlayerScreen: View {
             .accessibilityIdentifier("player.clearABLoop")
         Spacer(minLength: 0)
         Button { closeABEditor() } label: { abActionLabel("完成") }
+            .buttonStyle(.plain)
             .font(AppTypography.footnote.weight(.semibold))
             .foregroundStyle(Theme.accent)
             .accessibilityIdentifier("player.abDone")
@@ -865,7 +859,9 @@ struct VideoPlayerScreen: View {
                     .accessibilityIdentifier("player.notice")
             }
         }
-        .padding(.top, max(16, safeArea.top) + (controlsAreVisible ? 52 : 0))
+        // Below the row of controls, or below the button to unlock: beside that
+        // one a notice touched it, and in longer languages would have lain on it.
+        .padding(.top, max(16, safeArea.top) + (controlsAreVisible || controller.isLocked ? 52 : 0))
         .padding(.leading, safeArea.leading)
         .padding(.trailing, safeArea.trailing)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

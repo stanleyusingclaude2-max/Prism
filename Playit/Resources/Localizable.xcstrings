@@ -964,113 +964,6 @@
         }
       }
     },
-    "%@，无法预览" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@، تتعذر المعاينة"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, keine Vorschau möglich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, can’t preview"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, sin previsualización"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, aperçu impossible"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, प्रीव्यू उपलब्ध नहीं"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, tidak dapat dipratinjau"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, anteprima non disponibile"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@、プレビューできません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, 미리 볼 수 없음"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, sem pré-visualização"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, просмотр невозможен"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, แสดงตัวอย่างไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, önizleme yapılamıyor"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, không thể xem trước"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@，无法预览"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@，無法預覽"
-          }
-        }
-      }
-    },
     "%@：%@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28189,6 +28082,113 @@
         }
       }
     },
+    "文件可能损坏，或图片编码暂不受系统支持。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد يكون الملف تالفًا، أو قد لا يدعم iOS تنسيقه."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist möglicherweise beschädigt oder iOS unterstützt das Format nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file may be damaged, or iOS may not support its format."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo puede estar dañado o iOS no admite su formato."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier est peut-être endommagé, ou iOS ne prend pas en charge son format."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइल खराब हो सकती है, या iOS इसके फ़ॉर्मैट को सपोर्ट नहीं करता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File mungkin rusak, atau iOS mungkin tidak mendukung formatnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file potrebbe essere danneggiato oppure iOS non supporta il suo formato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルが破損しているか、iOS がこの形式に対応していない可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일이 손상되었거나 iOS에서 지원하지 않는 형식일 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O arquivo pode estar danificado ou o iOS pode não ser compatível com o formato."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможно, файл поврежден или iOS не поддерживает его формат."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไฟล์อาจเสียหาย หรือ iOS อาจไม่รองรับรูปแบบของไฟล์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya hasarlı olabilir veya iOS biçimini desteklemiyor olabilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp có thể bị hỏng hoặc iOS không hỗ trợ định dạng của tệp."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件可能损坏，或图片编码暂不受系统支持。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案可能損壞，或圖片編碼暫不受系統支援。"
+          }
+        }
+      }
+    },
     "文件名称" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -32235,109 +32235,109 @@
         }
       }
     },
-    "无法预览此图片\n文件可能损坏，或图片编码暂不受系统支持。" : {
+    "无法预览此图片" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يتعذر معاينة هذه الصورة\nقد يكون الملف تالفًا، أو قد لا يدعم iOS تنسيقه."
+            "value" : "يتعذر معاينة هذه الصورة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorschau für dieses Bild nicht möglich\nDie Datei ist möglicherweise beschädigt oder iOS unterstützt das Format nicht."
+            "value" : "Vorschau für dieses Bild nicht möglich"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can’t Preview This Image\nThe file may be damaged, or iOS may not support its format."
+            "value" : "Can’t Preview This Image"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se puede previsualizar esta imagen\nEl archivo puede estar dañado o iOS no admite su formato."
+            "value" : "No se puede previsualizar esta imagen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’afficher l’aperçu de cette image\nLe fichier est peut-être endommagé, ou iOS ne prend pas en charge son format."
+            "value" : "Impossible d’afficher l’aperçu de cette image"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस इमेज का प्रीव्यू नहीं दिखाया जा सकता\nफ़ाइल खराब हो सकती है, या iOS इसके फ़ॉर्मैट को सपोर्ट नहीं करता।"
+            "value" : "इस इमेज का प्रीव्यू नहीं दिखाया जा सकता"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak Dapat Menampilkan Pratinjau Gambar Ini\nFile mungkin rusak, atau iOS mungkin tidak mendukung formatnya."
+            "value" : "Tidak Dapat Menampilkan Pratinjau Gambar Ini"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile mostrare l’anteprima di questa immagine\nIl file potrebbe essere danneggiato oppure iOS non supporta il suo formato."
+            "value" : "Impossibile mostrare l’anteprima di questa immagine"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この画像をプレビューできません\nファイルが破損しているか、iOS がこの形式に対応していない可能性があります。"
+            "value" : "この画像をプレビューできません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 이미지를 미리 볼 수 없음\n파일이 손상되었거나 iOS에서 지원하지 않는 형식일 수 있습니다."
+            "value" : "이 이미지를 미리 볼 수 없음"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não é possível pré-visualizar esta imagem\nO arquivo pode estar danificado ou o iOS pode não ser compatível com o formato."
+            "value" : "Não é possível pré-visualizar esta imagem"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удается просмотреть это изображение\nВозможно, файл поврежден или iOS не поддерживает его формат."
+            "value" : "Не удается просмотреть это изображение"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่สามารถแสดงตัวอย่างภาพนี้ได้\nไฟล์อาจเสียหาย หรือ iOS อาจไม่รองรับรูปแบบของไฟล์"
+            "value" : "ไม่สามารถแสดงตัวอย่างภาพนี้ได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu görüntünün önizlemesi yapılamıyor\nDosya hasarlı olabilir veya iOS biçimini desteklemiyor olabilir."
+            "value" : "Bu görüntünün önizlemesi yapılamıyor"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không thể xem trước hình ảnh này\nTệp có thể bị hỏng hoặc iOS không hỗ trợ định dạng của tệp."
+            "value" : "Không thể xem trước hình ảnh này"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法预览此图片\n文件可能损坏，或图片编码暂不受系统支持。"
+            "value" : "无法预览此图片"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法預覽此圖片\n檔案可能損壞，或圖片編碼暫不受系統支援。"
+            "value" : "無法預覽此圖片"
           }
         }
       }
