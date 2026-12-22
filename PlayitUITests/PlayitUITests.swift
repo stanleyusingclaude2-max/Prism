@@ -1728,6 +1728,32 @@ final class PlayitUITests: XCTestCase {
         turnAndBack("当前列表")
     }
 
+    /// The text size can be changed in Control Center while a page is open. On
+    /// iOS 26 a licence closed by itself then.
+    func testPagesOfTheAboutSheetStayOpenWhenTheTextSizeChanges() {
+        continueAfterFailure = true
+        let brand = app.buttons["library.brand"], done = app.buttons["about.done"]
+        let pages = [("about.language", "语言"), ("about.license.THIRD-PARTY-NOTICES", "第三方组件说明")]
+        // The second time the sheet's own page has been through other sizes too.
+        for changesBefore in [false, true] {
+            XCTAssertTrue(brand.waitForExistence(timeout: 15))
+            brand.tap()
+            XCTAssertTrue(done.waitForExistence(timeout: 5))
+            if changesBefore { showOtherTextSizes() }
+            for (link, title) in pages {
+                let entry = app.buttons[link], bar = app.navigationBars[title]
+                revealByScrolling(entry)
+                entry.tap()
+                XCTAssertTrue(bar.waitForExistence(timeout: 5), title)
+                showOtherTextSizes()
+                XCTAssertTrue(bar.exists, "\(title) closed by itself, \(changesBefore ? "second" : "first") time")
+                if bar.exists { goBack(from: title) }
+                XCTAssertTrue(done.waitForExistence(timeout: 5))
+            }
+            done.tap()
+        }
+    }
+
     /// Files that are called a video and a picture and are neither, as after a
     /// download that broke off. They arrive in a library of their own, which the
     /// other tests never see.
@@ -1865,9 +1891,10 @@ final class PlayitUITests: XCTestCase {
         let shown = app.descendants(matching: .any)["transfer.address"].firstMatch
         let noNetwork = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "请先让")).firstMatch
         // A slow Simulator lost the tap while the app came back from the home
-        // screen.
+        // screen. A slower one took ten seconds to act on it.
         let on = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: toggle)
-        if XCTWaiter().wait(for: [on], timeout: 8) != .completed, !noNetwork.exists { toggle.tap() }
+        if XCTWaiter().wait(for: [on], timeout: 8) != .completed, !noNetwork.exists,
+           toggle.value as? String != "1" { toggle.tap() }
         if !shown.waitForExistence(timeout: 20), noNetwork.exists {
             throw XCTSkip("This Mac has no network address the receiver could use.")
         }
@@ -2559,6 +2586,12 @@ final class PlayitUITests: XCTestCase {
         report.name = "audit-" + page
         report.lifetime = .keepAlways
         add(report)
+    }
+
+    /// The audit's look at Dynamic Type goes through the text sizes while the
+    /// app runs, as Control Center does. What it finds is read elsewhere.
+    private func showOtherTextSizes() {
+        try? app.performAccessibilityAudit(for: .dynamicType) { _ in true }
     }
 
     /// Pictures of what is gone once the finger is lifted. The gesture keeps
