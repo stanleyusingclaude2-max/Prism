@@ -208,11 +208,15 @@ private struct ChoiceMenuButton: UIViewRepresentable {
 struct ListRowIcon: View {
     let systemImage: String
     @ScaledMetric(relativeTo: .body) private var width: CGFloat = 28
+    /// The same for every icon. In the accessibility sizes a tall symbol, such
+    /// as the one for sharing, made its row up to 19 points higher than the
+    /// row with the padlock above it.
+    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 20
 
     var body: some View {
         Image(systemName: systemImage)
             .foregroundStyle(Theme.muted)
-            .frame(width: width)
+            .frame(width: width, height: height)
             .accessibilityHidden(true)
     }
 }
