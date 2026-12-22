@@ -756,6 +756,7 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(links[0].waitForExistence(timeout: 15), name)
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("first-\(name)")
+            checkSearchFieldShowsItsPrompt(name)
             if size == nil {
                 for link in links {
                     XCTAssertLessThan(link.frame.height, 30, "\(name): “\(link.label)” takes two lines")
@@ -792,6 +793,7 @@ final class PlayitUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(code)-1-library")
             fieldHeights[code] = searchField.frame.height
+            checkSearchFieldShowsItsPrompt(code)
             app.tabBars.buttons[transfer].tap()
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(code)-2-transfer")
@@ -1812,6 +1814,12 @@ final class PlayitUITests: XCTestCase {
         // The last byte of each pixel says nothing.
         let brightest = pixels.indices.lazy.filter { $0 % 4 != 3 }.map { pixels[$0] }.max() ?? 0
         return Double(brightest) / 255
+    }
+
+    /// A field higher than the room the bar gave it exists too, but iOS 27.0
+    /// drew neither the icon nor the text in it.
+    private func checkSearchFieldShowsItsPrompt(_ name: String) {
+        XCTAssertGreaterThan(brightestPart(of: searchField), 0.3, "\(name): the search field is empty")
     }
 
     private func enableLooping() {
