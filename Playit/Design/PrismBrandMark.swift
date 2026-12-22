@@ -191,8 +191,11 @@ private struct PrismBrandButton: View {
                     .font(AppTypography.headline)
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
-                    .fixedSize()
+                    .minimumScaleFactor(0.7)
             }
+            // One size for the name, like the drawing beside it. "Sélectionner"
+            // needs the rest of the bar in larger text.
+            .dynamicTypeSize(.large)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("关于 Prism")

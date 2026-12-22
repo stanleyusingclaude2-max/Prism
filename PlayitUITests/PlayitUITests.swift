@@ -478,8 +478,9 @@ final class PlayitUITests: XCTestCase {
     func testCaptureFirstScreen() {
         continueAfterFailure = true
         let sizes = ["xxxl": "UICTContentSizeCategoryXXXL", "ax5": "UICTContentSizeCategoryAccessibilityXXXL"]
-        // Russian and Arabic have the longest names for the three categories.
-        for name in ["zh-Hans", "en", "de", "fr", "es", "ru", "hi", "ru.xxxl", "ar.xxxl", "ar.ax5", "zh-Hans.ax5"] {
+        // Russian and Arabic have the longest names for the three categories,
+        // French the longest word for "选择" in the bar.
+        for name in ["zh-Hans", "en", "de", "fr", "es", "ru", "hi", "fr.xxxl", "ru.xxxl", "ar.xxxl", "ar.ax5", "zh-Hans.ax5"] {
             let parts = name.components(separatedBy: ".")
             let size = parts.count > 1 ? sizes[parts[1]] : nil
             app.terminate()
