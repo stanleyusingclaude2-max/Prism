@@ -95,6 +95,7 @@ private struct LibraryBrowser: View {
     @State private var showPhotoPicker = false
     @State private var showCreateFolder = false
     @State private var showsAbout = false
+    @State private var aboutPath = NavigationPath()
     @State private var showsLanguage = false
     @State private var newFolderName = ""
     @State private var renameItem: MediaItem?
@@ -306,7 +307,10 @@ private struct LibraryBrowser: View {
             }
             // Both sheets can hold the language picker; a new language is
             // applied to the rest of the interface once they close.
-            .sheet(isPresented: $showsAbout, onDismiss: applyLanguage) { AboutView() }
+            .sheet(isPresented: $showsAbout, onDismiss: {
+                aboutPath = NavigationPath()
+                applyLanguage()
+            }) { AboutView(path: $aboutPath) }
             .sheet(isPresented: $showsLanguage, onDismiss: applyLanguage) { LanguageSheet() }
             .fullScreenCover(item: $selectedPhoto) { photo in
                 PhotoViewer(store: store, items: photoItems, initialID: photo.id)

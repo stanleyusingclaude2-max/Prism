@@ -12,6 +12,10 @@ private enum AboutPage: Hashable {
 
 /// The app version and the open-source notices that ship inside the app.
 struct AboutView: View {
+    /// The pages opened in the sheet. The page that shows the sheet keeps them:
+    /// in the stack's own keeping they were gone on iOS 26 once the text size
+    /// changed, and a licence closed by itself.
+    @Binding var path: NavigationPath
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var language = LanguageSettings.shared
 
@@ -25,7 +29,7 @@ struct AboutView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Section {
                     VStack(spacing: 12) {
