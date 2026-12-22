@@ -376,8 +376,9 @@ final class PlayitUITests: XCTestCase {
         let folder = "2026 年春天和家人一起旅行时拍的录像"
         createEmptyFolder(named: folder)
         app.buttons["所有视频"].tap()
-        // The next test begins with the whole screen again.
-        defer { dragWindowCorner(to: CGPoint(x: screen.maxX - 2, y: screen.maxY - 2)) }
+        // The next test begins with the whole screen again, even if this one
+        // stops halfway: that skips a `defer`.
+        addTeardownBlock { self.dragWindowCorner(to: CGPoint(x: screen.maxX - 2, y: screen.maxY - 2)) }
 
         for (name, corner) in [("medium", CGPoint(x: 820, y: 1000)), ("small", CGPoint(x: 540, y: 900)),
                                ("least", CGPoint(x: 90, y: 260))] {
