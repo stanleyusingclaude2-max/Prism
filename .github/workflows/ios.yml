@@ -178,7 +178,11 @@ jobs:
             name="$(echo "$name" | xargs)"
             [ -n "$name" ] && ONLY_ARGS+=("-only-testing:PrismUITests/PlayitUITests/$name")
           done
+          scripts/watch-simulator.sh /tmp/playit-machine.log &
+          trap "kill $!" EXIT
+          # The longest test takes 8 minutes, on the slowest machine 20.
           xcodebuild test-without-building ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"} \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 \
             -project Prism.xcodeproj -scheme Prism \
             -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
             -derivedDataPath /tmp/playit-derived \
@@ -193,6 +197,8 @@ jobs:
           path: |
             /tmp/playit-build.log
             /tmp/playit-tests.log
+            /tmp/playit-machine.log
+            /tmp/playit-sample-*.txt
             /tmp/playit-test-results.xcresult
           if-no-files-found: ignore
           retention-days: 7
