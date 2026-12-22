@@ -1205,6 +1205,23 @@ final class PlayitUITests: XCTestCase {
         app.buttons["player.settingsDone"].tap()
     }
 
+    /// A drag that begins on a row with a menu moves the list like one from any
+    /// other row, even when the finger rests there first.
+    func testADragFromARowWithAMenuMovesTheList() {
+        openVideo("sample-motion.mp4")
+        stepToPause()
+        let holdSpeed = app.buttons["player.holdSpeed"]
+        tapControl(app.buttons["player.options"]) { holdSpeed.exists }
+        Thread.sleep(forTimeInterval: 1)
+        let before = holdSpeed.frame.minY
+        holdSpeed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.3, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(app.buttons["3×"].exists, "The drag opened the menu")
+        XCTAssertTrue(!holdSpeed.exists || holdSpeed.frame.minY < before - 40, "The drag did not move the list")
+        app.buttons["player.settingsDone"].tap()
+    }
+
     /// A row that opens a menu gives its choice as its value.
     private func shows(_ picker: XCUIElement, _ choice: String) -> Bool {
         (picker.value as? String)?.contains(choice) == true

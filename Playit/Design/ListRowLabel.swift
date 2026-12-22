@@ -134,8 +134,8 @@ private struct TitleAndValue: Layout {
 /// The system's menu picker laid the row out by itself. At the largest text
 /// size it broke "停在末尾" in two in a row high enough for one line, which cut
 /// off the title above, and the value stayed white beside the grey ones of the
-/// other rows. Here the row is a `ListValueRow`, and a clear button over it
-/// opens the menu.
+/// other rows. Here the row is a button like the others in its list, and a
+/// clear system button behind it opens the menu.
 struct ListPickerRow<Selection: Hashable>: View {
     private let title: String
     private let systemImage: String
@@ -143,7 +143,7 @@ struct ListPickerRow<Selection: Hashable>: View {
     private let selection: Binding<Selection>
     private let choices: [(title: String, value: Selection)]
     @Environment(\.isEnabled) private var isEnabled
-    @State private var valuePlace = ValuePlace()
+    @State private var parts = ChoiceRowParts()
 
     /// `title` and the titles of the choices are in the interface's language.
     init(_ title: String, systemImage: String, identifier: String, selection: Binding<Selection>,
@@ -156,8 +156,33 @@ struct ListPickerRow<Selection: Hashable>: View {
     }
 
     var body: some View {
-        let chosen = choices.firstIndex { $0.value == selection.wrappedValue }
-        let value = chosen.map { choices[$0].title } ?? ""
+        if #available(iOS 17.4, *) {
+            Button {
+                parts.button?.performPrimaryAction()
+            } label: {
+                // The menu button never sees a touch, so that a drag which
+                // begins on the row scrolls the list. On iOS 18 one that lay
+                // over the row kept the drag, unless it was a quick one.
+                row.background { menuButton(takesTouches: false).accessibilityHidden(true) }
+            }
+            .opacity(isEnabled ? 1 : 0.45)
+            .accessibilityLabel(Text(verbatim: title))
+            .accessibilityValue(Text(verbatim: value))
+            .accessibilityIdentifier(identifier)
+        } else {
+            // Without `performPrimaryAction()` only a touch opens the menu.
+            row
+                .opacity(isEnabled ? 1 : 0.45)
+                .accessibilityHidden(true)
+                .overlay { menuButton(takesTouches: true) }
+        }
+    }
+
+    private var chosen: Int? { choices.firstIndex { $0.value == selection.wrappedValue } }
+
+    private var value: String { chosen.map { choices[$0].title } ?? "" }
+
+    private var row: some View {
         ListValueRow(verbatim: title, systemImage: systemImage) {
             HStack(spacing: 6) {
                 Text(verbatim: value)
@@ -168,32 +193,34 @@ struct ListPickerRow<Selection: Hashable>: View {
                     .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Theme.accent)
             }
-            .background(ValuePlaceMarker(place: valuePlace))
+            .background(ChoiceValueMarker(parts: parts))
         }
-        .opacity(isEnabled ? 1 : 0.45)
-        .accessibilityHidden(true)
-        .overlay {
-            ChoiceMenuButton(label: title, value: value, identifier: identifier,
-                             titles: choices.map { $0.title }, chosen: chosen, valuePlace: valuePlace,
-                             choose: { selection.wrappedValue = choices[$0].value })
-                // Into the space around the row's content too: a line of text
-                // is half as high as a finger needs. iOS 26 leaves 15 points
-                // above and below it, earlier versions 11; a row takes no
-                // touches outside itself.
-                .padding(.horizontal, -ChoiceMenuButton.sideMargin)
-                .padding(.vertical, -15)
-        }
+    }
+
+    private func menuButton(takesTouches: Bool) -> some View {
+        ChoiceMenuButton(label: title, value: value, identifier: identifier,
+                         titles: choices.map { $0.title }, chosen: chosen, parts: parts, takesTouches: takesTouches,
+                         choose: { selection.wrappedValue = choices[$0].value })
+            // Into the space around the row's content too: a line of text is
+            // half as high as a finger needs, and the menu opens beside the
+            // row, not over it. iOS 26 leaves 15 points above and below the
+            // content, earlier versions 11; a row takes no touches outside
+            // itself.
+            .padding(.horizontal, -ChoiceMenuButton.sideMargin)
+            .padding(.vertical, -15)
     }
 }
 
-/// Where the value of a row stands: at the row's end, or under the title where
-/// both do not fit on one line. A menu opens beside it.
-private final class ValuePlace {
-    weak var view: UIView?
+/// The views of a row that its menu needs.
+private final class ChoiceRowParts {
+    /// Where the value stands: at the row's end, or under the title where both
+    /// do not fit on one line. The menu opens beside it.
+    weak var value: UIView?
+    weak var button: UIButton?
 }
 
-private struct ValuePlaceMarker: UIViewRepresentable {
-    let place: ValuePlace
+private struct ChoiceValueMarker: UIViewRepresentable {
+    let parts: ChoiceRowParts
 
     func makeUIView(context: Context) -> UIView {
         let view = UIView()
@@ -201,7 +228,7 @@ private struct ValuePlaceMarker: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: UIView, context: Context) { place.view = view }
+    func updateUIView(_ view: UIView, context: Context) { parts.value = view }
 }
 
 /// A clear button that opens a menu of choices, with a tick at the chosen one.
@@ -217,7 +244,9 @@ private struct ChoiceMenuButton: UIViewRepresentable {
     let identifier: String
     let titles: [String]
     let chosen: Int?
-    let valuePlace: ValuePlace
+    let parts: ChoiceRowParts
+    /// Whether a touch opens the menu, rather than `performPrimaryAction()`.
+    let takesTouches: Bool
     let choose: (Int) -> Void
 
     @MainActor final class Coordinator {
@@ -231,7 +260,8 @@ private struct ChoiceMenuButton: UIViewRepresentable {
     func makeUIView(context: Context) -> MenuButton {
         let button = MenuButton(type: .custom)
         button.showsMenuAsPrimaryAction = true
-        button.accessibilityIdentifier = identifier
+        button.takesTouches = takesTouches
+        if takesTouches { button.accessibilityIdentifier = identifier }
         return button
     }
 
@@ -239,7 +269,8 @@ private struct ChoiceMenuButton: UIViewRepresentable {
         button.isEnabled = context.environment.isEnabled
         button.accessibilityLabel = label
         button.accessibilityValue = value
-        button.valuePlace = valuePlace
+        button.parts = parts
+        parts.button = button
 
         let coordinator = context.coordinator
         coordinator.choose = choose
@@ -261,11 +292,16 @@ private struct ChoiceMenuButton: UIViewRepresentable {
     }
 
     final class MenuButton: UIButton {
-        var valuePlace: ValuePlace?
+        var takesTouches = true
+        var parts: ChoiceRowParts?
+
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+            takesTouches && super.point(inside: point, with: event)
+        }
 
         override func menuAttachmentPoint(for configuration: UIContextMenuConfiguration) -> CGPoint {
             var point = super.menuAttachmentPoint(for: configuration)
-            guard let value = valuePlace?.view, let window, value.window === window else { return point }
+            guard let value = parts?.value, let window, value.window === window else { return point }
             let place = value.convert(value.bounds, to: self)
             point.x = place.midX > bounds.midX ? place.maxX : place.minX
             return point
