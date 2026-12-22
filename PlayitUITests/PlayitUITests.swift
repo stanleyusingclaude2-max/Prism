@@ -419,17 +419,31 @@ final class PlayitUITests: XCTestCase {
             revealByScrolling(lock, in: app.windows.firstMatch)
             keepScreenshot("window-\(name)-6-options", screen: true)
             lock.tap()
-            let unlock = app.buttons["player.unlock"]
-            if !unlock.waitForExistence(timeout: 3) {
-                app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            XCTAssertTrue(lock.waitForNonExistence(timeout: 5), name)
+            // A tap on the picture shows the button to unlock for three seconds,
+            // hardly enough here to look it up and tap it. The next tap goes to
+            // the place where it was seen.
+            let locked = app.windows.firstMatch, unlock = app.buttons["player.unlock"]
+            let picture = locked.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            var seen: CGRect?
+            for _ in 0..<3 where seen == nil {
+                picture.tap()
+                seen = (try? unlock.snapshot())?.frame
             }
-            XCTAssertTrue(unlock.waitForExistence(timeout: 5), name)
-            Thread.sleep(forTimeInterval: 0.5)
             keepScreenshot("window-\(name)-7-locked", screen: true)
-            unlock.tap()
+            let button = try XCTUnwrap(seen, "\(name): no button to unlock"), origin = locked.frame.origin
+            let place = locked.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: button.midX - origin.x, dy: button.midY - origin.y))
+            let close = app.buttons["player.close"]
+            for _ in 0..<3 where !close.isEnabled {
+                picture.tap()
+                place.tap()
+                let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: close)
+                _ = XCTWaiter().wait(for: [shown], timeout: 3)
+            }
             showControls()
             // Behind the window's buttons it could be seen, but not tapped.
-            app.buttons["player.close"].tap()
+            close.tap()
             XCTAssertTrue(app.buttons["所有视频"].waitForExistence(timeout: 8), "\(name): the player did not close")
         }
     }
