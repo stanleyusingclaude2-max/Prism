@@ -20,15 +20,16 @@ extension UIApplication {
     /// The windows' own pages, as far as another page, an alert or a system sheet is
     /// open over them. A search is part of the page it searches.
     var coveredPages: [UIViewController] {
-        connectedScenes
-            .flatMap { ($0 as? UIWindowScene)?.windows ?? [] }
-            .filter { $0.windowLevel == .normal }
-            .compactMap(\.rootViewController)
-            .filter { page in
+        var covered: [UIViewController] = []
+        for case let scene as UIWindowScene in connectedScenes {
+            for window in scene.windows where window.windowLevel == .normal {
+                guard let page = window.rootViewController else { continue }
                 var shown = page.presentedViewController
                 while let search = shown as? UISearchController { shown = search.presentedViewController }
-                return shown != nil
+                if shown != nil { covered.append(page) }
             }
+        }
+        return covered
     }
 }
 
