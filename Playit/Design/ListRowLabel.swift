@@ -105,9 +105,11 @@ struct ListPickerRow<Selection: Hashable>: View {
                              titles: choices.map { $0.title }, chosen: chosen,
                              choose: { selection.wrappedValue = choices[$0].value })
                 // Into the space around the row's content too: a line of text
-                // is half as high as a finger needs.
+                // is half as high as a finger needs. iOS 26 leaves 15 points
+                // above and below it, earlier versions 11; a row takes no
+                // touches outside itself.
                 .padding(.horizontal, -ChoiceMenuButton.sideMargin)
-                .padding(.vertical, -11)
+                .padding(.vertical, -15)
         }
     }
 }

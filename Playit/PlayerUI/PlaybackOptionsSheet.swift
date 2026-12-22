@@ -254,9 +254,9 @@ struct PlaybackOptionsSheet: View {
 
         let width = controller.videoWidth > 0 ? controller.videoWidth : item.pixelWidth ?? 0
         let height = controller.videoHeight > 0 ? controller.videoHeight : item.pixelHeight ?? 0
-        if width > 0, height > 0 { parts.append("\(width) × \(height)") }
+        if width > 0, height > 0 { parts.append("\(width)\u{00A0}×\u{00A0}\(height)") }
         if controller.nominalFPS.isFinite, controller.nominalFPS > 0 {
-            parts.append(String(format: "%g fps", controller.nominalFPS))
+            parts.append(String(format: "%g\u{00A0}fps", controller.nominalFPS))
         }
         parts.append(MediaFormatting.bytes(item.byteCount))
         return MediaFormatting.details(parts)

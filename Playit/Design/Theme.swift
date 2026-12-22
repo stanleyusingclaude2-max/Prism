@@ -201,7 +201,16 @@ enum MediaFormatting {
     /// the direction of its first letters, and "201 ك.ب." ended at the wrong
     /// side of its unit.
     static func details(_ parts: [String]) -> String {
-        guard Localizer.shared.language.isRightToLeft else { return parts.joined(separator: " · ") }
-        return "\u{200F}" + parts.map { "\u{2068}" + $0 + "\u{2069}" }.joined(separator: " · ")
+        // Where the line has to break, it breaks after a dot, not before it.
+        let separator = "\u{00A0}· "
+        guard Localizer.shared.language.isRightToLeft else { return parts.joined(separator: separator) }
+        return "\u{200F}" + parts.map { "\u{2068}" + $0 + "\u{2069}" }.joined(separator: separator)
+    }
+
+    /// A file name that may break before its extension. In the largest text
+    /// "sample-rotated.mov" ended with a "v" on a line of its own.
+    static func breakable(_ filename: String) -> String {
+        guard let dot = filename.lastIndex(of: "."), dot != filename.startIndex else { return filename }
+        return String(filename[..<dot]) + "\u{200B}" + String(filename[dot...])
     }
 }

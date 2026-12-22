@@ -1054,7 +1054,7 @@ final class PlayitUITests: XCTestCase {
         let holdSpeed = app.buttons["player.holdSpeed"]
         tapControl(app.buttons["player.options"]) { holdSpeed.exists }
         XCTAssertTrue(shows(holdSpeed, "2×"), "2× is the default")
-        XCTAssertGreaterThanOrEqual(holdSpeed.frame.height, 40, "The row opens its menu wherever it is touched")
+        XCTAssertGreaterThanOrEqual(holdSpeed.frame.height, 44, "The row opens its menu wherever it is touched")
         holdSpeed.tap()
         let triple = app.buttons["3×"].firstMatch
         XCTAssertTrue(triple.waitForExistence(timeout: 5))

@@ -753,7 +753,7 @@ private struct LibraryBrowser: View {
                         }
                     }
                     ForEach(selectedItems) { item in
-                        reviewRow(name: item.filename, location: item.folderPath,
+                        reviewRow(name: MediaFormatting.breakable(item.filename), location: item.folderPath,
                                   systemImage: item.kind == .video ? "film" : "photo", label: item.relativePath) {
                             selectedFiles.removeValue(forKey: item.id)
                         }
@@ -1298,7 +1298,7 @@ private struct MediaRowDetails: View {
     /// At the accessibility sizes the row is as high as its text, so the text
     /// may take the lines it needs beside the thumbnail.
     private var filename: some View {
-        Text(item.filename)
+        Text(verbatim: MediaFormatting.breakable(item.filename))
             .font(AppTypography.subheadline.weight(.medium))
             .foregroundStyle(Theme.text)
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
