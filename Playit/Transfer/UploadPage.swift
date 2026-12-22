@@ -71,6 +71,7 @@ enum UploadPage {
         ("connectionLost", "连接中断，请检查 Wi-Fi 和手机页面后重试。"),
         ("cancelledCleanup", "已取消，手机端的临时文件将清理。"),
         ("cannotStart", "无法开始上传，请确认浏览器仍可访问手机地址后重试。"),
+        ("noSpace", "手机剩余空间不足，请清理空间后重试。"),
     ]
 
     private static func scriptTexts() -> String {
@@ -179,6 +180,10 @@ enum UploadPage {
       let active = null;
       let polling = false, connected = false, paused = false, expired = false;
       let deadline = null, failureRevision = 0;
+      // Free space in the phone's last answer, and what was sent after it.
+      let freeBytes = null, sentSince = 0;
+      // The phone keeps this much free beside a file (TransferReceiver.safetyMargin).
+      const margin = 8 * 1024 * 1024;
       const retryable = job => job.state === 'failed' && !job.retry.disabled;
       $('host').textContent = location.host;
       function bytes(value) {
@@ -229,6 +234,7 @@ enum UploadPage {
           const result = await response.json();
           if (revision !== failureRevision) return;
           $('capacity').textContent = bytes(result.freeBytes);
+          freeBytes = Number.isFinite(result.freeBytes) ? result.freeBytes : null; sentSince = 0;
           if (Number.isFinite(result.expiresAt)) {
             deadline = Number.isFinite(result.serverTime) ? Date.now() + (result.expiresAt - result.serverTime) * 1000 : result.expiresAt * 1000;
             tick();
@@ -325,6 +331,15 @@ enum UploadPage {
         if (active || paused || !connected || expired) return;
         const job = jobs.find(item => item.state === 'waiting');
         if (!job) return;
+        // The phone refuses a file that does not fit and hangs up while the
+        // browser is still sending. That answer can get lost on the way
+        // (RFC 9112, 9.6) and would read as a broken connection.
+        if (freeBytes !== null && job.file.size + margin > freeBytes - sentSince) {
+          if (sentSince) { status(); return; }  // Asks again, then comes back here.
+          job.state = 'paused'; job.error = T.noSpace; render(job);
+          suspend(T.noSpace, false, true);
+          return;
+        }
         active = job; job.state = 'uploading'; job.loaded = 0;
         const xhr = new XMLHttpRequest(); job.xhr = xhr;
         xhr.open('POST', root + 'upload?name=' + encodeURIComponent(job.file.name));
@@ -336,7 +351,7 @@ enum UploadPage {
         function finish(state, message, result) {
           if (settled) return; settled = true;
           job.state = state; job.error = message || null; job.xhr = null;
-          if (state === 'completed') { job.loaded = job.file.size; job.savedAs = result && result.filename; }
+          if (state === 'completed') { job.loaded = job.file.size; job.savedAs = result && result.filename; sentSince += job.file.size; }
           active = null;
           if (state === 'paused' || expired) suspend(message || T.connectionLost, expired, [429,503,507].includes(xhr.status));
           render(job);

@@ -28,7 +28,7 @@ class Element extends EventTarget {
 
 async function page(online = true) {
   const ui = {}, document = new Element(), requests = [], timers = {};
-  const phone = { saved: new Map(), online, now: 0, expiresAt: 3600 };
+  const phone = { saved: new Map(), online, now: 0, expiresAt: 3600, freeBytes: 1e9 };
   document.body = new Element();
   document.getElementById = id => ui[id] ??= new Element();
   document.createElement = () => new Element();
@@ -46,13 +46,13 @@ async function page(online = true) {
     Date: {now: () => phone.now}, XMLHttpRequest: Upload,
     fetch: async (_, options) => {
       if (!phone.online) throw new Error('Offline');
-      return { ok: true, status: 200, json: async () => ({filename: phone.saved.get(options.headers['X-Prism-Upload-ID']), freeBytes: 1e9, expiresAt: phone.expiresAt, serverTime: phone.now / 1000}) };
+      return { ok: true, status: 200, json: async () => ({filename: phone.saved.get(options.headers['X-Prism-Upload-ID']), freeBytes: phone.freeBytes, expiresAt: phone.expiresAt, serverTime: phone.now / 1000}) };
     }
   });
   await settle();
   return {ui, phone, requests, timers,
-    enqueue(count) {
-      ui.picker.files = Array.from({length: count}, (_, n) => ({name: n + '.mp4', size: 4}));
+    enqueue(count, size = 4) {
+      ui.picker.files = Array.from({length: count}, (_, n) => ({name: n + '.mp4', size}));
       ui.picker.dispatchEvent(new Event('change'));
     },
     states: () => ui.queue.children.map(row => row.className.split(' ')[1])
@@ -156,3 +156,43 @@ for (const code of [429, 507]) {
     assert.deepEqual(p.states(), ['completed', 'completed']);
   });
 }
+
+test('a file larger than the free space is held back with the reason, not sent', async () => {
+  const p = await page();
+  p.enqueue(1, 2e9);
+  assert.equal(p.requests.length, 0);
+  assert.deepEqual(p.states(), ['paused']);
+  assert.equal(p.ui.banner.textContent, labels.noSpace);
+  assert.equal(p.ui.connectionLabel.textContent, labels.connected);
+  assert.equal(p.ui.reconnect.textContent, labels.retry);
+  p.ui.reconnect.click();
+  await settle();
+  assert.equal(p.requests.length, 0);
+  // Space was made on the phone.
+  p.phone.freeBytes = 3e9;
+  p.ui.reconnect.click();
+  await settle();
+  assert.equal(p.requests.length, 1);
+  p.requests[0].finish();
+  assert.deepEqual(p.states(), ['completed']);
+});
+
+test('a batch is sent as far as the space reaches, asking again when it gets tight', async () => {
+  const p = await page();
+  p.enqueue(3, 4e8);
+  p.phone.freeBytes = 6e8;
+  p.requests[0].finish();
+  assert.equal(p.requests.length, 2);
+  p.phone.freeBytes = 2e8;
+  p.requests[1].finish();
+  // What was sent since the last answer might have filled the phone.
+  assert.equal(p.requests.length, 2);
+  await settle();
+  assert.deepEqual(p.states(), ['completed', 'completed', 'paused']);
+  assert.equal(p.ui.banner.textContent, labels.noSpace);
+  p.phone.freeBytes = 1e9;
+  p.ui.reconnect.click();
+  await settle();
+  p.requests[2].finish();
+  assert.deepEqual(p.states(), Array(3).fill('completed'));
+});
