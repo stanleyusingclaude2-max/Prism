@@ -177,7 +177,7 @@ struct PlayitApp: App {
     private func openFromFiles(_ url: URL) {
         cancelOpen()
         openError = nil
-        openedFiles += 1
+        openedFiles += keepsPages ? 0 : 1
         guard url.isFileURL, let kind = MediaKind.classify(fileExtension: url.pathExtension) else {
             openTask = Task { await refuse(MediaLibraryError.unsupportedFile) }
             return
@@ -221,6 +221,8 @@ struct PlayitApp: App {
         }
     }
 
+    private var keepsPages: Bool { ProcessInfo.processInfo.arguments.contains("-prism-keep-pages") }
+
     private func refuse(_ error: Error) async {
         activeSession = nil
         await pagesToClose()
@@ -231,6 +233,7 @@ struct PlayitApp: App {
     /// is shown over them. The pages close theirs when `openedFiles` changes;
     /// this waits for it, three seconds at most.
     private func pagesToClose() async {
+        if keepsPages { return }
         for attempt in 0..<60 {
             let covered = UIApplication.shared.connectedScenes
                 .flatMap { ($0 as? UIWindowScene)?.windows ?? [] }
