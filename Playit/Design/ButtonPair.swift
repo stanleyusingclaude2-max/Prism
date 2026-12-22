@@ -28,26 +28,31 @@ struct ButtonPair<Buttons: View>: View {
     }
 }
 
-/// One above the other, each as high as the highest: the share symbol stands
-/// higher than the folder, and made its button 13 points higher at the largest
-/// text size.
+/// One above the other, and as high as the highest where they can grow: the
+/// share symbol stands higher than the folder, and made its button 13 points
+/// higher at the largest text size. Titles without a surface keep their own
+/// height, as in a VStack.
 private struct EqualRows: Layout {
     let spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let sizes = subviews.map { $0.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) }
-        let height = sizes.map(\.height).max() ?? 0
-        return CGSize(width: proposal.width ?? sizes.map(\.width).max() ?? 0,
-                      height: height * CGFloat(sizes.count) + spacing * CGFloat(max(0, sizes.count - 1)))
+        let heights = rowHeights(width: proposal.width, subviews: subviews)
+        return CGSize(width: proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0,
+                      height: heights.reduce(0, +) + spacing * CGFloat(max(0, heights.count - 1)))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard !subviews.isEmpty else { return }
-        let height = (bounds.height + spacing) / CGFloat(subviews.count) - spacing
-        for (index, subview) in subviews.enumerated() {
-            subview.place(at: CGPoint(x: bounds.midX, y: bounds.minY + (height + spacing) * CGFloat(index)),
-                          anchor: .top, proposal: ProposedViewSize(width: bounds.width, height: height))
+        var y = bounds.minY
+        for (subview, height) in zip(subviews, rowHeights(width: bounds.width, subviews: subviews)) {
+            subview.place(at: CGPoint(x: bounds.midX, y: y), anchor: .top,
+                          proposal: ProposedViewSize(width: bounds.width, height: height))
+            y += height + spacing
         }
+    }
+
+    private func rowHeights(width: CGFloat?, subviews: Subviews) -> [CGFloat] {
+        let highest = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }.max() ?? 0
+        return subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: highest)).height }
     }
 }
 

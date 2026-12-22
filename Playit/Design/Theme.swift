@@ -207,8 +207,8 @@ enum MediaFormatting {
         return "\u{200F}" + parts.map { "\u{2068}" + $0 + "\u{2069}" }.joined(separator: separator)
     }
 
-    /// A file name that may break before its extension. In the largest text
-    /// "sample-rotated.mov" ended with a "v" on a line of its own.
+    /// A file name that may break before its extension, for the accessibility
+    /// text sizes: "sample-rotated.mov" ended with a "v" on a line of its own.
     static func breakable(_ filename: String) -> String {
         guard let dot = filename.lastIndex(of: "."), dot != filename.startIndex else { return filename }
         return String(filename[..<dot]) + "\u{200B}" + String(filename[dot...])
