@@ -1768,6 +1768,79 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(tile.waitForExistence(timeout: 10))
     }
 
+    /// "Open in Prism" in the Files app or a share sheet. A page left open in the
+    /// app makes way: the tabs cannot show anything while it is.
+    func testWhatAnotherAppOpensIsAnsweredOverAnOpenPage() throws {
+        let note = FileManager.default.temporaryDirectory.appendingPathComponent("说明.txt")
+        try Data("Prism".utf8).write(to: note)
+        defer { try? FileManager.default.removeItem(at: note) }
+        let refused = app.alerts["无法打开文件"], done = app.buttons["about.done"]
+
+        // First with nothing open: this shows that the file reaches the app.
+        app.open(note)
+        XCTAssertTrue(refused.waitForExistence(timeout: 20), app.debugDescription)
+        refused.buttons["知道了"].firstMatch.tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: refused)
+        waitForExpectations(timeout: 10)
+
+        app.buttons["library.brand"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        app.open(note)
+        XCTAssertTrue(refused.waitForExistence(timeout: 20), "The open page holds the message back")
+        keepScreenshot("45-not-a-film")
+        refused.buttons["知道了"].firstMatch.tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: refused)
+        waitForExpectations(timeout: 10)
+        XCTAssertFalse(done.exists)
+        // And the page can be opened again.
+        app.buttons["library.brand"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+    }
+
+    /// The film plays from where it is, over the picture that was open, and is
+    /// copied into the library only when asked to.
+    func testAFilmFromAnotherAppPlaysOverAnOpenPictureAndCanBeKept() throws {
+        let folder = FileManager.default.temporaryDirectory
+        let film = folder.appendingPathComponent("外来视频.mp4"), second = folder.appendingPathComponent("另一个.mp4")
+        for file in [film, second] { try longVideo().write(to: file) }
+        defer { for file in [film, second] { try? FileManager.default.removeItem(at: file) } }
+        let (address, session) = try receiverOfAnEmptyLibrary()
+        let picture = app.screenshot().pngRepresentation
+        let saved = try answer(from: address, upload("截图.png", address, session), body: picture)
+        XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        tab("媒体库").tap()
+        app.buttons["所有图片"].tap()
+        app.buttons["media.截图.png"].tap()
+        let closePicture = app.buttons["photo.close"]
+        XCTAssertTrue(closePicture.waitForExistence(timeout: 10))
+
+        app.open(film)
+        XCTAssertTrue(app.buttons["player.nextFrame"].waitForExistence(timeout: 20), "The open picture holds the film back")
+        waitForPlayer()
+        stepToPause()
+        XCTAssertTrue(app.staticTexts["外来视频"].exists)
+        let keep = app.buttons["player.saveExternal"]
+        tapControl(app.buttons["player.options"]) { self.app.buttons["player.settingsDone"].exists }
+        revealByScrolling(keep)
+        keepScreenshot("46-film-from-outside")
+        keep.tap()
+        expectation(for: NSPredicate(format: "label == %@", "已保存到媒体库"), evaluatedWith: keep)
+        waitForExpectations(timeout: 15)
+        app.buttons["player.settingsDone"].tap()
+
+        // Another one takes the place of the first.
+        app.open(second)
+        XCTAssertTrue(app.staticTexts["另一个"].waitForExistence(timeout: 20))
+        waitForPlayer()
+        stepToPause()
+        tapControl(app.buttons["player.close"]) { !self.app.buttons["player.nextFrame"].exists }
+        XCTAssertFalse(closePicture.exists)
+        app.buttons["所有视频"].tap()
+        XCTAssertTrue(app.buttons["media.外来视频.mp4"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["media.另一个.mp4"].exists)
+    }
+
     /// Starts again with an empty library and the receiver switched on.
     private func receiverOfAnEmptyLibrary() throws -> (address: URL, session: String) {
         app.terminate()
