@@ -123,7 +123,8 @@ struct VideoPlayerScreen: View {
             GeometryReader { geometry in
                 let safeArea = effectiveSafeArea(geometry.safeAreaInsets)
                 let landscape = geometry.size.width > geometry.size.height
-                videoViewport(safeArea: safeArea, isLandscapeInterface: landscape)
+                videoViewport(safeArea: safeArea, topRowArea: besideWindowButtons(safeArea, in: geometry),
+                              isLandscapeInterface: landscape)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.black)
                     .onChange(of: landscape, initial: true) { _, value in
@@ -336,7 +337,7 @@ struct VideoPlayerScreen: View {
 
     // MARK: Layout
 
-    private func videoViewport(safeArea: EdgeInsets, isLandscapeInterface: Bool) -> some View {
+    private func videoViewport(safeArea: EdgeInsets, topRowArea: EdgeInsets, isLandscapeInterface: Bool) -> some View {
         ZStack {
             // The decoder surface stays mounted and keeps the same layout while controls fade.
             PlaybackSurface(controller: controller, onTap: toggleControls, onSwipe: handleSwipe,
@@ -344,7 +345,7 @@ struct VideoPlayerScreen: View {
                 .accessibilityIdentifier("player.video")
                 .accessibilityValue(tr("%@，%@", isFullscreen ? tr("横屏") : tr("常规"),
                                        controller.isVideoZoomed ? tr("已放大") : tr("完整画面")))
-            playbackChrome(safeArea: safeArea, isLandscapeInterface: isLandscapeInterface)
+            playbackChrome(safeArea: safeArea, topRowArea: topRowArea, isLandscapeInterface: isLandscapeInterface)
                 .opacity(controlsAreVisible ? 1 : 0)
                 .allowsHitTesting(controlsAreVisible)
                 // Hidden controls are disabled too: keyboard focus cannot land on
@@ -356,7 +357,7 @@ struct VideoPlayerScreen: View {
             if controller.isScreenSeeking {
                 ScreenSeekPreview(clock: controller.clock)
             }
-            if controller.isLocked { lockOverlay(safeArea: safeArea) }
+            if controller.isLocked { lockOverlay(safeArea: topRowArea) }
             if let loadFailure {
                 VStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle").font(AppTypography.title2)
@@ -384,7 +385,7 @@ struct VideoPlayerScreen: View {
         .accessibilityIdentifier(isFullscreen ? "player.fullscreen" : "player.viewport")
     }
 
-    private func playbackChrome(safeArea: EdgeInsets, isLandscapeInterface: Bool) -> some View {
+    private func playbackChrome(safeArea: EdgeInsets, topRowArea: EdgeInsets, isLandscapeInterface: Bool) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Button(action: closePlayer) { DesignIcon(name: "IconBack") }
@@ -410,12 +411,12 @@ struct VideoPlayerScreen: View {
                     .accessibilityLabel("更多")
                     .accessibilityIdentifier("player.options")
             }
-            .padding(.top, max(8, safeArea.top))
+            .padding(.top, max(8, topRowArea.top))
             // Each side by itself: an iPhone Duo has the time and the signal at
             // one side. The same room left free at the other one too shortened
             // the name to "sampl…rotated".
-            .padding(.leading, max(12, safeArea.leading))
-            .padding(.trailing, max(12, safeArea.trailing))
+            .padding(.leading, max(12, topRowArea.leading))
+            .padding(.trailing, max(12, topRowArea.trailing))
             .padding(.bottom, 18)
             .background {
                 Theme.scrimTop
@@ -742,10 +743,11 @@ struct VideoPlayerScreen: View {
                 .accessibilityLabel("退出横屏")
                 .accessibilityIdentifier("player.fullscreenToggle")
         } else if controller.displayGeometry?.fullscreenOrientation == .landscape && !isLandscapeInterface
-                    && horizontalSizeClass != .regular {
+                    && horizontalSizeClass != .regular && UIDevice.current.userInterfaceIdiom != .pad {
             // Portrait and square videos already fill a phone held upright. A wide
             // screen (iPad, an unfolded iPhone Duo) already gives landscape video
-            // room, and the system may not honor a forced rotation there.
+            // room, and the system may not honor a forced rotation there. Nor can
+            // a small window on an iPad be turned.
             Button(action: enterFullscreen) { DesignIcon(name: "IconRotate") }
                 .buttonStyle(ChromeIconButtonStyle())
                 .accessibilityLabel("横屏播放")
@@ -1159,6 +1161,25 @@ struct VideoPlayerScreen: View {
                           leading: max(isMirrored ? geometryInsets.trailing : geometryInsets.leading, windowInsets.left),
                           bottom: max(geometryInsets.bottom, windowInsets.bottom),
                           trailing: max(isMirrored ? geometryInsets.leading : geometryInsets.trailing, windowInsets.right))
+    }
+
+    /// For what stands in the top corners. From iPadOS 26 on a window that does
+    /// not fill the screen has the system's buttons in one of them. The system's
+    /// own bars make room for these; without it they lay over the back button.
+    private func besideWindowButtons(_ safeArea: EdgeInsets, in geometry: GeometryProxy) -> EdgeInsets {
+        var area = safeArea
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .pad {
+            let corners = geometry.containerCornerInsets
+            let isMirrored = layoutDirection == .rightToLeft
+            let left = isMirrored ? corners.topTrailing : corners.topLeading
+            let right = isMirrored ? corners.topLeading : corners.topTrailing
+            // The rounding of the corners, the same on both sides, needs no room.
+            if left.width > right.width, left.height > area.top { area.leading = max(area.leading, left.width) }
+            if right.width > left.width, right.height > area.top { area.trailing = max(area.trailing, right.width) }
+        }
+        #endif
+        return area
     }
 
     private func enterFullscreen() {
