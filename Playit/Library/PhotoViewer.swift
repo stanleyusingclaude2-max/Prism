@@ -2,6 +2,16 @@ import SwiftUI
 import UIKit
 import PlayitCore
 
+/// Which picture the viewer shows. The page that opened the viewer keeps it: on
+/// iOS 26 everything a page of the library shows over itself is built anew when
+/// the text size changes, and the viewer was back at the picture it opened with.
+@MainActor
+final class PhotoPlace: ObservableObject, Identifiable {
+    @Published var selectedID: String
+
+    init(_ id: String) { selectedID = id }
+}
+
 struct PhotoViewer: View {
     /// Used for file locations only, so it is deliberately not observed: an
     /// observed store re-rendered every page whenever background metadata arrived.
@@ -10,18 +20,18 @@ struct PhotoViewer: View {
     // Reuse the inverse index for toolbar updates and each swipe.
     private let positions: [String: Int]
     private let snapshotID = UUID()
+    @ObservedObject private var place: PhotoPlace
     @Environment(\.dismiss) private var dismiss
-    @State private var selectedID: String
     @State private var chromeHidden = false
 
-    init(store: LibraryStore, items: [MediaItem], initialID: String) {
+    init(store: LibraryStore, items: [MediaItem], place: PhotoPlace) {
         self.store = store
         self.items = items
+        self.place = place
         positions = Dictionary(items.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
-        _selectedID = State(initialValue: initialID)
     }
 
-    private var index: Int? { positions[selectedID] }
+    private var index: Int? { positions[place.selectedID] }
     private var current: MediaItem? { index.map { items[$0] } }
 
     var body: some View {
@@ -29,7 +39,7 @@ struct PhotoViewer: View {
             ZStack(alignment: .bottom) {
                 // Pages always fill the screen, so hiding the bars never resizes
                 // (and so never resets the zoom of) the current photo.
-                PhotoPager(store: store, items: items, positions: positions, snapshotID: snapshotID, selectedID: $selectedID, onSingleTap: toggleChrome)
+                PhotoPager(store: store, items: items, positions: positions, snapshotID: snapshotID, selectedID: $place.selectedID, onSingleTap: toggleChrome)
                     .ignoresSafeArea()
                 if !chromeHidden, let index {
                     VStack(spacing: 4) {

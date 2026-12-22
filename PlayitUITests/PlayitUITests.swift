@@ -1822,6 +1822,34 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
+    /// And the viewer went back to the picture it had opened with.
+    func testTheViewerKeepsItsPictureWhenTheTextSizeChanges() throws {
+        let (address, session) = try receiverOfAnEmptyLibrary()
+        let picture = app.screenshot().pngRepresentation
+        for name in ["甲.png", "乙.png"] {
+            let saved = try answer(from: address, upload(name, address, session), body: picture)
+            XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        }
+        tab("媒体库").tap()
+        app.buttons["所有图片"].tap()
+        // The newest comes first.
+        let first = app.buttons["media.乙.png"], close = app.buttons["photo.close"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        first.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["1 / 2"].waitForExistence(timeout: 5), app.debugDescription)
+        app.swipeLeft()
+        XCTAssertTrue(app.staticTexts["2 / 2"].waitForExistence(timeout: 5), app.debugDescription)
+        showOtherTextSizes()
+        XCTAssertTrue(app.staticTexts["2 / 2"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.navigationBars["甲"].exists)
+        // It still turns the pages, and closes.
+        app.swipeRight()
+        XCTAssertTrue(app.staticTexts["1 / 2"].waitForExistence(timeout: 5), app.debugDescription)
+        close.tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+    }
+
     /// Files that are called a video and a picture and are neither, as after a
     /// download that broke off. They arrive in a library of their own, which the
     /// other tests never see.

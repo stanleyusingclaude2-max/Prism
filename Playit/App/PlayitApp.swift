@@ -136,7 +136,7 @@ struct PlayitApp: App {
                     updateIdleTimer()
                 })
             case .image(_, let item):
-                PhotoViewer(store: library, items: [item], initialID: item.id)
+                PhotoViewer(store: library, items: [item], place: PhotoPlace(item.id))
             }
         }
     }

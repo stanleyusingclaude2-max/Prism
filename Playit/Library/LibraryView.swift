@@ -15,7 +15,6 @@ private enum LibraryCategory: String, CaseIterable, Identifiable, Sendable {
 }
 
 private struct FolderRoute: Hashable { let path: String }
-private struct PhotoSelection: Identifiable { let id: String }
 /// Folders and files picked in selection mode, waiting for confirmation.
 private struct SelectionDeletion {
     let folders: [MediaFolder]
@@ -109,7 +108,7 @@ private struct LibraryBrowser: View {
     @State private var selectedFiles = [String: MediaItem]()
     @State private var selectedFolders = Set<String>()
     @State private var selectionDeletion: SelectionDeletion?
-    @State private var selectedPhoto: PhotoSelection?
+    @State private var selectedPhoto: PhotoPlace?
     @State private var results: [MediaItem] = []
     @State private var resultsCategory: LibraryCategory = .videos
     @State private var resultsFolder: String?
@@ -318,9 +317,7 @@ private struct LibraryBrowser: View {
                 applyLanguage()
             }) { AboutView(path: $aboutPath) }
             .sheet(isPresented: $showsLanguage, onDismiss: applyLanguage) { LanguageSheet() }
-            .fullScreenCover(item: $selectedPhoto) { photo in
-                PhotoViewer(store: store, items: photoItems, initialID: photo.id)
-            }
+            .fullScreenCover(item: $selectedPhoto) { PhotoViewer(store: store, items: photoItems, place: $0) }
     }
 
     private var browserWithCreateAlert: some View {
@@ -1247,7 +1244,7 @@ private struct LibraryBrowser: View {
         } else if item.kind == .video {
             onPlay(item, filteredItems.filter { $0.kind == .video })
         }
-        else { selectedPhoto = PhotoSelection(id: item.id) }
+        else { selectedPhoto = PhotoPlace(item.id) }
     }
 
     private func updateResults() async {
