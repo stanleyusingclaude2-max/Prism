@@ -361,6 +361,96 @@ final class PlayitUITests: XCTestCase {
         keepScreenshot("land-5-transfer", screen: true)
     }
 
+    /// From iPadOS 26 on, a drag of its corner makes any app's window smaller,
+    /// and the system's buttons then stand in that window's top corner. Kept for
+    /// reviewing layouts.
+    func testCaptureSmallWindow() throws {
+        continueAfterFailure = true
+        let screen = app.frame
+        guard #available(iOS 26.0, *), min(screen.width, screen.height) > 700 else {
+            throw XCTSkip("Only an iPad's window has other sizes than the screen")
+        }
+        let motion = app.buttons["media.sample-motion.mp4"]
+        XCTAssertTrue(motion.waitForExistence(timeout: 15))
+        app.buttons["文件夹"].tap()
+        let folder = "2026 年春天和家人一起旅行时拍的录像"
+        createEmptyFolder(named: folder)
+        app.buttons["所有视频"].tap()
+        // The next test begins with the whole screen again.
+        defer { dragWindowCorner(to: CGPoint(x: screen.maxX - 2, y: screen.maxY - 2)) }
+
+        for (name, corner) in [("medium", CGPoint(x: 820, y: 1000)), ("small", CGPoint(x: 540, y: 900)),
+                               ("least", CGPoint(x: 90, y: 260))] {
+            dragWindowCorner(to: corner)
+            let window = app.windows.firstMatch.frame
+            XCTAssertLessThan(window.width, screen.width - 100, "\(name): the window did not get smaller")
+            keepScreenshot("window-\(name)-1-library", screen: true)
+            app.buttons["文件夹"].tap()
+            let row = app.buttons["folder.\(folder)"]
+            XCTAssertTrue(row.waitForExistence(timeout: 5), name)
+            row.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("window-\(name)-2-folder", screen: true)
+            goBack(from: folder)
+            tab("传文件").tap()
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("window-\(name)-3-transfer", screen: true)
+            tab("媒体库").tap()
+            app.buttons["所有图片"].tap()
+            let photo = app.buttons["media.sample-still.png"]
+            XCTAssertTrue(photo.waitForExistence(timeout: 5), name)
+            photo.tap()
+            let closePhoto = app.buttons["photo.close"]
+            XCTAssertTrue(closePhoto.waitForExistence(timeout: 5), name)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("window-\(name)-4-photo", screen: true)
+            closePhoto.tap()
+            app.buttons["所有视频"].tap()
+
+            let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+            XCTAssertTrue(topRow.waitForExistence(timeout: 5), name)
+            topRow.tap()
+            waitForPlayer()
+            pausePlayback()
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("window-\(name)-5-player", screen: true)
+            app.buttons["player.options"].tap()
+            let lock = app.buttons["player.lock"]
+            revealByScrolling(lock)
+            keepScreenshot("window-\(name)-6-options", screen: true)
+            lock.tap()
+            let unlock = app.buttons["player.unlock"]
+            if !unlock.waitForExistence(timeout: 3) {
+                app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+            XCTAssertTrue(unlock.waitForExistence(timeout: 5), name)
+            Thread.sleep(forTimeInterval: 0.5)
+            keepScreenshot("window-\(name)-7-locked", screen: true)
+            unlock.tap()
+            showControls()
+            // Behind the window's buttons it could be seen, but not tapped.
+            app.buttons["player.close"].tap()
+            XCTAssertTrue(app.buttons["所有视频"].waitForExistence(timeout: 8), "\(name): the player did not close")
+        }
+    }
+
+    /// Drags the grip at the bottom-right corner of the app's window.
+    private func dragWindowCorner(to point: CGPoint) {
+        let window = app.windows.firstMatch.frame
+        let start = app.coordinate(withNormalizedOffset: .zero)
+        let origin = app.frame.origin
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+            start.withOffset(CGVector(dx: x - origin.x, dy: y - origin.y))
+        }
+        at(window.maxX - 13, window.maxY - 13)
+            .press(forDuration: 0.3, thenDragTo: at(point.x, point.y), withVelocity: .slow, thenHoldForDuration: 0.3)
+        Thread.sleep(forTimeInterval: 2)
+        let frames = XCTAttachment(string: "app \(app.frame), window \(app.windows.firstMatch.frame)")
+        frames.name = "window after a drag to \(point)"
+        frames.lifetime = .keepAlways
+        add(frames)
+    }
+
     /// An iPhone Duo open, and opened, half closed and closed during playback,
     /// kept for review. The other captures show it closed.
     func testCaptureFoldingPhone() throws {
