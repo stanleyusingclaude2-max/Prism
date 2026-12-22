@@ -1302,8 +1302,9 @@ private struct SearchFieldAboveList: ViewModifier {
 /// Puts the magnifier of the page's search field back.
 ///
 /// In an interface that was turned by a change of language, UIKit makes it the
-/// view at the end of the field, and never shows the view there. The next launch
-/// is in the new language, and has it at the start.
+/// view at the end of the field. From iOS 26 it never shows the view there; before,
+/// the magnifier stands at the wrong end. The next launch is in the new language,
+/// and has it at the start.
 private struct SearchFieldSymbol: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Finder { Finder() }
     func updateUIViewController(_ finder: Finder, context: Context) {}
@@ -1311,13 +1312,25 @@ private struct SearchFieldSymbol: UIViewControllerRepresentable {
     final class Finder: UIViewController {
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
+            guard !putBack() else { return }
+            // Before iOS 26 UIKit moves it a moment after the page has appeared.
+            Task {
+                for _ in 0..<30 {
+                    try? await Task.sleep(for: .milliseconds(100))
+                    if putBack() { return }
+                }
+            }
+        }
+
+        private func putBack() -> Bool {
             var page = parent
             while let candidate = page, candidate.navigationItem.searchController == nil { page = candidate.parent }
             guard let field = page?.navigationItem.searchController?.searchBar.searchTextField,
-                  field.leftView == nil, let symbol = field.rightView else { return }
+                  field.leftView == nil, let symbol = field.rightView else { return false }
             field.rightView = nil
             field.leftView = symbol
             field.leftViewMode = .always
+            return true
         }
     }
 }

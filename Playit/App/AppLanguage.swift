@@ -265,7 +265,7 @@ struct LanguagePicker: View {
                 // The rows are higher in some languages: in Arabic the one just
                 // tapped slid below the screen. More than once, for the reason
                 // given in `PlaybackQueueView`.
-                .onChange(of: settings.choice) { _, _ in
+                .onChange(of: settings.current) { _, _ in
                     Task {
                         for _ in 0..<5 {
                             scrolls += 1
