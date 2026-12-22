@@ -20,6 +20,10 @@ on:
         description: "Simulator to test on: part of its name, for example iPhone, iPad or Duo. A 13-inch model is preferred."
         required: false
         default: iPhone
+      os:
+        description: "An older iOS to test on, for example 17.5. Its simulator (about 7 GB) is downloaded first, and \"device\" is then a full name such as iPhone 15 Pro. Needs macos-15."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -93,12 +97,26 @@ jobs:
             sleep 15
           done
           exit 1
+      # The runners have no simulator for the oldest iOS that Prism runs on.
+      - name: Download an older simulator
+        if: inputs.os != ''
+        env:
+          SYSTEM: ${{ inputs.os }}
+        run: xcodebuild -downloadPlatform iOS -buildVersion "$SYSTEM"
       - name: Select an available simulator
         id: simulator
         shell: bash
         env:
           DEVICE: ${{ inputs.device || 'iPhone' }}
+          SYSTEM: ${{ inputs.os }}
         run: |
+          if [ -n "$SYSTEM" ]; then
+            [ "$DEVICE" = iPhone ] && DEVICE='iPhone 15 Pro'
+            id="$(xcrun simctl create "$DEVICE, iOS $SYSTEM" "$DEVICE" "iOS$SYSTEM")"
+            echo "Created: $DEVICE, iOS $SYSTEM, $id"
+            echo "id=$id" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           xcrun simctl list devices available --json > /tmp/playit-devices.json
           python3 - <<'PY'
           import json, os
