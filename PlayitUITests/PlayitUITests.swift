@@ -1518,7 +1518,10 @@ final class PlayitUITests: XCTestCase {
         }
         app.buttons["library.brand"].tap()
         try check("about", "about.done")
+        // From the results of a search, which is a page of its own to the system.
         app.buttons["所有图片"].tap()
+        searchField.tap()
+        searchField.typeText("sample\n")
         app.buttons["media.sample-still.png"].tap()
         try check("picture", "photo.close")
         // Last, as the player does not run on an Intel Mac.
