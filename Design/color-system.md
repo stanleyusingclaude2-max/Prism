@@ -27,7 +27,7 @@
 ## 材质
 
 - **卡片** `surfaceCard()`：Surface 底 + 顶部 4.5% 白色的微光（`Theme.sheen`）+ 0.5 pt Hairline 边线，代替实色边框。
-- **分组列表行** `surfaceRow()`：Surface 底 + Hairline 分隔线。媒体库的分隔线从文字处开始，不从缩略图开始。
+- **分组列表行** `surfaceRow()`：Surface 底 + Hairline 分隔线。媒体库的分隔线从文字处开始，不从缩略图开始；它画在行里（`LibraryRow`），选择文件时跟着文字右移，系统的分隔线不会。
 - **视频与图片上的控件** `glass()` / `GlassBackground`：超薄材质 + 20–55% 黑色（保证亮画面上白色图标清楚）+ 14% 白色边线。
 - **主要操作** `accentFill()` / `AccentFillBackground` / `PrimaryButtonStyle`：AccentColor → AccentDeep 的纵向渐变，上缘一道高光。次要操作 `SecondaryButtonStyle`：Raised 底的卡片。
 - **顶部光晕**：只用在电脑上传网页（两层径向渐变：10% 冰蓝、6% 紫）。App 的导航栏保持 Background：iOS 只取工具栏背景渐变的第一个颜色，画成一条和内容之间有明显分界的色带（模拟器截图中导航栏是纯色 #171C25，下面接 #08090C）。
@@ -36,7 +36,7 @@
 
 ## 使用规则
 
-- 强调色只用于：主要按钮、选中状态、进度和时间轴、开关、导航栏的“＋”和选中的标签。导航栏里的“选择”和设置齿轮用 TextPrimary，看图和播放器里叠在画面上的按钮也用 TextPrimary。列表里的图标用 Muted，并放在同宽（28 pt）的一列里，让每行标题对齐（用明确的 HStack，不用 Label：Label 在选择器行和按钮行里的间距不同），分隔线从标题开始；“移动到文件夹”这类选择目的地的列表，文字也用 TextPrimary，不用强调色。删除类按钮用 Danger，不用 `role: .destructive` 带出的系统红。
+- 强调色只用于：主要按钮、选中状态、进度和时间轴、开关、导航栏的“＋”和选中的标签。导航栏里的“选择”和设置齿轮用 TextPrimary，看图和播放器里叠在画面上的按钮也用 TextPrimary。列表里的图标用 Muted，并放在同宽（28 pt）的一列里，让每行标题对齐（用明确的 HStack，不用 Label：Label 在选择器行和按钮行里的间距不同），分隔线从标题开始；行尾的值用 Muted，打开菜单的行（`ListPickerRow`）也一样，只有值后面的上下箭头用强调色；“移动到文件夹”这类选择目的地的列表，文字也用 TextPrimary，不用强调色。删除类按钮用 Danger，不用 `role: .destructive` 带出的系统红。
 - 同一屏的文字最多三级：TextPrimary → Muted → Subtle。
 - 分段控件（`SegmentedPicker`）的底色设为透明。系统总会在底色上再叠一层半透明的灰：底下是 Surface 时轨道成了 (43, 44, 50)，和原来的选中块 #2A2E33（42, 46, 51）几乎一样，看不出选了哪一项；底下是页面时轨道是 (34, 35, 40)，和 Raised 接近。选中块对轨道 2.02:1，选中的文字 7.0:1，未选中的文字用 Muted，7.2:1（原来用 Subtle，在 (43, 44, 50) 上只有 3.7:1）。
 - 不再在视图里直接写 `.black.opacity(…)`、`.white.opacity(…)` 作为控件背景，改用上面的材质。
