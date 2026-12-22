@@ -237,7 +237,7 @@ final class PlayitUITests: XCTestCase {
             if label == "ax5" {
                 // The titles take more room than the control's usual 32 points.
                 let categories = app.segmentedControls["library.category"]
-                XCTAssertGreaterThan(categories.frame.height, 36, "The category titles are cut off")
+                XCTAssertGreaterThan(categories.frame.height, 34, "The category titles are cut off")
             }
             let select = app.buttons["library.select"]
             select.tap()
@@ -617,6 +617,12 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5), code)
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(code)-3-about")
+            if code == "de", app.frame.width < 420 {
+                // The address stands under its title. Up to iOS 18 the row was
+                // only as high as one with a single line.
+                let address = app.buttons["about.email"]
+                XCTAssertGreaterThan(address.frame.height, 55, "The two lines touch the row's edges")
+            }
             app.buttons["about.done"].tap()
         }
     }

@@ -936,9 +936,15 @@ struct VideoPlayerScreen: View {
             refreshChrome(reveal: true)
             showNotice(controller.isClearViewOn ? tr("看清已开启：提亮暗部、降噪和锐化") : tr("看清已关闭"))
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: controller.isClearViewOn ? "eye.fill" : "eye")
-                Text("看清")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 5) {
+                    Image(systemName: controller.isClearViewOn ? "eye.fill" : "eye")
+                    Text("看清")
+                }
+                .fixedSize()
+                // The word alone where larger text leaves no room for both
+                // beside the video's name, which cut the word down to "…".
+                Text("看清").minimumScaleFactor(0.6)
             }
             .font(AppTypography.footnote.weight(.semibold))
             .lineLimit(1)
