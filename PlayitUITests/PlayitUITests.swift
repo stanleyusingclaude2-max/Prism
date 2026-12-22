@@ -920,6 +920,10 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["folder.\(folder)"].waitForExistence(timeout: 5))
         app.buttons["folder.\(folder)"].tap()
         XCTAssertTrue(app.navigationBars[folder].waitForExistence(timeout: 5))
+        // Before iOS 27 the field of a page that was just opened is out of sight
+        // until the list is pulled down, which may be much later.
+        Thread.sleep(forTimeInterval: 4)
+        if !(searchField.exists && searchField.isHittable) { app.swipeDown() }
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-ar-folder")
         checkSearchSymbol(atTheRight: true, folder)
