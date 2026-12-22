@@ -78,30 +78,22 @@ struct PlaybackOptionsSheet: View {
 
     private var playbackSection: some View {
         Section {
-            Picker(selection: $endAction) {
+            ListPickerRow("播完后", systemImage: "repeat", identifier: "player.endAction", selection: $endAction) {
                 ForEach(PlaybackEndAction.allCases) { action in
                     Text(action.title).tag(action)
                 }
-            } label: {
-                rowLabel("播完后", systemImage: "repeat")
             }
-            .pickerStyle(.menu)
             .disabled(!controller.isReady)
-            .accessibilityIdentifier("player.endAction")
             .surfaceRow()
 
-            Picker(selection: Binding(
+            ListPickerRow("长按倍速", systemImage: "hand.point.up.left", identifier: "player.holdSpeed", selection: Binding(
                 get: { HoldPlaybackSpeed.resolve(holdSpeed) },
                 set: { holdSpeed = $0 }
             )) {
                 ForEach(HoldPlaybackSpeed.choices, id: \.self) { speed in
                     Text(verbatim: String(format: "%g×", speed)).tag(speed)
                 }
-            } label: {
-                rowLabel("长按倍速", systemImage: "hand.point.up.left")
             }
-            .pickerStyle(.menu)
-            .accessibilityIdentifier("player.holdSpeed")
             .surfaceRow()
 
             actionRow("A–B 区间循环", systemImage: "arrow.left.and.right", detail: abSummary,
@@ -150,23 +142,19 @@ struct PlaybackOptionsSheet: View {
                 }
                 .surfaceRow()
             } else {
-                Picker(selection: Binding(
+                ListPickerRow("音轨", systemImage: "speaker.wave.2", identifier: "player.audioTrack", selection: Binding(
                     get: { selectedAudioTrack },
                     set: { controller.selectAudioTrack($0) }
                 )) {
                     ForEach(controller.audioTracks) { track in
                         Text(track.displayName).tag(track.id)
                     }
-                } label: {
-                    rowLabel("音轨", systemImage: "speaker.wave.2")
                 }
-                .pickerStyle(.menu)
                 .disabled(!controller.isReady)
-                .accessibilityIdentifier("player.audioTrack")
                 .surfaceRow()
             }
 
-            Picker(selection: Binding(
+            ListPickerRow("字幕", systemImage: "captions.bubble", identifier: "player.subtitleTrack", selection: Binding(
                 get: { selectedSubtitleTrack },
                 set: { controller.selectSubtitleTrack($0 == -1 ? nil : $0) }
             )) {
@@ -174,23 +162,15 @@ struct PlaybackOptionsSheet: View {
                 ForEach(controller.subtitleTracks) { track in
                     Text(track.displayName).tag(track.id)
                 }
-            } label: {
-                rowLabel("字幕", systemImage: "captions.bubble")
             }
-            .pickerStyle(.menu)
             .disabled(!controller.isReady)
-            .accessibilityIdentifier("player.subtitleTrack")
             .surfaceRow()
 
-            Picker(selection: $subtitleScale) {
+            ListPickerRow("字幕大小", systemImage: "textformat.size", identifier: "player.subtitleSize", selection: $subtitleScale) {
                 ForEach(SubtitleSize.allCases) { size in
                     Text(size.title).tag(size.scale)
                 }
-            } label: {
-                rowLabel("字幕大小", systemImage: "textformat.size")
             }
-            .pickerStyle(.menu)
-            .accessibilityIdentifier("player.subtitleSize")
             .surfaceRow()
 
             actionRow("导入字幕文件", systemImage: "doc.badge.plus", identifier: "player.importSubtitle",

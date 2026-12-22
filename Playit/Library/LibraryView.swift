@@ -81,6 +81,7 @@ private struct LibraryBrowser: View {
     let onTransfer: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption) private var scaledHeaderSymbolSize: CGFloat = 16
     @AppStorage("library.videoGrid") private var videoGrid = false
     @AppStorage("library.sort") private var sortRaw = MediaSort.importedAt.rawValue
     @AppStorage("library.direction") private var directionRaw = SortDirection.descending.rawValue
@@ -440,62 +441,92 @@ private struct LibraryBrowser: View {
     }
 
     private var categoryPicker: some View {
-        Picker("媒体类型", selection: Binding(
-            get: { category },
-            set: { value in
-                endSelection()
-                category = value
-            }
-        )) {
-            ForEach(LibraryCategory.allCases) { item in Text(item.title).tag(item) }
-        }
-        .pickerStyle(.segmented)
-        .accessibilityIdentifier("library.category")
+        let categories = LibraryCategory.allCases
+        return SegmentedPicker(
+            label: tr("媒体类型"), identifier: "library.category", titles: categories.map(\.title),
+            selection: Binding(
+                get: { categories.firstIndex(of: category) ?? 0 },
+                set: { index in
+                    endSelection()
+                    category = categories[index]
+                }
+            )
+        )
         .frame(minHeight: 36)
     }
 
     /// The count and sort menu scroll away with the content instead of taking a fixed row.
-    private var listHeader: some View {
-        HStack {
-            Text(countText).font(AppTypography.caption).foregroundStyle(Theme.subtle)
-            Spacer()
-            if effectiveCategory == .videos {
-                Button { videoGrid.toggle() } label: {
-                    Image(systemName: videoGrid ? "list.bullet" : "square.grid.2x2")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(Theme.subtle).frame(width: 44, height: 44)
+    @ViewBuilder private var listHeader: some View {
+        let count = Text(countText).font(AppTypography.caption).foregroundStyle(Theme.subtle)
+        if dynamicTypeSize.isAccessibilitySize {
+            // On one line the largest text broke "导入时间" in two.
+            VStack(alignment: .leading, spacing: 4) {
+                count
+                HStack {
+                    sortMenu
+                    Spacer()
+                    layoutToggle
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(videoGrid ? "列表视图" : "网格视图")
-                .accessibilityIdentifier("library.toggleLayout")
             }
-            Menu {
-                Picker("排序方式", selection: Binding(get: { sort.rawValue }, set: { value in
-                    if value == MediaSort.lastPlayedAt.rawValue { directionRaw = SortDirection.descending.rawValue }
-                    sortRaw = value
-                })) {
-                    ForEach(availableSorts, id: \.self) { value in
-                        Text(value.title).tag(value.rawValue)
-                    }
-                }
-                .pickerStyle(.inline)
-                Picker("顺序", selection: $directionRaw) {
-                    Text("升序").tag(SortDirection.ascending.rawValue)
-                    Text("降序").tag(SortDirection.descending.rawValue)
-                }
-                .pickerStyle(.inline)
-            } label: {
-                HStack(spacing: 6) {
-                    DesignIcon(name: "IconSort", size: 16)
-                    Text(sort.title + (direction == .ascending ? " ↑" : " ↓")).font(AppTypography.caption)
-                }
-                .foregroundStyle(Theme.muted)
-                .frame(minHeight: 32)
-                .contentShape(Rectangle())
+        } else {
+            HStack {
+                count
+                Spacer()
+                layoutToggle
+                sortMenu
             }
-            .accessibilityLabel(tr("排序方式，%@，%@", sort.title, direction == .ascending ? tr("升序") : tr("降序")))
-            .accessibilityIdentifier("library.sort")
         }
+    }
+
+    /// The symbols of the header grow with its text, up to a size that still
+    /// leaves the text most of the row.
+    private var headerSymbolSize: CGFloat { min(scaledHeaderSymbolSize, 28) }
+
+    @ViewBuilder private var layoutToggle: some View {
+        if effectiveCategory == .videos {
+            Button { videoGrid.toggle() } label: {
+                Image(systemName: videoGrid ? "list.bullet" : "square.grid.2x2")
+                    .font(.system(size: headerSymbolSize, weight: .medium))
+                    .foregroundStyle(Theme.subtle).frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(videoGrid ? "列表视图" : "网格视图")
+            .accessibilityIdentifier("library.toggleLayout")
+        }
+    }
+
+    private var sortMenu: some View {
+        Menu {
+            Picker("排序方式", selection: Binding(get: { sort.rawValue }, set: { value in
+                if value == MediaSort.lastPlayedAt.rawValue { directionRaw = SortDirection.descending.rawValue }
+                sortRaw = value
+            })) {
+                ForEach(availableSorts, id: \.self) { value in
+                    Text(value.title).tag(value.rawValue)
+                }
+            }
+            .pickerStyle(.inline)
+            Picker("顺序", selection: $directionRaw) {
+                Text("升序").tag(SortDirection.ascending.rawValue)
+                Text("降序").tag(SortDirection.descending.rawValue)
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 6) {
+                DesignIcon(name: "IconSort", size: headerSymbolSize)
+                Text(sort.title + (direction == .ascending ? " ↑" : " ↓"))
+                    .font(AppTypography.caption)
+                    // "Reproducidos recientemente ↓" at a large text size.
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.leading)
+            }
+            .foregroundStyle(Theme.muted)
+            .frame(minHeight: 32)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(tr("排序方式，%@，%@", sort.title, direction == .ascending ? tr("升序") : tr("降序")))
+        .accessibilityIdentifier("library.sort")
     }
 
     private var searchPlaceholder: String {
@@ -518,7 +549,7 @@ private struct LibraryBrowser: View {
                 mediaRow(item)
                     .listRowBackground(Theme.bg)
                     .listRowSeparatorTint(Theme.hairline)
-                    .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 12))
+                    .listRowInsets(rowInsets)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if !isSelecting {
                             Button(role: .destructive) { deleteItems = [item] } label: { Label("删除", systemImage: "trash") }
@@ -531,6 +562,14 @@ private struct LibraryBrowser: View {
         .refreshable { await store.refresh() }
         .scrollDismissesKeyboard(.interactively)
         .accessibilityIdentifier("library.list")
+    }
+
+    /// The "more" button brings space of its own beside its three dots. While
+    /// selecting there is no button, and the row ends as far from the edge as
+    /// it starts. The change also makes the list place its separators again:
+    /// they had stayed where the text starts without the check marks.
+    private var rowInsets: EdgeInsets {
+        EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: isSelecting ? 20 : 12)
     }
 
     private func folderRow(_ folder: MediaFolder) -> some View {
@@ -546,9 +585,7 @@ private struct LibraryBrowser: View {
             } label: {
                 HStack(spacing: 12) {
                     if isSelecting {
-                        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(Theme.accent)
-                            .frame(width: 20, height: 44)
+                        SelectionMark(isSelected: isSelected)
                     }
                     DesignIcon(name: "IconFolder", size: 28)
                         .foregroundStyle(Theme.muted).frame(width: 56, height: 56)
@@ -593,7 +630,7 @@ private struct LibraryBrowser: View {
         .swipeActions(edge: .trailing, allowsFullSwipe: false) { if !isSelecting { folderActions(folder) } }
         .listRowBackground(Theme.bg)
         .listRowSeparatorTint(Theme.hairline)
-        .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 12))
+        .listRowInsets(rowInsets)
     }
 
     @ViewBuilder private func folderMenuActions(_ folder: MediaFolder) -> some View {
@@ -783,9 +820,7 @@ private struct LibraryBrowser: View {
             Button { open(item) } label: {
                 HStack(alignment: .center, spacing: 12) {
                     if isSelecting {
-                        Image(systemName: selectedFiles[item.id] != nil ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(Theme.accent)
-                            .frame(width: 20, height: 44)
+                        SelectionMark(isSelected: selectedFiles[item.id] != nil)
                     }
                     MediaThumbnail(item: item, url: store.url(for: item))
                         .frame(width: 96, height: 64)
@@ -1021,51 +1056,32 @@ private struct LibraryBrowser: View {
             // Shown before the import status: these buttons are what the
             // person is working with, and an import can take a while.
             let outside = hiddenCount
-            HStack(spacing: 8) {
-                Button { reviewingSelection = true } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 4) {
-                            Text("已选 \(selectionCount) 项").font(AppTypography.subheadline)
-                            if selectionCount > 0 { Image(systemName: "chevron.up").font(.caption2) }
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    // Side by side, the count and "全选" broke into pieces in
+                    // the longer languages.
+                    VStack(alignment: .leading, spacing: 4) {
+                        selectionSummary(outside: outside)
+                        HStack(spacing: 8) {
+                            selectAllButton
+                            Spacer()
+                            selectionActions
                         }
-                        if outside > 0 {
-                            Text(tr("%lld 项不在当前结果中", outside))
-                                .font(AppTypography.caption).foregroundStyle(Theme.muted)
-                        } else if !selectedFiles.isEmpty && selectedFolders.isEmpty {
-                            Text(ByteCountFormatter.string(fromByteCount: selectedFiles.values.reduce(0) { $0 + $1.byteCount },
-                                                           countStyle: .file))
-                                .font(AppTypography.caption).foregroundStyle(Theme.muted)
-                        }
-                    }.frame(minHeight: 44)
+                    }
+                    .padding(.vertical, 6)
+                } else {
+                    HStack(spacing: 8) {
+                        selectionSummary(outside: outside)
+                        Spacer()
+                        selectAllButton
+                        selectionActions
+                    }
                 }
-                .accessibilityLabel(tr("已选 %lld 项", selectionCount))
-                .accessibilityValue(outside > 0 ? tr("%lld 项不在当前结果中", outside) : "")
-                .accessibilityHint("查看已选")
-                .accessibilityIdentifier("selection.review")
-                .disabled(selectionCount == 0)
-                Spacer()
-                Button(allVisibleSelected ? "取消全选" : "全选", action: toggleSelectAll)
-                    .font(AppTypography.subheadline)
-                    .disabled(!canSelect)
-                    .accessibilityIdentifier("selection.all")
-                // Only files can be moved; the button waits until no folder is selected.
-                Button { requestBulkAction(move: true) } label: { Image(systemName: "folder").frame(width: 44, height: 44) }
-                    .disabled(!selectionReady || selectedFiles.isEmpty || !selectedFolders.isEmpty)
-                    .accessibilityLabel(selectedFolders.isEmpty ? "移动所选文件" : "移动所选文件，文件夹不能移动")
-                    .accessibilityIdentifier("selection.move")
-                let canDelete = selectionReady && selectionCount > 0
-                Button(role: .destructive, action: { requestBulkAction(move: false) }) {
-                    // The palette's coral, as in the delete confirmations, not
-                    // the system's bright red.
-                    Image(systemName: "trash").frame(width: 44, height: 44)
-                        .foregroundStyle(Theme.danger)
-                        .opacity(canDelete ? 1 : 0.35)
-                }
-                .disabled(!canDelete)
-                .accessibilityLabel("删除所选项目")
-                .accessibilityIdentifier("selection.delete")
             }
-            .padding(.horizontal, 16).libraryStatusBar()
+            .padding(.horizontal, 16)
+            // The symbols of a toolbar in their 44-point places, like the player's.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .libraryStatusBar()
             .confirmationDialog(tr("%lld 项不在当前结果中", outside), isPresented: $choosingScope, titleVisibility: .visible) {
                 if selectionCount > outside {
                     Button("仅当前结果") { performBulkAction(includeHidden: false) }
@@ -1079,6 +1095,58 @@ private struct LibraryBrowser: View {
             HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text(store.importProgress).font(AppTypography.caption); Spacer() }
                 .padding().libraryStatusBar()
         }
+    }
+
+    /// How much is selected. Opens the list of it.
+    private func selectionSummary(outside: Int) -> some View {
+        Button { reviewingSelection = true } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text("已选 \(selectionCount) 项").font(AppTypography.subheadline)
+                    if selectionCount > 0 { Image(systemName: "chevron.up").font(.caption2) }
+                }
+                if outside > 0 {
+                    Text(tr("%lld 项不在当前结果中", outside))
+                        .font(AppTypography.caption).foregroundStyle(Theme.muted)
+                } else if !selectedFiles.isEmpty && selectedFolders.isEmpty {
+                    Text(ByteCountFormatter.string(fromByteCount: selectedFiles.values.reduce(0) { $0 + $1.byteCount },
+                                                   countStyle: .file))
+                        .font(AppTypography.caption).foregroundStyle(Theme.muted)
+                }
+            }.frame(minHeight: 44)
+        }
+        .accessibilityLabel(tr("已选 %lld 项", selectionCount))
+        .accessibilityValue(outside > 0 ? tr("%lld 项不在当前结果中", outside) : "")
+        .accessibilityHint("查看已选")
+        .accessibilityIdentifier("selection.review")
+        .disabled(selectionCount == 0)
+    }
+
+    private var selectAllButton: some View {
+        Button(allVisibleSelected ? "取消全选" : "全选", action: toggleSelectAll)
+            .font(AppTypography.subheadline)
+            .disabled(!canSelect)
+            .accessibilityIdentifier("selection.all")
+    }
+
+    /// What can be done with the selection.
+    @ViewBuilder private var selectionActions: some View {
+        // Only files can be moved; the button waits until no folder is selected.
+        Button { requestBulkAction(move: true) } label: { Image(systemName: "folder").frame(width: 44, height: 44) }
+            .disabled(!selectionReady || selectedFiles.isEmpty || !selectedFolders.isEmpty)
+            .accessibilityLabel(selectedFolders.isEmpty ? "移动所选文件" : "移动所选文件，文件夹不能移动")
+            .accessibilityIdentifier("selection.move")
+        let canDelete = selectionReady && selectionCount > 0
+        Button(role: .destructive, action: { requestBulkAction(move: false) }) {
+            // The palette's coral, as in the delete confirmations, not
+            // the system's bright red.
+            Image(systemName: "trash").frame(width: 44, height: 44)
+                .foregroundStyle(Theme.danger)
+                .opacity(canDelete ? 1 : 0.35)
+        }
+        .disabled(!canDelete)
+        .accessibilityLabel("删除所选项目")
+        .accessibilityIdentifier("selection.delete")
     }
 
     private func open(_ item: MediaItem) {
@@ -1121,12 +1189,26 @@ private func locationText(_ folderPath: String) -> String {
     folderPath.isEmpty ? tr("本地媒体库") : folderPath.replacingOccurrences(of: "/", with: " / ")
 }
 
+/// The circle before each row while selecting.
+private struct SelectionMark: View {
+    let isSelected: Bool
+
+    var body: some View {
+        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+            .foregroundStyle(Theme.accent)
+            // Any larger, it runs into the thumbnail beside it.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .frame(width: 20, height: 44)
+    }
+}
+
 private struct MediaRowDetails: View {
     let item: MediaItem
     /// The folder line appears only for a file outside the folder on screen,
     /// such as a file of a subfolder in "所有视频" or in search results. Every
     /// row used to repeat "本地媒体库".
     var showsFolder = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Group {
@@ -1181,11 +1263,13 @@ private struct MediaRowDetails: View {
             .minimumScaleFactor(0.75)
     }
 
+    /// At the accessibility sizes the row is as high as its text, so the text
+    /// may take the lines it needs beside the thumbnail.
     private var filename: some View {
         Text(item.filename)
             .font(AppTypography.subheadline.weight(.medium))
             .foregroundStyle(Theme.text)
-            .lineLimit(2)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
             .truncationMode(.middle)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1194,7 +1278,7 @@ private struct MediaRowDetails: View {
         Text(item.displayMetadata)
             .font(AppTypography.caption2)
             .foregroundStyle(Theme.subtle)
-            .lineLimit(1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
             .minimumScaleFactor(0.7)
             .allowsTightening(true)
             .frame(maxWidth: .infinity, alignment: .leading)

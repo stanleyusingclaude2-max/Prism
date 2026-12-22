@@ -21,6 +21,8 @@ enum Theme {
     static let accent = Color("AccentColor")
     static let accentDeep = Color("AccentDeep")
     static let uiAccent = UIColor(named: "AccentColor") ?? UIColor(red: 158 / 255, green: 216 / 255, blue: 250 / 255, alpha: 1)
+    /// The chosen part of a segmented control, the lightest neutral.
+    static let uiSelected = UIColor(named: "Selected") ?? UIColor(red: 78 / 255, green: 83 / 255, blue: 89 / 255, alpha: 1)
     static let onAccent = Color("OnAccent")
     static let accentSoft = Color("AccentSoft")
     static let success = Color("Success")

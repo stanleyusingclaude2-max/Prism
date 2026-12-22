@@ -392,6 +392,9 @@ struct MediaThumbnailArtwork: View {
                 if item.kind == .video && showsDuration && item.duration != nil {
                     Text(item.displayDuration)
                         .font(AppTypography.numeric(.caption2))
+                        // The thumbnail keeps its size in a row of large
+                        // text, and the length covered most of the picture.
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(.white)

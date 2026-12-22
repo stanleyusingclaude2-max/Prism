@@ -51,8 +51,42 @@ struct ListValueRow<Value: View>: View {
     }
 }
 
-/// The icon column of `ListRowLabel` and `ListValueRow`, for rows built
-/// another way that should line up with them.
+/// A row that opens a menu of choices. The icon stands beside the picker rather
+/// than in its label: when the title and the chosen value do not fit on one
+/// line the value goes under the title, as in `ListValueRow`, not under the icon.
+struct ListPickerRow<Selection: Hashable, Choices: View>: View {
+    private let title: LocalizedStringKey
+    private let systemImage: String
+    private let identifier: String
+    private let selection: Binding<Selection>
+    private let choices: Choices
+
+    init(_ title: LocalizedStringKey, systemImage: String, identifier: String, selection: Binding<Selection>,
+         @ViewBuilder choices: () -> Choices) {
+        self.title = title
+        self.systemImage = systemImage
+        self.identifier = identifier
+        self.selection = selection
+        self.choices = choices()
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ListRowIcon(systemImage: systemImage)
+            Picker(selection: selection) {
+                choices
+            } label: {
+                ListRowTitle(title)
+            }
+            .pickerStyle(.menu)
+            .accessibilityIdentifier(identifier)
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        }
+    }
+}
+
+/// The icon column of the rows above, for rows built another way that should
+/// line up with them.
 struct ListRowIcon: View {
     let systemImage: String
     @ScaledMetric(relativeTo: .body) private var width: CGFloat = 28

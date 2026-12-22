@@ -65,15 +65,19 @@ enum AppTypography {
         return .custom(name, size: size, relativeTo: relativeTo)
     }
 
-    /// Matching font for UIKit-backed navigation bars, segmented controls and
-    /// tab labels. SwiftUI content should use the semantic Font properties.
+    /// Matching font for UIKit-backed navigation bars and tab labels. SwiftUI
+    /// content should use the semantic Font properties.
     static func uiFont(for style: UIFont.TextStyle, weight: UIFont.Weight = .regular) -> UIFont {
         let defaultTraits = UITraitCollection(preferredContentSizeCategory: .large)
         let pointSize = UIFont.preferredFont(forTextStyle: style, compatibleWith: defaultTraits).pointSize
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: uiFont(ofSize: pointSize, weight: weight))
+    }
+
+    /// The font at exactly this size, for a control that works out its own.
+    static func uiFont(ofSize size: CGFloat, weight: UIFont.Weight = .regular) -> UIFont {
         let name = weight.rawValue >= UIFont.Weight.semibold.rawValue ? boldName : regularName
-        let custom = usesSystemFont ? nil : UIFont(name: name, size: pointSize)
-        let base = custom ?? UIFont.systemFont(ofSize: pointSize, weight: weight)
-        return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
+        let custom = usesSystemFont ? nil : UIFont(name: name, size: size)
+        return custom ?? UIFont.systemFont(ofSize: size, weight: weight)
     }
 }
 

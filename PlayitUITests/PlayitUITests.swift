@@ -209,9 +209,18 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(motion.waitForExistence(timeout: 15), label)
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(label)-1-library")
+            if label == "ax5" {
+                // The titles take more room than the control's usual 32 points.
+                let categories = app.segmentedControls["library.category"]
+                XCTAssertGreaterThan(categories.frame.height, 36, "The category titles are cut off")
+            }
             let select = app.buttons["library.select"]
             select.tap()
+            // Three rows fit at the largest size, and the list drops the ones
+            // out of sight once the selection bar has taken its place.
+            revealByScrolling(motion)
             motion.tap()
+            XCTAssertTrue(motion.isSelected, label)
             Thread.sleep(forTimeInterval: 0.5)
             keepScreenshot("\(label)-1-selecting")
             select.tap()
@@ -229,7 +238,7 @@ final class PlayitUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(label)-4-about")
             done.tap()
-            XCTAssertTrue(motion.waitForExistence(timeout: 5), label)
+            revealByScrolling(motion)
             motion.tap()
             waitForPlayer()
             pausePlayback()
@@ -455,22 +464,30 @@ final class PlayitUITests: XCTestCase {
     }
 
     /// What a new installation shows, in the languages with the longest texts
-    /// and at the largest text size.
+    /// and at large text sizes.
     func testCaptureFirstScreen() {
         continueAfterFailure = true
-        let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-        for code in ["zh-Hans", "en", "de", "fr", "es", "ru", "hi", "ax5"] {
+        let sizes = ["xxxl": "UICTContentSizeCategoryXXXL", "ax5": "UICTContentSizeCategoryAccessibilityXXXL"]
+        // Russian and Arabic have the longest names for the three categories.
+        for name in ["zh-Hans", "en", "de", "fr", "es", "ru", "hi", "ru.xxxl", "ar.xxxl", "ar.ax5", "zh-Hans.ax5"] {
+            let parts = name.components(separatedBy: ".")
+            let size = parts.count > 1 ? sizes[parts[1]] : nil
             app.terminate()
-            app.launchArguments = ["-prism-empty-library", "-AppleLanguages", code == "ax5" ? "(zh-Hans)" : "(\(code))"]
-                + (code == "ax5" ? largest : [])
+            app.launchArguments = ["-prism-empty-library", "-AppleLanguages", "(\(parts[0]))"]
+                + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
             app.launch()
             let links = [app.buttons["library.emptyFiles"], app.buttons["library.emptyComputer"]]
-            XCTAssertTrue(links[0].waitForExistence(timeout: 15), code)
+            XCTAssertTrue(links[0].waitForExistence(timeout: 15), name)
             Thread.sleep(forTimeInterval: 1)
-            keepScreenshot("first-\(code)")
-            guard code != "ax5" else { continue }
-            for link in links {
-                XCTAssertLessThan(link.frame.height, 30, "\(code): “\(link.label)” takes two lines")
+            keepScreenshot("first-\(name)")
+            if size == nil {
+                for link in links {
+                    XCTAssertLessThan(link.frame.height, 30, "\(name): “\(link.label)” takes two lines")
+                }
+            } else {
+                // Longer than the screen, the page scrolls to its last link.
+                app.swipeUp()
+                XCTAssertTrue(links[1].isHittable, "\(name): “\(links[1].label)” is out of reach")
             }
         }
     }
@@ -1401,7 +1418,8 @@ final class PlayitUITests: XCTestCase {
     /// row exists.
     private func revealByScrolling(_ element: XCUIElement) {
         var attempts = 0
-        while !element.waitForExistence(timeout: 1.5) && attempts < 4 {
+        // A sheet of the largest text is several screens long.
+        while !element.waitForExistence(timeout: 1.5) && attempts < 8 {
             app.swipeUp()
             attempts += 1
         }
