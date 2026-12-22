@@ -110,8 +110,9 @@ extension View {
 
     /// The heading above a section of a grouped list and the note below it, a
     /// level under the white titles of its rows. They took the white that the
-    /// sheets set for everything in them.
+    /// sheets set for everything in them. Before iOS 26 the system also wrote the
+    /// headings in capitals: "MAC" for "Mac", and whole lines in German.
     func sectionCaption() -> some View {
-        font(AppTypography.caption).foregroundStyle(Theme.muted)
+        font(AppTypography.caption).foregroundStyle(Theme.muted).textCase(nil)
     }
 }
