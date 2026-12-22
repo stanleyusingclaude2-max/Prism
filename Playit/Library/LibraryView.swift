@@ -88,6 +88,7 @@ private struct LibraryBrowser: View {
     @AppStorage("library.sort") private var sortRaw = MediaSort.importedAt.rawValue
     @AppStorage("library.direction") private var directionRaw = SortDirection.descending.rawValue
     @State private var query = ""
+    @State private var pinsSearchField = SearchFieldAboveList.isNeeded
     @State private var listing = FolderListing()
     @State private var showImporter = false
     @State private var showPhotoPicker = false
@@ -184,6 +185,9 @@ private struct LibraryBrowser: View {
 
     private var browserContent: some View {
         resultsContent
+            .modifier(SearchFieldAboveList(isPinned: $pinsSearchField))
+            // Another scroll view, which begins at its top.
+            .onChange(of: listKind) { _, _ in pinsSearchField = SearchFieldAboveList.isNeeded }
             // Pinned below the navigation bar, while the list stays the primary
             // scroll view so the large title and the search field can collapse.
             .safeAreaInset(edge: .top, spacing: 0) {
@@ -196,11 +200,17 @@ private struct LibraryBrowser: View {
             }
     }
 
+    private enum ListKind { case rows, grid, empty }
+    private var listKind: ListKind {
+        guard hasResults else { return .empty }
+        return effectiveCategory == .images || (effectiveCategory == .videos && videoGrid) ? .grid : .rows
+    }
+
     @ViewBuilder private var resultsContent: some View {
-        if hasResults {
-            if effectiveCategory == .images || (effectiveCategory == .videos && videoGrid) { mediaGrid }
-            else { mediaList }
-        } else {
+        switch listKind {
+        case .grid: mediaGrid
+        case .rows: mediaList
+        case .empty:
             GeometryReader { geometry in
                 ScrollView {
                     emptyState.frame(minHeight: max(200, geometry.size.height - 48))
@@ -218,7 +228,7 @@ private struct LibraryBrowser: View {
             // leaving an empty band above the search field.
             .appBar(folderPath.map { ($0 as NSString).lastPathComponent } ?? "Prism",
                     in: folderPath == nil ? .library : .tabPage)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: pinsSearchField ? .always : .automatic),
                         prompt: Text(searchPlaceholder))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
@@ -1203,6 +1213,41 @@ private struct LibraryBrowser: View {
 /// Where a file or folder is, for the line under its name.
 private func locationText(_ folderPath: String) -> String {
     folderPath.isEmpty ? tr("本地媒体库") : folderPath.replacingOccurrences(of: "/", with: " / ")
+}
+
+/// Keeps the search field above a list that rests at its top.
+///
+/// On iOS 27.3 the system left it out there, after the launch and after a
+/// change of tabs, until the list was pulled down. While the list moves the
+/// field comes and goes with it, as it does on the earlier systems.
+private struct SearchFieldAboveList: ViewModifier {
+    nonisolated static var isNeeded: Bool {
+        if #available(iOS 27.3, *) { return true }
+        return false
+    }
+
+    @Binding var isPinned: Bool
+    @Environment(\.isSearching) private var isSearching
+    /// How far down the bars reach with the field in them. Once it has made
+    /// room, a list scrolled no further than that also stands right below them.
+    @State private var barsWithField: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        if #available(iOS 27.3, *) {
+            content.onScrollPhaseChange { _, phase, context in
+                guard !isSearching else { return }
+                let geometry = context.geometry
+                if phase == .interacting, isPinned {
+                    barsWithField = geometry.contentInsets.top
+                    isPinned = false
+                } else if phase == .idle {
+                    isPinned = geometry.contentOffset.y <= 1 - barsWithField
+                }
+            }
+        } else {
+            content
+        }
+    }
 }
 
 /// The circle before each row while selecting.
