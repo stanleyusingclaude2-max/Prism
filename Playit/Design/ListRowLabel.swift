@@ -26,11 +26,11 @@ struct ListRowLabel: View {
 /// of the title's line while both fit there, and under the title otherwise.
 struct ListValueRow<Value: View>: View {
     private let title: ListRowTitle
-    private let systemImage: String
+    private let systemImage: String?
     private let value: Value
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(_ title: LocalizedStringKey, systemImage: String, @ViewBuilder value: () -> Value) {
+    init(_ title: LocalizedStringKey, systemImage: String? = nil, @ViewBuilder value: () -> Value) {
         self.title = ListRowTitle(title)
         self.systemImage = systemImage
         self.value = value()
@@ -45,7 +45,7 @@ struct ListValueRow<Value: View>: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ListRowIcon(systemImage: systemImage)
+            if let systemImage { ListRowIcon(systemImage: systemImage) }
             TitleAndValue(isStacked: dynamicTypeSize.isAccessibilitySize) {
                 title
                 value
@@ -336,6 +336,18 @@ struct ListRowIcon: View {
             .foregroundStyle(Theme.muted)
             .frame(width: width, height: height)
             .accessibilityHidden(true)
+    }
+}
+
+/// The icon before the name of a file, a folder or a place. The accessibility
+/// text sizes leave it out: at the largest, its column left the names room for
+/// five letters a line, and "sample-rotated.mov" became "sampl", "e-", "rot…ov".
+struct ListNameIcon: View {
+    let systemImage: String
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if !dynamicTypeSize.isAccessibilitySize { ListRowIcon(systemImage: systemImage) }
     }
 }
 

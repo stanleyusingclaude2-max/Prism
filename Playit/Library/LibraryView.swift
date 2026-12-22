@@ -782,7 +782,7 @@ private struct LibraryBrowser: View {
         NavigationStack {
             List {
                 if selectionCount > 0 {
-                    LabeledContent("文件大小") {
+                    ListValueRow("文件大小") {
                         Text(MediaFormatting.bytes(marked.mediaBytes(in: store.items)))
                             .foregroundStyle(Theme.muted)
                     }
@@ -825,8 +825,7 @@ private struct LibraryBrowser: View {
                            unmark: @escaping () -> Void) -> some View {
         Button(action: unmark) {
             HStack(spacing: 12) {
-                // Scales with the text, as the names beside it do.
-                ListRowIcon(systemImage: systemImage)
+                ListNameIcon(systemImage: systemImage)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: dynamicTypeSize.isAccessibilitySize ? MediaFormatting.breakable(name) : name)
                         .font(AppTypography.subheadline)
@@ -1532,14 +1531,16 @@ private struct MoveDestinationSheet: View {
     /// Destinations read as places, not as accent-coloured actions: white
     /// names and neutral icons, like the folder rows of the library.
     private func destination<Title: View>(icon: String, @ViewBuilder title: () -> Title) -> some View {
-        Label {
+        // Not a Label: up to iOS 18 its second line began under the icon.
+        HStack(spacing: 12) {
+            ListNameIcon(systemImage: icon)
             title()
                 .font(AppTypography.subheadline)
                 .foregroundStyle(Theme.text)
                 // The way to a folder within folders.
                 .nameLines(2, atLargeText: 4)
-        } icon: {
-            Image(systemName: icon).foregroundStyle(Theme.muted)
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            Spacer(minLength: 0)
         }
         .frame(minHeight: 36)
         .contentShape(Rectangle())
