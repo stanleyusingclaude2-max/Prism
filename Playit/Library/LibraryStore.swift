@@ -666,7 +666,7 @@ private enum MediaMetadata {
 }
 
 extension MediaItem {
-    var displaySize: String { ByteCountFormatter.string(fromByteCount: byteCount, countStyle: .file) }
+    var displaySize: String { MediaFormatting.bytes(byteCount) }
     var displayDuration: String {
         guard let duration, duration.isFinite,
               let seconds = Int(exactly: max(0, duration).rounded(.down)) else { return "-:--" }
@@ -683,6 +683,6 @@ extension MediaItem {
         return short >= 2160 ? "4K" : "\(short)p"
     }
     var displayMetadata: String {
-        [fileExtension.uppercased(), displayResolution, displaySize].compactMap { $0 }.joined(separator: " · ")
+        MediaFormatting.details([fileExtension.uppercased(), displayResolution, displaySize].compactMap { $0 })
     }
 }

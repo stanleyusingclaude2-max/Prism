@@ -190,7 +190,18 @@ enum MediaFormatting {
         return milliseconds ? prefix + String(format: ".%03d", totalMilliseconds % 1_000) : prefix
     }
 
+    /// "24.5 MB", whose number and unit stay on one line.
     static func bytes(_ count: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: count, countStyle: .file)
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+
+    /// "MOV · 1080p · 24 MB". Right to left, the parts follow one another from
+    /// the right, each in its own direction. Without the marks the line took
+    /// the direction of its first letters, and "201 ك.ب." ended at the wrong
+    /// side of its unit.
+    static func details(_ parts: [String]) -> String {
+        guard Localizer.shared.language.isRightToLeft else { return parts.joined(separator: " · ") }
+        return "\u{200F}" + parts.map { "\u{2068}" + $0 + "\u{2069}" }.joined(separator: " · ")
     }
 }
