@@ -1304,14 +1304,7 @@ private struct SearchFieldSymbol: UIViewControllerRepresentable {
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
             var page = parent
-            #if DEBUG
-            Experiment.log("finder appears, parent \(parent.map { String(describing: type(of: $0)).prefix(60) } ?? "none")")
-            #endif
             while let candidate = page, candidate.navigationItem.searchController == nil { page = candidate.parent }
-            #if DEBUG
-            Experiment.log("finder found a page: \(page != nil)")
-            if let seen = page?.navigationItem.searchController?.searchBar.searchTextField { Experiment.describeField(seen) }
-            #endif
             guard let field = page?.navigationItem.searchController?.searchBar.searchTextField,
                   field.leftView == nil, let symbol = field.rightView else { return }
             field.rightView = nil
