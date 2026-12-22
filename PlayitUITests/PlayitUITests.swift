@@ -827,11 +827,17 @@ final class PlayitUITests: XCTestCase {
         openVideo("sample-motion.mp4")
         pausePlayback()
         waitForFirstFrame()
+        let frame = app.staticTexts["player.frameNumber"]
+        XCTAssertTrue(frame.waitForExistence(timeout: 5))
+        let shown = frame.label
         app.buttons["player.rate"].tap()
         XCTAssertTrue(app.buttons["player.rate.2×"].waitForExistence(timeout: 5))
         keepScreenshot("32-rates")
         app.buttons["player.rate"].tap()
         waitForFirstFrame()
+        // The audit goes through the text sizes, and the film must stand where
+        // it stood.
+        XCTAssertEqual(frame.label, shown)
         app.buttons["player.quickCapture"].tap()
         keepSheet("33-frame", closedBy: "player.frame.done")
         let loop = app.buttons["player.abLoop"], start = app.buttons["player.loopStart"]
