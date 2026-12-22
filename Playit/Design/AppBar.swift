@@ -26,6 +26,7 @@ extension View {
 ///
 /// The title is a plain string: a localization key in a bar kept its old
 /// language when the language changed inside the sheet.
+@MainActor
 private struct AppBar: ViewModifier {
     let title: String
     let place: AppBarPlace

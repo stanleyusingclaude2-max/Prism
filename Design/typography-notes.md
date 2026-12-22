@@ -17,8 +17,19 @@ D-DIN within the same string. The original font binaries are unchanged.
 
 `AppTypography` exposes semantic SwiftUI text roles with `.custom(...,
 relativeTo:)` for Dynamic Type, and a UIFontMetrics-based UIKit counterpart for
-navigation, segment and tab text. Semibold/bold roles select the actual bundled
-bold face. SF Symbol icons retain their system symbol font.
+segment and tab text. Semibold/bold roles select the actual bundled bold face.
+SF Symbol icons retain their system symbol font.
+
+Titles in the navigation bars are drawn by the app (`appBar`). A title font set
+with `UINavigationBar.appearance()` is lost on every page that sets
+`toolbarBackground`: SwiftUI then gives the bar an appearance of its own, and
+the titles came out in the system font beside buttons in D-DIN.
+
+Six languages use the system font throughout (`AppTypography.usesSystemFont`):
+Turkish and Vietnamese, because D-DIN lacks some of their letters; Arabic,
+Hindi and Thai, for the line height their marks need; and Russian, whose
+letters all come from the system font, so that single Latin words do not stand
+out among them. The upload page follows the same list.
 
 D-DIN's vertical metrics (ascender 831, descender 169, line gap 86 per
 1000 units) set lines 1.09 em apart; the system font's are about 1.3 em.
