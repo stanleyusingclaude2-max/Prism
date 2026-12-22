@@ -874,6 +874,65 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
+    /// The other sheets in languages with long words, written from right to
+    /// left or in tall letters. Kept for reviewing layouts.
+    func testCaptureSecondaryLanguages() {
+        continueAfterFailure = true
+        for code in ["de", "fr", "ru", "ar", "th"] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(\(code))"]
+            app.launch()
+            let rotated = app.buttons["media.sample-rotated.mov"], select = app.buttons["library.select"]
+            XCTAssertTrue(rotated.waitForExistence(timeout: 15), code)
+            select.tap()
+            rotated.tap()
+            app.buttons["media.sample-portrait.mov"].tap()
+            app.buttons["selection.review"].tap()
+            keepSheet("\(code)-6-review", closedBy: "selection.reviewDone")
+            app.buttons["selection.move"].tap()
+            keepSheet("\(code)-7-move", closedBy: "move.cancel")
+            select.tap()
+
+            app.tabBars.buttons.element(boundBy: 1).tap()
+            app.buttons["transfer.usbHelp"].tap()
+            keepSheet("\(code)-8-usb", closedBy: "transfer.usbHelpDone")
+            app.tabBars.buttons.element(boundBy: 0).tap()
+
+            rotated.tap()
+            waitForPlayer()
+            let capture = app.buttons["player.quickCapture"]
+            if !capture.exists { tapControl(app.buttons["player.playPause"]) { capture.exists } }
+            capture.tap()
+            keepSheet("\(code)-9-frame", closedBy: "player.frame.done")
+
+            let options = app.buttons["player.options"], loop = app.buttons["player.abLoop"]
+            tapControl(options) { loop.exists }
+            loop.tap()
+            let start = app.buttons["player.loopStart"]
+            XCTAssertTrue(start.waitForExistence(timeout: 5), code)
+            start.tap()
+            keepSheet("\(code)-10-interval", closedBy: "player.abDone")
+
+            let guide = app.buttons["player.openGestureGuide"]
+            tapControl(options) { loop.exists }
+            revealByScrolling(guide)
+            guide.tap()
+            XCTAssertTrue(app.buttons["player.gestureGuide.done"].waitForExistence(timeout: 5), code)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(code)-11-guide")
+            app.swipeUp()
+            keepSheet("\(code)-11b-guide", closedBy: "player.gestureGuide.done")
+
+            // The last one: its way back has another name in every language.
+            let queue = app.buttons["player.queue"]
+            tapControl(options) { queue.exists }
+            queue.tap()
+            XCTAssertTrue(queue.waitForNonExistence(timeout: 5), code)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("\(code)-12-list")
+        }
+    }
+
     /// An iPhone shown larger (Display Zoom) gives a page 320 points, less than
     /// any screen by itself, and a window on an iPad can be as narrow. Kept for
     /// reviewing layouts, in the languages with the longest texts.
@@ -1844,6 +1903,16 @@ final class PlayitUITests: XCTestCase {
         XCTAssertLessThan(app.buttons["selection.review"].frame.height, 60, "\(name): the count stands in pieces")
         XCTAssertEqual(all.frame.midY, row, accuracy: 4, "\(name): the buttons moved")
         done.tap()
+    }
+
+    /// Takes a picture of a sheet, or of a bar in the player, and closes it.
+    private func keepSheet(_ name: String, closedBy identifier: String) {
+        let close = app.buttons[identifier]
+        guard close.waitForExistence(timeout: 15) else { return XCTFail("\(name) did not open") }
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot(name)
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 8), "\(name) did not close")
     }
 
     /// A field higher than the room the bar gave it exists too, but iOS 27.0

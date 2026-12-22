@@ -265,7 +265,12 @@ struct TransferView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
             .appBar(tr("USB 传文件"))
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { showsUSBHelp = false } } }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { showsUSBHelp = false }
+                        .accessibilityIdentifier("transfer.usbHelpDone")
+                }
+            }
         }
         .tint(Theme.accent)
         .presentationDetents([.medium, .large])

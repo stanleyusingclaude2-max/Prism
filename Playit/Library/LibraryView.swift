@@ -1461,6 +1461,7 @@ private struct MoveDestinationSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("取消") { dismiss() }.foregroundStyle(Theme.text)
+                        .accessibilityIdentifier("move.cancel")
                 }
             }
             .task { folders = await store.allFolders(); isLoading = false }
