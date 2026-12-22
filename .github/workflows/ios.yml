@@ -189,8 +189,9 @@ jobs:
             name="$(echo "$name" | xargs)"
             [ -n "$name" ] && ONLY_ARGS+=("-only-testing:PrismUITests/PlayitUITests/$name")
           done
-          scripts/watch-simulator.sh /tmp/playit-machine.log &
-          trap "kill $!" EXIT
+          clang -O2 -o /tmp/watch-simulator scripts/watch-simulator.c
+          sudo nice -n -20 /tmp/watch-simulator /tmp/playit-machine.log &
+          trap "sudo kill $!" EXIT
           # The longest test takes 8 minutes, on the slowest machine 20.
           xcodebuild test-without-building ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"} \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 \
@@ -213,6 +214,7 @@ jobs:
             /tmp/playit-tests.log
             /tmp/playit-machine.log
             /tmp/playit-sample-*.txt
+            /tmp/playit-vmmap-*.txt
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
