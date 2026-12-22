@@ -394,7 +394,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ сохранено в медиатеку"
+            "value" : "%@ сохранено в медиатеку"
           }
         },
         "th" : {
@@ -994,7 +994,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ : %@"
+            "value" : "%@ : %@"
           }
         },
         "hi" : {
@@ -2369,7 +2369,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hors des résultats : %lld"
+            "value" : "Hors des résultats : %lld"
           }
         },
         "hi" : {
@@ -2527,13 +2527,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "1. Connectez l’iPad avec un câble et touchez « Se fier » sur son écran."
+                  "value" : "1. Connectez l’iPad avec un câble et touchez « Se fier » sur son écran."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "1. Connectez l’iPhone avec un câble et touchez « Se fier » sur le téléphone."
+                  "value" : "1. Connectez l’iPhone avec un câble et touchez « Se fier » sur le téléphone."
                 }
               }
             }
@@ -2653,13 +2653,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "1. Подключите iPad кабелем и коснитесь «Доверять» на его экране."
+                  "value" : "1. Подключите iPad кабелем и коснитесь «Доверять» на его экране."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "1. Подключите iPhone кабелем и коснитесь «Доверять» на телефоне."
+                  "value" : "1. Подключите iPhone кабелем и коснитесь «Доверять» на телефоне."
                 }
               }
             }
@@ -2787,7 +2787,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos de plus de 15 secondes mémorisent l’endroit où vous vous êtes arrêté et reprennent à partir de là ; la notification en haut permet de recommencer depuis le début. Une fois la fin atteinte, la vidéo repart du début."
+            "value" : "Les vidéos de plus de 15 secondes mémorisent l’endroit où vous vous êtes arrêté et reprennent à partir de là ; la notification en haut permet de recommencer depuis le début. Une fois la fin atteinte, la vidéo repart du début."
           }
         },
         "hi" : {
@@ -2829,7 +2829,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видео длиннее 15 секунд запоминают место остановки и продолжаются с него; уведомление вверху позволяет начать с начала. Когда вы досмотрите до конца, видео начнется сначала."
+            "value" : "Видео длиннее 15 секунд запоминают место остановки и продолжаются с него; уведомление вверху позволяет начать с начала. Когда вы досмотрите до конца, видео начнется сначала."
           }
         },
         "th" : {
@@ -2945,13 +2945,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "2. Dans la barre latérale du Finder, sélectionnez l’iPad et ouvrez « Fichiers »."
+                  "value" : "2. Dans la barre latérale du Finder, sélectionnez l’iPad et ouvrez « Fichiers »."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "2. Dans la barre latérale du Finder, sélectionnez l’iPhone et ouvrez « Fichiers »."
+                  "value" : "2. Dans la barre latérale du Finder, sélectionnez l’iPhone et ouvrez « Fichiers »."
                 }
               }
             }
@@ -3071,13 +3071,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "2. В боковом меню Finder выберите iPad и откройте «Файлы»."
+                  "value" : "2. В боковом меню Finder выберите iPad и откройте «Файлы»."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "2. В боковом меню Finder выберите iPhone и откройте «Файлы»."
+                  "value" : "2. В боковом меню Finder выберите iPhone и откройте «Файлы»."
                 }
               }
             }
@@ -3247,7 +3247,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3. Перетащите видео или изображения на Prism, затем вернитесь в медиатеку."
+            "value" : "3. Перетащите видео или изображения на Prism, затем вернитесь в медиатеку."
           }
         },
         "th" : {
@@ -3354,7 +3354,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Текст в приложении меняется сразу. Кнопки и панели iOS изменятся при следующем открытии приложения."
+            "value" : "Текст в приложении меняется сразу. Кнопки и панели iOS изменятся при следующем открытии приложения."
           }
         },
         "th" : {
@@ -3675,7 +3675,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Распространенные форматы: MP4, MOV, MKV, AVI, JPG, PNG, HEIC и другие"
+            "value" : "Распространенные форматы: MP4, MOV, MKV, AVI, JPG, PNG, HEIC и другие"
           }
         },
         "th" : {
@@ -4060,7 +4060,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le moteur de lecture de Prism utilise les composants open source ci-dessus. L’endroit où obtenir leur code source figure dans « Mentions des composants tiers »."
+            "value" : "Le moteur de lecture de Prism utilise les composants open source ci-dessus. L’endroit où obtenir leur code source figure dans « Mentions des composants tiers »."
           }
         },
         "hi" : {
@@ -4102,7 +4102,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Механизм воспроизведения Prism использует перечисленные выше компоненты с открытым исходным кодом. Где получить их исходный код, указано в разделе «Сведения о сторонних компонентах»."
+            "value" : "Механизм воспроизведения Prism использует перечисленные выше компоненты с открытым исходным кодом. Где получить их исходный код, указано в разделе «Сведения о сторонних компонентах»."
           }
         },
         "th" : {
@@ -4744,7 +4744,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключение Wi-⁠Fi изменилось, и передача остановлена. Подключитесь к сети и включите ее снова."
+            "value" : "Подключение Wi-⁠Fi изменилось, и передача остановлена. Подключитесь к сети и включите ее снова."
           }
         },
         "th" : {
@@ -5243,7 +5243,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si un envoi est interrompu, son fichier temporaire est supprimé. Cliquez sur « Réessayer » pour l’envoyer à nouveau ; un fichier portant le même nom est conservé comme nouvelle copie."
+            "value" : "Si un envoi est interrompu, son fichier temporaire est supprimé. Cliquez sur « Réessayer » pour l’envoyer à nouveau ; un fichier portant le même nom est conservé comme nouvelle copie."
           }
         },
         "hi" : {
@@ -5285,7 +5285,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если загрузка прервется, временный файл удалится. Нажмите «Повторить», чтобы загрузить файл снова; файл с тем же именем сохранится как новая копия."
+            "value" : "Если загрузка прервется, временный файл удалится. Нажмите «Повторить», чтобы загрузить файл снова; файл с тем же именем сохранится как новая копия."
           }
         },
         "th" : {
@@ -5392,7 +5392,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загрузка прервана. Оставайтесь в той же сети Wi-⁠Fi и повторите попытку."
+            "value" : "Загрузка прервана. Оставайтесь в той же сети Wi-⁠Fi и повторите попытку."
           }
         },
         "th" : {
@@ -6527,7 +6527,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Images perdues : %lld"
+            "value" : "Images perdues : %lld"
           }
         },
         "hi" : {
@@ -6634,7 +6634,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écartez deux doigts pour zoomer jusqu’à 8× à l’endroit où se trouvent vos doigts. Une fois zoomé, faites glisser un doigt pour explorer l’image ; pincez pour revenir ou touchez « Image entière » pour tout afficher. La lecture n’est pas interrompue. En pause, la partie agrandie est redessinée à la pleine résolution de l’original."
+            "value" : "Écartez deux doigts pour zoomer jusqu’à 8× à l’endroit où se trouvent vos doigts. Une fois zoomé, faites glisser un doigt pour explorer l’image ; pincez pour revenir ou touchez « Image entière » pour tout afficher. La lecture n’est pas interrompue. En pause, la partie agrandie est redessinée à la pleine résolution de l’original."
           }
         },
         "hi" : {
@@ -6676,7 +6676,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разведите два пальца, чтобы увеличить изображение до 8× там, где находятся пальцы. При увеличении перетаскивайте одним пальцем, чтобы осмотреться; сведите пальцы или коснитесь «Весь кадр», чтобы увидеть кадр целиком. Воспроизведение не меняется. На паузе увеличенная часть перерисовывается в полном разрешении оригинала."
+            "value" : "Разведите два пальца, чтобы увеличить изображение до 8× там, где находятся пальцы. При увеличении перетаскивайте одним пальцем, чтобы осмотреться; сведите пальцы или коснитесь «Весь кадр», чтобы увидеть кадр целиком. Воспроизведение не меняется. На паузе увеличенная часть перерисовывается в полном разрешении оригинала."
           }
         },
         "th" : {
@@ -6792,13 +6792,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Vous pouvez aussi organiser les dossiers dans l’app Fichiers, sous « Sur mon iPad » > Prism."
+                  "value" : "Vous pouvez aussi organiser les dossiers dans l’app Fichiers, sous « Sur mon iPad » > Prism."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Vous pouvez aussi organiser les dossiers dans l’app Fichiers, sous « Sur mon iPhone » > Prism."
+                  "value" : "Vous pouvez aussi organiser les dossiers dans l’app Fichiers, sous « Sur mon iPhone » > Prism."
                 }
               }
             }
@@ -6918,13 +6918,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Папки также можно упорядочить в приложении «Файлы» в разделе «На iPad» > Prism."
+                  "value" : "Папки также можно упорядочить в приложении «Файлы» в разделе «На iPad» > Prism."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Папки также можно упорядочить в приложении «Файлы» в разделе «На iPhone» > Prism."
+                  "value" : "Папки также можно упорядочить в приложении «Файлы» в разделе «На iPhone» > Prism."
                 }
               }
             }
@@ -7201,7 +7201,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Продолжить с %@"
+            "value" : "Продолжить с %@"
           }
         },
         "th" : {
@@ -7522,7 +7522,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Передать с компьютера"
+            "value" : "Передать с компьютера"
           }
         },
         "th" : {
@@ -8219,7 +8219,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transfert interrompu ; vous pouvez réessayer depuis le navigateur de l’ordinateur"
+            "value" : "Transfert interrompu ; vous pouvez réessayer depuis le navigateur de l’ordinateur"
           }
         },
         "hi" : {
@@ -8261,7 +8261,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Передача прервана; повторите попытку в браузере компьютера"
+            "value" : "Передача прервана; повторите попытку в браузере компьютера"
           }
         },
         "th" : {
@@ -8582,7 +8582,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Передача остановлена. Повторите попытку в браузере компьютера."
+            "value" : "Передача остановлена. Повторите попытку в браузере компьютера."
           }
         },
         "th" : {
@@ -8861,7 +8861,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez « + » en haut pour importer des fichiers, ou utilisez « Transférer » pour les envoyer depuis un ordinateur."
+            "value" : "Touchez « + » en haut pour importer des fichiers, ou utilisez « Transférer » pour les envoyer depuis un ordinateur."
           }
         },
         "hi" : {
@@ -8903,7 +8903,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь «+» вверху, чтобы импортировать файлы, или откройте «Передачу», чтобы отправить их с компьютера."
+            "value" : "Коснитесь «+» вверху, чтобы импортировать файлы, или откройте «Передачу», чтобы отправить их с компьютера."
           }
         },
         "th" : {
@@ -9117,7 +9117,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить в медиатеку"
+            "value" : "Сохранить в медиатеку"
           }
         },
         "th" : {
@@ -9224,7 +9224,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить в «Фото»"
+            "value" : "Сохранить в «Фото»"
           }
         },
         "th" : {
@@ -9438,7 +9438,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось сохранить текущий кадр. Поставьте на паузу на видимом кадре и повторите попытку."
+            "value" : "Не удалось сохранить текущий кадр. Поставьте на паузу на видимом кадре и повторите попытку."
           }
         },
         "th" : {
@@ -10070,7 +10070,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Остановить в конце"
+            "value" : "Остановить в конце"
           }
         },
         "th" : {
@@ -10498,7 +10498,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "О программе Prism"
+            "value" : "О программе Prism"
           }
         },
         "th" : {
@@ -10605,7 +10605,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "О программе и лицензии"
+            "value" : "О программе и лицензии"
           }
         },
         "th" : {
@@ -12070,7 +12070,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer %#@a1@ et %#@a2@ ?"
+            "value" : "Supprimer %#@a1@ et %#@a2@ ?"
           },
           "substitutions" : {
             "a1" : {
@@ -12280,7 +12280,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить %#@a1@ и %#@a2@?"
+            "value" : "Удалить %#@a1@ и %#@a2@?"
           },
           "substitutions" : {
             "a1" : {
@@ -12450,13 +12450,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld dossier ?"
+                  "value" : "Supprimer %lld dossier ?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld dossiers ?"
+                  "value" : "Supprimer %lld dossiers ?"
                 }
               }
             }
@@ -12653,13 +12653,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld fichier ?"
+                  "value" : "Supprimer %lld fichier ?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld fichiers ?"
+                  "value" : "Supprimer %lld fichiers ?"
                 }
               }
             }
@@ -13150,7 +13150,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer le dossier « %@ » ?"
+            "value" : "Supprimer le dossier « %@ » ?"
           }
         },
         "hi" : {
@@ -13620,7 +13620,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Полный исходный кадр без улучшений изображения и внешних субтитров."
+            "value" : "Полный исходный кадр без улучшений изображения и внешних субтитров."
           }
         },
         "th" : {
@@ -13727,7 +13727,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сведение и разведение пальцев · Увеличение"
+            "value" : "Сведение и разведение пальцев · Увеличение"
           }
         },
         "th" : {
@@ -14370,7 +14370,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Остановиться в конце, повторить видео или автоматически включить следующее."
+            "value" : "Остановиться в конце, повторить видео или автоматически включить следующее."
           }
         },
         "th" : {
@@ -14691,7 +14691,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Имя не может быть пустым, содержать косую черту или начинаться с точки."
+            "value" : "Имя не может быть пустым, содержать косую черту или начинаться с точки."
           }
         },
         "th" : {
@@ -14798,7 +14798,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Имя слишком длинное. Сократите его и повторите попытку."
+            "value" : "Имя слишком длинное. Сократите его и повторите попытку."
           }
         },
         "th" : {
@@ -14905,7 +14905,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смахните вверх, чтобы перейти к следующему видео, и вниз — к предыдущему, в порядке списка, из которого был открыт плеер."
+            "value" : "Смахните вверх, чтобы перейти к следующему видео, и вниз — к предыдущему, в порядке списка, из которого был открыт плеер."
           }
         },
         "th" : {
@@ -15077,7 +15077,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans Appareils Apple (ou iTunes), sélectionnez Prism dans « Partage de fichiers », puis ajoutez des vidéos ou des images."
+            "value" : "Dans Appareils Apple (ou iTunes), sélectionnez Prism dans « Partage de fichiers », puis ajoutez des vidéos ou des images."
           }
         },
         "hi" : {
@@ -15119,7 +15119,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В приложении «Устройства Apple» (или iTunes) выберите Prism в разделе «Общие файлы» и добавьте видео или изображения."
+            "value" : "В приложении «Устройства Apple» (или iTunes) выберите Prism в разделе «Общие файлы» и добавьте видео или изображения."
           }
         },
         "th" : {
@@ -15184,7 +15184,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez « Boucle A–B » dans « Plus » : des boutons A et B apparaissent en bas du lecteur. Placez-vous au début et touchez A, puis à la fin et touchez B ; ce passage se répète et est indiqué sur la timeline."
+            "value" : "Choisissez « Boucle A–B » dans « Plus » : des boutons A et B apparaissent en bas du lecteur. Placez-vous au début et touchez A, puis à la fin et touchez B ; ce passage se répète et est indiqué sur la timeline."
           }
         },
         "hi" : {
@@ -15226,7 +15226,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите «Повтор A–B» в меню «Еще», и внизу плеера появятся кнопки A и B. Перейдите к началу и коснитесь A, затем к концу и коснитесь B; этот фрагмент будет повторяться и отметится на шкале времени."
+            "value" : "Выберите «Повтор A–B» в меню «Еще», и внизу плеера появятся кнопки A и B. Перейдите к началу и коснитесь A, затем к концу и коснитесь B; этот фрагмент будет повторяться и отметится на шкале времени."
           }
         },
         "th" : {
@@ -15291,7 +15291,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez « Verrouiller l’écran tactile » dans « Plus » pour désactiver les gestes et les commandes de lecture. Touchez l’écran pour afficher le bouton « Déverrouiller »."
+            "value" : "Choisissez « Verrouiller l’écran tactile » dans « Plus » pour désactiver les gestes et les commandes de lecture. Touchez l’écran pour afficher le bouton « Déverrouiller »."
           }
         },
         "hi" : {
@@ -15333,7 +15333,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите «Заблокировать касания» в меню «Еще», чтобы отключить жесты и элементы управления воспроизведением. Коснитесь экрана, чтобы показать кнопку «Разблокировать»."
+            "value" : "Выберите «Заблокировать касания» в меню «Еще», чтобы отключить жесты и элементы управления воспроизведением. Коснитесь экрана, чтобы показать кнопку «Разблокировать»."
           }
         },
         "th" : {
@@ -15440,7 +15440,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите это в адресной строке браузера на компьютере"
+            "value" : "Введите это в адресной строке браузера на компьютере"
           }
         },
         "th" : {
@@ -15547,7 +15547,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смахните вверх или вниз по видео, чтобы перейти к предыдущему или следующему."
+            "value" : "Смахните вверх или вниз по видео, чтобы перейти к предыдущему или следующему."
           }
         },
         "th" : {
@@ -15612,7 +15612,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites glisser vers la droite n’importe où sur la vidéo pour avancer et vers la gauche pour reculer ; un départ légèrement en diagonale fonctionne aussi. L’image suit votre doigt, et quand vous relâchez, la vidéo reprend la lecture ou reste en pause comme avant."
+            "value" : "Faites glisser vers la droite n’importe où sur la vidéo pour avancer et vers la gauche pour reculer ; un départ légèrement en diagonale fonctionne aussi. L’image suit votre doigt, et quand vous relâchez, la vidéo reprend la lecture ou reste en pause comme avant."
           }
         },
         "hi" : {
@@ -15654,7 +15654,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетащите вправо в любом месте видео, чтобы перемотать вперед, и влево — чтобы назад; можно начинать и немного по диагонали. Изображение следует за пальцем, а когда вы отпустите его, видео продолжит воспроизводиться или останется на паузе, как было."
+            "value" : "Перетащите вправо в любом месте видео, чтобы перемотать вперед, и влево — чтобы назад; можно начинать и немного по диагонали. Изображение следует за пальцем, а когда вы отпустите его, видео продолжит воспроизводиться или останется на паузе, как было."
           }
         },
         "th" : {
@@ -17774,7 +17774,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить в «Файлы»"
+            "value" : "Сохранить в «Файлы»"
           }
         },
         "th" : {
@@ -18471,7 +18471,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec du déplacement : %@"
+            "value" : "Échec du déplacement : %@"
           }
         },
         "hi" : {
@@ -18620,7 +18620,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Импорт и создание"
+            "value" : "Импорт и создание"
           }
         },
         "th" : {
@@ -19155,7 +19155,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет подключения к доступной сети Wi-⁠Fi"
+            "value" : "Нет подключения к доступной сети Wi-⁠Fi"
           }
         },
         "th" : {
@@ -19262,7 +19262,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетаскивание в стороны · Назад / вперед"
+            "value" : "Перетаскивание в стороны · Назад / вперед"
           }
         },
         "th" : {
@@ -19369,7 +19369,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетащите влево или вправо для перемотки назад или вперед, смахните вверх или вниз для смены видео, коснитесь, чтобы показать или скрыть элементы управления, разведите пальцы для увеличения и коснитесь с удержанием, чтобы временно изменить скорость."
+            "value" : "Перетащите влево или вправо для перемотки назад или вперед, смахните вверх или вниз для смены видео, коснитесь, чтобы показать или скрыть элементы управления, разведите пальцы для увеличения и коснитесь с удержанием, чтобы временно изменить скорость."
           }
         },
         "th" : {
@@ -19476,7 +19476,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранено в медиатеку"
+            "value" : "Сохранено в медиатеку"
           }
         },
         "th" : {
@@ -19583,7 +19583,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранено в «Фото»"
+            "value" : "Сохранено в «Фото»"
           }
         },
         "th" : {
@@ -20322,7 +20322,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранено в медиатеку"
+            "value" : "Сохранено в медиатеку"
           }
         },
         "th" : {
@@ -20815,7 +20815,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réception en pause : revenez dans l’app et réactivez le transfert"
+            "value" : "Réception en pause : revenez dans l’app et réactivez le transfert"
           }
         },
         "hi" : {
@@ -20857,7 +20857,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прием приостановлен: вернитесь в приложение и снова включите передачу"
+            "value" : "Прием приостановлен: вернитесь в приложение и снова включите передачу"
           }
         },
         "th" : {
@@ -21313,13 +21313,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Подключено к iPad"
+                  "value" : "Подключено к iPad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Подключено к iPhone"
+                  "value" : "Подключено к iPhone"
                 }
               }
             }
@@ -21858,7 +21858,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После включения введите показанный здесь адрес в браузере компьютера и перетащите видео или изображения на страницу, чтобы загрузить их."
+            "value" : "После включения введите показанный здесь адрес в браузере компьютера и перетащите видео или изображения на страницу, чтобы загрузить их."
           }
         },
         "th" : {
@@ -21965,7 +21965,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включите, чтобы получать видео и изображения из браузера компьютера"
+            "value" : "Включите, чтобы получать видео и изображения из браузера компьютера"
           }
         },
         "th" : {
@@ -22072,7 +22072,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После включения свободное место показывается и на веб-странице."
+            "value" : "После включения свободное место показывается и на веб-странице."
           }
         },
         "th" : {
@@ -23035,7 +23035,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбранные папки и все файлы и вложенные папки в них будут удалены из Prism. Это действие нельзя отменить."
+            "value" : "Выбранные папки и все файлы и вложенные папки в них будут удалены из Prism. Это действие нельзя отменить."
           }
         },
         "th" : {
@@ -23277,13 +23277,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "На iPad недостаточно места. Освободите место и повторите попытку."
+                  "value" : "На iPad недостаточно места. Освободите место и повторите попытку."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "На телефоне недостаточно места. Освободите место и повторите попытку."
+                  "value" : "На телефоне недостаточно места. Освободите место и повторите попытку."
                 }
               }
             }
@@ -23453,7 +23453,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На этом устройстве недостаточно места. Освободите место и повторите попытку."
+            "value" : "На этом устройстве недостаточно места. Освободите место и повторите попытку."
           }
         },
         "th" : {
@@ -23853,7 +23853,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disponible sur cet appareil : %@"
+            "value" : "Disponible sur cet appareil : %@"
           }
         },
         "hi" : {
@@ -24633,7 +24633,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетаскивайте шкалу времени внизу, чтобы видеть кадры по ходу движения. Если во время перетаскивания отвести палец от шкалы вверх, перемещение поэтапно замедлится до ½, ¼ и ⅛, чтобы найти нужный кадр в длинном видео. Когда вы отпустите палец, видео перейдет точно к этому кадру и продолжит воспроизводиться или останется на паузе, как было. Во время воспроизведения время показывается с точностью до секунд, на паузе — до миллисекунд."
+            "value" : "Перетаскивайте шкалу времени внизу, чтобы видеть кадры по ходу движения. Если во время перетаскивания отвести палец от шкалы вверх, перемещение поэтапно замедлится до ½, ¼ и ⅛, чтобы найти нужный кадр в длинном видео. Когда вы отпустите палец, видео перейдет точно к этому кадру и продолжит воспроизводиться или останется на паузе, как было. Во время воспроизведения время показывается с точностью до секунд, на паузе — до миллисекунд."
           }
         },
         "th" : {
@@ -24740,7 +24740,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетащите или пролистайте покадрово до конца и коснитесь B."
+            "value" : "Перетащите или пролистайте покадрово до конца и коснитесь B."
           }
         },
         "th" : {
@@ -24847,7 +24847,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетащите или пролистайте покадрово до начала и коснитесь A."
+            "value" : "Перетащите или пролистайте покадрово до начала и коснитесь A."
           }
         },
         "th" : {
@@ -25019,7 +25019,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez le doigt sur la vidéo environ 0,35 seconde pour lire en 2× ; vous pouvez passer à 1.5× ou 3× avec « Vitesse en maintenant » dans « Plus ». Relâchez pour revenir à la vitesse précédente ; une vidéo en pause se remet en pause. Faites glisser latéralement en maintenant le doigt pour vous déplacer dans la vidéo."
+            "value" : "Maintenez le doigt sur la vidéo environ 0,35 seconde pour lire en 2× ; vous pouvez passer à 1.5× ou 3× avec « Vitesse en maintenant » dans « Plus ». Relâchez pour revenir à la vitesse précédente ; une vidéo en pause se remet en pause. Faites glisser latéralement en maintenant le doigt pour vous déplacer dans la vidéo."
           }
         },
         "hi" : {
@@ -25061,7 +25061,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь видео и удерживайте около 0,35 секунды, чтобы воспроизводить на скорости 2×; в меню «Еще» в пункте «Скорость при удержании» можно выбрать 1.5× или 3×. Отпустите, чтобы вернуть прежнюю скорость; видео на паузе снова встанет на паузу. Перетащите в сторону, не отпуская, чтобы перемещаться по видео."
+            "value" : "Коснитесь видео и удерживайте около 0,35 секунды, чтобы воспроизводить на скорости 2×; в меню «Еще» в пункте «Скорость при удержании» можно выбрать 1.5× или 3×. Отпустите, чтобы вернуть прежнюю скорость; видео на паузе снова встанет на паузу. Перетащите в сторону, не отпуская, чтобы перемещаться по видео."
           }
         },
         "th" : {
@@ -25168,7 +25168,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите предыдущее, следующее или любое другое видео в порядке медиатеки."
+            "value" : "Выберите предыдущее, следующее или любое другое видео в порядке медиатеки."
           }
         },
         "th" : {
@@ -25233,7 +25233,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rendu allégé après des images perdues ; les images en pause restent en pleine qualité"
+            "value" : "Rendu allégé après des images perdues ; les images en pause restent en pleine qualité"
           }
         },
         "hi" : {
@@ -25275,7 +25275,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Облегчённая отрисовка после пропуска кадров; кадр на паузе остаётся в полном качестве"
+            "value" : "Облегчённая отрисовка после пропуска кадров; кадр на паузе остаётся в полном качестве"
           }
         },
         "th" : {
@@ -25972,7 +25972,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appareil de réception : "
+            "value" : "Appareil de réception : "
           }
         },
         "hi" : {
@@ -26079,7 +26079,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Éclaircit les ombres, renforce le contraste, réduit le bruit et accentue la netteté. Pour l’affichage seulement : la vidéo et les images enregistrées ne changent pas."
+            "value" : "Éclaircit les ombres, renforce le contraste, réduit le bruit et accentue la netteté. Pour l’affichage seulement : la vidéo et les images enregistrées ne changent pas."
           }
         },
         "hi" : {
@@ -26121,7 +26121,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Осветляет тени, повышает контраст, уменьшает шум и повышает резкость. Только для просмотра: видео и сохранённые кадры не меняются."
+            "value" : "Осветляет тени, повышает контраст, уменьшает шум и повышает резкость. Только для просмотра: видео и сохранённые кадры не меняются."
           }
         },
         "th" : {
@@ -26335,7 +26335,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поиск папок и файлов"
+            "value" : "Поиск папок и файлов"
           }
         },
         "th" : {
@@ -26442,7 +26442,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поиск в этой папке и вложенных папках"
+            "value" : "Поиск в этой папке и вложенных папках"
           }
         },
         "th" : {
@@ -26935,7 +26935,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec de l’action de lecture : %@"
+            "value" : "Échec de l’action de lecture : %@"
           }
         },
         "hi" : {
@@ -27619,7 +27619,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Увеличить в 2 раза"
+            "value" : "Увеличить в 2 раза"
           }
         },
         "th" : {
@@ -27940,7 +27940,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "О файле"
+            "value" : "О файле"
           }
         },
         "th" : {
@@ -28261,7 +28261,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Недопустимое имя файла. Уберите пути и специальные символы или сократите имя."
+            "value" : "Недопустимое имя файла. Уберите пути и специальные символы или сократите имя."
           }
         },
         "th" : {
@@ -29010,7 +29010,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл уже находится в этом месте."
+            "value" : "Файл уже находится в этом месте."
           }
         },
         "th" : {
@@ -29224,7 +29224,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Недопустимый путь к файлу. Расположения вне медиатеки недоступны."
+            "value" : "Недопустимый путь к файлу. Расположения вне медиатеки недоступны."
           }
         },
         "th" : {
@@ -29503,7 +29503,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’enregistrer le fichier : %@"
+            "value" : "Impossible d’enregistrer le fichier : %@"
           }
         },
         "hi" : {
@@ -29717,7 +29717,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de créer le fichier image : %@"
+            "value" : "Impossible de créer le fichier image : %@"
           }
         },
         "hi" : {
@@ -29824,7 +29824,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de créer le fichier de réception : %@"
+            "value" : "Impossible de créer le fichier de réception : %@"
           }
         },
         "hi" : {
@@ -30038,7 +30038,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de lancer la lecture : %@"
+            "value" : "Impossible de lancer la lecture : %@"
           }
         },
         "hi" : {
@@ -30145,7 +30145,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de charger les sous-titres : %@"
+            "value" : "Impossible de charger les sous-titres : %@"
           }
         },
         "hi" : {
@@ -30252,7 +30252,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’activer la lecture audio : %@"
+            "value" : "Impossible d’activer la lecture audio : %@"
           }
         },
         "hi" : {
@@ -30508,7 +30508,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проблема с передачей"
+            "value" : "Проблема с передачей"
           }
         },
         "th" : {
@@ -30615,7 +30615,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проблема с воспроизведением"
+            "value" : "Проблема с воспроизведением"
           }
         },
         "th" : {
@@ -30680,7 +30680,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’accéder à l’image sélectionnée : %@"
+            "value" : "Impossible d’accéder à l’image sélectionnée : %@"
           }
         },
         "hi" : {
@@ -30722,7 +30722,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось перейти к выбранному кадру: %@"
+            "value" : "Не удалось перейти к выбранному кадру: %@"
           }
         },
         "th" : {
@@ -30787,7 +30787,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’importer les sous-titres : %@"
+            "value" : "Impossible d’importer les sous-titres : %@"
           }
         },
         "hi" : {
@@ -30894,7 +30894,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de lancer le transfert : %@"
+            "value" : "Impossible de lancer le transfert : %@"
           }
         },
         "hi" : {
@@ -31001,7 +31001,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de recevoir sur le réseau local : %@. Autorisez Prism dans Réglages > Confidentialité et sécurité > Réseau local."
+            "value" : "Impossible de recevoir sur le réseau local : %@. Autorisez Prism dans Réglages > Confidentialité et sécurité > Réseau local."
           }
         },
         "hi" : {
@@ -31043,7 +31043,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось начать прием в локальной сети: %@. Разрешите Prism в разделе «Настройки» > «Конфиденциальность и безопасность» > «Локальная сеть»."
+            "value" : "Не удалось начать прием в локальной сети: %@. Разрешите Prism в разделе «Настройки» > «Конфиденциальность и безопасность» > «Локальная сеть»."
           }
         },
         "th" : {
@@ -31285,13 +31285,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удалось начать загрузку. Убедитесь, что браузер по-прежнему может открыть адрес iPad, и повторите попытку."
+                  "value" : "Не удалось начать загрузку. Убедитесь, что браузер по-прежнему может открыть адрес iPad, и повторите попытку."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удалось начать загрузку. Убедитесь, что браузер по-прежнему может открыть адрес телефона, и повторите попытку."
+                  "value" : "Не удалось начать загрузку. Убедитесь, что браузер по-прежнему может открыть адрес телефона, и повторите попытку."
                 }
               }
             }
@@ -31633,7 +31633,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de lire ce fichier. Il est peut-être endommagé ou dans un format non pris en charge : %@"
+            "value" : "Impossible de lire ce fichier. Il est peut-être endommagé ou dans un format non pris en charge : %@"
           }
         },
         "hi" : {
@@ -31740,7 +31740,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’accéder au dossier des médias : %@"
+            "value" : "Impossible d’accéder au dossier des médias : %@"
           }
         },
         "hi" : {
@@ -31782,7 +31782,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет доступа к папке медиафайлов: %@"
+            "value" : "Нет доступа к папке медиафайлов: %@"
           }
         },
         "th" : {
@@ -32024,13 +32024,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удается связаться с iPad. Убедитесь, что устройства в одной сети Wi-⁠Fi, и не закрывайте экран «Передача» на iPad."
+                  "value" : "Не удается связаться с iPad. Убедитесь, что устройства в одной сети Wi-⁠Fi, и не закрывайте экран «Передача» на iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удается связаться с телефоном. Убедитесь, что устройства в одной сети Wi-⁠Fi, и не закрывайте экран «Передача» на телефоне."
+                  "value" : "Не удается связаться с телефоном. Убедитесь, что устройства в одной сети Wi-⁠Fi, и не закрывайте экран «Передача» на телефоне."
                 }
               }
             }
@@ -32735,7 +32735,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот тип файлов пока не поддерживается. Выберите видео или изображение в распространенном формате."
+            "value" : "Этот тип файлов пока не поддерживается. Выберите видео или изображение в распространенном формате."
           }
         },
         "th" : {
@@ -33056,7 +33056,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На паузе выберите шаг. Одиночный шаг следует реальным кадрам. Большие шаги и номера кадров оцениваются по частоте кадров. Удерживайте стрелку для повтора."
+            "value" : "На паузе выберите шаг. Одиночный шаг следует реальным кадрам. Большие шаги и номера кадров оцениваются по частоте кадров. Удерживайте стрелку для повтора."
           }
         },
         "th" : {
@@ -33163,7 +33163,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ставит на паузу на текущем кадре, чтобы сохранить его в PNG в «Фото» или «Файлы» либо поделиться им."
+            "value" : "Ставит на паузу на текущем кадре, чтобы сохранить его в PNG в «Фото» или «Файлы» либо поделиться им."
           }
         },
         "th" : {
@@ -33270,7 +33270,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ставит на паузу и переходит на один кадр. Удерживайте для непрерывного перехода."
+            "value" : "Ставит на паузу и переходит на один кадр. Удерживайте для непрерывного перехода."
           }
         },
         "th" : {
@@ -34298,7 +34298,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos horizontales ont un bouton paysage en bas à droite : touchez-le pour lire en paysage, puis touchez-le à nouveau pour revenir. Les vidéos verticales remplissent l’écran lorsque vous tenez le téléphone droit. Sur iPad et sur un iPhone Duo déplié, l’écran est assez large : le bouton n’y est pas affiché."
+            "value" : "Les vidéos horizontales ont un bouton paysage en bas à droite : touchez-le pour lire en paysage, puis touchez-le à nouveau pour revenir. Les vidéos verticales remplissent l’écran lorsque vous tenez le téléphone droit. Sur iPad et sur un iPhone Duo déplié, l’écran est assez large : le bouton n’y est pas affiché."
           }
         },
         "hi" : {
@@ -34340,7 +34340,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У широких видео справа внизу есть кнопка альбомной ориентации: коснитесь ее, чтобы смотреть в альбомной ориентации, и коснитесь снова, чтобы вернуться. Вертикальные видео занимают весь экран, если держать телефон вертикально. На iPad и раскрытом iPhone Duo экран достаточно широкий, поэтому кнопка там не показывается."
+            "value" : "У широких видео справа внизу есть кнопка альбомной ориентации: коснитесь ее, чтобы смотреть в альбомной ориентации, и коснитесь снова, чтобы вернуться. Вертикальные видео занимают весь экран, если держать телефон вертикально. На iPad и раскрытом iPhone Duo экран достаточно широкий, поэтому кнопка там не показывается."
           }
         },
         "th" : {
@@ -34661,7 +34661,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смотреть в альбомной ориентации"
+            "value" : "Смотреть в альбомной ориентации"
           }
         },
         "th" : {
@@ -35517,7 +35517,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот фрагмент повторяется. Точки A и B можно задать заново."
+            "value" : "Этот фрагмент повторяется. Точки A и B можно задать заново."
           }
         },
         "th" : {
@@ -36010,7 +36010,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En attente du réseau local : %@. Connectez-vous au Wi-⁠Fi et autorisez Prism dans Réglages > Confidentialité et sécurité > Réseau local."
+            "value" : "En attente du réseau local : %@. Connectez-vous au Wi-⁠Fi et autorisez Prism dans Réglages > Confidentialité et sécurité > Réseau local."
           }
         },
         "hi" : {
@@ -36052,7 +36052,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ожидание локальной сети: %@. Подключитесь к Wi-⁠Fi и разрешите Prism в разделе «Настройки» > «Конфиденциальность и безопасность» > «Локальная сеть»."
+            "value" : "Ожидание локальной сети: %@. Подключитесь к Wi-⁠Fi и разрешите Prism в разделе «Настройки» > «Конфиденциальность и безопасность» > «Локальная сеть»."
           }
         },
         "th" : {
@@ -36508,13 +36508,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Подключение к iPad"
+                  "value" : "Подключение к iPad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Подключение к iPhone"
+                  "value" : "Подключение к iPhone"
                 }
               }
             }
@@ -36684,7 +36684,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Декодирование в этом месте занимает много времени. Повторите попытку или выберите соседний кадр."
+            "value" : "Декодирование в этом месте занимает много времени. Повторите попытку или выберите соседний кадр."
           }
         },
         "th" : {
@@ -36898,7 +36898,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта папка и все файлы и вложенные папки в ней будут удалены из Prism. Это действие нельзя отменить."
+            "value" : "Эта папка и все файлы и вложенные папки в ней будут удалены из Prism. Это действие нельзя отменить."
           }
         },
         "th" : {
@@ -36963,7 +36963,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le déplacement image par image n’est pas disponible pour ce fichier : %@"
+            "value" : "Le déplacement image par image n’est pas disponible pour ce fichier : %@"
           }
         },
         "hi" : {
@@ -37070,7 +37070,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun résultat pour « %@ »"
+            "value" : "Aucun résultat pour « %@ »"
           }
         },
         "hi" : {
@@ -37219,7 +37219,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет видео и изображений"
+            "value" : "Нет видео и изображений"
           }
         },
         "th" : {
@@ -37605,7 +37605,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez « Clarté » en haut à droite pour éclaircir les ombres, renforcer le contraste, réduire le bruit et accentuer la netteté ; touchez à nouveau pour la désactiver. Elle reste active, même quand vous changez de vidéo. En pause, l’image est traitée à la pleine résolution de l’original, les agrandissements sont donc plus nets eux aussi. Seul l’affichage change : la vidéo n’est pas modifiée et les images enregistrées restent l’original."
+            "value" : "Touchez « Clarté » en haut à droite pour éclaircir les ombres, renforcer le contraste, réduire le bruit et accentuer la netteté ; touchez à nouveau pour la désactiver. Elle reste active, même quand vous changez de vidéo. En pause, l’image est traitée à la pleine résolution de l’original, les agrandissements sont donc plus nets eux aussi. Seul l’affichage change : la vidéo n’est pas modifiée et les images enregistrées restent l’original."
           }
         },
         "hi" : {
@@ -37647,7 +37647,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь «Чёткость» в правом верхнем углу, чтобы осветлить тени, повысить контраст, уменьшить шум и повысить резкость; коснитесь ещё раз, чтобы выключить. Режим остаётся включённым, даже если переключить видео. На паузе кадр обрабатывается в полном разрешении оригинала, поэтому при увеличении он тоже чётче. Меняется только отображение: видео не изменяется, а сохранённые кадры остаются оригинальными."
+            "value" : "Коснитесь «Чёткость» в правом верхнем углу, чтобы осветлить тени, повысить контраст, уменьшить шум и повысить резкость; коснитесь ещё раз, чтобы выключить. Режим остаётся включённым, даже если переключить видео. На паузе кадр обрабатывается в полном разрешении оригинала, поэтому при увеличении он тоже чётче. Меняется только отображение: видео не изменяется, а сохранённые кадры остаются оригинальными."
           }
         },
         "th" : {
@@ -37968,7 +37968,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Просматривайте клипы жестами и находите детали покадрово."
+            "value" : "Просматривайте клипы жестами и находите детали покадрово."
           }
         },
         "th" : {
@@ -38210,13 +38210,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Подключите компьютер и iPad к одной сети Wi-⁠Fi"
+                  "value" : "Подключите компьютер и iPad к одной сети Wi-⁠Fi"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Подключите компьютер и телефон к одной сети Wi-⁠Fi"
+                  "value" : "Подключите компьютер и телефон к одной сети Wi-⁠Fi"
                 }
               }
             }
@@ -38521,13 +38521,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Подключите компьютер и iPad к одной сети Wi-⁠Fi."
+                  "value" : "Подключите компьютер и iPad к одной сети Wi-⁠Fi."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Подключите компьютер и телефон к одной сети Wi-⁠Fi."
+                  "value" : "Подключите компьютер и телефон к одной сети Wi-⁠Fi."
                 }
               }
             }
@@ -38760,13 +38760,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Клипы с компьютера — на iPad без хлопот."
+                  "value" : "Клипы с компьютера — на iPad без хлопот."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Клипы с компьютера — на телефон без хлопот."
+                  "value" : "Клипы с компьютера — на телефон без хлопот."
                 }
               }
             }
@@ -38965,7 +38965,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les gestes sur la vidéo fonctionnent aussi sur les bandes noires qui l’entourent. Commencez loin des boutons, au milieu de l’écran ; les gestes depuis les bords de l’écran sont gérés par iOS."
+            "value" : "Les gestes sur la vidéo fonctionnent aussi sur les bandes noires qui l’entourent. Commencez loin des boutons, au milieu de l’écran ; les gestes depuis les bords de l’écran sont gérés par iOS."
           }
         },
         "hi" : {
@@ -39007,7 +39007,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Жесты на видео работают и на черных полосах вокруг него. Начинайте вдали от кнопок, в середине экрана; жесты у краев экрана обрабатывает iOS."
+            "value" : "Жесты на видео работают и на черных полосах вокруг него. Начинайте вдали от кнопок, в середине экрана; жесты у краев экрана обрабатывает iOS."
           }
         },
         "th" : {
@@ -39072,7 +39072,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » existe déjà à cet emplacement. Choisissez un autre nom."
+            "value" : "« %@ » existe déjà à cet emplacement. Choisissez un autre nom."
           }
         },
         "hi" : {
@@ -39114,7 +39114,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«%@» уже есть в этом месте. Выберите другое имя."
+            "value" : "«%@» уже есть в этом месте. Выберите другое имя."
           }
         },
         "th" : {
@@ -39435,7 +39435,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чёткость · Тёмные места и детали"
+            "value" : "Чёткость · Тёмные места и детали"
           }
         },
         "th" : {
@@ -39607,7 +39607,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clarté activée : ombres éclaircies, moins de bruit, plus de netteté"
+            "value" : "Clarté activée : ombres éclaircies, moins de bruit, plus de netteté"
           }
         },
         "hi" : {
@@ -40184,7 +40184,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переместить в папку"
+            "value" : "Переместить в папку"
           }
         },
         "th" : {
@@ -40719,7 +40719,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сведения о сторонних компонентах"
+            "value" : "Сведения о сторонних компонентах"
           }
         },
         "th" : {
@@ -40826,7 +40826,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В ожидании"
+            "value" : "В ожидании"
           }
         },
         "th" : {
@@ -41040,7 +41040,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ожидание загрузки с компьютера"
+            "value" : "Ожидание загрузки с компьютера"
           }
         },
         "th" : {
@@ -41789,7 +41789,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Связь и отзывы"
+            "value" : "Связь и отзывы"
           }
         },
         "th" : {
@@ -42654,13 +42654,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Gardez l’écran Transférer ouvert sur l’iPad. L’adresse peut changer si le réseau change ; celle affichée sur l’iPad fait foi."
+                  "value" : "Gardez l’écran Transférer ouvert sur l’iPad. L’adresse peut changer si le réseau change ; celle affichée sur l’iPad fait foi."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Gardez l’écran Transférer ouvert sur le téléphone. L’adresse peut changer si le réseau change ; celle affichée sur le téléphone fait foi."
+                  "value" : "Gardez l’écran Transférer ouvert sur le téléphone. L’adresse peut changer si le réseau change ; celle affichée sur le téléphone fait foi."
                 }
               }
             }
@@ -43091,13 +43091,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Сначала подключите iPad и компьютер к одной сети Wi-⁠Fi."
+                  "value" : "Сначала подключите iPad и компьютер к одной сети Wi-⁠Fi."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Сначала подключите iPhone и компьютер к одной сети Wi-⁠Fi."
+                  "value" : "Сначала подключите iPhone и компьютер к одной сети Wi-⁠Fi."
                 }
               }
             }
@@ -43267,7 +43267,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешите Prism добавлять фото в Настройках."
+            "value" : "Разрешите Prism добавлять фото в Настройках."
           }
         },
         "th" : {
@@ -43616,13 +43616,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Запрос пришел с неожиданной страницы. Откройте адрес, показанный на iPad, напрямую."
+                  "value" : "Запрос пришел с неожиданной страницы. Откройте адрес, показанный на iPad, напрямую."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Запрос пришел с неожиданной страницы. Откройте адрес, показанный на телефоне, напрямую."
+                  "value" : "Запрос пришел с неожиданной страницы. Откройте адрес, показанный на телефоне, напрямую."
                 }
               }
             }
@@ -44630,7 +44630,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez la vidéo pour afficher ou masquer les commandes. Pendant la lecture, elles disparaissent après 3 secondes sans action ; en pause, elles restent jusqu’à ce que vous touchiez l’écran."
+            "value" : "Touchez la vidéo pour afficher ou masquer les commandes. Pendant la lecture, elles disparaissent après 3 secondes sans action ; en pause, elles restent jusqu’à ce que vous touchiez l’écran."
           }
         },
         "hi" : {
@@ -44886,7 +44886,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Назад в медиатеку"
+            "value" : "Назад в медиатеку"
           }
         },
         "th" : {
@@ -45556,13 +45556,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Соединение прервано. Проверьте Wi-⁠Fi и iPad, затем повторите попытку."
+                  "value" : "Соединение прервано. Проверьте Wi-⁠Fi и iPad, затем повторите попытку."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Соединение прервано. Проверьте Wi-⁠Fi и телефон, затем повторите попытку."
+                  "value" : "Соединение прервано. Проверьте Wi-⁠Fi и телефон, затем повторите попытку."
                 }
               }
             }
@@ -46820,13 +46820,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Выберите видео или изображения, чтобы отправить их прямо в медиатеку iPad. Можно загружать сразу несколько."
+                  "value" : "Выберите видео или изображения, чтобы отправить их прямо в медиатеку iPad. Можно загружать сразу несколько."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Выберите видео или изображения, чтобы отправить их прямо в медиатеку телефона. Можно загружать сразу несколько."
+                  "value" : "Выберите видео или изображения, чтобы отправить их прямо в медиатеку телефона. Можно загружать сразу несколько."
                 }
               }
             }
@@ -46996,7 +46996,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Покадрово · Номер и шаг"
+            "value" : "Покадрово · Номер и шаг"
           }
         },
         "th" : {
@@ -47317,7 +47317,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключиться и повторить"
+            "value" : "Подключиться и повторить"
           }
         },
         "th" : {
@@ -47531,7 +47531,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Повторить сохранение в медиатеку"
+            "value" : "Повторить сохранение в медиатеку"
           }
         },
         "th" : {
@@ -47745,7 +47745,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "При повторе этот файл будет загружен с начала."
+            "value" : "При повторе этот файл будет загружен с начала."
           }
         },
         "th" : {
@@ -48066,7 +48066,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Касание с удержанием · Временная скорость"
+            "value" : "Касание с удержанием · Временная скорость"
           }
         },
         "th" : {
@@ -48280,7 +48280,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь адреса e-mail и удерживайте, чтобы скопировать его."
+            "value" : "Коснитесь адреса e-mail и удерживайте, чтобы скопировать его."
           }
         },
         "th" : {
@@ -48815,7 +48815,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аудио и субтитры"
+            "value" : "Аудио и субтитры"
           }
         },
         "th" : {
@@ -48987,7 +48987,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Première image : %@ s"
+            "value" : "Première image : %@ s"
           }
         },
         "hi" : {
@@ -49136,7 +49136,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось загрузить фото в высоком разрешении. Коснитесь, чтобы повторить."
+            "value" : "Не удалось загрузить фото в высоком разрешении. Коснитесь, чтобы повторить."
           }
         },
         "th" : {
@@ -49350,7 +49350,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", повтор с %@ по %@"
+            "value" : ", повтор с %@ по %@"
           }
         },
         "th" : {
@@ -49529,7 +49529,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", в очереди еще: %lld"
+            "value" : ", в очереди еще: %lld"
           }
         },
         "th" : {

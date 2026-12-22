@@ -61,7 +61,7 @@ struct TransferView: View {
                     Text(store.isRunning ? "传输时请让 Prism 留在前台" : "电脑和手机连同一个 Wi-Fi")
                         .font(AppTypography.caption).foregroundStyle(Theme.muted)
                 }
-                Spacer(minLength: 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Toggle("Wi-Fi 传输", isOn: Binding(get: { store.isRunning }, set: { $0 ? store.start() : store.stop() }))
                     .labelsHidden().tint(Theme.accent).accessibilityIdentifier("transfer.toggle")
             }
