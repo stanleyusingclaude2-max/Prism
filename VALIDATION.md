@@ -158,6 +158,7 @@
 | [51185495543](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51185495543) | 1ba8e6b | `macos-15-intel`，iPhone 15 Pro，**iOS 17.5**，`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 第一次在这个系统上走完（212 秒）：切换到阿拉伯语后，放大镜在搜索框右端，搜索时和取消搜索后也是（第 31 条）；语言列表里刚选的那一行留在屏幕上。 |
 | [51185544243](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51185544243) | 1ba8e6b | `macos-15`，iPhone 16 Pro，**iOS 18.5**，两项都通过：`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`（99 秒），放大镜在正确的一侧；`testEmptyFolderDeletionCanBeCancelledAndConfirmed`（120 秒），没填名称时「创建」点了没有反应，填了之后能建。 |
 | [51181652703](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51181652703) | ed0b130 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，整套测试的第三部分加三项涉及提示框的测试，13 项**全部通过**，用时 26 分钟。`testAMessageOfTheLibraryWaitsForWhatIsOpen`（80 秒）第一次在这个系统上走完「关于」、图片和视频三段。`testAccessibilityOfMainScreens`（408 秒）上次因为许可证自己关掉而中断（51105036977），这次走完了；三项无障碍审查列出的都是已经逐条核对过的几类（第 29 条）。56 张截图都看过，没有发现新的问题。 |
+| [51185595426](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51185595426) | 1ba8e6b | `macos-15-intel`，iPhone 15 Pro，**iOS 17.5**，第一次在这个系统上拍全部 17 种语言，5 项中 3 项通过：`testCaptureLanguages`（436 秒）、`testCaptureFirstScreen` 和 `testPrismMarkFollowsTilt`。`testAccessibilityOfMainScreens` 和 `testAccessibilityOfSecondaryScreens` 在打开播放器时中断（这类机器的模拟器一打开播放器就退出），之前的 13 个页面都通过。96 张截图都看过，除了全大写的分组标题（第 36 条，随后改掉），没有发现别的问题。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
