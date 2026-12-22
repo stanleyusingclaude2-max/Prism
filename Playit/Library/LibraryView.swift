@@ -118,6 +118,7 @@ private struct LibraryBrowser: View {
     @State private var reviewingSelection = false
     @State private var choosingScope = false
     @State private var pendingMove = false
+    @State private var isInSight = false
 
     private var selectionReady: Bool {
         completedRequest == request && (effectiveCategory != .folders || folderRevision == store.revision)
@@ -183,7 +184,11 @@ private struct LibraryBrowser: View {
     }
 
     // Each opaque property gives the compiler a separate type-checking boundary.
-    var body: some View { browserWithErrorAlert }
+    var body: some View {
+        browserWithErrorAlert
+            .onAppear { isInSight = true }
+            .onDisappear { isInSight = false }
+    }
 
     private var browserContent: some View {
         resultsContent
@@ -236,6 +241,7 @@ private struct LibraryBrowser: View {
             .textInputAutocapitalization(.never)
             // For the search field: the content above has its own font again.
             .font(AppTypography.searchField(at: dynamicTypeSize))
+            .background { if LanguageSettings.shared.interfaceIsTurned { SearchFieldSymbol() } }
             .toolbar { navigationToolbar }
             .prismBrandToolbar(isVisible: folderPath == nil) { showsAbout = true }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomStatus }
@@ -401,8 +407,12 @@ private struct LibraryBrowser: View {
         Binding(get: { selectionDeletion != nil }, set: { if !$0 { selectionDeletion = nil } })
     }
 
+    /// The page below a folder's and the one of the other tab look at the same
+    /// message, and only the one in sight may show it. On iOS 17 the others could
+    /// not, and cleared it half a second after it had come up.
     private var errorPresented: Binding<Bool> {
-        Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })
+        Binding(get: { isInSight && store.errorMessage != nil },
+                set: { if !$0 && isInSight { store.errorMessage = nil } })
     }
 
     /// "2 个文件夹 · 6 个文件", leaving out a part that is zero.
@@ -1300,6 +1310,29 @@ private struct SearchFieldAboveList: ViewModifier {
             }
         } else {
             content
+        }
+    }
+}
+
+/// Puts the magnifier of the page's search field back.
+///
+/// In an interface that was turned by a change of language, UIKit makes it the
+/// view at the end of the field, and never shows the view there. The next launch
+/// is in the new language, and has it at the start.
+private struct SearchFieldSymbol: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Finder { Finder() }
+    func updateUIViewController(_ finder: Finder, context: Context) {}
+
+    final class Finder: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            var page = parent
+            while let candidate = page, candidate.navigationItem.searchController == nil { page = candidate.parent }
+            guard let field = page?.navigationItem.searchController?.searchBar.searchTextField,
+                  field.leftView == nil, let symbol = field.rightView else { return }
+            field.rightView = nil
+            field.leftView = symbol
+            field.leftViewMode = .always
         }
     }
 }

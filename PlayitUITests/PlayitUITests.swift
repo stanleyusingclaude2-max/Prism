@@ -897,6 +897,14 @@ final class PlayitUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-ar-transfer")
         app.tabBars.buttons["المكتبة"].tap()
+        // The symbol stays while the field is used, and after it.
+        searchField.tap()
+        searchField.typeText("legacy")
+        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(searchField.images["magnifyingglass"].exists, searchField.debugDescription)
+        keepScreenshot("language-live-ar-search")
+        endSearch()
+        checkInterfaceStarts(atTheRight: true, tabs: "المكتبة", "النقل")
         app.buttons["library.brand"].tap()
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
@@ -922,6 +930,24 @@ final class PlayitUITests: XCTestCase {
         // The choice is kept, and the other tests launch with their own.
         chooseLanguage("language.system", pickerTitle: "اللغة")
         XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
+    }
+
+    /// Leaves a search by the button beside its field, which has another name on
+    /// every system.
+    private func endSearch() {
+        let field = searchField.frame
+        func beside(_ element: XCUIElementSnapshot) -> [CGRect] {
+            let frame = element.frame
+            let isBeside = element.elementType == .button && abs(frame.midY - field.midY) < 12
+                && (frame.midX < field.minX || frame.midX > field.maxX)
+            return (isBeside ? [frame] : []) + element.children.flatMap(beside)
+        }
+        guard let button = (try? app.snapshot()).flatMap({ beside($0).first }) else {
+            return XCTFail("No button beside the search field: \(app.debugDescription)")
+        }
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.midX, dy: button.midY)).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
     }
 
     /// The bars, and the symbol in the search field, are laid out from the side
@@ -1439,6 +1465,58 @@ final class PlayitUITests: XCTestCase {
         let destination = app.buttons["move.destination.\(folder)"]
         XCTAssertTrue(destination.waitForExistence(timeout: 10))
         destination.tap()
+    }
+
+    /// An import takes minutes from a drive, and can fail while something else is
+    /// open. What the library has to say is then seen as well, and stays.
+    func testAMessageOfTheLibraryWaitsForWhatIsOpen() throws {
+        continueAfterFailure = true
+        let note = FileManager.default.temporaryDirectory.appendingPathComponent("fail-on.txt")
+        try? FileManager.default.removeItem(at: note)
+        app.terminate()
+        app.launchArguments = ["-prism-sample-media", "-prism-fail-on", note.path] + Self.chinese
+        app.launch()
+        XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
+        // The other page has an alert for the same message.
+        tab("传文件").tap()
+        XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
+        tab("媒体库").tap()
+
+        let message = app.alerts["操作未完成"]
+        func check(_ place: String, _ identifier: String) throws {
+            let button = app.buttons[identifier]
+            func close() {
+                // The player's own buttons hide while a film plays.
+                if place == "film" { tapControl(button) { !button.exists } } else { button.tap() }
+                XCTAssertTrue(button.waitForNonExistence(timeout: 8), place)
+            }
+            XCTAssertTrue(button.waitForExistence(timeout: 20), place)
+            // The library fails as the app takes the note away.
+            try Data().write(to: note)
+            expectation(for: NSPredicate { _, _ in !FileManager.default.fileExists(atPath: note.path) }, evaluatedWith: nil)
+            waitForExpectations(timeout: 10)
+            if message.waitForExistence(timeout: 3) {
+                print("MESSAGE over \(place)")
+            } else {
+                close()
+                XCTAssertTrue(message.waitForExistence(timeout: 8), "\(place): \(app.debugDescription)")
+            }
+            Thread.sleep(forTimeInterval: 2)
+            keepScreenshot("55-message-\(place)")
+            XCTAssertTrue(message.exists, "\(place): The message went away by itself.")
+            if message.exists { message.buttons["好"].firstMatch.tap() }
+            XCTAssertTrue(message.waitForNonExistence(timeout: 5), place)
+            if button.exists { close() }
+        }
+        app.buttons["library.brand"].tap()
+        try check("about", "about.done")
+        app.buttons["所有图片"].tap()
+        app.buttons["media.sample-still.png"].tap()
+        try check("picture", "photo.close")
+        // Last, as the player does not run on an Intel Mac.
+        app.buttons["所有视频"].tap()
+        app.buttons["media.sample-motion.mp4"].tap()
+        try check("film", "player.close")
     }
 
     private func dismissFailure(_ message: String, picture: String) {

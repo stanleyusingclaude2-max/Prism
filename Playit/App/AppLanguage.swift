@@ -137,9 +137,14 @@ final class LanguageSettings: ObservableObject {
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes { turn(scene) }
     }
 
+    /// Whether the interface runs the other way than at the launch. UIKit keeps
+    /// to the launch in places (`SearchFieldSymbol`).
+    var interfaceIsTurned: Bool {
+        interfaceLanguage.isRightToLeft != (UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft)
+    }
+
     /// UIKit bars take their direction from the language the app was launched
-    /// in, unless the scene says otherwise. (Forced on every view instead, the
-    /// direction left the search field without its symbol.)
+    /// in, unless the scene says otherwise.
     func turn(_ scene: UIWindowScene) {
         let direction: UITraitEnvironmentLayoutDirection = interfaceLanguage.isRightToLeft ? .rightToLeft : .leftToRight
         guard scene.traitCollection.layoutDirection != direction else { return }
@@ -250,12 +255,33 @@ func userMessage(for error: Error) -> String {
 /// the new language when the sheet holding the picker closes.
 struct LanguagePicker: View {
     @ObservedObject private var settings = LanguageSettings.shared
+    /// How often the list was sent to the chosen language.
+    @State private var scrolls = 0
 
     var body: some View {
+        ScrollViewReader { page in
+            list
+                .onChange(of: scrolls) { _, _ in page.scrollTo(identifier(of: settings.choice), anchor: nil) }
+                // The rows are higher in some languages: in Arabic the one just
+                // tapped slid below the screen. More than once, for the reason
+                // given in `PlaybackQueueView`.
+                .onChange(of: settings.choice) { _, _ in
+                    Task {
+                        for _ in 0..<5 {
+                            scrolls += 1
+                            try? await Task.sleep(for: .milliseconds(50))
+                        }
+                    }
+                }
+        }
+    }
+
+    private func identifier(of language: AppLanguage?) -> String { "language." + (language?.rawValue ?? "system") }
+
+    private var list: some View {
         List {
             Section {
-                row(selected: settings.choice == nil, identifier: "language.system",
-                    action: { settings.choose(nil) }) {
+                row(for: nil) {
                     Text("跟随系统")
                 } subtitle: {
                     Text(verbatim: settings.systemLanguage.nativeName)
@@ -263,8 +289,7 @@ struct LanguagePicker: View {
             }
             Section {
                 ForEach(AppLanguage.allCases) { language in
-                    row(selected: settings.choice == language, identifier: "language." + language.rawValue,
-                        action: { settings.choose(language) }) {
+                    row(for: language) {
                         Text(verbatim: language.nativeName)
                     } subtitle: {
                         if language != settings.current,
@@ -285,11 +310,12 @@ struct LanguagePicker: View {
         .appBar(tr("语言"))
     }
 
+    /// The row of a language, or of the system's choice.
     private func row<Title: View, Subtitle: View>(
-        selected: Bool, identifier: String, action: @escaping () -> Void,
-        @ViewBuilder title: () -> Title, @ViewBuilder subtitle: () -> Subtitle
+        for language: AppLanguage?, @ViewBuilder title: () -> Title, @ViewBuilder subtitle: () -> Subtitle
     ) -> some View {
-        Button(action: action) {
+        let selected = settings.choice == language
+        return Button { settings.choose(language) } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     title().foregroundStyle(Theme.text)
@@ -305,7 +331,8 @@ struct LanguagePicker: View {
         .buttonStyle(.plain)
         .surfaceRow()
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
+        .accessibilityIdentifier(identifier(of: language))
+        .id(identifier(of: language))
     }
 }
 

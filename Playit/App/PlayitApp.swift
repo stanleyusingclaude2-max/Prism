@@ -75,6 +75,9 @@ struct PlayitApp: App {
                 }
                 if library.revision == 0 { await library.refresh() }
                 initialLoadFinished = true
+                #if DEBUG
+                await failWhenTestAsks()
+                #endif
             }
             .onOpenURL(perform: openFromFiles)
             .overlay {
@@ -251,6 +254,20 @@ struct PlayitApp: App {
               let path = try? String(contentsOfFile: arguments[flag + 1], encoding: .utf8) else { return }
         try? FileManager.default.removeItem(atPath: arguments[flag + 1])
         openFromFiles(URL(fileURLWithPath: path))
+    }
+
+    /// For a UI test the library has something to say at a moment of the test's
+    /// choice, as when an import fails that takes minutes: once there is a file
+    /// at the path after `-prism-fail-on`.
+    private func failWhenTestAsks() async {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let flag = arguments.firstIndex(of: "-prism-fail-on"), flag + 1 < arguments.count else { return }
+        while !Task.isCancelled {
+            if (try? FileManager.default.removeItem(atPath: arguments[flag + 1])) != nil {
+                library.errorMessage = userMessage(for: MediaLibraryError.fileNotFound)
+            }
+            try? await Task.sleep(for: .milliseconds(200))
+        }
     }
     #endif
 
