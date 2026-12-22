@@ -51,6 +51,9 @@ struct AppWindowTint: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             applyTint()
+            // A window opened after a change of language starts out in the
+            // direction of the language the app was launched in.
+            if let scene = window?.windowScene { LanguageSettings.shared.turn(scene) }
             #if DEBUG
             // UI tests see the pages as narrow as on an iPhone whose Display
             // Zoom is set to larger text. No Simulator has that setting.

@@ -131,17 +131,19 @@ final class LanguageSettings: ObservableObject {
     /// is looked up again. Called when the language picker closes.
     func applyToInterface() {
         guard interfaceLanguage != current else { return }
-        if interfaceLanguage.isRightToLeft != current.isRightToLeft {
-            // UIKit bars take their direction from the language the app was
-            // launched in; from here on the scene's is this one's. Forced on
-            // every view instead, it left the search field without its symbol.
-            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-                scene.traitOverrides.layoutDirection = current.isRightToLeft ? .rightToLeft : .leftToRight
-            }
-        }
         // Bar fonts depend on the language (AppTypography.usesSystemFont).
         AppAppearance.install()
         interfaceLanguage = current
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes { turn(scene) }
+    }
+
+    /// UIKit bars take their direction from the language the app was launched
+    /// in, unless the scene says otherwise. (Forced on every view instead, the
+    /// direction left the search field without its symbol.)
+    func turn(_ scene: UIWindowScene) {
+        let direction: UITraitEnvironmentLayoutDirection = interfaceLanguage.isRightToLeft ? .rightToLeft : .leftToRight
+        guard scene.traitCollection.layoutDirection != direction else { return }
+        scene.traitOverrides.layoutDirection = direction
     }
 
     /// The app's own setting. `UserDefaults.standard` alone would also return
