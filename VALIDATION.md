@@ -163,6 +163,7 @@
 | [51192551965](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51192551965) | 7104fcc | `macos-15-intel`，iPhone 15 Pro，**iOS 17.5**，2 项中 1 项通过。`testUSBTransferInstructionsAreReachable` 通过：分组标题按原样写成 “Mac”“Windows”（第 36 条）。`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 新加的一步没有通过，是测试写得不对：iOS 27 以前，刚打开的文件夹页要下拉列表才出现搜索框，测试没有下拉就去找放大镜。之前的步骤都通过；测试改为先等 4 秒再下拉（3ae699b）。 |
 | [51194366003](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51194366003) | 9dc7a08 | `macos-15`，iPhone 15 Pro，**iOS 17.5**，9 项截图测试**全部通过**，用时 25 分钟：主要页面、次级页面、横屏、三档大字号、320 点宽的页面、播放页和次级页面的多种语言，以及手指按住时才出现的提示。226 张截图都看过，分组标题已按原样显示。最大字号下发现两处：「已选」面板里「文件大小」折成两行、文件名断成 “sampl / e- / rot…ov”；「移动到文件夹」里第二行字绕到图标下面。随后改掉。 |
 | [51195163410](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51195163410) | b989f5f | `macos-15-intel`，iPhone 16 Pro，**iOS 18.5**，不打开播放器的 19 项**全部通过**，用时 20 分钟：新建、删除和搜索文件夹，重名提示，多选，提示框，传文件，首页空状态的多种语言和两档大字号。以前这个系统上只跑过其中一部分。35 张截图都看过。 |
+| [51198123787](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51198123787) | 3ae699b | `macos-15-intel`，iPhone 16 Pro，**iOS 18.5**，只跑加长后的 `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`，没有走完。新加的一步得到了结论：在 App 里换成阿拉伯语后打开文件夹，等 4 秒再下拉，搜索框的放大镜在正确的一头。之后测试没有认出删除文件夹的提示框：系统在阿拉伯语里给文件夹名前后加了方向隔离符，测试按字面比对。随后改了测试，App 没有问题。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 

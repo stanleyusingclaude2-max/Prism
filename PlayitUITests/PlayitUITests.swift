@@ -929,7 +929,12 @@ final class PlayitUITests: XCTestCase {
         checkSearchSymbol(atTheRight: true, folder)
         app.buttons["library.settings"].tap()
         app.buttons["folder.deleteCurrent"].tap()
-        answerDeletion("حذف المجلد «\(folder)»؟", with: "حذف المجلد")
+        // Not by its title: in Arabic the system sets marks around the name that
+        // keep its letters in order.
+        let question = app.alerts.firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 5))
+        XCTAssertTrue(question.label.contains(folder), question.label)
+        question.buttons["حذف المجلد"].firstMatch.tap()
         XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 10))
         app.buttons["library.brand"].tap()
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
