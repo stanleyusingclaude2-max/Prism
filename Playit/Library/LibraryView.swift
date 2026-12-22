@@ -297,6 +297,7 @@ private struct LibraryBrowser: View {
     private var browserWithCreateAlert: some View {
         browserWithSheets.alert("新建文件夹", isPresented: $showCreateFolder) {
             TextField("文件夹名称", text: $newFolderName)
+                .autocorrectionDisabled()
                 .accessibilityIdentifier("folder.nameInput")
             Button("取消", role: .cancel) { newFolderName = "" }
             Button("创建", action: createFolder)
@@ -308,6 +309,7 @@ private struct LibraryBrowser: View {
     private var browserWithRenameAlert: some View {
         browserWithCreateAlert.alert("重命名", isPresented: renamePresented) {
             TextField("文件名称", text: $renameValue)
+                .autocorrectionDisabled()
             Button("取消", role: .cancel) { renameItem = nil }
             Button("保存", action: saveRename)
                 .disabled(renameValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

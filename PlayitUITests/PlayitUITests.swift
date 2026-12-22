@@ -1376,6 +1376,95 @@ final class PlayitUITests: XCTestCase {
         XCTAssertFalse(app.alerts["操作未完成"].exists)
     }
 
+    /// The message comes up although the prompt or the sheet before it is still
+    /// closing, and it comes once: every page of the library and the transfer
+    /// page show what goes wrong in the library.
+    func testATakenNameIsSaidOnceAndChangesNothing() {
+        let folder = "UITest-Taken-" + UUID().uuidString
+        let film = "sample-legacy.avi"
+        app.tabBars.buttons["传文件"].tap()
+        XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["媒体库"].tap()
+
+        // A file's new name.
+        let options = app.buttons["file.options.sample-portrait.mov"]
+        revealByScrolling(options)
+        options.tap()
+        app.buttons["重命名"].firstMatch.tap()
+        let prompt = app.alerts["重命名"]
+        XCTAssertTrue(prompt.waitForExistence(timeout: 5))
+        let field = prompt.textFields.firstMatch
+        XCTAssertEqual(field.value as? String, "sample-portrait.mov")
+        // Beyond the end of the text, which puts the cursor behind it.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "sample-portrait.mov".count))
+        field.typeText("sample-rotated")
+        XCTAssertEqual(field.value as? String, "sample-rotated")
+        keepScreenshot("40-rename")
+        prompt.buttons["保存"].firstMatch.tap()
+        dismissFailure("目标位置已存在“sample-rotated.mov”，请使用其他名称。", picture: "41-name-taken")
+        XCTAssertTrue(options.exists)
+
+        // A file moved beside one of the same name. The next launch puts a new
+        // copy of the sample where the moved one was.
+        app.buttons["文件夹"].tap()
+        createEmptyFolder(named: folder)
+        app.buttons["所有视频"].tap()
+        move(film, to: folder)
+        XCTAssertTrue(app.buttons["file.options.\(folder)/\(film)"].waitForExistence(timeout: 10))
+        app.terminate()
+        app.launch()
+        move(film, to: folder)
+        dismissFailure("目标位置已存在“\(film)”，请使用其他名称。", picture: "42-move-refused")
+        XCTAssertTrue(app.buttons["file.options.\(film)"].exists)
+
+        // A folder in a folder: the page below has the same message to show.
+        app.buttons["文件夹"].tap()
+        app.buttons["folder.\(folder)"].tap()
+        XCTAssertTrue(app.navigationBars[folder].waitForExistence(timeout: 5))
+        createEmptyFolder(named: "Harbour", in: folder)
+        createEmptyFolder(named: "Harbour", in: folder)
+        dismissFailure("目标位置已存在“Harbour”，请使用其他名称。", picture: "43-folder-taken")
+
+        app.tabBars.buttons["传文件"].tap()
+        XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(app.alerts.count, 0, "The library's message must not follow to this page.")
+        app.tabBars.buttons["媒体库"].tap()
+        app.buttons["library.settings"].tap()
+        app.buttons["folder.deleteCurrent"].tap()
+        XCTAssertTrue(app.buttons["folder.confirmDelete"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("44-delete-folder")
+        app.buttons["folder.confirmDelete"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
+    }
+
+    private func move(_ path: String, to folder: String) {
+        let options = app.buttons["file.options.\(path)"]
+        XCTAssertTrue(options.waitForExistence(timeout: 20), path)
+        scrollClear(options)
+        options.tap()
+        app.buttons["file.move.\(path)"].tap()
+        let destination = app.buttons["move.destination.\(folder)"]
+        XCTAssertTrue(destination.waitForExistence(timeout: 10))
+        destination.tap()
+    }
+
+    private func dismissFailure(_ message: String, picture: String) {
+        let failure = app.alerts["操作未完成"]
+        XCTAssertTrue(failure.waitForExistence(timeout: 10), "\(picture): \(app.debugDescription)")
+        XCTAssertTrue(failure.staticTexts[message].exists, "\(picture): \(failure.debugDescription)")
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(app.alerts["无法完成传输"].exists, picture)
+        keepScreenshot(picture)
+        failure.buttons["好"].firstMatch.tap()
+        expectation(for: NSPredicate(format: "count == 0"), evaluatedWith: app.alerts)
+        waitForExpectations(timeout: 10)
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(app.alerts.count, 0, "\(picture): the message must not come back.")
+    }
+
     func testVariableFrameRateUsesEstimatedNumberFromFirstPause() {
         openVideo("sample-variable.mkv")
         pausePlayback()
