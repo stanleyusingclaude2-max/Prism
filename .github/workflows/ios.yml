@@ -190,6 +190,20 @@ jobs:
             -parallel-testing-enabled NO \
             -resultBundlePath /tmp/playit-test-results.xcresult \
             CODE_SIGNING_ALLOWED=NO | tee /tmp/playit-tests.log
+      # The small files first: a slow machine takes minutes for the results, and
+      # a cancelled job has five.
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-logs
+          path: |
+            /tmp/playit-build.log
+            /tmp/playit-tests.log
+            /tmp/playit-machine.log
+            /tmp/playit-sample-*.txt
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -197,8 +211,6 @@ jobs:
           path: |
             /tmp/playit-build.log
             /tmp/playit-tests.log
-            /tmp/playit-machine.log
-            /tmp/playit-sample-*.txt
             /tmp/playit-test-results.xcresult
           if-no-files-found: ignore
           retention-days: 7
