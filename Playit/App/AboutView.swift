@@ -1,9 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// A page that opens inside the sheet. By its value: a link that holds the page
-/// itself takes it away again when its row leaves the list underneath, as the
-/// licences' rows did when the text grew.
+/// A page that opens inside the sheet, by its value: only so does it stand in
+/// `AboutView.path`.
 private enum AboutPage: Hashable {
     case language
     /// The title is a key of the string catalog.
@@ -98,10 +97,9 @@ struct AboutView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
             .appBar(tr("关于 Prism"))
-            .modifier(IdentityNote(name: "about list"))
             .navigationDestination(for: AboutPage.self) { page in
                 switch page {
-                case .language: LanguagePicker().modifier(IdentityNote(name: "language"))
+                case .language: LanguagePicker()
                 case let .license(title, resource): LicenseTextView(title: tr(title), resource: resource)
                 }
             }

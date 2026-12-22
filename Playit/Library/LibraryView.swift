@@ -68,7 +68,6 @@ struct LibraryView: View {
             },
             onPlay: onPlay, onTransfer: onTransfer
         )
-        .modifier(IdentityNote(name: "browser"))
         .readingPageMargins()
     }
 }
@@ -304,17 +303,17 @@ private struct LibraryBrowser: View {
             }
             .sheet(isPresented: $reviewingSelection) { selectionReview }
             .sheet(isPresented: movePresented) {
-                MoveDestinationSheet(store: store, onMove: moveSelectedItems).modifier(IdentityNote(name: "move"))
+                MoveDestinationSheet(store: store, onMove: moveSelectedItems)
             }
             // Both sheets can hold the language picker; a new language is
             // applied to the rest of the interface once they close.
             .sheet(isPresented: $showsAbout, onDismiss: {
                 aboutPath = NavigationPath()
                 applyLanguage()
-            }) { AboutView(path: $aboutPath).modifier(IdentityNote(name: "about")) }
+            }) { AboutView(path: $aboutPath) }
             .sheet(isPresented: $showsLanguage, onDismiss: applyLanguage) { LanguageSheet() }
             .fullScreenCover(item: $selectedPhoto) { photo in
-                PhotoViewer(store: store, items: photoItems, initialID: photo.id).modifier(IdentityNote(name: "photo"))
+                PhotoViewer(store: store, items: photoItems, initialID: photo.id)
             }
     }
 

@@ -133,27 +133,8 @@ final class LanguageSettings: ObservableObject {
         guard interfaceLanguage != current else { return }
         // Bar fonts depend on the language (AppTypography.usesSystemFont).
         AppAppearance.install()
-        #if DEBUG
-        Experiment.describe("before")
-        if Experiment.way == "turn-first" {
-            let next = current
-            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-                scene.traitOverrides.layoutDirection = next.isRightToLeft ? .rightToLeft : .leftToRight
-            }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(300))
-                Experiment.describe("turned")
-                self.interfaceLanguage = next
-                Experiment.follow()
-            }
-            return
-        }
-        #endif
         interfaceLanguage = current
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes { turn(scene) }
-        #if DEBUG
-        Experiment.follow()
-        #endif
     }
 
     /// UIKit bars take their direction from the language the app was launched

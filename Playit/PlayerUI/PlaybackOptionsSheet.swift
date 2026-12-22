@@ -1,8 +1,7 @@
 import SwiftUI
 import PlayitCore
 
-/// A page that opens inside the sheet, by its value for the reason given at
-/// `AboutPage`.
+/// A page that opens inside the sheet.
 private enum OptionsPage: Hashable { case queue }
 
 /// The player's "更多" sheet. Speed lives on the player itself; this sheet holds
