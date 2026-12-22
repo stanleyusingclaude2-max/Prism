@@ -370,8 +370,14 @@ final class PlayitUITests: XCTestCase {
         guard setHinge(.pi) else { throw XCTSkip("This device does not fold.") }
         defer { setHinge(0) }
         continueAfterFailure = true
-        // The displays take a moment to change places.
-        Thread.sleep(forTimeInterval: 3)
+        // The displays take a moment to change places, and after three seconds
+        // the first picture of the inner one was still black.
+        let opened = Date()
+        while brightestPart(of: app) < 0.3, Date().timeIntervalSince(opened) < 30 {
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        print("The inner display showed the app after \(Date().timeIntervalSince(opened)) seconds")
+        XCTAssertGreaterThan(brightestPart(of: app), 0.3, "The inner display stayed black")
         XCTAssertGreaterThan(app.frame.width, closedWidth, "The phone did not open")
         keepScreenshot("open-1-library")
         let search = searchField.frame
@@ -418,6 +424,49 @@ final class PlayitUITests: XCTestCase {
         }
         app.buttons["player.close"].tap()
         XCTAssertTrue(topRow.waitForExistence(timeout: 10))
+    }
+
+    /// The search field goes away while a list scrolls, and stands above it when
+    /// the list is at its top. On an iPhone Duo with iOS 27.3 it was missing
+    /// from the start, and again after a change of tabs.
+    func testTheSearchFieldStandsAboveEveryList() {
+        let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+        XCTAssertTrue(topRow.waitForExistence(timeout: 15))
+        continueAfterFailure = true
+        var count = 0
+        func check(_ place: String) {
+            count += 1
+            let isThere = searchField.waitForExistence(timeout: 3) && searchField.isHittable
+            Thread.sleep(forTimeInterval: 0.5)
+            keepScreenshot("search-\(count)-\(place)")
+            guard !isThere else { return }
+            topRow.swipeDown()
+            XCTFail("No search field: \(place). After pulling the list down: \(searchField.exists)")
+        }
+        check("launch")
+        app.buttons["library.toggleLayout"].tap()
+        check("grid")
+        app.buttons["library.toggleLayout"].tap()
+        check("list")
+        app.buttons["所有图片"].tap()
+        check("images")
+        app.buttons["文件夹"].tap()
+        check("folders")
+        app.buttons["所有视频"].tap()
+        check("videos")
+        tab("传文件").tap()
+        XCTAssertTrue(app.switches["transfer.toggle"].firstMatch.waitForExistence(timeout: 5))
+        tab("媒体库").tap()
+        check("tab")
+        app.buttons["library.brand"].tap()
+        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
+        app.buttons["about.done"].tap()
+        check("sheet")
+        topRow.tap()
+        waitForPlayer()
+        let close = app.buttons["player.close"]
+        tapControl(close) { !close.exists }
+        check("player")
     }
 
     /// Bars and sheets that the main capture does not reach, kept for checking
@@ -1556,7 +1605,9 @@ final class PlayitUITests: XCTestCase {
     /// 1. An icon almost as dark as the bar still exists and can be tapped.
     private func brightestPart(of element: XCUIElement) -> Double {
         guard let image = element.screenshot().image.cgImage else { return 0 }
-        let width = image.width, height = image.height
+        // A whole screen is made smaller first: all of its pixels take seconds.
+        let scale = min(1, 200 / Double(max(image.width, image.height)))
+        let width = max(1, Int(Double(image.width) * scale)), height = max(1, Int(Double(image.height) * scale))
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
         let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
             guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,

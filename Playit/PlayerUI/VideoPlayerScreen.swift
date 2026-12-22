@@ -57,6 +57,7 @@ struct VideoPlayerScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
@@ -139,8 +140,15 @@ struct VideoPlayerScreen: View {
         .tint(Theme.accent)
         .appTextStyle()
         .preferredColorScheme(.dark)
-        .statusBarHidden(interfaceIsLandscape || controller.isLocked || !controlsAreVisible)
+        .statusBarHidden(hidesStatusBar)
         .persistentSystemOverlays(controlsAreVisible ? .automatic : .hidden)
+    }
+
+    /// The time and the battery come and go with the controls. An iPhone held
+    /// sideways has no height for them. An iPad has, and an open iPhone Duo shows
+    /// them at the side, in a column that stayed empty without them.
+    private var hidesStatusBar: Bool {
+        (interfaceIsLandscape && verticalSizeClass == .compact) || controller.isLocked || !controlsAreVisible
     }
 
     // Split into short modifier chains: each opaque property is a separate
