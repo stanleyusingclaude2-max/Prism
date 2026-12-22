@@ -212,8 +212,10 @@ private struct PrismBrandButton: View {
             // One size for the name, like the drawing beside it.
             .dynamicTypeSize(.large)
             // The bar centers what is narrower, and the mark by itself stood
-            // 6 points further in than beside the name.
-            .frame(minWidth: 44, alignment: .leading)
+            // 6 points further in than beside the name. Beside the name this
+            // must not be a least width: the bar gives no more than that, and
+            // the name was drawn beyond its button, where a tap did nothing.
+            .frame(width: showsName ? nil : 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -94,7 +94,8 @@ final class PlayitUITests: XCTestCase {
         // The mark is 25 points wide. A name that could shrink became a thin
         // line beside it.
         XCTAssertGreaterThan(brand.frame.width, 60)
-        brand.tap()
+        // The end of the name, not the middle: it once reached beyond the button.
+        brand.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
         app.buttons["about.done"].tap()
 
