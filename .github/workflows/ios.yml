@@ -21,7 +21,7 @@ on:
         required: false
         default: iPhone
       os:
-        description: "An older iOS to test on, for example 17.5. Its simulator (about 7 GB) is downloaded first, and \"device\" is then a full name such as iPhone 15 Pro. Needs macos-15."
+        description: "The iOS version to test on, for example 27.2 or, on macos-15, 17.5. A simulator that is not installed (about 7 GB) is downloaded first. \"device\" is then a full name such as iPhone 15 Pro."
         required: false
         default: ""
 
@@ -53,11 +53,11 @@ jobs:
       - name: Test offline upload queue
         run: node --test scripts/test-upload-page.cjs
 
-  # The simulator UI tests take about 20 minutes, and this account runs one
-  # macOS job at a time: a second one waits 15 minutes and is cancelled. Pushes
-  # leave the macOS runner to "Build installable IPA"; run the UI tests from the
-  # Actions page ("Run workflow") or through a pull request. GitHub sometimes
-  # has no Apple silicon runner free for a while; "runner" picks another one.
+  # The simulator UI tests take about 20 minutes, and a job that finds no free
+  # macOS runner within 15 minutes is cancelled. Pushes leave them to "Build
+  # installable IPA"; run the UI tests from the Actions page ("Run workflow") or
+  # through a pull request. GitHub sometimes has no Apple silicon runner free
+  # for a while; "runner" picks another one.
   ios:
     if: github.event_name != 'push'
     runs-on: ${{ inputs.runner || 'macos-latest' }}
@@ -98,11 +98,14 @@ jobs:
           done
           exit 1
       # The runners have no simulator for the oldest iOS that Prism runs on.
-      - name: Download an older simulator
+      - name: Download the simulator if it is not installed
         if: inputs.os != ''
         env:
           SYSTEM: ${{ inputs.os }}
-        run: xcodebuild -downloadPlatform iOS -buildVersion "$SYSTEM"
+        run: |
+          xcrun simctl list runtimes
+          if xcrun simctl list runtimes | grep -q "^iOS $SYSTEM "; then exit 0; fi
+          xcodebuild -downloadPlatform iOS -buildVersion "$SYSTEM"
       - name: Select an available simulator
         id: simulator
         shell: bash
@@ -122,8 +125,9 @@ jobs:
           import json, os
           wanted = os.environ['DEVICE']
           data = json.load(open('/tmp/playit-devices.json'))
-          available = [device for runtime, group in data['devices'].items()
-                       if '.iOS-' in runtime for device in group if device.get('isAvailable')]
+          available = [dict(device, system=runtime.rsplit('.iOS-', 1)[-1].replace('-', '.'))
+                       for runtime, group in data['devices'].items() if '.iOS-' in runtime
+                       for device in group if device.get('isAvailable')]
           devices = [device for device in available if wanted in device['name']]
           if not devices:
               names = sorted({device['name'] for device in available})
@@ -133,7 +137,7 @@ jobs:
           if 'iPad' in wanted:
               devices.sort(key=lambda device: '13-inch' not in device['name'])
           selected = devices[0]
-          print('Selected:', selected['name'], selected['udid'])
+          print('Selected: %(name)s, iOS %(system)s, %(udid)s' % selected)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('id=' + selected['udid'] + '\n')
           PY
