@@ -7,6 +7,13 @@ struct PlaybackQueueView: View {
     let onSelect: (Int) -> Void
 
     var body: some View {
+        ScrollViewReader { page in
+            // The first few are in sight anyway, below the two steps.
+            list.onAppear { if index > 5 { page.scrollTo(index, anchor: .center) } }
+        }
+    }
+
+    private var list: some View {
         List {
             Section {
                 stepRow("上一个视频", systemImage: "chevron.up", enabled: index > 0,

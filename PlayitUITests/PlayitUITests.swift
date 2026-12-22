@@ -1378,16 +1378,9 @@ final class PlayitUITests: XCTestCase {
     /// Opened again, a longer video goes on where it was left. It says so for
     /// five seconds, beside the way back to its start.
     func testALongerVideoGoesOnWhereItWasLeft() throws {
-        app.terminate()
-        app.launchArguments = ["-prism-empty-library"] + Self.chinese
-        app.launch()
-        XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
-        tab("传文件").tap()
-        let (address, session) = try startReceiver()
+        let (address, session) = try receiverOfAnEmptyLibrary()
         let name = "二十秒.mp4"
-        let packed = try XCTUnwrap(Data(base64Encoded: Self.longClip, options: .ignoreUnknownCharacters))
-        let saved = try answer(from: address, upload(name, address, session),
-                               body: (packed as NSData).decompressed(using: .zlib) as Data)
+        let saved = try answer(from: address, upload(name, address, session), body: longVideo())
         XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
         tab("媒体库").tap()
         let row = app.buttons["media.\(name)"]
@@ -1420,15 +1413,67 @@ final class PlayitUITests: XCTestCase {
         XCTFail("The way back to the start had no effect")
     }
 
+    /// The page began at the first video, however far down the current one was.
+    func testTheCurrentListOpensAtTheCurrentVideo() throws {
+        let (address, session) = try receiverOfAnEmptyLibrary()
+        let video = try longVideo()
+        for number in 1...14 {
+            let saved = try answer(from: address, upload(String(format: "片段 %02d.mp4", number), address, session), body: video)
+            XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        }
+        tab("媒体库").tap()
+        // The newest stand first.
+        let oldest = app.buttons["media.片段 01.mp4"]
+        scrollClear(oldest)
+        oldest.tap()
+        waitForPlayer()
+        stepToPause()
+        let queue = app.buttons["player.queue"]
+        tapControl(app.buttons["player.options"]) { queue.exists }
+        queue.tap()
+        XCTAssertTrue(app.navigationBars["当前列表"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("23-long-list")
+        let current = app.buttons["player.queue.片段 01.mp4"]
+        XCTAssertTrue(current.exists && app.frame.contains(current.frame), "The current video is out of sight")
+    }
+
+    /// Such a page closed by itself when the row that had opened it left the
+    /// list underneath: the audit's larger text did that to a licence.
+    func testPagesInsideSheetsStayOpenWhenTheDeviceTurns() {
+        func turnAndBack(_ page: String) {
+            for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                XCUIDevice.shared.orientation = orientation
+                Thread.sleep(forTimeInterval: 2)
+                XCTAssertTrue(app.navigationBars[page].exists, "\(page) closed when the device was turned")
+            }
+        }
+        app.buttons["library.brand"].tap()
+        let license = app.buttons["about.license.D-DIN-OFL"], font = "D-DIN 字体（SIL OFL 1.1）"
+        revealByScrolling(license)
+        license.tap()
+        XCTAssertTrue(app.navigationBars[font].waitForExistence(timeout: 5))
+        turnAndBack(font)
+        goBack(from: font)
+        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
+        app.buttons["about.done"].tap()
+
+        let motion = app.buttons["media.sample-motion.mp4"]
+        XCTAssertTrue(motion.waitForExistence(timeout: 10))
+        motion.tap()
+        waitForPlayer()
+        stepToPause()
+        let queue = app.buttons["player.queue"]
+        tapControl(app.buttons["player.options"]) { queue.exists }
+        queue.tap()
+        XCTAssertTrue(app.navigationBars["当前列表"].waitForExistence(timeout: 5))
+        turnAndBack("当前列表")
+    }
+
     /// A file that is called a video and is none, as after a download that broke
     /// off. It arrives in a library of its own, which the other tests never see.
     func testADamagedVideoSaysSoAndLeadsBack() throws {
-        app.terminate()
-        app.launchArguments = ["-prism-empty-library"] + Self.chinese
-        app.launch()
-        XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
-        tab("传文件").tap()
-        let (address, session) = try startReceiver()
+        let (address, session) = try receiverOfAnEmptyLibrary()
         let name = "没有下载完的视频.mp4"
         let saved = try answer(from: address, upload(name, address, session), body: Data(count: 60_000))
         XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
@@ -1444,6 +1489,21 @@ final class PlayitUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label == '返回媒体库' AND identifier != 'player.close'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 10))
         XCTAssertTrue(row.exists)
+    }
+
+    /// Starts again with an empty library and the receiver switched on.
+    private func receiverOfAnEmptyLibrary() throws -> (address: URL, session: String) {
+        app.terminate()
+        app.launchArguments = ["-prism-empty-library"] + Self.chinese
+        app.launch()
+        XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
+        tab("传文件").tap()
+        return try startReceiver()
+    }
+
+    private func longVideo() throws -> Data {
+        let packed = try XCTUnwrap(Data(base64Encoded: Self.longClip, options: .ignoreUnknownCharacters))
+        return try (packed as NSData).decompressed(using: .zlib) as Data
     }
 
     /// Turns the receiver on, on the transfer page, and follows its address to

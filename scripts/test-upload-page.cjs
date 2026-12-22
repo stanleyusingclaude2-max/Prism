@@ -26,10 +26,11 @@ class Element extends EventTarget {
   click() { if (!this.disabled) this.dispatchEvent(new Event('click')); }
 }
 
-async function page(online = true) {
+async function page(online = true, lang = 'zh-Hans') {
   const ui = {}, document = new Element(), requests = [], timers = {};
   const phone = { saved: new Map(), online, now: 0, expiresAt: 3600, freeBytes: 1e9, asked: [] };
   document.body = new Element();
+  document.documentElement = { lang };
   document.getElementById = id => ui[id] ??= new Element();
   document.createElement = () => new Element();
   class Upload extends EventTarget {
@@ -200,7 +201,7 @@ test('the phone is asked about every file, just before it is sent', async () => 
   assert.deepEqual(p.phone.asked, [4e8, 4e8, 4e8]);
   assert.deepEqual(p.states(), ['completed', 'completed', 'paused']);
   assert.equal(p.ui.banner.textContent, labels.noSpace);
-  assert.equal(p.ui.capacity.textContent, '200.0 MB');
+  assert.equal(p.ui.capacity.textContent, '200 MB');
   p.phone.freeBytes = 1e9;
   p.ui.reconnect.click();
   await settle();
@@ -295,4 +296,20 @@ test('cancelling a file after a lost connection does not reconnect by itself', a
   assert.equal(p.requests.length, 1);
   assert.deepEqual(p.states(), ['cancelled', 'waiting']);
   assert.equal(p.ui.reconnect.hidden, false);
+});
+
+test('sizes read as on the phone, in the language of the page', async () => {
+  const written = { 'zh-Hans': ['30.73 GB', '12.0 MB / 24.5 MB'], de: ['30,73 GB', '12,0 MB / 24,5 MB'],
+                    'pt-BR': ['30,73 GB', '12,0 MB / 24,5 MB'], ar: ['30.73 GB', '12.0 MB / 24.5 MB'] };
+  for (const [lang, [free, sent]] of Object.entries(written)) {
+    const p = await page(true, lang);
+    p.phone.freeBytes = 30_730_000_000;
+    await p.enqueue(1, 24_500_000);
+    assert.equal(p.ui.capacity.textContent, free);
+    const progress = new Event('progress');
+    Object.assign(progress, { lengthComputable: true, loaded: 12_000_000 });
+    p.requests[0].upload.dispatchEvent(progress);
+    const meta = p.ui.queue.children[0].children[0].children[0].children[1];
+    assert.equal(meta.textContent, sent + ' · 48%');
+  }
 });

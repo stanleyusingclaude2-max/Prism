@@ -182,15 +182,19 @@ enum UploadPage {
       let deadline = null, failureRevision = 0;
       const retryable = job => job.state === 'failed' && !job.retry.disabled;
       $('host').textContent = location.host;
-      // Counted and rounded as the phone does it: both show the same free space.
-      function bytes(value) {
+      const numbers = document.documentElement.lang + '-u-nu-latn';
+      // Counted, rounded and written as the phone does it: both show the same
+      // free space, "30.7 GB" or "30,7 GB". What was sent so far keeps its
+      // digits, and the line after it its place.
+      function bytes(value, running = false) {
         const number = Number(value);
         if (!Number.isFinite(number) || number < 0) return '—';
         if (number < 1000) return number + ' B';
         const units = ['KB', 'MB', 'GB', 'TB'];
         let amount = number / 1000, index = 0;
         while (amount >= 1000 && index < units.length - 1) { amount /= 1000; index++; }
-        return amount.toFixed(Math.min(index, 2)) + ' ' + units[index];
+        const digits = Math.min(index, 2);
+        return amount.toLocaleString(numbers, { minimumFractionDigits: running ? digits : 0, maximumFractionDigits: digits }) + ' ' + units[index];
       }
       function banner(message) {
         $('banner').textContent = message || '';
@@ -285,7 +289,7 @@ enum UploadPage {
           job.meta.textContent = job.error || T.cancelledRetry;
         } else if (job.state === 'uploading') {
           const percent = Math.min(100, Math.floor(job.loaded / job.file.size * 100));
-          job.meta.textContent = bytes(job.loaded) + ' / ' + bytes(job.file.size) + ' · ' + (percent === 100 ? T.saving : percent + '%');
+          job.meta.textContent = bytes(job.loaded, true) + ' / ' + bytes(job.file.size) + ' · ' + (percent === 100 ? T.saving : percent + '%');
         } else { job.meta.textContent = bytes(job.file.size) + ' · ' + T.queued; }
         job.retry.hidden = expired || job.retry.disabled || !['failed', 'cancelled'].includes(job.state);
         job.cancel.hidden = !['waiting', 'uploading', 'paused'].includes(job.state);

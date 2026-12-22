@@ -633,7 +633,7 @@ struct VideoPlayerScreen: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
-                .accessibilityIdentifier("player.rate." + rateLabel(rate))
+                .accessibilityIdentifier("player.rate." + String(format: "%g×", Double(rate)))
             }
             // Empty places keep a shorter row's buttons under those above.
             ForEach(rates.count..<columns, id: \.self) { _ in
@@ -1174,9 +1174,7 @@ struct VideoPlayerScreen: View {
         ["srt", "ass", "ssa", "vtt"].compactMap { UTType(filenameExtension: $0) } + [.plainText, .data]
     }
 
-    private func rateLabel(_ rate: Float) -> String {
-        String(format: "%g×", Double(rate))
-    }
+    private func rateLabel(_ rate: Float) -> String { MediaFormatting.speed(Double(rate)) }
 
     // MARK: Orientation
 

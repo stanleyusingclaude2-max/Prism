@@ -195,6 +195,16 @@ enum MediaFormatting {
                 .locale(Localizer.shared.formattingLocale))
     }
 
+    /// "1.5" or "29.97", with a comma in the languages that write one.
+    static func decimal(_ value: Double) -> String {
+        let text = String(format: "%g", value)
+        guard Localizer.shared.formattingLocale.decimalSeparator == "," else { return text }
+        return text.replacingOccurrences(of: ".", with: ",")
+    }
+
+    /// "1.5×"
+    static func speed(_ rate: Double) -> String { decimal(rate) + "×" }
+
     /// "24.5 MB", whose number and unit stay on one line.
     static func bytes(_ count: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: count, countStyle: .file)

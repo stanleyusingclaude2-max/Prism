@@ -1,6 +1,15 @@
 import SwiftUI
 import UIKit
 
+/// A page that opens inside the sheet. By its value: a link that holds the page
+/// itself takes it away again when its row leaves the list underneath, as the
+/// licences' rows did when the text grew.
+private enum AboutPage: Hashable {
+    case language
+    /// The title is a key of the string catalog.
+    case license(title: String, resource: String)
+}
+
 /// The app version and the open-source notices that ship inside the app.
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
@@ -31,9 +40,7 @@ struct AboutView: View {
                     .accessibilityIdentifier("about.mark")
                 }
                 Section {
-                    NavigationLink {
-                        LanguagePicker()
-                    } label: {
+                    NavigationLink(value: AboutPage.language) {
                         ListValueRow("语言", systemImage: "globe") {
                             Text(verbatim: language.choice?.nativeName ?? language.current.nativeName)
                                 .foregroundStyle(Theme.muted)
@@ -87,6 +94,12 @@ struct AboutView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
             .appBar(tr("关于 Prism"))
+            .navigationDestination(for: AboutPage.self) { page in
+                switch page {
+                case .language: LanguagePicker()
+                case let .license(title, resource): LicenseTextView(title: tr(title), resource: resource)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(tr("完成")) { dismiss() }
@@ -105,9 +118,7 @@ struct AboutView: View {
     }
 
     private func licenseLink(_ title: String, systemImage: String, resource: String) -> some View {
-        NavigationLink {
-            LicenseTextView(title: tr(title), resource: resource)
-        } label: {
+        NavigationLink(value: AboutPage.license(title: title, resource: resource)) {
             rowLabel(LocalizedStringKey(title), systemImage: systemImage)
         }
         .accessibilityIdentifier("about.license." + resource)

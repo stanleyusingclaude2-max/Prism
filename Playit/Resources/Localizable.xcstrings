@@ -25215,7 +25215,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte das Video etwa 0,35 Sekunden gedrückt, um vorübergehend mit 2× abzuspielen; unter „Tempo beim Gedrückthalten“ in „Mehr“ lässt sich das auf 1.5× oder 3× ändern. Loslassen stellt die vorherige Geschwindigkeit wieder her; ein pausiertes Video pausiert wieder. Ziehe beim Halten seitlich, um stattdessen zu springen."
+            "value" : "Halte das Video etwa 0,35 Sekunden gedrückt, um vorübergehend mit 2× abzuspielen; unter „Tempo beim Gedrückthalten“ in „Mehr“ lässt sich das auf 1,5× oder 3× ändern. Loslassen stellt die vorherige Geschwindigkeit wieder her; ein pausiertes Video pausiert wieder. Ziehe beim Halten seitlich, um stattdessen zu springen."
           }
         },
         "en" : {
@@ -25227,13 +25227,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsado el vídeo unos 0,35 segundos para reproducir a 2×; puedes cambiarlo a 1.5× o 3× en “Velocidad al mantener pulsado”, dentro de “Más”. Suelta para volver a la velocidad anterior; un vídeo en pausa vuelve a pausarse. Arrastra a los lados mientras lo mantienes pulsado para desplazarte."
+            "value" : "Mantén pulsado el vídeo unos 0,35 segundos para reproducir a 2×; puedes cambiarlo a 1,5× o 3× en “Velocidad al mantener pulsado”, dentro de “Más”. Suelta para volver a la velocidad anterior; un vídeo en pausa vuelve a pausarse. Arrastra a los lados mientras lo mantienes pulsado para desplazarte."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez le doigt sur la vidéo environ 0,35 seconde pour lire en 2× ; vous pouvez passer à 1.5× ou 3× avec « Vitesse en maintenant » dans « Plus ». Relâchez pour revenir à la vitesse précédente ; une vidéo en pause se remet en pause. Faites glisser latéralement en maintenant le doigt pour vous déplacer dans la vidéo."
+            "value" : "Maintenez le doigt sur la vidéo environ 0,35 seconde pour lire en 2× ; vous pouvez passer à 1,5× ou 3× avec « Vitesse en maintenant » dans « Plus ». Relâchez pour revenir à la vitesse précédente ; une vidéo en pause se remet en pause. Faites glisser latéralement en maintenant le doigt pour vous déplacer dans la vidéo."
           }
         },
         "hi" : {
@@ -25245,13 +25245,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sentuh dan tahan video sekitar 0,35 detik untuk memutar dengan kecepatan 2×; ubah ke 1.5× atau 3× lewat “Kecepatan Sentuh dan Tahan” di “Lainnya”. Lepaskan untuk kembali ke kecepatan sebelumnya; video yang dijeda akan dijeda lagi. Seret ke samping sambil menahan untuk berpindah posisi."
+            "value" : "Sentuh dan tahan video sekitar 0,35 detik untuk memutar dengan kecepatan 2×; ubah ke 1,5× atau 3× lewat “Kecepatan Sentuh dan Tahan” di “Lainnya”. Lepaskan untuk kembali ke kecepatan sebelumnya; video yang dijeda akan dijeda lagi. Seret ke samping sambil menahan untuk berpindah posisi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto sul video per circa 0,35 secondi per riprodurre a 2×; puoi passare a 1.5× o 3× con “Velocità tenendo premuto” in “Altro”. Solleva il dito per tornare alla velocità precedente; un video in pausa torna in pausa. Trascina di lato mentre tieni premuto per spostarti nel video."
+            "value" : "Tieni premuto sul video per circa 0,35 secondi per riprodurre a 2×; puoi passare a 1,5× o 3× con “Velocità tenendo premuto” in “Altro”. Solleva il dito per tornare alla velocità precedente; un video in pausa torna in pausa. Trascina di lato mentre tieni premuto per spostarti nel video."
           }
         },
         "ja" : {
@@ -25269,13 +25269,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantenha o vídeo pressionado por cerca de 0,35 segundo para reproduzir a 2×; você pode mudar para 1.5× ou 3× em “Velocidade ao manter pressionado”, em “Mais”. Ao soltar, a velocidade anterior volta; um vídeo pausado volta a pausar. Arraste para os lados enquanto pressiona para navegar no vídeo."
+            "value" : "Mantenha o vídeo pressionado por cerca de 0,35 segundo para reproduzir a 2×; você pode mudar para 1,5× ou 3× em “Velocidade ao manter pressionado”, em “Mais”. Ao soltar, a velocidade anterior volta; um vídeo pausado volta a pausar. Arraste para os lados enquanto pressiona para navegar no vídeo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь видео и удерживайте около 0,35 секунды, чтобы воспроизводить на скорости 2×; в меню «Еще» в пункте «Скорость при удержании» можно выбрать 1.5× или 3×. Отпустите, чтобы вернуть прежнюю скорость; видео на паузе снова встанет на паузу. Перетащите в сторону, не отпуская, чтобы перемещаться по видео."
+            "value" : "Коснитесь видео и удерживайте около 0,35 секунды, чтобы воспроизводить на скорости 2×; в меню «Еще» в пункте «Скорость при удержании» можно выбрать 1,5× или 3×. Отпустите, чтобы вернуть прежнюю скорость; видео на паузе снова встанет на паузу. Перетащите в сторону, не отпуская, чтобы перемещаться по видео."
           }
         },
         "th" : {
@@ -25287,13 +25287,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2× hızda oynatmak için videoya yaklaşık 0,35 saniye basılı tutun; bunu “Diğer” menüsündeki “Basılı Tutma Hızı” ile 1.5× veya 3× yapabilirsiniz. Bıraktığınızda önceki hıza dönülür; duraklatılmış video yeniden duraklatılır. Basılı tutarken yana sürüklerseniz videoda gezinirsiniz."
+            "value" : "2× hızda oynatmak için videoya yaklaşık 0,35 saniye basılı tutun; bunu “Diğer” menüsündeki “Basılı Tutma Hızı” ile 1,5× veya 3× yapabilirsiniz. Bıraktığınızda önceki hıza dönülür; duraklatılmış video yeniden duraklatılır. Basılı tutarken yana sürüklerseniz videoda gezinirsiniz."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạm và giữ video khoảng 0,35 giây để phát ở tốc độ 2×; có thể đổi thành 1.5× hoặc 3× trong “Tốc độ khi chạm giữ” ở “Thêm”. Nhấc tay để về tốc độ trước đó; video đang tạm dừng sẽ tạm dừng lại. Kéo sang bên khi đang giữ để di chuyển trong video."
+            "value" : "Chạm và giữ video khoảng 0,35 giây để phát ở tốc độ 2×; có thể đổi thành 1,5× hoặc 3× trong “Tốc độ khi chạm giữ” ở “Thêm”. Nhấc tay để về tốc độ trước đó; video đang tạm dừng sẽ tạm dừng lại. Kéo sang bên khi đang giữ để di chuyển trong video."
           }
         },
         "zh-Hans" : {

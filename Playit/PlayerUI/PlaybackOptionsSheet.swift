@@ -1,6 +1,10 @@
 import SwiftUI
 import PlayitCore
 
+/// A page that opens inside the sheet, by its value for the reason given at
+/// `AboutPage`.
+private enum OptionsPage: Hashable { case queue }
+
 /// The player's "更多" sheet. Speed lives on the player itself; this sheet holds
 /// the less frequent choices. Text stays white and icons neutral; the accent
 /// marks values and states.
@@ -59,6 +63,9 @@ struct PlaybackOptionsSheet: View {
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
             .appBar(tr("更多"))
+            .navigationDestination(for: OptionsPage.self) { _ in
+                PlaybackQueueView(entries: entries, index: index, onSelect: onSelect)
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { dismiss() }
@@ -85,7 +92,7 @@ struct PlaybackOptionsSheet: View {
             ListPickerRow(tr("长按倍速"), systemImage: "hand.point.up.left", identifier: "player.holdSpeed", selection: Binding(
                 get: { HoldPlaybackSpeed.resolve(holdSpeed) },
                 set: { holdSpeed = $0 }
-            ), choices: HoldPlaybackSpeed.choices.map { (title: String(format: "%g×", $0), value: $0) })
+            ), choices: HoldPlaybackSpeed.choices.map { (title: MediaFormatting.speed($0), value: $0) })
             .surfaceRow()
 
             actionRow("A–B 区间循环", systemImage: "arrow.left.and.right", detail: abSummary,
@@ -93,9 +100,7 @@ struct PlaybackOptionsSheet: View {
                       action: onEditABLoop)
 
             if entries.count > 1 {
-                NavigationLink {
-                    PlaybackQueueView(entries: entries, index: index, onSelect: onSelect)
-                } label: {
+                NavigationLink(value: OptionsPage.queue) {
                     rowLabel("当前列表", systemImage: "list.bullet", detail: number("\(index + 1) / \(entries.count)"))
                 }
                 .accessibilityIdentifier("player.queue")
@@ -256,7 +261,7 @@ struct PlaybackOptionsSheet: View {
         let height = controller.videoHeight > 0 ? controller.videoHeight : item.pixelHeight ?? 0
         if width > 0, height > 0 { parts.append("\(width)\u{00A0}×\u{00A0}\(height)") }
         if controller.nominalFPS.isFinite, controller.nominalFPS > 0 {
-            parts.append(String(format: "%g\u{00A0}fps", controller.nominalFPS))
+            parts.append(MediaFormatting.decimal(controller.nominalFPS) + "\u{00A0}fps")
         }
         parts.append(MediaFormatting.bytes(item.byteCount))
         return MediaFormatting.details(parts)

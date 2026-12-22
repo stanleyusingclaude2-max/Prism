@@ -305,7 +305,7 @@ struct LanguagePicker: View {
     }
 }
 
-/// The language picker on its own, opened from the library's "+" menu.
+/// The language picker on its own, opened from the library's settings menu.
 struct LanguageSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var settings = LanguageSettings.shared
