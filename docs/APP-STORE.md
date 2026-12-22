@@ -34,6 +34,10 @@
 - 隐私政策网址：https://stanleyusingclaude2-max.github.io/Prism/privacy.html
 - App 隐私：选择“不收集数据”，与隐私清单一致。
 - 年龄分级：按问卷如实填写。2026 年 11 月 16 日起[问卷多了两项](https://developer.apple.com/news/?id=yxkh08us)：与他人共享所在位置、约会与交友，Prism 都没有。所有 App 须在 2027 年 1 月 12 日前填好。
+- 辅助功能标签（Accessibility Nutrition Labels）：产品页上会列出 App 支持哪些辅助功能，在 App Store Connect 里为 iPhone 和 iPad 分别填写。[现在自愿填写](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels)，Apple 说以后会成为提交的条件，日期还没有公布；不填时产品页会写明还没有说明。常用的操作都能在这项功能下完成才可以勾选，按目前的检查：
+  - 可以勾：“深色界面”（App 始终是深色，包括启动画面）、“不只依靠颜色区分”（选中的项目有勾或图标）、“足够的对比度”（App 自己的文字和底色至少 4.8:1，Apple 的标准是 4.5:1；搜索框里的提示文字由系统绘制，要淡一些）、“减弱动态效果”（开启后标志不再随手机晃动，控件不再淡入淡出）。
+  - 在真机上走一遍再决定：“较大文字”（模拟器上看过最大一档，见验证记录）、“VoiceOver”和“语音控制”（打开、播放、逐帧、保存原帧、删除、传文件和设置都要能完成）。
+  - 不要勾：“字幕”（能读内嵌和外挂字幕，但媒体库里看不出哪些视频带字幕，这是 Apple 的一项要求）和“口述影像”。
 - 欧盟“交易商”（trader）声明：第一次提交新 App 时，App Store Connect 会问你是不是[《数字服务法》所说的交易商](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)。选“是”的话，地址、电话和邮箱会公开显示在欧盟的产品页上。是否属于交易商由你自己判断，Apple 不代为认定。
 - 审核备注：审核员手机里没有视频，写明测试方法，例如“在‘传文件’页开启 Wi-Fi 传输，用同一网络的电脑浏览器上传视频；或从‘文件’App 导入。本地网络权限只用于局域网内接收文件。”
 

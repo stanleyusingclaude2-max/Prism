@@ -108,6 +108,7 @@
 | [51062395372](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51062395372) | bd85028 | `xcode-27`，iPhone 18 Pro，iOS 27.0，选了 4 项，没有结果：到 75 分钟的时限被取消，日志来不及上传。以后的运行加了监视内存和 CPU 的脚本，并先上传日志。 |
 | [51070059284](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51070059284) | 254ef79 | `xcode-27`，iPad mini，iOS 27.0，选了 2 项，没有结果：到步骤的 60 分钟时限被结束，上传到一半又到了任务的时限。 |
 | [51073696228](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51073696228) | a7b4987 | `xcode-27`，iPhone 18 Pro，iOS 27.0，只选 `testCaptureFirstScreen`，没有结果：51 分钟后机器和 GitHub 失去联系，GitHub 给出的原因是 CPU 或内存被耗尽。 |
+| [51087724539](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51087724539) | a4561a4 | `xcode-27`，iPhone 18 Pro，iOS 27.3，选了 6 项，5 项通过（主要页面、次要页面、手指按着时的四种语言、竖拍视频的帧、标志和看图）。`testCaptureLanguages` 在德语停下：iOS 27.3 把「关于」里的邮箱地址归类为“链接”，不再是“按钮”，测试按按钮找不到它；页面本身正常。测试改为两种都能找到，之后重跑。媒体库、播放页、各个面板和英语、繁体中文、日语、德语的截图都已看过。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
