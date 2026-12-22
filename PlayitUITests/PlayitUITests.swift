@@ -938,6 +938,40 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
     }
 
+    func testExperimentSearchField() {
+        continueAfterFailure = true
+        let notes = FileManager.default.temporaryDirectory.appendingPathComponent("notes.txt")
+        func show(_ name: String) {
+            let symbol = searchField.images["magnifyingglass"]
+            print("EXPERIMENT \(name) symbol: \(symbol.exists ? String(describing: symbol.frame) : "none") in \(searchField.frame)")
+            print((try? String(contentsOf: notes, encoding: .utf8)) ?? "no notes")
+            try? FileManager.default.removeItem(at: notes)
+        }
+        try? FileManager.default.removeItem(at: notes)
+        for way in ["", "field", "bar", "swap"] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-prism-notes", notes.path, "-prism-way", way] + Self.chinese
+            app.launch()
+            chooseLanguage("language.ar", pickerTitle: "اللغة")
+            XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
+            Thread.sleep(forTimeInterval: 4)
+            keepScreenshot("way-\(way)")
+            show("way “\(way)”")
+        }
+        app.terminate()
+        app.launchArguments = ["-prism-sample-media", "-prism-notes", notes.path, "-AppleLanguages", "(ar)"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 6)
+        show("launched in Arabic")
+        chooseLanguage("language.en", pickerTitle: "Language")
+        XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 4)
+        keepScreenshot("way-back")
+        show("Arabic, then English")
+        chooseLanguage("language.system", pickerTitle: "اللغة")
+    }
+
     /// Leaves a search by the button beside its field, which has another name on
     /// every system.
     private func endSearch() {

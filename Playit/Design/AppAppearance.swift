@@ -66,3 +66,98 @@ struct AppWindowTint: UIViewRepresentable {
         func applyTint() { window?.tintColor = Theme.uiAccent }
     }
 }
+
+#if DEBUG
+/// For one run only: writes down what the search field is made of after a change
+/// of language.
+@MainActor
+enum Experiment {
+    static func value(_ flag: String) -> String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
+    static let notes = value("-prism-notes")
+    static let way = value("-prism-way") ?? ""
+    private static let start = Date()
+
+    static func log(_ text: String) {
+        guard let notes else { return }
+        let line = Data(String(format: "%6.2f %@\n", Date().timeIntervalSince(start), text).utf8)
+        if let handle = FileHandle(forWritingAtPath: notes) {
+            handle.seekToEndOfFile()
+            handle.write(line)
+            try? handle.close()
+        } else {
+            try? line.write(to: URL(fileURLWithPath: notes))
+        }
+    }
+
+    private static func searchBars(under view: UIView) -> [UISearchBar] {
+        if let bar = view as? UISearchBar { return [bar] }
+        return view.subviews.flatMap { searchBars(under: $0) }
+    }
+
+    static var bars: [UISearchBar] {
+        UIApplication.shared.connectedScenes.flatMap { ($0 as? UIWindowScene)?.windows ?? [] }.flatMap { searchBars(under: $0) }
+    }
+
+    static func describe(_ view: UIView?) -> String {
+        guard let view else { return "nil" }
+        let parent = view.superview.map { String(describing: type(of: $0)) } ?? "nothing"
+        var text = "\(type(of: view)) \(view.frame) hidden=\(view.isHidden) in=\(parent)"
+        if let picture = view as? UIImageView {
+            text += " image=" + (picture.image.map { String(describing: $0.size) } ?? "nil")
+        }
+        return text
+    }
+
+    static func describeField(_ field: UITextField) {
+        log("   field dir=\(field.effectiveUserInterfaceLayoutDirection.rawValue) trait=\(field.traitCollection.layoutDirection.rawValue) own=\(field.semanticContentAttribute.rawValue) alignment=\(field.textAlignment.rawValue) text=\(field.textRect(forBounds: field.bounds)) bounds=\(field.bounds)")
+        log("   left mode=\(field.leftViewMode.rawValue) rect=\(field.leftViewRect(forBounds: field.bounds)) \(describe(field.leftView))")
+        log("   right mode=\(field.rightViewMode.rawValue) rect=\(field.rightViewRect(forBounds: field.bounds)) \(describe(field.rightView))")
+    }
+
+    static func describe(_ moment: String) {
+        guard notes != nil else { return }
+        log("\(moment): app=\(UIApplication.shared.userInterfaceLayoutDirection.rawValue) bars=\(bars.count)")
+        for bar in bars {
+            log("   bar \(UInt(bitPattern: ObjectIdentifier(bar).hashValue) % 10_000) dir=\(bar.effectiveUserInterfaceLayoutDirection.rawValue) trait=\(bar.traitCollection.layoutDirection.rawValue) own=\(bar.semanticContentAttribute.rawValue) window=\(bar.window != nil)")
+            describeField(bar.searchTextField)
+        }
+    }
+
+    static func follow() {
+        guard notes != nil else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(50))
+            describe("after 0.05")
+            try? await Task.sleep(for: .milliseconds(450))
+            describe("after 0.5")
+            try? await Task.sleep(for: .milliseconds(1000))
+            describe("after 1.5")
+            for bar in bars {
+                let field = bar.searchTextField
+                let forced: UISemanticContentAttribute = bar.traitCollection.layoutDirection == .rightToLeft ? .forceRightToLeft : .forceLeftToRight
+                switch way {
+                case "field": field.semanticContentAttribute = forced
+                case "bar": bar.semanticContentAttribute = forced
+                case "swap":
+                    if let symbol = field.leftView {
+                        field.leftView = nil
+                        field.rightView = symbol
+                        field.rightViewMode = .always
+                    } else if let symbol = field.rightView {
+                        field.rightView = nil
+                        field.leftView = symbol
+                        field.leftViewMode = .always
+                    }
+                default: break
+                }
+            }
+            try? await Task.sleep(for: .milliseconds(600))
+            describe("after \(way)")
+        }
+    }
+}
+#endif
