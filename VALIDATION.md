@@ -96,6 +96,7 @@
 | [51042018699](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51042018699) | ef08e1e | `macos-15`，iPhone SE (3rd generation)，iOS 18.5，选了 2 项，全部通过：`testCaptureSecondaryLanguages`（411 秒）、`testWiFiTransferSaysWhatFitsAndTakesAFile`（29 秒）。375 pt 宽的屏幕上，五种语言的八种面板文字都完整；「保存原帧」还是 cb57733 之前的样子。 |
 | [51033691989](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51033691989) | bba5fb6 | `xcode-27`，iPhone 18 Pro，iOS 27.0，选了 4 项，一项也没有运行：App 编译通过，测试启动后 71 分钟没有任何输出，到时限被取消。以后的提交重新运行。 |
 | [51042665030](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51042665030) | ef08e1e | `macos-latest`，iPhone 17 Pro，iOS 26.4，完整 UI 测试的一半：43 项中 42 项通过。`testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid` 失败：左上角按钮的宽度是 44 pt，名字“Prism”画在按钮外面，点名字没有反应。这是 fa79a2c 引入的（第 26 项），下一个提交改正。 |
+| [51053604508](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51053604508) | ad0072c | `macos-latest`，iPad Pro 13-inch (M5)，iPadOS 26.4，选了 3 项，1 项通过：`testCaptureLandscape`（75 秒）。`testCaptureSmallWindow` 拍到了中、小两种窗口的全部页面，返回按钮和「解锁」都在窗口左上角的系统按钮旁边；失败是因为「解锁」只显示 3 秒，两次点击之间隔了 3.3 秒，测试已改写。`testCaptureSecondaryScreens` 在点「移动」后 5 秒内没有等到面板：录像里按钮有按下和松开的样子，App 的日志里没有错误，此前一分钟模拟器几乎没有响应。原因没有查明，重新运行。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
