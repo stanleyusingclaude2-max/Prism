@@ -169,11 +169,29 @@ jobs:
       # on iOS 27.0, and pages so much that a test can stand still for minutes.
       - name: Turn off Spotlight's index
         run: sudo mdutil -a -i off || true
+      - name: Watch the machine's memory
+        run: |
+          clang -O2 -o /tmp/watch-simulator scripts/watch-simulator.c
+          sudo nice -n -20 nohup /tmp/watch-simulator /tmp/playit-machine.log > /dev/null 2>&1 &
       # A first launch on a Simulator still booting can time out.
       - name: Boot the simulator
         run: |
           xcrun simctl boot '${{ steps.simulator.outputs.id }}' || true
           xcrun simctl bootstatus '${{ steps.simulator.outputs.id }}' -b
+      # It starts some 270 processes at once, with 400 waiting for three
+      # processors. A machine with iOS 27.0 stopped for good when the app was
+      # installed in the middle of that.
+      - name: Let the simulator settle, then install the app
+        timeout-minutes: 15
+        run: |
+          for _ in $(seq 30); do
+            load="$(sysctl -n vm.loadavg | awk '{print int($2)}')"
+            echo "$(date '+%H:%M:%S') load $load"
+            [ "$load" -lt 30 ] && break
+            sleep 10
+          done
+          time xcrun simctl install '${{ steps.simulator.outputs.id }}' \
+            /tmp/playit-derived/Build/Products/Debug-iphonesimulator/Prism.app
       - name: Run simulator UI tests
         # Below the job's limit: a simulator that hangs then still leaves the
         # log and the results of the tests before.
@@ -189,9 +207,6 @@ jobs:
             name="$(echo "$name" | xargs)"
             [ -n "$name" ] && ONLY_ARGS+=("-only-testing:PrismUITests/PlayitUITests/$name")
           done
-          clang -O2 -o /tmp/watch-simulator scripts/watch-simulator.c
-          sudo nice -n -20 /tmp/watch-simulator /tmp/playit-machine.log &
-          trap "sudo kill $!" EXIT
           # The longest test takes 8 minutes, on the slowest machine 20.
           xcodebuild test-without-building ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"} \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 \
