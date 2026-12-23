@@ -177,10 +177,11 @@
 | [51209779370](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51209779370) | e1d46d2 | `xcode-27`，iPhone 18 Pro，**iOS 27.3**，最新的 App 代码，4 项**全部通过**：`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`（含单位的核对）、`testCaptureLargeTextPanels`、`testCaptureSecondaryScreens`、`testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent`。38 张截图都看过。Xcode 27.3 编译 App 的代码没有警告。 |
 | [51213221338](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51213221338) | 6b6db22 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` **通过**，用时 5 分钟，也核对单位。10 张截图都看过。到这里，前一半里没走完的那一项（51198095298）也通过了。 |
 | [51215378633](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51215378633) | 754271f | **本版的安装包。** 推送 `main` 后自动触发的构建（[51212582392](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51212582392)）等了 16 分钟没有分到 macOS 机器，被取消，与代码无关。改用 `macos-26-intel` 手动构建：Xcode 26.6（17F113）Release 构建成功，生成 `Prism-0.3.13-27-unsigned.ipa`（16 MB，在运行页面 Artifacts 的 Prism-unsigned-ipa 里，未签名）。构建后检查：17 种语言的 400 个界面键（另有 6 个按原样显示）和 3 个 Info.plist 键齐全，Xcode 提取的 230 个中文键都在目录中，App 包内 6800 条编译后的字符串与目录一致；包里的 Info.plist 是 0.3.13（27）、最低 iOS 17.0、深色外观，隐私清单也在。同次推送的 [51212582255](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51212582255) 中本地化检查和两个核心包的测试通过，隐私政策和技术支持网页已更新。 |
+| [51213163650](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51213163650) | 6b6db22 | `macos-15`，iPhone 16 Pro，**iOS 18.5**，最新的 App 代码，9 项截图测试**全部通过**：主要页面、次要页面、横屏、窄屏（320 点）、三档大字号的页面和面板、播放页和次要页面的多种语言、手指按住时的画面。228 张截图都看过：大字号下没有截断，窄屏和横屏排得下，阿拉伯语从右往左。前两次（51202450423、51207736307）没有分到机器。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
-72 项 UI 测试在各系统上通过的情况（每一项都是在表里某个提交上通过的，不都是最后一个提交）：iPhone，iOS 26.4 上 70 项、iOS 17.5 上 70 项、iOS 18.5 上 69 项、iOS 27.3 上 26 项；iPad 上 iPadOS 26.4 有 17 项、18.5 有 8 项、27.3 有 4 项。iPhone 上缺的两项要用别的设备：`testCaptureSmallWindow` 在 iPad 上通过，`testCaptureFoldingPhone` 在 iPhone Duo 上通过。
+72 项 UI 测试在各系统上通过的情况（每一项都是在表里某个提交上通过的，不都是最后一个提交）：iPhone，iOS 26.4、18.5 和 17.5 上各 70 项，iOS 27.3 上 27 项；iPad 上 iPadOS 26.4 有 17 项、18.5 有 8 项、27.3 有 4 项。iPhone 上缺的两项要用别的设备：`testCaptureSmallWindow` 在 iPad 上通过，`testCaptureFoldingPhone` 在 iPhone Duo 上通过。
 
 UI 测试能确认改过的流程仍然走得通，模拟器截图能确认 17 种语言和几档字号，以及 iPhone、iPhone SE、iPhone Duo 和 iPad 上的排版，系统是 iOS 17.5、18.5、26.4、27.0、27.2 和 27.3。Wi-Fi 接收端由测试程序在模拟器里连接过。真机的手感和字体渲染、真实 Wi-Fi 下的上传、快满的手机、从移动硬盘和 iCloud 导入、AX1、AX3、AX4 三档字号，以及 iPad 实机，都要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
