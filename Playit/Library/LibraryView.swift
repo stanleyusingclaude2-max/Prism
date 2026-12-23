@@ -1069,7 +1069,9 @@ private struct LibraryBrowser: View {
     private var emptyState: some View {
         VStack(spacing: 16) {
             Spacer()
-            if let answer {
+            // When the first files had come from a computer, the page still had its
+            // answer from the empty library: it asked for a moment to import some.
+            if let answer, !answer.libraryIsEmpty || store.items.isEmpty {
                 nothingFound(answer)
             } else {
                 AfterAWait {
