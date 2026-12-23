@@ -47,6 +47,14 @@ enum TransferStatus: Equatable, Sendable {
         }
     }
 
+    /// Something is in the way, on the computer's side or in the network.
+    var needsAttention: Bool {
+        switch self {
+        case .interrupted, .noWiFi, .waitingForNetwork: return true
+        default: return false
+        }
+    }
+
     var message: String {
         switch self {
         case .idle: return tr("开启后，电脑浏览器即可传入视频和图片")

@@ -2864,109 +2864,103 @@
         }
       }
     },
-    "15 秒以上的视频会记住上次停下的位置，再次打开时从那里继续，顶部提示中可以选择从头播放。看到结尾后会从头开始。" : {
+    "15 秒以上的视频会从上次停下的位置继续，也可以在顶部提示中从头播放。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تتذكر الفيديوهات التي تزيد مدتها على 15 ثانية الموضع الذي توقفت عنده وتستأنف منه؛ ويتيح لك التنبيه في الأعلى البدء من جديد. بعد الوصول إلى النهاية يبدأ الفيديو من البداية."
+            "value" : "تستأنف الفيديوهات التي تزيد مدتها على 15 ثانية من حيث توقفت. ويتيح لك التنبيه في الأعلى البدء من جديد."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos über 15 Sekunden merken sich, wo du aufgehört hast, und setzen dort fort; über den Hinweis oben kannst du von vorn beginnen. Nach dem Ende beginnt das Video wieder am Anfang."
+            "value" : "Videos über 15 Sekunden laufen dort weiter, wo du aufgehört hast. Über den Hinweis oben kannst du von vorn beginnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos longer than 15 seconds remember where you stopped and continue from there next time; the notice at the top lets you start over. Once you reach the end, the video starts from the beginning."
+            "value" : "Videos longer than 15 seconds continue where you stopped. The notice at the top lets you start over."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los vídeos de más de 15 segundos recuerdan dónde te quedaste y continúan desde ahí; el aviso de arriba permite empezar desde el principio. Al llegar al final, el vídeo vuelve a empezar."
+            "value" : "Los vídeos de más de 15 segundos continúan donde te quedaste. El aviso de arriba permite empezar desde el principio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos de plus de 15 secondes mémorisent l’endroit où vous vous êtes arrêté et reprennent à partir de là ; la notification en haut permet de recommencer depuis le début. Une fois la fin atteinte, la vidéo repart du début."
+            "value" : "Les vidéos de plus de 15 secondes reprennent là où vous vous êtes arrêté. La notification en haut permet de recommencer depuis le début."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 सेकंड से लंबे वीडियो याद रखते हैं कि आप कहाँ रुके थे और अगली बार वहीं से चलते हैं; ऊपर की सूचना से शुरुआत से भी चला सकते हैं। अंत तक देख लेने पर वीडियो शुरुआत से चलता है।"
+            "value" : "15 सेकंड से लंबे वीडियो वहीं से चलते हैं जहाँ आप रुके थे। ऊपर की सूचना से शुरुआत से भी चला सकते हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video yang lebih dari 15 detik mengingat tempat Anda berhenti dan berlanjut dari sana lain kali; pemberitahuan di bagian atas memungkinkan Anda memulai dari awal. Setelah mencapai akhir, video dimulai dari awal."
+            "value" : "Video yang lebih dari 15 detik berlanjut dari tempat Anda berhenti. Pemberitahuan di bagian atas memungkinkan Anda memulai dari awal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I video più lunghi di 15 secondi ricordano dove ti sei fermato e riprendono da lì; l’avviso in alto ti permette di ricominciare dall’inizio. Una volta arrivati alla fine, il video riparte dall’inizio."
+            "value" : "I video più lunghi di 15 secondi riprendono da dove ti sei fermato. L’avviso in alto ti permette di ricominciare dall’inizio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 秒より長いビデオは前回止めた位置を記憶し、次に開いたときにそこから再生します。上部の通知から最初から再生することもできます。最後まで見たビデオは最初から再生されます。"
+            "value" : "15 秒より長いビデオは、前回止めた位置から再生します。上部の通知から最初から再生することもできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15초보다 긴 비디오는 마지막으로 멈춘 위치를 기억하고 다음에 열 때 그 위치부터 재생합니다. 상단 알림에서 처음부터 재생할 수도 있습니다. 끝까지 본 비디오는 처음부터 재생됩니다."
+            "value" : "15초보다 긴 비디오는 마지막으로 멈춘 위치부터 재생합니다. 상단 알림에서 처음부터 재생할 수도 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vídeos com mais de 15 segundos lembram onde você parou e continuam dali; o aviso no topo permite recomeçar do início. Depois de chegar ao fim, o vídeo começa do início."
+            "value" : "Vídeos com mais de 15 segundos continuam de onde você parou. O aviso no topo permite recomeçar do início."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видео длиннее 15 секунд запоминают место остановки и продолжаются с него; уведомление вверху позволяет начать с начала. Когда вы досмотрите до конца, видео начнется сначала."
+            "value" : "Видео длиннее 15 секунд продолжаются с места остановки. Уведомление вверху позволяет начать с начала."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วิดีโอที่ยาวกว่า 15 วินาทีจะจำตำแหน่งที่คุณหยุดไว้และเล่นต่อจากตรงนั้น การแจ้งเตือนด้านบนให้คุณเริ่มใหม่ตั้งแต่ต้นได้ เมื่อดูจนจบ วิดีโอจะเริ่มเล่นจากต้น"
+            "value" : "วิดีโอที่ยาวกว่า 15 วินาทีจะเล่นต่อจากจุดที่คุณหยุดไว้ การแจ้งเตือนด้านบนให้คุณเริ่มใหม่ตั้งแต่ต้นได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 saniyeden uzun videolar kaldığınız yeri hatırlar ve oradan devam eder; üstteki bildirimle baştan başlayabilirsiniz. Sona ulaşıldığında video baştan başlar."
+            "value" : "15 saniyeden uzun videolar kaldığınız yerden devam eder. Üstteki bildirimle baştan başlayabilirsiniz."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video dài hơn 15 giây sẽ nhớ chỗ bạn dừng và phát tiếp từ đó; thông báo ở trên cùng cho phép bạn phát lại từ đầu. Sau khi xem đến hết, video sẽ phát từ đầu."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "15 秒以上的视频会记住上次停下的位置，再次打开时从那里继续，顶部提示中可以选择从头播放。看到结尾后会从头开始。"
+            "value" : "Video dài hơn 15 giây sẽ phát tiếp từ chỗ bạn dừng. Thông báo ở trên cùng cho phép phát lại từ đầu."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 秒以上的影片會記住上次停下的位置，再次開啟時從那裡繼續，頂部提示中可以選擇從頭播放。看完結尾後會從頭開始。"
+            "value" : "15 秒以上的影片會從上次停下的位置繼續，也可以在頂部提示中從頭播放。"
           }
         }
       }
@@ -6711,113 +6705,6 @@
         }
       }
     },
-    "两指张开放大，最多 8 倍，放大的是手指所在的位置。放大后单指拖动查看其他区域；捏回原大小或点“还原画面”恢复完整画面。播放状态保持不变。暂停时，放大的部分按原片的完整清晰度重新绘制。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "باعد بين إصبعين للتكبير حتى ×8 في موضع إصبعيك. أثناء التكبير، اسحب بإصبع واحد للتنقل في الصورة؛ قرّب إصبعيك للعودة أو اضغط على «الإطار كاملًا» لرؤيته بالكامل. يستمر التشغيل دون تغيير. عند الإيقاف المؤقت، يُعاد رسم الجزء المكبّر بالدقة الكاملة للأصل."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziehe zwei Finger auseinander, um bis zu 8-fach an der Stelle deiner Finger zu vergrößern. Vergrößert kannst du mit einem Finger ziehen, um dich umzusehen; ziehe die Finger zusammen oder tippe auf „Ganzes Bild“, um alles zu sehen. Die Wiedergabe läuft unverändert weiter. Im Pausezustand wird der vergrößerte Teil in der vollen Auflösung des Originals neu gezeichnet."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spread two fingers to zoom in up to 8× where your fingers are. While zoomed, drag with one finger to look around; pinch back or tap “Reset Zoom” to see the full frame. Playback continues unchanged. While paused, the magnified part is redrawn at the original’s full resolution."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Separa dos dedos para ampliar hasta 8× donde están tus dedos. Con la imagen ampliada, arrastra con un dedo para moverte; pellizca para volver o toca “Fotograma completo” para verlo entero. La reproducción continúa igual. En pausa, la parte ampliada se vuelve a dibujar con la resolución completa del original."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Écartez deux doigts pour zoomer jusqu’à 8× à l’endroit où se trouvent vos doigts. Une fois zoomé, faites glisser un doigt pour explorer l’image ; pincez pour revenir ou touchez « Image entière » pour tout afficher. La lecture n’est pas interrompue. En pause, la partie agrandie est redessinée à la pleine résolution de l’original."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जहाँ आपकी उँगलियाँ हैं वहाँ 8× तक ज़ूम करने के लिए दो उँगलियाँ फैलाएँ। ज़ूम होने पर इधर-उधर देखने के लिए एक उँगली से ड्रैग करें; वापस आने के लिए पिंच करें या पूरा देखने के लिए “पूरा फ़्रेम” पर टैप करें। प्लेबैक वैसे ही चलता रहता है। रोकने पर ज़ूम किया गया हिस्सा मूल वीडियो के पूरे रिज़ॉल्यूशन में दोबारा बनाया जाता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rentangkan dua jari untuk memperbesar hingga 8× di posisi jari Anda. Saat diperbesar, seret dengan satu jari untuk melihat bagian lain; cubit kembali atau ketuk “Atur Ulang Zoom” untuk melihat bingkai penuh. Pemutaran tetap berlanjut seperti biasa. Saat dijeda, bagian yang diperbesar digambar ulang dengan resolusi penuh dari aslinya."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allarga due dita per ingrandire fino a 8× nel punto in cui si trovano. Con l’immagine ingrandita, trascina con un dito per esplorarla; pizzica per tornare indietro o tocca “Fotogramma intero” per vederla tutta. La riproduzione continua invariata. In pausa, la parte ingrandita viene ridisegnata alla piena risoluzione dell’originale."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2 本の指を広げると最大 8 倍まで拡大し、指のある位置が拡大されます。拡大中は 1 本の指でドラッグして別の部分を見られます。元の大きさまでピンチするか「全体表示」をタップすると全体表示に戻ります。再生状態は変わりません。一時停止中は、拡大した部分を元の映像の解像度で描き直します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "두 손가락을 벌려 최대 8배까지 확대하며, 손가락이 있는 위치가 확대됩니다. 확대한 상태에서 한 손가락으로 드래그하여 다른 부분을 볼 수 있습니다. 원래 크기로 핀치하거나 '전체 화면'을 탭하면 전체 화면으로 돌아갑니다. 재생 상태는 그대로 유지됩니다. 일시 정지하면 확대한 부분을 원본의 전체 해상도로 다시 그립니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afaste dois dedos para ampliar até 8× onde seus dedos estão. Com a imagem ampliada, arraste com um dedo para explorar; faça a pinça de volta ou toque em “Quadro inteiro” para ver tudo. A reprodução continua igual. Em pausa, a parte ampliada é redesenhada na resolução completa do original."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Разведите два пальца, чтобы увеличить изображение до 8× там, где находятся пальцы. При увеличении перетаскивайте одним пальцем, чтобы осмотреться; сведите пальцы или коснитесь «Весь кадр», чтобы увидеть кадр целиком. Воспроизведение не меняется. На паузе увеличенная часть перерисовывается в полном разрешении оригинала."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "กางสองนิ้วออกเพื่อซูมได้สูงสุด 8× ตรงตำแหน่งที่นิ้วอยู่ ขณะซูม ให้ลากด้วยนิ้วเดียวเพื่อดูส่วนอื่น จีบนิ้วกลับหรือแตะ “รีเซ็ตการซูม” เพื่อดูทั้งภาพ การเล่นจะดำเนินต่อไปตามเดิม เมื่อหยุดชั่วคราว ส่วนที่ซูมจะถูกวาดใหม่ที่ความละเอียดเต็มของต้นฉบับ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parmaklarınızın bulunduğu yerde 8×’e kadar büyütmek için iki parmağınızı açın. Büyütülmüşken etrafa bakmak için tek parmakla sürükleyin; geri dönmek için kıstırın veya tamamını görmek için “Tam Kare”ye dokunun. Oynatma değişmeden sürer. Duraklatıldığında büyütülen kısım, orijinalin tam çözünürlüğünde yeniden çizilir."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mở rộng hai ngón tay để phóng to tối đa 8× tại vị trí ngón tay. Khi đã phóng to, kéo một ngón tay để xem quanh; chụm lại để quay về hoặc chạm “Toàn khung hình” để xem toàn bộ. Việc phát vẫn tiếp tục như cũ. Khi tạm dừng, phần phóng to được vẽ lại ở độ phân giải đầy đủ của bản gốc."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "两指张开放大，最多 8 倍，放大的是手指所在的位置。放大后单指拖动查看其他区域；捏回原大小或点“还原画面”恢复完整画面。播放状态保持不变。暂停时，放大的部分按原片的完整清晰度重新绘制。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "兩指張開即可放大，最多 8 倍，放大的是手指所在的位置。放大後以單指拖移查看其他區域；捏回原大小或點一下「還原畫面」即可恢復完整畫面。播放狀態保持不變。暫停時，放大的部分會按原片的完整清晰度重新繪製。"
-          }
-        }
-      }
-    },
     "也可以在 iPhone 的“文件”App →“我的 iPhone”→ Prism 中整理文件夹。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9687,317 +9574,6 @@
         }
       }
     },
-    "保持手机的传文件页面打开。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "أبقِ شاشة النقل مفتوحة على iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "أبقِ شاشة النقل مفتوحة على الهاتف."
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Lass den Bildschirm „Übertragen“ auf dem iPad geöffnet."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Lass den Bildschirm „Übertragen“ auf dem Telefon geöffnet."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Keep the Transfer screen open on the iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Keep the Transfer screen open on the phone."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantén abierta la pantalla Transferir en el iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantén abierta la pantalla Transferir en el teléfono."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Gardez l’écran Transférer ouvert sur l’iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Gardez l’écran Transférer ouvert sur le téléphone."
-                }
-              }
-            }
-          }
-        },
-        "hi" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPad पर ट्रांसफ़र स्क्रीन खुली रखें।"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "फ़ोन पर ट्रांसफ़र स्क्रीन खुली रखें।"
-                }
-              }
-            }
-          }
-        },
-        "id" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Biarkan layar Transfer tetap terbuka di iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Biarkan layar Transfer tetap terbuka di ponsel."
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Tieni aperta la schermata Trasferisci sull’iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Tieni aperta la schermata Trasferisci sul telefono."
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPad の転送画面を開いたままにします。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPhone の転送画面を開いたままにします。"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPad의 전송 화면을 열어 두십시오."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPhone의 전송 화면을 열어 두십시오."
-                }
-              }
-            }
-          }
-        },
-        "pt-BR" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantenha a tela Transferir aberta no iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantenha a tela Transferir aberta no telefone."
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не закрывайте экран «Передача» на iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не закрывайте экран «Передача» на телефоне."
-                }
-              }
-            }
-          }
-        },
-        "th" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "เปิดหน้าจอถ่ายโอนบน iPad ค้างไว้"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "เปิดหน้าจอถ่ายโอนบนโทรศัพท์ค้างไว้"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPad’deki Aktar ekranını açık tutun."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Telefondaki Aktar ekranını açık tutun."
-                }
-              }
-            }
-          }
-        },
-        "vi" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Giữ màn hình Truyền mở trên iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Giữ màn hình Truyền mở trên điện thoại."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "保持 iPad 的传文件页面打开。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "保持手机的传文件页面打开。"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "保持 iPad 的傳檔案頁面開啟。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "保持手機的傳檔案頁面開啟。"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "倍速 · 左下角" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11696,6 +11272,317 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享影片"
+          }
+        }
+      }
+    },
+    "切换网络后地址可能变化，以手机显示为准。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قد يتغير العنوان إذا تغيرت الشبكة؛ والعنوان المعروض على iPad هو المعتمد."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قد يتغير العنوان إذا تغيرت الشبكة؛ والعنوان المعروض على الهاتف هو المعتمد."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Adresse kann sich ändern, wenn sich das Netzwerk ändert; maßgeblich ist die Adresse auf dem iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Adresse kann sich ändern, wenn sich das Netzwerk ändert; maßgeblich ist die Adresse auf dem Telefon."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The address may change if the network changes; the one on the iPad is always current."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The address may change if the network changes; the one on the phone is always current."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La dirección puede cambiar si cambia la red; la que se muestra en el iPad es la válida."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La dirección puede cambiar si cambia la red; la que se muestra en el teléfono es la válida."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "L’adresse peut changer si le réseau change ; celle affichée sur l’iPad fait foi."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "L’adresse peut changer si le réseau change ; celle affichée sur le téléphone fait foi."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "नेटवर्क बदलने पर पता बदल सकता है; iPad पर दिखाया गया पता ही मान्य है।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "नेटवर्क बदलने पर पता बदल सकता है; फ़ोन पर दिखाया गया पता ही मान्य है।"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alamat dapat berubah jika jaringan berubah; alamat di iPad selalu yang terbaru."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alamat dapat berubah jika jaringan berubah; alamat di ponsel selalu yang terbaru."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "L’indirizzo può cambiare se cambia la rete; fa fede quello mostrato sull’iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "L’indirizzo può cambiare se cambia la rete; fa fede quello mostrato sul telefono."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ネットワークが変わるとアドレスが変わることがあります。iPad の表示を確認してください。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ネットワークが変わるとアドレスが変わることがあります。iPhone の表示を確認してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "네트워크가 바뀌면 주소가 바뀔 수 있으니 iPad에 표시된 주소를 기준으로 하십시오."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "네트워크가 바뀌면 주소가 바뀔 수 있으니 iPhone에 표시된 주소를 기준으로 하십시오."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O endereço pode mudar se a rede mudar; vale sempre o que aparece no iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O endereço pode mudar se a rede mudar; vale sempre o que aparece no telefone."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Адрес может измениться при смене сети; верным считается адрес на iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Адрес может измениться при смене сети; верным считается адрес на телефоне."
+                }
+              }
+            }
+          }
+        },
+        "th" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ที่อยู่อาจเปลี่ยนเมื่อเปลี่ยนเครือข่าย ให้ยึดตามที่อยู่ที่แสดงบน iPad"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ที่อยู่อาจเปลี่ยนเมื่อเปลี่ยนเครือข่าย ให้ยึดตามที่อยู่ที่แสดงบนโทรศัพท์"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ağ değişirse adres değişebilir; geçerli olan, iPad’de gösterilen adrestir."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ağ değişirse adres değişebilir; geçerli olan, telefonda gösterilen adrestir."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Địa chỉ có thể thay đổi khi đổi mạng; địa chỉ hiển thị trên iPad là chính xác."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Địa chỉ có thể thay đổi khi đổi mạng; địa chỉ hiển thị trên điện thoại là chính xác."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "切换网络后地址可能变化，以 iPad 显示为准。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "切换网络后地址可能变化，以手机显示为准。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "切換網路後位址可能改變，請以 iPad 顯示為準。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "切換網路後位址可能改變，請以手機顯示為準。"
+                }
+              }
+            }
           }
         }
       }
@@ -14940,109 +14827,204 @@
         }
       }
     },
-    "向上滑切到下一个视频，向下滑回到上一个，顺序与进入播放器时的列表一致。" : {
+    "向上滑看下一个，向下滑回到上一个。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسحب لأعلى للانتقال إلى الفيديو التالي ولأسفل للعودة إلى السابق، بترتيب القائمة التي فتحت منها المشغل."
+            "value" : "اسحب لأعلى للانتقال إلى الفيديو التالي ولأسفل للعودة إلى السابق."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Streiche nach oben für das nächste Video und nach unten für das vorherige – in der Reihenfolge der Liste, aus der du den Player geöffnet hast."
+            "value" : "Streiche nach oben für das nächste Video und nach unten für das vorherige."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swipe up for the next video and down for the previous one, in the order of the list you opened the player from."
+            "value" : "Swipe up for the next video and down for the previous one."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desliza hacia arriba para el siguiente vídeo y hacia abajo para el anterior, en el orden de la lista desde la que abriste el reproductor."
+            "value" : "Desliza hacia arriba para el siguiente vídeo y hacia abajo para el anterior."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balayez vers le haut pour la vidéo suivante et vers le bas pour la précédente, dans l’ordre de la liste d’où vous avez ouvert le lecteur."
+            "value" : "Balayez vers le haut pour la vidéo suivante et vers le bas pour la précédente."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अगले वीडियो के लिए ऊपर और पिछले के लिए नीचे स्वाइप करें; क्रम वही रहता है जिस सूची से आपने प्लेयर खोला था।"
+            "value" : "अगले वीडियो के लिए ऊपर और पिछले के लिए नीचे स्वाइप करें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gesek ke atas untuk video berikutnya dan ke bawah untuk video sebelumnya, sesuai urutan daftar tempat Anda membuka pemutar."
+            "value" : "Gesek ke atas untuk video berikutnya dan ke bawah untuk video sebelumnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scorri verso l’alto per il video successivo e verso il basso per quello precedente, nell’ordine dell’elenco da cui hai aperto il player."
+            "value" : "Scorri verso l’alto per il video successivo e verso il basso per quello precedente."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "上にスワイプすると次のビデオ、下にスワイプすると前のビデオに切り替わります。順序はプレーヤーを開いたときのリストと同じです。"
+            "value" : "上にスワイプすると次のビデオ、下にスワイプすると前のビデオに切り替わります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "위로 스와이프하면 다음 비디오, 아래로 스와이프하면 이전 비디오로 전환됩니다. 순서는 플레이어를 열 때의 목록과 같습니다."
+            "value" : "위로 스와이프하면 다음 비디오, 아래로 스와이프하면 이전 비디오로 전환됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deslize para cima para o próximo vídeo e para baixo para o anterior, na ordem da lista de onde você abriu o reprodutor."
+            "value" : "Deslize para cima para o próximo vídeo e para baixo para o anterior."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смахните вверх, чтобы перейти к следующему видео, и вниз — к предыдущему, в порядке списка, из которого был открыт плеер."
+            "value" : "Смахните вверх, чтобы перейти к следующему видео, и вниз — к предыдущему."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ปัดขึ้นเพื่อไปยังวิดีโอถัดไป และปัดลงเพื่อกลับไปยังวิดีโอก่อนหน้า ตามลำดับของรายการที่คุณใช้เปิดตัวเล่น"
+            "value" : "ปัดขึ้นเพื่อไปยังวิดีโอถัดไป และปัดลงเพื่อกลับไปยังวิดีโอก่อนหน้า"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonraki video için yukarı, önceki için aşağı kaydırın; sıra, oynatıcıyı açtığınız listeyle aynıdır."
+            "value" : "Sonraki video için yukarı, önceki için aşağı kaydırın."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuốt lên để sang video tiếp theo và vuốt xuống để về video trước, theo thứ tự của danh sách bạn đã mở trình phát."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "向上滑切到下一个视频，向下滑回到上一个，顺序与进入播放器时的列表一致。"
+            "value" : "Vuốt lên để sang video tiếp theo và vuốt xuống để về video trước."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "向上滑切到下一個影片，向下滑回到上一個，順序與進入播放器時的列表一致。"
+            "value" : "向上滑看下一個，向下滑回到上一個。"
+          }
+        }
+      }
+    },
+    "向右拖动快进，向左拖动快退。松手后保持原来的播放或暂停。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسحب إلى اليمين للتقديم وإلى اليسار للإرجاع. عند رفع إصبعك يستمر الفيديو في التشغيل أو يبقى متوقفًا كما كان."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehe nach rechts zum Vorspulen und nach links zum Zurückspulen. Beim Loslassen läuft das Video weiter oder bleibt pausiert wie zuvor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag right to fast-forward and left to rewind. When you let go, the video plays or stays paused as before."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra a la derecha para avanzar y a la izquierda para retroceder. Al soltar, el vídeo sigue reproduciéndose o en pausa como estaba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser vers la droite pour avancer et vers la gauche pour reculer. Quand vous relâchez, la vidéo reprend ou reste en pause comme avant."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ास्ट-फ़ॉरवर्ड के लिए दाएँ और रिवाइंड के लिए बाएँ ड्रैग करें। छोड़ने पर वीडियो पहले की तरह चलता रहता है या पॉज़ रहता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seret ke kanan untuk maju cepat dan ke kiri untuk mundur. Saat dilepas, video tetap diputar atau dijeda seperti sebelumnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascina a destra per andare avanti e a sinistra per tornare indietro. Quando sollevi il dito, il video continua o resta in pausa come prima."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右にドラッグすると早送り、左にドラッグすると巻き戻しです。指を離すと、元の再生または一時停止の状態に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽으로 드래그하면 빨리 감기, 왼쪽으로 드래그하면 되감기입니다. 손을 떼면 원래의 재생 또는 일시 정지 상태로 돌아갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste para a direita para avançar e para a esquerda para retroceder. Ao soltar, o vídeo continua reproduzindo ou pausado como estava."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетащите вправо, чтобы перемотать вперед, и влево — чтобы назад. Когда вы отпустите палец, видео продолжится или останется на паузе, как было."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลากไปทางขวาเพื่อกรอไปข้างหน้า และไปทางซ้ายเพื่อกรอกลับ เมื่อปล่อยนิ้ว วิดีโอจะเล่นต่อหรือหยุดชั่วคราวเหมือนเดิม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İleri sarmak için sağa, geri sarmak için sola sürükleyin. Bıraktığınızda video önceki gibi oynamaya devam eder veya duraklatılmış kalır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kéo sang phải để tua nhanh và sang trái để tua lại. Khi nhấc tay, video tiếp tục phát hoặc vẫn tạm dừng như trước."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向右拖移可快轉，向左拖移可倒轉。放開後保持原本的播放或暫停。"
           }
         }
       }
@@ -15261,216 +15243,204 @@
         }
       }
     },
-    "在“更多”中选择“A–B 区间循环”，播放器底部会出现 A、B 按钮。拖动或逐帧到起点点 A，再到终点点 B，就会循环这一段，进度条上会标出区间。" : {
+    "在“更多”中打开。到起点点 A，到终点点 B，就会循环这一段。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اختر «تكرار A–B» من «المزيد» فيظهر الزران A وB أسفل المشغل. انتقل إلى البداية واضغط A، ثم إلى النهاية واضغط B؛ فيتكرر ذلك المقطع ويُعلَّم على الخط الزمني."
+            "value" : "فعّله من «المزيد». اضغط على A عند البداية وعلى B عند النهاية، فيتكرر ذلك المقطع."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle „A–B-Schleife“ in „Mehr“, dann erscheinen unten im Player die Tasten A und B. Gehe zum Anfang und tippe auf A, dann zum Ende und tippe auf B; dieser Abschnitt wird wiederholt und auf der Zeitleiste markiert."
+            "value" : "Schalte sie in „Mehr“ ein. Tippe am Anfang auf A und am Ende auf B, dann wird dieser Abschnitt wiederholt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose “A–B Loop” in “More” and A and B buttons appear at the bottom of the player. Move to the start and tap A, then to the end and tap B; that section repeats and is marked on the timeline."
+            "value" : "Turn it on in “More”. Tap A at the start and B at the end, and that section repeats."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige “Bucle A–B” en “Más” y aparecerán los botones A y B en la parte inferior del reproductor. Ve al inicio y toca A, luego al final y toca B; ese tramo se repite y se marca en la línea de tiempo."
+            "value" : "Actívalo en “Más”. Toca A al inicio y B al final, y ese tramo se repite."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez « Boucle A–B » dans « Plus » : des boutons A et B apparaissent en bas du lecteur. Placez-vous au début et touchez A, puis à la fin et touchez B ; ce passage se répète et est indiqué sur la timeline."
+            "value" : "Activez-la dans « Plus ». Touchez A au début et B à la fin : ce passage se répète."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“और” में “A–B लूप” चुनें, प्लेयर के नीचे A और B बटन दिखेंगे। शुरुआत पर जाकर A पर टैप करें, फिर अंत पर जाकर B पर; वह हिस्सा दोहराया जाता है और टाइमलाइन पर चिह्नित होता है।"
+            "value" : "इसे “और” में चालू करें। शुरुआत पर A और अंत पर B पर टैप करें, वह हिस्सा दोहराया जाएगा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilih “Pengulangan A–B” di “Lainnya”, lalu tombol A dan B muncul di bagian bawah pemutar. Pindah ke awal dan ketuk A, lalu ke akhir dan ketuk B; bagian itu akan diulang dan ditandai di garis waktu."
+            "value" : "Aktifkan di “Lainnya”. Ketuk A di awal dan B di akhir, lalu bagian itu akan diulang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli “Ripetizione A–B” in “Altro”: in basso nel player compaiono i pulsanti A e B. Vai all’inizio e tocca A, poi alla fine e tocca B; quel tratto viene ripetuto ed è segnato sulla timeline."
+            "value" : "Attivala in “Altro”. Tocca A all’inizio e B alla fine, e quel tratto viene ripetuto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「その他」で「A–B リピート」を選ぶと、プレーヤーの下部に A と B のボタンが表示されます。開始位置で A を、終了位置で B をタップすると、その区間を繰り返し再生し、タイムライン上に区間が表示されます。"
+            "value" : "「その他」でオンにします。開始位置で A を、終了位置で B をタップすると、その区間を繰り返します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'더 보기'에서 'A–B 구간 반복'을 선택하면 플레이어 하단에 A, B 버튼이 나타납니다. 시작 위치로 이동해 A를, 끝 위치로 이동해 B를 탭하면 그 구간이 반복되며 타임라인에 구간이 표시됩니다."
+            "value" : "'더 보기'에서 켭니다. 시작 위치에서 A를, 끝 위치에서 B를 탭하면 그 구간이 반복됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha “Loop A–B” em “Mais” e os botões A e B aparecem na parte inferior do reprodutor. Vá até o início e toque em A, depois até o fim e toque em B; esse trecho se repete e fica marcado na linha do tempo."
+            "value" : "Ative em “Mais”. Toque em A no início e em B no fim, e esse trecho se repete."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите «Повтор A–B» в меню «Еще», и внизу плеера появятся кнопки A и B. Перейдите к началу и коснитесь A, затем к концу и коснитесь B; этот фрагмент будет повторяться и отметится на шкале времени."
+            "value" : "Включается в меню «Еще». Коснитесь A в начале и B в конце — этот фрагмент будет повторяться."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เลือก “วนซ้ำ A–B” ใน “เพิ่มเติม” แล้วปุ่ม A และ B จะปรากฏที่ด้านล่างของตัวเล่น ไปที่จุดเริ่มแล้วแตะ A จากนั้นไปที่จุดจบแล้วแตะ B ช่วงนั้นจะเล่นซ้ำและถูกทำเครื่องหมายบนไทม์ไลน์"
+            "value" : "เปิดใน “เพิ่มเติม” แตะ A ที่จุดเริ่มและ B ที่จุดจบ ช่วงนั้นจะเล่นซ้ำ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Diğer” menüsünden “A–B Döngüsü”nü seçin; oynatıcının altında A ve B düğmeleri görünür. Başlangıca gidip A’ya, sonra bitişe gidip B’ye dokunun; o bölüm tekrarlanır ve zaman çizelgesinde işaretlenir."
+            "value" : "“Diğer” menüsünden açın. Başlangıçta A’ya, bitişte B’ye dokunun; o bölüm tekrarlanır."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn “Lặp A–B” trong “Thêm”, các nút A và B sẽ xuất hiện ở cuối trình phát. Đến điểm bắt đầu và chạm A, rồi đến điểm kết thúc và chạm B; đoạn đó sẽ lặp lại và được đánh dấu trên dòng thời gian."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在“更多”中选择“A–B 区间循环”，播放器底部会出现 A、B 按钮。拖动或逐帧到起点点 A，再到终点点 B，就会循环这一段，进度条上会标出区间。"
+            "value" : "Bật trong “Thêm”. Chạm A ở điểm bắt đầu và B ở điểm kết thúc, đoạn đó sẽ lặp lại."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「更多」中選擇「A–B 區段循環」，播放器底部會出現 A、B 按鈕。拖移或逐格移動到起點後點 A，再到終點點 B，就會循環這一段，進度列上會標出區段。"
+            "value" : "在「更多」中開啟。到起點點 A，到終點點 B，就會循環這一段。"
           }
         }
       }
     },
-    "在“更多”中选择“锁定触控”，画面手势和播放控件都会停用。轻点屏幕会显示“解锁”按钮。" : {
+    "在“更多”中选择“锁定触控”。轻点屏幕会显示“解锁”。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اختر «قفل اللمس» من «المزيد» لإيقاف الإيماءات وعناصر التحكم في التشغيل. اضغط على الشاشة لإظهار زر «إلغاء القفل»."
+            "value" : "اختر «قفل اللمس» من «المزيد». اضغط على الشاشة لإظهار «إلغاء القفل»."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle „Touch sperren“ in „Mehr“, um Gesten und Wiedergabesteuerung zu deaktivieren. Tippe auf den Bildschirm, um die Taste „Entsperren“ anzuzeigen."
+            "value" : "Wähle „Touch sperren“ in „Mehr“. Tippe auf den Bildschirm, um „Entsperren“ anzuzeigen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose “Lock Touch” in “More” to turn off video gestures and playback controls. Tap the screen to show the “Unlock” button."
+            "value" : "Choose “Lock Touch” in “More”. Tap the screen to show “Unlock”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige “Bloquear pantalla táctil” en “Más” para desactivar los gestos y los controles de reproducción. Toca la pantalla para mostrar el botón “Desbloquear”."
+            "value" : "Elige “Bloquear pantalla táctil” en “Más”. Toca la pantalla para mostrar “Desbloquear”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez « Verrouiller l’écran tactile » dans « Plus » pour désactiver les gestes et les commandes de lecture. Touchez l’écran pour afficher le bouton « Déverrouiller »."
+            "value" : "Choisissez « Verrouiller l’écran tactile » dans « Plus ». Touchez l’écran pour afficher « Déverrouiller »."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जेस्चर और प्लेबैक कंट्रोल बंद करने के लिए “और” में “टच लॉक करें” चुनें। “अनलॉक करें” बटन दिखाने के लिए स्क्रीन पर टैप करें।"
+            "value" : "“और” में “टच लॉक करें” चुनें। “अनलॉक करें” दिखाने के लिए स्क्रीन पर टैप करें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilih “Kunci Sentuhan” di “Lainnya” untuk menonaktifkan gerakan video dan kontrol pemutaran. Ketuk layar untuk menampilkan tombol “Buka Kunci”."
+            "value" : "Pilih “Kunci Sentuhan” di “Lainnya”. Ketuk layar untuk menampilkan “Buka Kunci”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli “Blocca tocco” in “Altro” per disattivare i gesti e i controlli di riproduzione. Tocca lo schermo per mostrare il pulsante “Sblocca”."
+            "value" : "Scegli “Blocca tocco” in “Altro”. Tocca lo schermo per mostrare “Sblocca”."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「その他」で「タッチをロック」を選ぶと、映像のジェスチャと再生コントロールが無効になります。画面をタップすると「ロック解除」ボタンが表示されます。"
+            "value" : "「その他」で「タッチをロック」を選びます。画面をタップすると「ロック解除」が表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'더 보기'에서 '터치 잠금'을 선택하면 화면 제스처와 재생 컨트롤이 비활성화됩니다. 화면을 탭하면 '잠금 해제' 버튼이 표시됩니다."
+            "value" : "'더 보기'에서 '터치 잠금'을 선택합니다. 화면을 탭하면 '잠금 해제'가 표시됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha “Bloquear toque” em “Mais” para desativar os gestos e os controles de reprodução. Toque na tela para mostrar o botão “Desbloquear”."
+            "value" : "Escolha “Bloquear toque” em “Mais”. Toque na tela para mostrar “Desbloquear”."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите «Заблокировать касания» в меню «Еще», чтобы отключить жесты и элементы управления воспроизведением. Коснитесь экрана, чтобы показать кнопку «Разблокировать»."
+            "value" : "Выберите «Заблокировать касания» в меню «Еще». Коснитесь экрана, чтобы показать «Разблокировать»."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เลือก “ล็อกการสัมผัส” ใน “เพิ่มเติม” เพื่อปิดท่าทางและตัวควบคุมการเล่น แตะหน้าจอเพื่อแสดงปุ่ม “ปลดล็อก”"
+            "value" : "เลือก “ล็อกการสัมผัส” ใน “เพิ่มเติม” แตะหน้าจอเพื่อแสดง “ปลดล็อก”"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hareketleri ve oynatma denetimlerini kapatmak için “Diğer” menüsünden “Dokunmayı Kilitle”yi seçin. “Kilidi Aç” düğmesini göstermek için ekrana dokunun."
+            "value" : "“Diğer” menüsünden “Dokunmayı Kilitle”yi seçin. “Kilidi Aç”ı göstermek için ekrana dokunun."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn “Khóa cảm ứng” trong “Thêm” để tắt cử chỉ và điều khiển phát. Chạm vào màn hình để hiện nút “Mở khóa”."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在“更多”中选择“锁定触控”，画面手势和播放控件都会停用。轻点屏幕会显示“解锁”按钮。"
+            "value" : "Chọn “Khóa cảm ứng” trong “Thêm”. Chạm vào màn hình để hiện “Mở khóa”."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「更多」中選擇「鎖定觸控」，畫面手勢和播放控制項目都會停用。點一下螢幕會顯示「解鎖」按鈕。"
+            "value" : "在「更多」中選擇「鎖定觸控」。點一下螢幕會顯示「解鎖」。"
           }
         }
       }
@@ -15685,113 +15655,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在畫面上上下滑動，可切換上一個或下一個影片。"
-          }
-        }
-      }
-    },
-    "在视频画面任意位置向右拖动快进，向左拖动快退，轻微斜向起手也可识别。画面实时预览；松手后恢复拖动前的播放或暂停状态。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اسحب إلى اليمين في أي مكان على الفيديو للتقديم، وإلى اليسار للإرجاع؛ ويُقبل أيضًا البدء بزاوية مائلة قليلًا. تتبع الصورة إصبعك، وعند رفعه يستمر الفيديو في التشغيل أو يبقى متوقفًا كما كان."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziehe irgendwo auf dem Video nach rechts zum Vorspulen und nach links zum Zurückspulen; ein leicht schräger Beginn funktioniert auch. Das Bild folgt beim Ziehen, und beim Loslassen läuft das Video weiter oder bleibt pausiert wie zuvor."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drag right anywhere on the video to fast-forward and left to rewind; a slightly diagonal start works too. The picture follows as you drag, and when you let go the video plays or stays paused as it was."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra a la derecha en cualquier punto del vídeo para avanzar y a la izquierda para retroceder; también vale empezar en ligera diagonal. La imagen sigue tu dedo y, al soltar, el vídeo sigue reproduciéndose o en pausa como estaba."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faites glisser vers la droite n’importe où sur la vidéo pour avancer et vers la gauche pour reculer ; un départ légèrement en diagonale fonctionne aussi. L’image suit votre doigt, et quand vous relâchez, la vidéo reprend la lecture ou reste en pause comme avant."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "फ़ास्ट-फ़ॉरवर्ड के लिए वीडियो पर कहीं भी दाएँ ड्रैग करें और रिवाइंड के लिए बाएँ; थोड़ा तिरछा शुरू करना भी चलता है। ड्रैग करते समय तस्वीर साथ चलती है, और छोड़ने पर वीडियो पहले की तरह चलता रहता है या पॉज़ रहता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seret ke kanan di mana saja pada video untuk maju cepat dan ke kiri untuk mundur; awal yang sedikit miring juga bisa. Gambar mengikuti saat Anda menyeret, dan saat dilepas, video tetap diputar atau dijeda seperti sebelumnya."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina a destra in qualsiasi punto del video per andare avanti e a sinistra per tornare indietro; va bene anche un inizio leggermente in diagonale. L’immagine segue il dito e, quando lo sollevi, il video continua a riprodursi o resta in pausa come prima."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ビデオのどこでも右にドラッグすると早送り、左にドラッグすると巻き戻しです。少し斜めに始めても認識されます。ドラッグ中は映像がリアルタイムで表示され、指を離すとドラッグ前の再生または一時停止の状態に戻ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "비디오 화면 어디서나 오른쪽으로 드래그하면 빨리 감기, 왼쪽으로 드래그하면 되감기입니다. 약간 비스듬히 시작해도 인식됩니다. 드래그하는 동안 화면이 실시간으로 미리 보이며, 손을 떼면 드래그 전의 재생 또는 일시 정지 상태로 돌아갑니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arraste para a direita em qualquer lugar do vídeo para avançar e para a esquerda para retroceder; começar levemente na diagonal também funciona. A imagem acompanha o dedo e, ao soltar, o vídeo continua reproduzindo ou pausado como estava."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перетащите вправо в любом месте видео, чтобы перемотать вперед, и влево — чтобы назад; можно начинать и немного по диагонали. Изображение следует за пальцем, а когда вы отпустите его, видео продолжит воспроизводиться или останется на паузе, как было."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ลากไปทางขวาที่ใดก็ได้บนวิดีโอเพื่อกรอไปข้างหน้า และลากไปทางซ้ายเพื่อกรอกลับ เริ่มแบบเฉียงเล็กน้อยก็ได้ ภาพจะเคลื่อนตามนิ้ว และเมื่อปล่อยนิ้ว วิดีโอจะเล่นต่อหรือหยุดชั่วคราวเหมือนเดิม"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İleri sarmak için videonun herhangi bir yerinde sağa, geri sarmak için sola sürükleyin; hafif çapraz başlamak da olur. Sürüklerken görüntü parmağınızı izler; bıraktığınızda video önceki gibi oynamaya devam eder veya duraklatılmış kalır."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kéo sang phải ở bất kỳ đâu trên video để tua nhanh và sang trái để tua lại; bắt đầu hơi chéo cũng được. Hình ảnh đi theo ngón tay, và khi bạn nhấc tay, video tiếp tục phát hoặc vẫn tạm dừng như trước."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在视频画面任意位置向右拖动快进，向左拖动快退，轻微斜向起手也可识别。画面实时预览；松手后恢复拖动前的播放或暂停状态。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在影片畫面任意位置向右拖移可快轉、向左拖移可倒轉，起手稍微斜向也能辨識。畫面即時預覽；放開後恢復拖移前的播放或暫停狀態。"
           }
         }
       }
@@ -23070,6 +22933,317 @@
         }
       }
     },
+    "手机不要锁屏，让 Prism 留在前台。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "أبقِ Prism مفتوحًا على iPad ولا تقفل الشاشة."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "أبقِ Prism مفتوحًا على الهاتف ولا تقفل الشاشة."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lass Prism auf dem iPad geöffnet und sperre den Bildschirm nicht."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lass Prism auf dem Telefon geöffnet und sperre den Bildschirm nicht."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep Prism open on the iPad and don’t lock the screen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep Prism open on the phone and don’t lock the screen."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantén Prism abierta en el iPad y no bloquees la pantalla."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantén Prism abierta en el teléfono y no bloquees la pantalla."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gardez Prism ouvert sur l’iPad, sans verrouiller l’écran."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gardez Prism ouvert sur le téléphone, sans verrouiller l’écran."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPad पर Prism खुला रखें और स्क्रीन लॉक न करें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "फ़ोन पर Prism खुला रखें और स्क्रीन लॉक न करें।"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Biarkan Prism tetap terbuka di iPad dan jangan kunci layar."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Biarkan Prism tetap terbuka di ponsel dan jangan kunci layar."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tieni Prism aperta sull’iPad e non bloccare lo schermo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tieni Prism aperta sul telefono e non bloccare lo schermo."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPad をロックせず、Prism を開いたままにします。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPhone をロックせず、Prism を開いたままにします。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPad를 잠그지 말고 Prism을 열어 두십시오."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPhone을 잠그지 말고 Prism을 열어 두십시오."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantenha o Prism aberto no iPad e não bloqueie a tela."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantenha o Prism aberto no telefone e não bloqueie a tela."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не закрывайте Prism на iPad и не блокируйте экран."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не закрывайте Prism на телефоне и не блокируйте экран."
+                }
+              }
+            }
+          }
+        },
+        "th" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "เปิด Prism บน iPad ค้างไว้ และอย่าล็อกหน้าจอ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "เปิด Prism บนโทรศัพท์ค้างไว้ และอย่าล็อกหน้าจอ"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPad’de Prism’i açık tutun ve ekranı kilitlemeyin."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Telefonda Prism’i açık tutun ve ekranı kilitlemeyin."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Giữ Prism mở trên iPad và không khóa màn hình."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Giữ Prism mở trên điện thoại và không khóa màn hình."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPad 不要锁屏，让 Prism 留在前台。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "手机不要锁屏，让 Prism 留在前台。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPad 不要鎖定螢幕，讓 Prism 保持在前景。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "手機不要鎖定螢幕，讓 Prism 保持在前景。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "手机剩余空间不足，请清理空间后重试。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24561,113 +24735,6 @@
         }
       }
     },
-    "拖动底部时间轴，实时查看目标画面。按住时手指向上移开，拖动会逐级变慢到 ½、¼、⅛，便于在长视频里找到某一帧。松手后精确定位，并恢复拖动前的播放或暂停状态。播放时只显示到秒，暂停后显示到毫秒。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اسحب الخط الزمني في الأسفل لرؤية الإطارات أثناء التحريك. أثناء السحب، أبعِد إصبعك عن الشريط إلى الأعلى ليتباطأ السحب تدريجيًا إلى ½ ثم ¼ ثم ⅛، فيسهل العثور على إطار معيّن في فيديو طويل. عند رفع إصبعك ينتقل الفيديو إلى ذلك الإطار بالضبط ويستمر في التشغيل أو يبقى متوقفًا كما كان. تُعرض الثواني أثناء التشغيل والأجزاء من الألف من الثانية عند الإيقاف المؤقت."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziehe die Zeitleiste unten, um die Bilder dabei zu sehen. Bewegst du den Finger beim Ziehen nach oben von der Leiste weg, wird das Ziehen stufenweise auf ½, ¼ und ⅛ verlangsamt, damit du in langen Videos ein bestimmtes Bild findest. Beim Loslassen springt das Video genau zu diesem Bild und läuft weiter oder bleibt pausiert wie zuvor. Während der Wiedergabe werden Sekunden angezeigt, in der Pause Millisekunden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drag the timeline at the bottom to see frames as you go. While dragging, move your finger up, away from the bar, to slow the drag in steps to ½, ¼ and ⅛, so you can find a single frame in a long video. When you let go, the video moves to that exact frame and plays or stays paused as it was. Times show seconds while playing and milliseconds while paused."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra la línea de tiempo inferior para ver los fotogramas mientras te mueves. Mientras arrastras, aleja el dedo de la barra hacia arriba para que el arrastre se ralentice por niveles a ½, ¼ y ⅛ y encontrar un fotograma concreto en un vídeo largo. Al soltar, el vídeo va exactamente a ese fotograma y sigue reproduciéndose o en pausa como estaba. Durante la reproducción se muestran segundos y en pausa, milisegundos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faites glisser la timeline en bas pour voir les images au fur et à mesure. Pendant le glissement, éloignez le doigt de la barre vers le haut pour ralentir par paliers à ½, ¼ puis ⅛, afin de trouver une image précise dans une longue vidéo. Quand vous relâchez, la vidéo se place exactement sur cette image et reprend la lecture ou reste en pause comme avant. Les temps s’affichent à la seconde pendant la lecture et à la milliseconde en pause."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "नीचे की टाइमलाइन ड्रैग करें और साथ-साथ फ़्रेम देखें। ड्रैग करते समय उंगली को बार से ऊपर की ओर ले जाएँ, तो ड्रैग धीरे-धीरे ½, ¼ और ⅛ तक धीमा हो जाता है, जिससे लंबे वीडियो में कोई खास फ़्रेम ढूँढना आसान होता है। छोड़ने पर वीडियो ठीक उसी फ़्रेम पर पहुँच जाता है और पहले की तरह चलता रहता है या पॉज़ रहता है। चलते समय सेकंड तक और पॉज़ होने पर मिलीसेकंड तक समय दिखता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seret garis waktu di bagian bawah untuk melihat bingkai selagi bergeser. Saat menyeret, gerakkan jari menjauh ke atas dari bilah agar seretan melambat bertahap menjadi ½, ¼, dan ⅛, sehingga Anda dapat menemukan satu bingkai dalam video yang panjang. Saat dilepas, video berpindah tepat ke bingkai itu dan tetap diputar atau dijeda seperti sebelumnya. Waktu ditampilkan dalam detik saat diputar dan dalam milidetik saat dijeda."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina la timeline in basso per vedere i fotogrammi mentre ti sposti. Durante il trascinamento, allontana il dito dalla barra verso l’alto per rallentare per gradi a ½, ¼ e ⅛ e trovare un fotogramma preciso in un video lungo. Quando sollevi il dito, il video va esattamente a quel fotogramma e continua a riprodursi o resta in pausa come prima. Durante la riproduzione i tempi mostrano i secondi, in pausa i millisecondi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下部のタイムラインをドラッグすると、目的のフレームをリアルタイムで確認できます。ドラッグ中に指をバーから上へ離していくと、移動が ½、¼、⅛ と段階的に遅くなり、長いビデオでも目的のフレームを見つけやすくなります。指を離すと正確な位置に移動し、ドラッグ前の再生または一時停止の状態に戻ります。再生中は秒まで、一時停止中はミリ秒まで表示します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하단의 타임라인을 드래그하면 원하는 화면을 실시간으로 볼 수 있습니다. 드래그하는 동안 손가락을 막대에서 위쪽으로 멀리 옮기면 이동 속도가 ½, ¼, ⅛로 단계적으로 느려져 긴 비디오에서도 원하는 프레임을 찾기 쉽습니다. 손을 떼면 정확한 위치로 이동하고 드래그 전의 재생 또는 일시 정지 상태로 돌아갑니다. 재생 중에는 초 단위까지, 일시 정지 중에는 밀리초까지 표시합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arraste a linha do tempo na parte inferior para ver os quadros enquanto se move. Enquanto arrasta, afaste o dedo da barra para cima para que o arraste fique mais lento em etapas, ½, ¼ e ⅛, e encontre um quadro específico em um vídeo longo. Ao soltar, o vídeo vai exatamente para esse quadro e continua reproduzindo ou pausado como estava. Os tempos mostram segundos durante a reprodução e milissegundos quando pausado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перетаскивайте шкалу времени внизу, чтобы видеть кадры по ходу движения. Если во время перетаскивания отвести палец от шкалы вверх, перемещение поэтапно замедлится до ½, ¼ и ⅛, чтобы найти нужный кадр в длинном видео. Когда вы отпустите палец, видео перейдет точно к этому кадру и продолжит воспроизводиться или останется на паузе, как было. Во время воспроизведения время показывается с точностью до секунд, на паузе — до миллисекунд."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ลากไทม์ไลน์ด้านล่างเพื่อดูเฟรมระหว่างเลื่อน ระหว่างลาก ให้เลื่อนนิ้วขึ้นไปด้านบนให้ห่างจากแถบ การลากจะช้าลงทีละขั้นเป็น ½, ¼ และ ⅛ ช่วยให้หาเฟรมที่ต้องการในวิดีโอยาวได้ง่าย เมื่อปล่อยนิ้ว วิดีโอจะไปยังเฟรมนั้นพอดี แล้วเล่นต่อหรือหยุดชั่วคราวเหมือนเดิม ขณะเล่นจะแสดงเวลาถึงวินาที และขณะหยุดชั่วคราวจะแสดงถึงมิลลิวินาที"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlerledikçe kareleri görmek için alttaki zaman çizelgesini sürükleyin. Sürüklerken parmağınızı çubuktan yukarı doğru uzaklaştırırsanız sürükleme kademeli olarak ½, ¼ ve ⅛ hızına yavaşlar; böylece uzun bir videoda belirli bir kareyi bulabilirsiniz. Bıraktığınızda video tam o kareye gider ve önceki gibi oynamaya devam eder veya duraklatılmış kalır. Oynatma sırasında saniyeler, duraklatıldığında milisaniyeler gösterilir."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kéo dòng thời gian ở dưới cùng để xem khung hình khi di chuyển. Trong lúc kéo, đưa ngón tay lên cao, ra xa thanh để tốc độ kéo chậm dần theo từng mức ½, ¼ và ⅛, giúp tìm đúng một khung hình trong video dài. Khi nhấc tay, video đến đúng khung hình đó và tiếp tục phát hoặc vẫn tạm dừng như trước. Khi phát, thời gian hiển thị đến giây; khi tạm dừng, đến mili giây."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拖动底部时间轴，实时查看目标画面。按住时手指向上移开，拖动会逐级变慢到 ½、¼、⅛，便于在长视频里找到某一帧。松手后精确定位，并恢复拖动前的播放或暂停状态。播放时只显示到秒，暂停后显示到毫秒。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拖移底部時間軸，即時查看目標畫面。按住時將手指往上移開，拖移會逐級變慢到 ½、¼、⅛，方便在長影片中找到某一格。放開後精確定位，並恢復拖移前的播放或暫停狀態。播放時只顯示到秒，暫停後顯示到毫秒。"
-          }
-        }
-      }
-    },
     "拖动或逐帧到终点，再点 B。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24882,6 +24949,107 @@
         }
       }
     },
+    "拖动时手指向上移开，移动会变慢到 ½、¼、⅛，便于找到某一帧。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أثناء السحب أبعِد إصبعك إلى الأعلى ليتباطأ التحريك إلى ½ ثم ¼ ثم ⅛، فيسهل العثور على إطار معيّن."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewege den Finger beim Ziehen nach oben, um auf ½, ¼ und ⅛ zu verlangsamen und ein bestimmtes Bild zu finden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While dragging, move your finger up to slow down to ½, ¼ and ⅛ and find a single frame."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras arrastras, aleja el dedo hacia arriba para ir más despacio, a ½, ¼ y ⅛, y encontrar un fotograma concreto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant le glissement, éloignez le doigt vers le haut pour ralentir à ½, ¼ puis ⅛ et trouver une image précise."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ड्रैग करते समय उँगली ऊपर ले जाने पर चाल ½, ¼ और ⅛ तक धीमी हो जाती है, जिससे कोई खास फ़्रेम ढूँढना आसान होता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat menyeret, gerakkan jari ke atas agar melambat menjadi ½, ¼, dan ⅛, sehingga mudah menemukan satu bingkai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante il trascinamento, allontana il dito verso l’alto per rallentare a ½, ¼ e ⅛ e trovare un fotogramma preciso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドラッグ中に指を上へ離していくと、移動が ½、¼、⅛ と遅くなり、目的のフレームを見つけやすくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "드래그하는 동안 손가락을 위로 멀리 옮기면 이동 속도가 ½, ¼, ⅛로 느려져 원하는 프레임을 찾기 쉽습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto arrasta, afaste o dedo para cima para ir mais devagar, a ½, ¼ e ⅛, e encontrar um quadro específico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При перетаскивании отведите палец вверх: движение замедлится до ½, ¼ и ⅛, и нужный кадр будет легче найти."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ระหว่างลาก ให้เลื่อนนิ้วขึ้นเพื่อให้ช้าลงเป็น ½, ¼ และ ⅛ ช่วยให้หาเฟรมที่ต้องการได้ง่าย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüklerken parmağınızı yukarı doğru uzaklaştırın; hareket ½, ¼ ve ⅛ hızına yavaşlar ve belirli bir kareyi bulmak kolaylaşır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong lúc kéo, đưa ngón tay lên cao để chậm lại còn ½, ¼ và ⅛, giúp tìm đúng một khung hình."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移時將手指往上移開，移動會變慢到 ½、¼、⅛，方便找到某一格。"
+          }
+        }
+      }
+    },
     "拖动预览" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24989,109 +25157,103 @@
         }
       }
     },
-    "按住画面约 0.35 秒，临时以 2× 播放，可在“更多”的“长按倍速”中改为 1.5× 或 3×。松手恢复原先倍速；原来暂停的视频会恢复暂停。按住后横向拖动，可切换为定位视频。" : {
+    "按住时以 2× 播放，松手恢复。可在“更多”的“长按倍速”中改为 1.5× 或 3×。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اضغط مطولًا على الفيديو نحو 0.35 ثانية للتشغيل بسرعة ×2، ويمكنك تغييرها إلى ×1.5 أو ×3 من «سرعة الضغط المطوّل» في «المزيد». ارفع إصبعك للعودة إلى السرعة السابقة؛ ويعود الفيديو المتوقف مؤقتًا إلى الإيقاف. اسحب جانبيًا أثناء الضغط للتنقل في الفيديو بدلًا من ذلك."
+            "value" : "يُشغَّل الفيديو بسرعة ×2 ما دمت تضغط. غيّرها إلى ×1.5 أو ×3 من «سرعة الضغط المطوّل» في «المزيد»."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte das Video etwa 0,35 Sekunden gedrückt, um vorübergehend mit 2× abzuspielen; unter „Tempo beim Gedrückthalten“ in „Mehr“ lässt sich das auf 1,5× oder 3× ändern. Loslassen stellt die vorherige Geschwindigkeit wieder her; ein pausiertes Video pausiert wieder. Ziehe beim Halten seitlich, um stattdessen zu springen."
+            "value" : "Spielt mit 2×, solange du hältst. Unter „Tempo beim Gedrückthalten“ in „Mehr“ sind auch 1,5× und 3× möglich."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch and hold the video for about 0.35 seconds to play at 2×; you can change this to 1.5× or 3× with “Touch and Hold Speed” in “More”. Let go to return to the previous speed; a paused video pauses again. Drag sideways while holding to seek instead."
+            "value" : "Plays at 2× while you hold. Change it to 1.5× or 3× with “Touch and Hold Speed” in “More”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsado el vídeo unos 0,35 segundos para reproducir a 2×; puedes cambiarlo a 1,5× o 3× en “Velocidad al mantener pulsado”, dentro de “Más”. Suelta para volver a la velocidad anterior; un vídeo en pausa vuelve a pausarse. Arrastra a los lados mientras lo mantienes pulsado para desplazarte."
+            "value" : "Reproduce a 2× mientras mantienes pulsado. Cámbialo a 1,5× o 3× en “Velocidad al mantener pulsado”, dentro de “Más”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez le doigt sur la vidéo environ 0,35 seconde pour lire en 2× ; vous pouvez passer à 1,5× ou 3× avec « Vitesse en maintenant » dans « Plus ». Relâchez pour revenir à la vitesse précédente ; une vidéo en pause se remet en pause. Faites glisser latéralement en maintenant le doigt pour vous déplacer dans la vidéo."
+            "value" : "Lecture à 2× tant que vous maintenez le doigt. Passez à 1,5× ou 3× avec « Vitesse en maintenant » dans « Plus »."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2× स्पीड पर चलाने के लिए वीडियो को लगभग 0.35 सेकंड तक टच करके होल्ड करें; “और” में “होल्ड करने पर स्पीड” से इसे 1.5× या 3× में बदल सकते हैं। छोड़ने पर पिछली स्पीड लौट आती है; पॉज़ किया गया वीडियो फिर से पॉज़ हो जाता है। होल्ड करते हुए साइड में ड्रैग करने पर वीडियो में आगे-पीछे जा सकते हैं।"
+            "value" : "होल्ड करने तक वीडियो 2× पर चलता है। “और” में “होल्ड करने पर स्पीड” से इसे 1.5× या 3× में बदल सकते हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sentuh dan tahan video sekitar 0,35 detik untuk memutar dengan kecepatan 2×; ubah ke 1,5× atau 3× lewat “Kecepatan Sentuh dan Tahan” di “Lainnya”. Lepaskan untuk kembali ke kecepatan sebelumnya; video yang dijeda akan dijeda lagi. Seret ke samping sambil menahan untuk berpindah posisi."
+            "value" : "Memutar dengan kecepatan 2× selama Anda menahan. Ubah ke 1,5× atau 3× lewat “Kecepatan Sentuh dan Tahan” di “Lainnya”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto sul video per circa 0,35 secondi per riprodurre a 2×; puoi passare a 1,5× o 3× con “Velocità tenendo premuto” in “Altro”. Solleva il dito per tornare alla velocità precedente; un video in pausa torna in pausa. Trascina di lato mentre tieni premuto per spostarti nel video."
+            "value" : "Riproduce a 2× finché tieni premuto. Passa a 1,5× o 3× con “Velocità tenendo premuto” in “Altro”."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "映像を約 0.35 秒長押しすると、一時的に 2× で再生します。「その他」の「長押しの速度」で 1.5× または 3× に変更できます。指を離すと元の速度に戻り、一時停止していたビデオは再び一時停止します。長押ししたまま横にドラッグすると、位置の移動に切り替わります。"
+            "value" : "押している間だけ 2× で再生します。「その他」の「長押しの速度」で 1.5× または 3× に変更できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면을 약 0.35초 동안 길게 누르면 일시적으로 2×로 재생합니다. '더 보기'의 '길게 누르기 속도'에서 1.5× 또는 3×로 바꿀 수 있습니다. 손을 떼면 원래 속도로 돌아가며, 일시 정지 중이던 비디오는 다시 일시 정지됩니다. 길게 누른 채 옆으로 드래그하면 위치 이동으로 전환됩니다."
+            "value" : "누르고 있는 동안 2×로 재생합니다. '더 보기'의 '길게 누르기 속도'에서 1.5× 또는 3×로 바꿀 수 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantenha o vídeo pressionado por cerca de 0,35 segundo para reproduzir a 2×; você pode mudar para 1,5× ou 3× em “Velocidade ao manter pressionado”, em “Mais”. Ao soltar, a velocidade anterior volta; um vídeo pausado volta a pausar. Arraste para os lados enquanto pressiona para navegar no vídeo."
+            "value" : "Reproduz a 2× enquanto você pressiona. Mude para 1,5× ou 3× em “Velocidade ao manter pressionado”, em “Mais”."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь видео и удерживайте около 0,35 секунды, чтобы воспроизводить на скорости 2×; в меню «Еще» в пункте «Скорость при удержании» можно выбрать 1,5× или 3×. Отпустите, чтобы вернуть прежнюю скорость; видео на паузе снова встанет на паузу. Перетащите в сторону, не отпуская, чтобы перемещаться по видео."
+            "value" : "Воспроизведение на скорости 2×, пока вы удерживаете палец. В меню «Еще», пункт «Скорость при удержании», можно выбрать 1,5× или 3×."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แตะวิดีโอค้างไว้ประมาณ 0.35 วินาทีเพื่อเล่นที่ความเร็ว 2× เปลี่ยนเป็น 1.5× หรือ 3× ได้ที่ “ความเร็วเมื่อแตะค้าง” ใน “เพิ่มเติม” ปล่อยนิ้วเพื่อกลับไปใช้ความเร็วเดิม วิดีโอที่หยุดชั่วคราวอยู่จะหยุดชั่วคราวอีกครั้ง ลากไปด้านข้างขณะแตะค้างไว้เพื่อเลื่อนตำแหน่งในวิดีโอแทน"
+            "value" : "เล่นที่ความเร็ว 2× ขณะแตะค้าง เปลี่ยนเป็น 1.5× หรือ 3× ได้ที่ “ความเร็วเมื่อแตะค้าง” ใน “เพิ่มเติม”"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2× hızda oynatmak için videoya yaklaşık 0,35 saniye basılı tutun; bunu “Diğer” menüsündeki “Basılı Tutma Hızı” ile 1,5× veya 3× yapabilirsiniz. Bıraktığınızda önceki hıza dönülür; duraklatılmış video yeniden duraklatılır. Basılı tutarken yana sürüklerseniz videoda gezinirsiniz."
+            "value" : "Basılı tuttuğunuz sürece 2× hızda oynatır. “Diğer” menüsündeki “Basılı Tutma Hızı” ile 1,5× veya 3× yapabilirsiniz."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạm và giữ video khoảng 0,35 giây để phát ở tốc độ 2×; có thể đổi thành 1,5× hoặc 3× trong “Tốc độ khi chạm giữ” ở “Thêm”. Nhấc tay để về tốc độ trước đó; video đang tạm dừng sẽ tạm dừng lại. Kéo sang bên khi đang giữ để di chuyển trong video."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按住画面约 0.35 秒，临时以 2× 播放，可在“更多”的“长按倍速”中改为 1.5× 或 3×。松手恢复原先倍速；原来暂停的视频会恢复暂停。按住后横向拖动，可切换为定位视频。"
+            "value" : "Phát ở tốc độ 2× trong khi bạn giữ. Có thể đổi thành 1,5× hoặc 3× trong “Tốc độ khi chạm giữ” ở “Thêm”."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按住畫面約 0.35 秒，可暫時以 2× 播放，也可在「更多」的「按住倍速」中改為 1.5× 或 3×。放開後恢復原本的速度；原本暫停的影片會恢復暫停。按住後橫向拖移，可改為定位影片。"
+            "value" : "按住時以 2× 播放，放開即恢復。可在「更多」的「按住倍速」中改為 1.5× 或 3×。"
           }
         }
       }
@@ -27008,6 +27170,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "播放操作失敗：%@"
+          }
+        }
+      }
+    },
+    "播放时 3 秒后自动隐藏，暂停时一直显示。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تختفي بعد 3 ثوانٍ أثناء التشغيل وتبقى ظاهرة عند الإيقاف المؤقت."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während der Wiedergabe verschwinden sie nach 3 Sekunden, in der Pause bleiben sie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They hide after 3 seconds while playing and stay while paused."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ocultan a los 3 segundos durante la reproducción y siguen visibles en pausa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles se masquent après 3 secondes pendant la lecture et restent affichées en pause."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चलते समय ये 3 सेकंड बाद छिप जाते हैं और पॉज़ होने पर दिखते रहते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrol tersembunyi setelah 3 detik saat diputar dan tetap tampil saat dijeda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scompaiono dopo 3 secondi durante la riproduzione e restano visibili in pausa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中は 3 秒後に自動で隠れ、一時停止中は表示されたままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생 중에는 3초 후 자동으로 숨고, 일시 정지 중에는 계속 표시됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eles somem após 3 segundos durante a reprodução e continuam visíveis em pausa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во время воспроизведения они скрываются через 3 секунды, а на паузе остаются."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ขณะเล่นจะซ่อนเองหลังจาก 3 วินาที และแสดงอยู่ตลอดเมื่อหยุดชั่วคราว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oynatma sırasında 3 saniye sonra gizlenir, duraklatıldığında ekranda kalır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi đang phát, chúng tự ẩn sau 3 giây; khi tạm dừng, chúng vẫn hiện."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放時 3 秒後自動隱藏，暫停時一直顯示。"
           }
         }
       }
@@ -31924,7 +32187,7 @@
         }
       }
     },
-    "无法连接手机。请确认同一 Wi-Fi，并保持手机的传文件页面打开。" : {
+    "无法连接手机。请确认同一 Wi-Fi，并让手机上的 Prism 留在前台。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -31933,13 +32196,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يتعذر الوصول إلى iPad. تأكد من أن الجهازين على شبكة Wi-⁠Fi نفسها وأبقِ شاشة النقل مفتوحة على iPad."
+                  "value" : "يتعذر الوصول إلى iPad. تأكد من أن الجهازين على شبكة Wi-⁠Fi نفسها وأبقِ Prism مفتوحًا على iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يتعذر الوصول إلى الهاتف. تأكد من أن الجهازين على شبكة Wi-⁠Fi نفسها وأبقِ شاشة النقل مفتوحة على الهاتف."
+                  "value" : "يتعذر الوصول إلى الهاتف. تأكد من أن الجهازين على شبكة Wi-⁠Fi نفسها وأبقِ Prism مفتوحًا على الهاتف."
                 }
               }
             }
@@ -31951,13 +32214,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Das iPad ist nicht erreichbar. Stelle sicher, dass beide im selben WLAN sind, und lass den Bildschirm „Übertragen“ auf dem iPad geöffnet."
+                  "value" : "Das iPad ist nicht erreichbar. Stelle sicher, dass beide im selben WLAN sind, und lass Prism auf dem iPad geöffnet."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Das Telefon ist nicht erreichbar. Stelle sicher, dass beide im selben WLAN sind, und lass den Bildschirm „Übertragen“ auf dem Telefon geöffnet."
+                  "value" : "Das Telefon ist nicht erreichbar. Stelle sicher, dass beide im selben WLAN sind, und lass Prism auf dem Telefon geöffnet."
                 }
               }
             }
@@ -31969,13 +32232,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Can’t reach the iPad. Make sure both are on the same Wi-⁠Fi and keep the Transfer screen open on the iPad."
+                  "value" : "Can’t reach the iPad. Make sure both are on the same Wi-⁠Fi and keep Prism open on the iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Can’t reach the phone. Make sure both are on the same Wi-⁠Fi and keep the Transfer screen open on the phone."
+                  "value" : "Can’t reach the phone. Make sure both are on the same Wi-⁠Fi and keep Prism open on the phone."
                 }
               }
             }
@@ -31987,13 +32250,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "No se puede contactar con el iPad. Comprueba que ambos estén en la misma Wi-⁠Fi y mantén abierta la pantalla Transferir en el iPad."
+                  "value" : "No se puede contactar con el iPad. Comprueba que ambos estén en la misma Wi-⁠Fi y mantén Prism abierta en el iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "No se puede contactar con el teléfono. Comprueba que ambos estén en la misma Wi-⁠Fi y mantén abierta la pantalla Transferir en el teléfono."
+                  "value" : "No se puede contactar con el teléfono. Comprueba que ambos estén en la misma Wi-⁠Fi y mantén Prism abierta en el teléfono."
                 }
               }
             }
@@ -32005,13 +32268,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Impossible de joindre l’iPad. Vérifiez qu’ils sont sur le même Wi-⁠Fi et gardez l’écran Transférer ouvert sur l’iPad."
+                  "value" : "Impossible de joindre l’iPad. Vérifiez qu’ils sont sur le même Wi-⁠Fi et gardez Prism ouvert sur l’iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Impossible de joindre le téléphone. Vérifiez qu’ils sont sur le même Wi-⁠Fi et gardez l’écran Transférer ouvert sur le téléphone."
+                  "value" : "Impossible de joindre le téléphone. Vérifiez qu’ils sont sur le même Wi-⁠Fi et gardez Prism ouvert sur le téléphone."
                 }
               }
             }
@@ -32023,13 +32286,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "iPad तक नहीं पहुँचा जा सका। पक्का करें कि दोनों एक ही Wi-⁠Fi पर हैं और iPad पर ट्रांसफ़र स्क्रीन खुली रखें।"
+                  "value" : "iPad तक नहीं पहुँचा जा सका। पक्का करें कि दोनों एक ही Wi-⁠Fi पर हैं और iPad पर Prism खुला रखें।"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "फ़ोन तक नहीं पहुँचा जा सका। पक्का करें कि दोनों एक ही Wi-⁠Fi पर हैं और फ़ोन पर ट्रांसफ़र स्क्रीन खुली रखें।"
+                  "value" : "फ़ोन तक नहीं पहुँचा जा सका। पक्का करें कि दोनों एक ही Wi-⁠Fi पर हैं और फ़ोन पर Prism खुला रखें।"
                 }
               }
             }
@@ -32041,13 +32304,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tidak dapat menjangkau iPad. Pastikan keduanya berada di Wi-⁠Fi yang sama dan biarkan layar Transfer tetap terbuka di iPad."
+                  "value" : "Tidak dapat menjangkau iPad. Pastikan keduanya berada di Wi-⁠Fi yang sama dan biarkan Prism tetap terbuka di iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tidak dapat menjangkau ponsel. Pastikan keduanya berada di Wi-⁠Fi yang sama dan biarkan layar Transfer tetap terbuka di ponsel."
+                  "value" : "Tidak dapat menjangkau ponsel. Pastikan keduanya berada di Wi-⁠Fi yang sama dan biarkan Prism tetap terbuka di ponsel."
                 }
               }
             }
@@ -32059,13 +32322,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Impossibile raggiungere l’iPad. Verifica che siano sulla stessa rete Wi-⁠Fi e tieni aperta la schermata Trasferisci sull’iPad."
+                  "value" : "Impossibile raggiungere l’iPad. Verifica che siano sulla stessa rete Wi-⁠Fi e tieni Prism aperta sull’iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Impossibile raggiungere il telefono. Verifica che siano sulla stessa rete Wi-⁠Fi e tieni aperta la schermata Trasferisci sul telefono."
+                  "value" : "Impossibile raggiungere il telefono. Verifica che siano sulla stessa rete Wi-⁠Fi e tieni Prism aperta sul telefono."
                 }
               }
             }
@@ -32077,13 +32340,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "iPad に接続できません。同じ Wi-⁠Fi に接続されていることを確認し、iPad の転送画面を開いたままにしてください。"
+                  "value" : "iPad に接続できません。同じ Wi-⁠Fi に接続されていることを確認し、iPad で Prism を開いたままにしてください。"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "iPhone に接続できません。同じ Wi-⁠Fi に接続されていることを確認し、iPhone の転送画面を開いたままにしてください。"
+                  "value" : "iPhone に接続できません。同じ Wi-⁠Fi に接続されていることを確認し、iPhone で Prism を開いたままにしてください。"
                 }
               }
             }
@@ -32095,13 +32358,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "iPad에 연결할 수 없습니다. 같은 Wi-⁠Fi에 연결되어 있는지 확인하고 iPad의 전송 화면을 열어 두십시오."
+                  "value" : "iPad에 연결할 수 없습니다. 같은 Wi-⁠Fi에 연결되어 있는지 확인하고 iPad에서 Prism을 열어 두십시오."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "iPhone에 연결할 수 없습니다. 같은 Wi-⁠Fi에 연결되어 있는지 확인하고 iPhone의 전송 화면을 열어 두십시오."
+                  "value" : "iPhone에 연결할 수 없습니다. 같은 Wi-⁠Fi에 연결되어 있는지 확인하고 iPhone에서 Prism을 열어 두십시오."
                 }
               }
             }
@@ -32113,13 +32376,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não é possível alcançar o iPad. Verifique se ambos estão na mesma rede Wi-⁠Fi e mantenha a tela Transferir aberta no iPad."
+                  "value" : "Não é possível alcançar o iPad. Verifique se ambos estão na mesma rede Wi-⁠Fi e mantenha o Prism aberto no iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não é possível alcançar o telefone. Verifique se ambos estão na mesma rede Wi-⁠Fi e mantenha a tela Transferir aberta no telefone."
+                  "value" : "Não é possível alcançar o telefone. Verifique se ambos estão na mesma rede Wi-⁠Fi e mantenha o Prism aberto no telefone."
                 }
               }
             }
@@ -32131,13 +32394,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удается связаться с iPad. Убедитесь, что устройства в одной сети Wi-⁠Fi, и не закрывайте экран «Передача» на iPad."
+                  "value" : "Не удается связаться с iPad. Убедитесь, что устройства в одной сети Wi-⁠Fi, и не закрывайте Prism на iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удается связаться с телефоном. Убедитесь, что устройства в одной сети Wi-⁠Fi, и не закрывайте экран «Передача» на телефоне."
+                  "value" : "Не удается связаться с телефоном. Убедитесь, что устройства в одной сети Wi-⁠Fi, и не закрывайте Prism на телефоне."
                 }
               }
             }
@@ -32149,13 +32412,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "ไม่สามารถติดต่อ iPad ได้ โปรดตรวจสอบว่าทั้งสองเครื่องอยู่ใน Wi-⁠Fi เดียวกัน และเปิดหน้าจอถ่ายโอนบน iPad ค้างไว้"
+                  "value" : "ไม่สามารถติดต่อ iPad ได้ โปรดตรวจสอบว่าทั้งสองเครื่องอยู่ใน Wi-⁠Fi เดียวกัน และเปิด Prism บน iPad ค้างไว้"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "ไม่สามารถติดต่อโทรศัพท์ได้ โปรดตรวจสอบว่าทั้งสองเครื่องอยู่ใน Wi-⁠Fi เดียวกัน และเปิดหน้าจอถ่ายโอนบนโทรศัพท์ค้างไว้"
+                  "value" : "ไม่สามารถติดต่อโทรศัพท์ได้ โปรดตรวจสอบว่าทั้งสองเครื่องอยู่ใน Wi-⁠Fi เดียวกัน และเปิด Prism บนโทรศัพท์ค้างไว้"
                 }
               }
             }
@@ -32167,13 +32430,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "iPad’e ulaşılamıyor. İkisinin de aynı Wi-⁠Fi’da olduğundan emin olun ve iPad’deki Aktar ekranını açık tutun."
+                  "value" : "iPad’e ulaşılamıyor. İkisinin de aynı Wi-⁠Fi’da olduğundan emin olun ve iPad’de Prism’i açık tutun."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Telefona ulaşılamıyor. İkisinin de aynı Wi-⁠Fi’da olduğundan emin olun ve telefondaki Aktar ekranını açık tutun."
+                  "value" : "Telefona ulaşılamıyor. İkisinin de aynı Wi-⁠Fi’da olduğundan emin olun ve telefonda Prism’i açık tutun."
                 }
               }
             }
@@ -32185,13 +32448,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Không thể kết nối iPad. Hãy đảm bảo cả hai dùng cùng mạng Wi-⁠Fi và giữ màn hình Truyền mở trên iPad."
+                  "value" : "Không thể kết nối iPad. Hãy đảm bảo cả hai dùng cùng mạng Wi-⁠Fi và giữ Prism mở trên iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Không thể kết nối điện thoại. Hãy đảm bảo cả hai dùng cùng mạng Wi-⁠Fi và giữ màn hình Truyền mở trên điện thoại."
+                  "value" : "Không thể kết nối điện thoại. Hãy đảm bảo cả hai dùng cùng mạng Wi-⁠Fi và giữ Prism mở trên điện thoại."
                 }
               }
             }
@@ -32203,13 +32466,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "无法连接 iPad。请确认同一 Wi-⁠Fi，并保持 iPad 的传文件页面打开。"
+                  "value" : "无法连接 iPad。请确认同一 Wi-⁠Fi，并让 iPad 上的 Prism 留在前台。"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "无法连接手机。请确认同一 Wi-⁠Fi，并保持手机的传文件页面打开。"
+                  "value" : "无法连接手机。请确认同一 Wi-⁠Fi，并让手机上的 Prism 留在前台。"
                 }
               }
             }
@@ -32221,13 +32484,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "無法連線到 iPad。請確認在同一個 Wi-⁠Fi，並保持 iPad 的傳檔案頁面開啟。"
+                  "value" : "無法連線到 iPad。請確認在同一個 Wi-⁠Fi，並讓 iPad 上的 Prism 保持在前景。"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "無法連線到手機。請確認在同一個 Wi-⁠Fi，並保持手機的傳檔案頁面開啟。"
+                  "value" : "無法連線到手機。請確認在同一個 Wi-⁠Fi，並讓手機上的 Prism 保持在前景。"
                 }
               }
             }
@@ -33091,109 +33354,103 @@
         }
       }
     },
-    "暂停后点步长菜单。单帧按实际画面移动，多帧和帧号按帧率估算。长按箭头可连续移动。" : {
+    "暂停后点箭头逐帧看，长按连续移动。步长在左侧选择，多帧和帧号按帧率估算。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أوقف التشغيل مؤقتًا ثم اختر الخطوة. تتحرك الخطوة الواحدة بإطار فعلي، ويُقدَّر رقم الإطار والخطوات المتعددة حسب معدل الإطارات. اضغط مطولاً على السهم للتكرار."
+            "value" : "عند الإيقاف المؤقت اضغط على السهم للتنقل إطارًا واحدًا، أو اضغط عليه مطولًا للاستمرار. اختر الخطوة من اليسار؛ الخطوات الأكبر وأرقام الإطارات تقديرية."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle in der Pause die Schrittweite. Einzelschritte folgen echten Bildern. Größere Sprünge und Bildnummern werden aus der Bildrate geschätzt. Halte einen Pfeil zum Wiederholen gedrückt."
+            "value" : "Tippe in der Pause auf einen Pfeil für ein einzelnes Bild oder halte ihn gedrückt. Die Schrittweite wählst du links; größere Schritte und Bildnummern sind geschätzt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause to choose a step size. Single steps follow actual frames. Larger jumps and frame numbers are estimated from the frame rate. Hold an arrow to repeat."
+            "value" : "While paused, tap an arrow to move one frame, or hold it to keep moving. Choose the step size on the left; larger steps and frame numbers are estimates."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausa para elegir el paso. Un paso avanza un fotograma real. Los saltos y la numeración se estiman según la frecuencia de fotogramas. Mantén pulsada una flecha para repetir."
+            "value" : "En pausa, toca una flecha para moverte un fotograma o mantenla pulsada para seguir. Elige el paso a la izquierda; los pasos mayores y la numeración son estimados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pause, choisissez le pas. Un pas simple suit une image réelle. Les sauts multiples et les numéros sont estimés selon la cadence. Maintenez une flèche pour répéter."
+            "value" : "En pause, touchez une flèche pour vous déplacer d’une image ou maintenez-la pour continuer. Choisissez le pas à gauche ; les grands pas et les numéros d’image sont estimés."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रोककर चरण चुनें। एक चरण वास्तविक फ़्रेम पर जाता है। बड़े चरण और फ़्रेम संख्या का अनुमान फ़्रेम दर से लगता है। दोहराने के लिए तीर दबाए रखें।"
+            "value" : "पॉज़ होने पर एक फ़्रेम आगे-पीछे जाने के लिए तीर पर टैप करें, लगातार चलने के लिए दबाए रखें। स्टेप बाईं ओर चुनें; बड़े स्टेप और फ़्रेम संख्या अनुमानित हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeda untuk memilih langkah. Satu langkah mengikuti bingkai asli. Lompatan lebih jauh dan nomor bingkai diperkirakan dari laju bingkai. Tahan panah untuk mengulang."
+            "value" : "Saat dijeda, ketuk panah untuk berpindah satu bingkai atau tahan untuk terus bergerak. Pilih langkah di kiri; langkah lebih besar dan nomor bingkai adalah perkiraan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In pausa scegli il passo. Un passo singolo segue un fotogramma reale. Salti multipli e numeri sono stimati dalla frequenza dei fotogrammi. Tieni premuta una freccia per ripetere."
+            "value" : "In pausa, tocca una freccia per spostarti di un fotogramma o tienila premuta per continuare. Scegli il passo a sinistra; i passi più grandi e i numeri sono stimati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一時停止して移動幅を選択します。1 コマは実際のフレーム単位で、複数コマとフレーム番号はフレームレートから推定します。矢印の長押しで連続移動します。"
+            "value" : "一時停止中に矢印をタップすると 1 コマずつ、長押しすると連続で移動します。移動幅は左側で選べます。複数コマの移動とフレーム番号は推定です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일시 정지 후 이동 간격을 선택하세요. 한 프레임씩 실제 영상에 맞춰 이동합니다. 여러 프레임 이동과 프레임 번호는 프레임률로 추정합니다. 화살표를 길게 누르면 반복됩니다."
+            "value" : "일시 정지 중에 화살표를 탭하면 한 프레임씩, 길게 누르면 계속 이동합니다. 이동 단위는 왼쪽에서 선택하며, 여러 프레임 이동과 프레임 번호는 추정값입니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause para escolher o passo. Um passo segue um quadro real. Saltos maiores e números dos quadros são estimados pela taxa de quadros. Segure a seta para repetir."
+            "value" : "Em pausa, toque em uma seta para mover um quadro ou segure-a para continuar. Escolha o passo à esquerda; passos maiores e números dos quadros são estimados."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На паузе выберите шаг. Одиночный шаг следует реальным кадрам. Большие шаги и номера кадров оцениваются по частоте кадров. Удерживайте стрелку для повтора."
+            "value" : "На паузе коснитесь стрелки, чтобы перейти на один кадр, или удерживайте ее. Шаг выбирается слева; большие шаги и номера кадров приблизительны."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "หยุดชั่วคราวเพื่อเลือกระยะเลื่อน ทีละเฟรมจะเลื่อนตามภาพจริง ส่วนการข้ามหลายเฟรมและหมายเลขเฟรมจะประมาณจากอัตราเฟรม กดลูกศรค้างไว้เพื่อเลื่อนต่อเนื่อง"
+            "value" : "เมื่อหยุดชั่วคราว แตะลูกศรเพื่อเลื่อนทีละเฟรม หรือแตะค้างเพื่อเลื่อนต่อเนื่อง เลือกระยะก้าวได้ทางซ้าย ระยะที่มากกว่าและหมายเลขเฟรมเป็นค่าประมาณ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duraklatıp adım seçin. Tek adım gerçek kareyi izler. Çoklu adımlar ve kare numaraları kare hızına göre tahmin edilir. Tekrarlamak için oka basılı tutun."
+            "value" : "Duraklatılmışken bir kare ilerlemek için oka dokunun, devam etmek için basılı tutun. Adımı soldan seçin; büyük adımlar ve kare numaraları tahminidir."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tạm dừng để chọn bước. Bước đơn di chuyển theo khung hình thực. Bước lớn và số khung hình được ước tính theo tốc độ khung hình. Giữ mũi tên để lặp lại."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂停后点步长菜单。单帧按实际画面移动，多帧和帧号按帧率估算。长按箭头可连续移动。"
+            "value" : "Khi tạm dừng, chạm mũi tên để đi từng khung hình hoặc giữ để đi liên tục. Chọn bước nhảy ở bên trái; bước lớn và số khung hình chỉ là ước tính."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暫停後點選步長選單。單格依實際畫面移動，多格與影格編號依影格率估算。長按箭頭可連續移動。"
+            "value" : "暫停後點箭頭逐格查看，長按可連續移動。步長在左側選擇，多格與影格編號依影格率估算。"
           }
         }
       }
@@ -33515,6 +33772,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更多"
+          }
+        }
+      }
+    },
+    "最多放大 8 倍，放大后单指拖动看其他位置。捏回或点“还原画面”恢复。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كبّر حتى ×8 ثم اسحب بإصبع واحد للتنقل في الصورة. قرّب إصبعيك أو اضغط على «الإطار كاملًا» لرؤيتها كاملة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergrößere bis zu 8-fach und ziehe mit einem Finger, um dich umzusehen. Ziehe die Finger zusammen oder tippe auf „Ganzes Bild“, um alles zu sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in up to 8×, then drag with one finger to look around. Pinch back or tap “Reset Zoom” to see it all."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amplía hasta 8× y arrastra con un dedo para moverte. Pellizca o toca “Fotograma completo” para verlo entero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoomez jusqu’à 8×, puis faites glisser un doigt pour explorer l’image. Pincez ou touchez « Image entière » pour tout revoir."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8× तक ज़ूम करें, फिर इधर-उधर देखने के लिए एक उँगली से ड्रैग करें। पूरा देखने के लिए पिंच करें या “पूरा फ़्रेम” पर टैप करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perbesar hingga 8×, lalu seret dengan satu jari untuk melihat bagian lain. Cubit kembali atau ketuk “Atur Ulang Zoom” untuk melihat semuanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingrandisci fino a 8× e trascina con un dito per esplorare. Pizzica o tocca “Fotogramma intero” per vedere tutto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大 8 倍まで拡大でき、1 本の指でドラッグするとほかの部分を見られます。元の大きさまでピンチするか「全体表示」をタップすると戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최대 8배까지 확대한 다음 한 손가락으로 드래그하여 다른 부분을 볼 수 있습니다. 다시 핀치하거나 '전체 화면'을 탭하면 돌아갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amplie até 8× e arraste com um dedo para explorar. Faça a pinça de volta ou toque em “Quadro inteiro” para ver tudo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличивайте до 8× и перетаскивайте одним пальцем, чтобы осмотреться. Сведите пальцы или коснитесь «Весь кадр», чтобы увидеть все."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซูมได้สูงสุด 8× แล้วลากด้วยนิ้วเดียวเพื่อดูส่วนอื่น จีบนิ้วกลับหรือแตะ “รีเซ็ตการซูม” เพื่อดูทั้งภาพ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8×’e kadar büyütün, sonra etrafa bakmak için tek parmakla sürükleyin. Tamamını görmek için kıstırın veya “Tam Kare”ye dokunun."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to tối đa 8×, rồi kéo bằng một ngón tay để xem quanh. Chụm lại hoặc chạm “Toàn khung hình” để xem toàn bộ."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多放大 8 倍，放大後以單指拖移查看其他位置。捏回或點一下「還原畫面」即可恢復。"
           }
         }
       }
@@ -34371,113 +34729,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "標準"
-          }
-        }
-      }
-    },
-    "横向视频右下角有横屏按钮，轻点后转为横屏播放，再点一次恢复。竖向视频竖着拿手机就是全屏。iPad 和展开的 iPhone Duo 屏幕够宽，不显示这个按钮。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تحتوي الفيديوهات العريضة على زر الوضع الأفقي أسفل اليمين؛ اضغط عليه للتشغيل أفقيًا، واضغط مرة أخرى للعودة. تملأ الفيديوهات الطولية الشاشة عند إمساك الهاتف عموديًا. في iPad وiPhone Duo المفتوح تكون الشاشة عريضة بما يكفي، لذلك لا يظهر الزر هناك."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Breite Videos haben unten rechts eine Querformat-Taste; tippe darauf für die Wiedergabe im Querformat und erneut zum Zurückkehren. Hochformatige Videos füllen den Bildschirm, wenn du das Telefon aufrecht hältst. Auf dem iPad und einem aufgeklappten iPhone Duo ist der Bildschirm breit genug, daher erscheint die Taste dort nicht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wide videos have a landscape button at the bottom right; tap it to play in landscape and tap again to return. Tall videos fill the screen when you hold the phone upright. iPad and an unfolded iPhone Duo are wide enough, so the button isn’t shown there."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los vídeos anchos tienen un botón horizontal abajo a la derecha: tócalo para reproducir en horizontal y vuelve a tocarlo para volver. Los vídeos verticales ocupan toda la pantalla si sujetas el teléfono en vertical. En el iPad y en un iPhone Duo desplegado la pantalla es lo bastante ancha, así que el botón no aparece."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les vidéos horizontales ont un bouton paysage en bas à droite : touchez-le pour lire en paysage, puis touchez-le à nouveau pour revenir. Les vidéos verticales remplissent l’écran lorsque vous tenez le téléphone droit. Sur iPad et sur un iPhone Duo déplié, l’écran est assez large : le bouton n’y est pas affiché."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "चौड़े वीडियो में नीचे दाईं ओर लैंडस्केप बटन होता है; लैंडस्केप में चलाने के लिए उस पर टैप करें और वापस आने के लिए फिर से टैप करें। लंबे वीडियो फ़ोन को सीधा पकड़ने पर पूरी स्क्रीन भर देते हैं। iPad और खुले हुए iPhone Duo की स्क्रीन काफ़ी चौड़ी है, इसलिए वहाँ यह बटन नहीं दिखता।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video lebar memiliki tombol lanskap di kanan bawah; ketuk untuk memutar dalam mode lanskap dan ketuk lagi untuk kembali. Video tinggi memenuhi layar saat Anda memegang ponsel tegak. iPad dan iPhone Duo yang dibuka cukup lebar, jadi tombol ini tidak ditampilkan di sana."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I video larghi hanno un pulsante orizzontale in basso a destra: toccalo per riprodurre in orizzontale e toccalo di nuovo per tornare indietro. I video verticali riempiono lo schermo quando tieni il telefono dritto. Su iPad e su un iPhone Duo aperto lo schermo è abbastanza largo, quindi il pulsante non viene mostrato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "横長のビデオには右下に横向きボタンがあり、タップすると横向きで再生し、もう一度タップすると元に戻ります。縦長のビデオは iPhone を縦に持てば全画面になります。iPad や開いた iPhone Duo は画面が十分に広いため、このボタンは表示されません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가로 비디오는 오른쪽 아래에 가로 모드 버튼이 있으며, 탭하면 가로로 재생하고 다시 탭하면 돌아옵니다. 세로 비디오는 기기를 세로로 들면 전체 화면입니다. iPad와 펼친 iPhone Duo는 화면이 충분히 넓어 이 버튼이 표시되지 않습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vídeos largos têm um botão de modo horizontal no canto inferior direito: toque para reproduzir na horizontal e toque de novo para voltar. Vídeos verticais ocupam a tela quando você segura o telefone em pé. No iPad e em um iPhone Duo aberto, a tela é larga o suficiente, então o botão não aparece."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У широких видео справа внизу есть кнопка альбомной ориентации: коснитесь ее, чтобы смотреть в альбомной ориентации, и коснитесь снова, чтобы вернуться. Вертикальные видео занимают весь экран, если держать телефон вертикально. На iPad и раскрытом iPhone Duo экран достаточно широкий, поэтому кнопка там не показывается."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "วิดีโอแนวกว้างมีปุ่มแนวนอนที่มุมขวาล่าง แตะเพื่อเล่นในแนวนอน แล้วแตะอีกครั้งเพื่อกลับ วิดีโอแนวตั้งจะเต็มหน้าจอเมื่อคุณถือโทรศัพท์ในแนวตั้ง บน iPad และ iPhone Duo ที่กางออก หน้าจอกว้างพอ จึงไม่แสดงปุ่มนี้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geniş videoların sağ altında bir yatay düğmesi vardır; yatay oynatmak için dokunun, geri dönmek için yeniden dokunun. Dikey videolar, telefonu dik tuttuğunuzda ekranı doldurur. iPad’de ve açık bir iPhone Duo’da ekran yeterince geniş olduğundan düğme gösterilmez."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video rộng có nút xoay ngang ở góc dưới bên phải; chạm để phát ngang và chạm lại để quay về. Video dọc lấp đầy màn hình khi bạn cầm điện thoại thẳng đứng. Trên iPad và iPhone Duo đang mở, màn hình đủ rộng nên nút này không hiển thị."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "横向视频右下角有横屏按钮，轻点后转为横屏播放，再点一次恢复。竖向视频竖着拿手机就是全屏。iPad 和展开的 iPhone Duo 屏幕够宽，不显示这个按钮。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "橫式影片右下角有橫向播放按鈕，點一下即改為橫向播放，再點一次即可恢復。直式影片直拿手機即為全螢幕。iPad 與展開的 iPhone Duo 螢幕夠寬，不會顯示這個按鈕。"
           }
         }
       }
@@ -37682,109 +37933,204 @@
         }
       }
     },
-    "点右上角的“看清”，提亮暗部、增强对比、降噪和锐化，再点一次关闭。它会一直开着，切换视频也不变。暂停时按原片的完整清晰度处理，放大后也更清楚。只改变显示，不改变视频，保存的帧仍是原画面。" : {
+    "点右上角的“看清”，提亮暗部并锐化细节，再点一次关闭。视频和保存的帧不会改变。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اضغط على «وضوح» في أعلى اليمين لتفتيح الظلال وزيادة التباين وتقليل التشويش وزيادة الحدة، واضغط مرة أخرى لإيقافه. يبقى مفعّلًا حتى عند التبديل إلى فيديو آخر. عند الإيقاف المؤقت تُعالَج الصورة بالدقة الكاملة للأصل، لذا تبدو الأجزاء المكبّرة أوضح أيضًا. يتغير العرض فقط: لا يتغير الفيديو، وتبقى الإطارات المحفوظة بالصورة الأصلية."
+            "value" : "اضغط على «وضوح» في أعلى اليمين لتفتيح الظلال وزيادة حدة التفاصيل، واضغط مرة أخرى لإيقافه. لا يتغير الفيديو ولا الإطارات المحفوظة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe oben rechts auf „Klarheit“, um Schatten aufzuhellen, den Kontrast zu verstärken, Rauschen zu reduzieren und zu schärfen; tippe erneut, um sie auszuschalten. Sie bleibt an, auch wenn du das Video wechselst. Im Pausezustand wird das Bild in der vollen Auflösung des Originals bearbeitet, daher sind auch Vergrößerungen schärfer. Nur die Anzeige ändert sich: Das Video bleibt unverändert, gesicherte Bilder zeigen das Original."
+            "value" : "Tippe oben rechts auf „Klarheit“, um Schatten aufzuhellen und Details zu schärfen, und erneut zum Ausschalten. Das Video und gesicherte Bilder ändern sich nicht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap “Clarity” at the top right to brighten shadows, add contrast, reduce noise and sharpen; tap again to turn it off. It stays on, even when you switch videos. When paused, the frame is processed at the original’s full resolution, so magnified views are clearer too. Only the display changes: the video is untouched and saved frames show the original picture."
+            "value" : "Tap “Clarity” at the top right to brighten shadows and sharpen detail, and again to turn it off. The video and saved frames don’t change."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca “Claridad” arriba a la derecha para aclarar las sombras, aumentar el contraste, reducir el ruido y enfocar; vuelve a tocar para desactivarla. Se mantiene activada aunque cambies de vídeo. En pausa, el fotograma se procesa con la resolución completa del original, así que las ampliaciones también se ven más nítidas. Solo cambia lo que se muestra: el vídeo no se modifica y los fotogramas guardados son los originales."
+            "value" : "Toca “Claridad” arriba a la derecha para aclarar las sombras y realzar los detalles, y otra vez para desactivarla. El vídeo y los fotogramas guardados no cambian."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez « Clarté » en haut à droite pour éclaircir les ombres, renforcer le contraste, réduire le bruit et accentuer la netteté ; touchez à nouveau pour la désactiver. Elle reste active, même quand vous changez de vidéo. En pause, l’image est traitée à la pleine résolution de l’original, les agrandissements sont donc plus nets eux aussi. Seul l’affichage change : la vidéo n’est pas modifiée et les images enregistrées restent l’original."
+            "value" : "Touchez « Clarté » en haut à droite pour éclaircir les ombres et accentuer les détails, et à nouveau pour la désactiver. La vidéo et les images enregistrées ne changent pas."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अंधेरे हिस्सों को उजला करने, कंट्रास्ट बढ़ाने, नॉइज़ कम करने और शार्प करने के लिए ऊपर दाईं ओर “स्पष्टता” पर टैप करें; बंद करने के लिए फिर से टैप करें। वीडियो बदलने पर भी यह चालू रहता है। रोकने पर फ़्रेम को मूल वीडियो के पूरे रिज़ॉल्यूशन में प्रोसेस किया जाता है, इसलिए ज़ूम करने पर भी तस्वीर ज़्यादा साफ़ दिखती है। सिर्फ़ दिखावट बदलती है: वीडियो नहीं बदलता और सहेजे गए फ़्रेम मूल तस्वीर ही रहते हैं।"
+            "value" : "अंधेरे हिस्सों को उजला और बारीकियों को शार्प करने के लिए ऊपर दाईं ओर “स्पष्टता” पर टैप करें, बंद करने के लिए फिर से। वीडियो और सहेजे गए फ़्रेम नहीं बदलते।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ketuk “Perjelas” di kanan atas untuk mencerahkan bayangan, meningkatkan kontras, mengurangi derau, dan mempertajam; ketuk lagi untuk menonaktifkannya. Fitur ini tetap aktif meskipun Anda beralih video. Saat dijeda, bingkai diproses dengan resolusi penuh dari aslinya, sehingga tampilan yang diperbesar juga lebih jelas. Hanya tampilan yang berubah: video tidak diubah dan bingkai yang disimpan tetap gambar asli."
+            "value" : "Ketuk “Perjelas” di kanan atas untuk mencerahkan bayangan dan mempertajam detail, dan ketuk lagi untuk menonaktifkannya. Video dan bingkai yang disimpan tidak berubah."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca “Chiarezza” in alto a destra per schiarire le ombre, aumentare il contrasto, ridurre il rumore e rendere più nitido; tocca di nuovo per disattivarla. Resta attiva anche quando cambi video. In pausa, il fotogramma viene elaborato alla piena risoluzione dell’originale, quindi anche gli ingrandimenti sono più nitidi. Cambia solo la visualizzazione: il video non viene modificato e i fotogrammi salvati mostrano l’immagine originale."
+            "value" : "Tocca “Chiarezza” in alto a destra per schiarire le ombre e rendere più nitidi i dettagli, e di nuovo per disattivarla. Il video e i fotogrammi salvati non cambiano."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右上の「鮮明化」をタップすると、暗部を明るくし、コントラストを高め、ノイズを減らしてシャープにします。もう一度タップするとオフになります。ビデオを切り替えてもオンのままです。一時停止中は元の映像の解像度のまま処理するため、拡大しても鮮明です。変わるのは表示だけで、ビデオは変更されず、保存するフレームも元の画像です。"
+            "value" : "右上の「鮮明化」をタップすると暗部が明るく、細部がくっきりします。もう一度タップするとオフになります。ビデオや保存するフレームは変わりません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오른쪽 위의 '선명하게'를 탭하면 어두운 부분을 밝게 하고 대비를 높이며 노이즈를 줄이고 선명하게 합니다. 다시 탭하면 꺼집니다. 비디오를 바꿔도 계속 켜져 있습니다. 일시 정지하면 원본의 전체 해상도로 처리하므로 확대해도 더 선명합니다. 화면 표시만 바뀌며, 비디오는 그대로이고 저장하는 프레임도 원본 화면입니다."
+            "value" : "오른쪽 위의 '선명하게'를 탭하면 어두운 부분이 밝아지고 세부가 선명해집니다. 다시 탭하면 꺼집니다. 비디오와 저장하는 프레임은 바뀌지 않습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque em “Clareza” no canto superior direito para clarear as sombras, aumentar o contraste, reduzir o ruído e aumentar a nitidez; toque de novo para desativar. Ela continua ativada mesmo ao trocar de vídeo. Em pausa, o quadro é processado na resolução completa do original, então as ampliações também ficam mais nítidas. Só a exibição muda: o vídeo não é alterado e os quadros salvos mostram a imagem original."
+            "value" : "Toque em “Clareza” no canto superior direito para clarear as sombras e realçar os detalhes, e de novo para desativar. O vídeo e os quadros salvos não mudam."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь «Четкость» в правом верхнем углу, чтобы осветлить тени, повысить контраст, уменьшить шум и повысить резкость; коснитесь еще раз, чтобы выключить. Режим остается включенным, даже если переключить видео. На паузе кадр обрабатывается в полном разрешении оригинала, поэтому при увеличении он тоже четче. Меняется только отображение: видео не изменяется, а сохраненные кадры остаются оригинальными."
+            "value" : "Коснитесь «Четкость» справа вверху, чтобы осветлить тени и сделать детали резче, и еще раз, чтобы выключить. Видео и сохраненные кадры не меняются."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แตะ “ชัดขึ้น” ที่มุมขวาบนเพื่อทำให้ส่วนมืดสว่างขึ้น เพิ่มคอนทราสต์ ลดสัญญาณรบกวน และเพิ่มความคมชัด แตะอีกครั้งเพื่อปิด โหมดนี้จะเปิดอยู่ตลอดแม้เปลี่ยนวิดีโอ เมื่อหยุดชั่วคราว เฟรมจะถูกประมวลผลที่ความละเอียดเต็มของต้นฉบับ ภาพที่ซูมจึงคมชัดขึ้นด้วย เปลี่ยนแค่การแสดงผลเท่านั้น วิดีโอไม่ถูกแก้ไข และเฟรมที่บันทึกยังคงเป็นภาพต้นฉบับ"
+            "value" : "แตะ “ชัดขึ้น” ที่มุมขวาบนเพื่อให้ส่วนมืดสว่างขึ้นและรายละเอียดคมชัดขึ้น แตะอีกครั้งเพื่อปิด วิดีโอและเฟรมที่บันทึกจะไม่เปลี่ยน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gölgeleri aydınlatmak, kontrastı artırmak, gürültüyü azaltmak ve keskinleştirmek için sağ üstteki “Netlik”e dokunun; kapatmak için yeniden dokunun. Video değiştirseniz bile açık kalır. Duraklatıldığında kare, orijinalin tam çözünürlüğünde işlenir; bu nedenle büyütülmüş görünümler de daha nettir. Yalnızca görüntü değişir: video değiştirilmez ve kaydedilen kareler orijinal görüntüdür."
+            "value" : "Gölgeleri aydınlatmak ve ayrıntıları keskinleştirmek için sağ üstteki “Netlik”e, kapatmak için yeniden dokunun. Video ve kaydedilen kareler değişmez."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạm vào “Rõ nét” ở góc trên bên phải để làm sáng vùng tối, tăng độ tương phản, giảm nhiễu và làm sắc nét; chạm lần nữa để tắt. Tính năng này vẫn bật kể cả khi bạn chuyển video. Khi tạm dừng, khung hình được xử lý ở độ phân giải đầy đủ của bản gốc nên phần phóng to cũng rõ hơn. Chỉ phần hiển thị thay đổi: video không bị sửa và khung hình đã lưu vẫn là hình gốc."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点右上角的“看清”，提亮暗部、增强对比、降噪和锐化，再点一次关闭。它会一直开着，切换视频也不变。暂停时按原片的完整清晰度处理，放大后也更清楚。只改变显示，不改变视频，保存的帧仍是原画面。"
+            "value" : "Chạm “Rõ nét” ở góc trên bên phải để làm sáng vùng tối và làm nét chi tiết, chạm lần nữa để tắt. Video và khung hình đã lưu không thay đổi."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下右上角的「看清」，即可提亮暗部、增強對比、降噪和銳化，再點一下即可關閉。它會一直開著，切換影片也不變。暫停時會按原片的完整清晰度處理，放大後也更清楚。只改變顯示，不改變影片，儲存的畫面仍是原畫面。"
+            "value" : "點一下右上角的「看清」，提亮暗部並銳化細節，再點一下即可關閉。影片和儲存的畫面不會改變。"
+          }
+        }
+      }
+    },
+    "点右下角的按钮横屏播放，再点一次恢复。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على الزر أسفل اليمين للتشغيل أفقيًا، واضغط مرة أخرى للعودة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe unten rechts auf die Taste für die Wiedergabe im Querformat und erneut zum Zurückkehren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the button at the bottom right to play in landscape, and again to return."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el botón de abajo a la derecha para reproducir en horizontal y otra vez para volver."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le bouton en bas à droite pour lire en paysage, et à nouveau pour revenir."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लैंडस्केप में चलाने के लिए नीचे दाईं ओर के बटन पर टैप करें, वापस आने के लिए फिर से।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk tombol di kanan bawah untuk memutar dalam mode lanskap, dan ketuk lagi untuk kembali."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca il pulsante in basso a destra per riprodurre in orizzontale e di nuovo per tornare indietro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右下のボタンをタップすると横向きで再生し、もう一度タップすると元に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 아래의 버튼을 탭하면 가로로 재생하고, 다시 탭하면 돌아옵니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no botão do canto inferior direito para reproduzir na horizontal e de novo para voltar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь кнопки справа внизу, чтобы смотреть в альбомной ориентации, и еще раз, чтобы вернуться."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แตะปุ่มที่มุมขวาล่างเพื่อเล่นในแนวนอน แล้วแตะอีกครั้งเพื่อกลับ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yatay oynatmak için sağ alttaki düğmeye, geri dönmek için yeniden dokunun."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm nút ở góc dưới bên phải để phát ngang và chạm lại để quay về."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下右下角的按鈕即可橫向播放，再點一次恢復。"
           }
         }
       }
@@ -37999,113 +38345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "特大"
-          }
-        }
-      }
-    },
-    "用手势浏览片段，用逐帧找到细节。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تصفّح المقاطع بالإيماءات واعثر على التفاصيل إطارًا بإطار."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Gesten durch Clips blättern und Details Bild für Bild finden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Browse clips with gestures and find details frame by frame."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explora tus clips con gestos y encuentra los detalles fotograma a fotograma."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parcourez vos clips avec des gestes et trouvez les détails image par image."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जेस्चर से क्लिप देखें और फ़्रेम-दर-फ़्रेम बारीकियाँ ढूँढें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jelajahi klip dengan gerakan dan temukan detail bingkai demi bingkai."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sfoglia i clip con i gesti e trova i dettagli fotogramma per fotogramma."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ジェスチャでクリップを見て、コマ送りで細部を探せます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제스처로 클립을 살펴보고 프레임 단위로 세부 사항을 찾으세요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navegue pelos clipes com gestos e encontre detalhes quadro a quadro."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Просматривайте клипы жестами и находите детали покадрово."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ดูคลิปด้วยท่าทาง และค้นหารายละเอียดทีละเฟรม"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klipleri hareketlerle gezin, ayrıntıları kare kare bulun."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Duyệt clip bằng cử chỉ và tìm chi tiết theo từng khung hình."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用手势浏览片段，用逐帧找到细节。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用手勢瀏覽片段，逐格找出細節。"
           }
         }
       }
@@ -39038,113 +39277,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "畫面手勢"
-          }
-        }
-      }
-    },
-    "画面手势也适用于视频周围的黑边。请避开按钮，从画面中间开始拖动或滑动；屏幕边缘的手势由 iOS 处理。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعمل الإيماءات على الفيديو أيضًا على الأشرطة السوداء حوله. ابدأ بعيدًا عن الأزرار، في منتصف الشاشة؛ أما الإيماءات عند حواف الشاشة فيتولاها iOS."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesten auf dem Video funktionieren auch auf den schwarzen Rändern. Beginne abseits der Tasten in der Bildschirmmitte; Gesten am Bildschirmrand gehören zu iOS."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video gestures also work on the black bars around the video. Start away from the buttons, in the middle of the screen; gestures at the screen edges belong to iOS."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los gestos en el vídeo también funcionan en las franjas negras que lo rodean. Empieza lejos de los botones, en el centro de la pantalla; los gestos desde los bordes de la pantalla son de iOS."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les gestes sur la vidéo fonctionnent aussi sur les bandes noires qui l’entourent. Commencez loin des boutons, au milieu de l’écran ; les gestes depuis les bords de l’écran sont gérés par iOS."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वीडियो पर जेस्चर उसके आसपास की काली पट्टियों पर भी काम करते हैं। बटनों से दूर, स्क्रीन के बीच से शुरू करें; स्क्रीन के किनारों वाले जेस्चर iOS संभालता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerakan video juga berfungsi di bilah hitam di sekitar video. Mulailah jauh dari tombol, di tengah layar; gerakan di tepi layar milik iOS."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I gesti sul video funzionano anche sulle bande nere intorno al video. Inizia lontano dai pulsanti, al centro dello schermo; i gesti dai bordi dello schermo appartengono a iOS."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "映像のジェスチャは、ビデオの周りの黒い帯でも使えます。ボタンを避けて、画面の中央から始めてください。画面の端のジェスチャは iOS が処理します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "화면 제스처는 비디오 주위의 검은 여백에서도 작동합니다. 버튼을 피해 화면 가운데에서 시작하십시오. 화면 가장자리의 제스처는 iOS가 처리합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os gestos no vídeo também funcionam nas faixas pretas ao redor dele. Comece longe dos botões, no meio da tela; os gestos nas bordas da tela pertencem ao iOS."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Жесты на видео работают и на черных полосах вокруг него. Начинайте вдали от кнопок, в середине экрана; жесты у краев экрана обрабатывает iOS."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ท่าทางบนวิดีโอใช้ได้บนแถบสีดำรอบวิดีโอด้วย ให้เริ่มห่างจากปุ่ม บริเวณกลางหน้าจอ ส่วนท่าทางที่ขอบหน้าจอเป็นของ iOS"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video üzerindeki hareketler videonun çevresindeki siyah bantlarda da çalışır. Düğmelerden uzakta, ekranın ortasından başlayın; ekran kenarlarındaki hareketleri iOS yönetir."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cử chỉ trên video cũng hoạt động trên các dải đen xung quanh video. Hãy bắt đầu xa các nút, ở giữa màn hình; cử chỉ ở mép màn hình do iOS xử lý."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "画面手势也适用于视频周围的黑边。请避开按钮，从画面中间开始拖动或滑动；屏幕边缘的手势由 iOS 处理。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "畫面手勢也適用於影片周圍的黑邊。請避開按鈕，從畫面中間開始拖移或滑動；螢幕邊緣的手勢由 iOS 處理。"
           }
         }
       }
@@ -42573,317 +42705,6 @@
         }
       }
     },
-    "请保持手机上的传文件页面打开。切换网络后地址可能变化，以手机显示为准。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "أبقِ شاشة النقل مفتوحة على iPad. قد يتغير العنوان إذا تغيرت الشبكة؛ والعنوان المعروض على iPad هو المعتمد."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "أبقِ شاشة النقل مفتوحة على الهاتف. قد يتغير العنوان إذا تغيرت الشبكة؛ والعنوان المعروض على الهاتف هو المعتمد."
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Lass den Bildschirm „Übertragen“ auf dem iPad geöffnet. Die Adresse kann sich ändern, wenn sich das Netzwerk ändert; maßgeblich ist die Adresse auf dem iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Lass den Bildschirm „Übertragen“ auf dem Telefon geöffnet. Die Adresse kann sich ändern, wenn sich das Netzwerk ändert; maßgeblich ist die Adresse auf dem Telefon."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Keep the Transfer screen open on the iPad. The address may change if the network changes; the one on the iPad is always current."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Keep the Transfer screen open on the phone. The address may change if the network changes; the one on the phone is always current."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantén abierta la pantalla Transferir en el iPad. La dirección puede cambiar si cambia la red; la que se muestra en el iPad es la válida."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantén abierta la pantalla Transferir en el teléfono. La dirección puede cambiar si cambia la red; la que se muestra en el teléfono es la válida."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Gardez l’écran Transférer ouvert sur l’iPad. L’adresse peut changer si le réseau change ; celle affichée sur l’iPad fait foi."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Gardez l’écran Transférer ouvert sur le téléphone. L’adresse peut changer si le réseau change ; celle affichée sur le téléphone fait foi."
-                }
-              }
-            }
-          }
-        },
-        "hi" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPad पर ट्रांसफ़र स्क्रीन खुली रखें। नेटवर्क बदलने पर पता बदल सकता है; iPad पर दिखाया गया पता ही मान्य है।"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "फ़ोन पर ट्रांसफ़र स्क्रीन खुली रखें। नेटवर्क बदलने पर पता बदल सकता है; फ़ोन पर दिखाया गया पता ही मान्य है।"
-                }
-              }
-            }
-          }
-        },
-        "id" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Biarkan layar Transfer tetap terbuka di iPad. Alamat dapat berubah jika jaringan berubah; alamat di iPad selalu yang terbaru."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Biarkan layar Transfer tetap terbuka di ponsel. Alamat dapat berubah jika jaringan berubah; alamat di ponsel selalu yang terbaru."
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Tieni aperta la schermata Trasferisci sull’iPad. L’indirizzo può cambiare se cambia la rete; fa fede quello mostrato sull’iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Tieni aperta la schermata Trasferisci sul telefono. L’indirizzo può cambiare se cambia la rete; fa fede quello mostrato sul telefono."
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPad の転送画面を開いたままにしてください。ネットワークが変わるとアドレスが変わることがあります。iPad の表示を確認してください。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPhone の転送画面を開いたままにしてください。ネットワークが変わるとアドレスが変わることがあります。iPhone の表示を確認してください。"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPad의 전송 화면을 열어 두십시오. 네트워크가 바뀌면 주소가 바뀔 수 있으니 iPad에 표시된 주소를 기준으로 하십시오."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPhone의 전송 화면을 열어 두십시오. 네트워크가 바뀌면 주소가 바뀔 수 있으니 iPhone에 표시된 주소를 기준으로 하십시오."
-                }
-              }
-            }
-          }
-        },
-        "pt-BR" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantenha a tela Transferir aberta no iPad. O endereço pode mudar se a rede mudar; vale sempre o que aparece no iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantenha a tela Transferir aberta no telefone. O endereço pode mudar se a rede mudar; vale sempre o que aparece no telefone."
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не закрывайте экран «Передача» на iPad. Адрес может измениться при смене сети; верным считается адрес на iPad."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не закрывайте экран «Передача» на телефоне. Адрес может измениться при смене сети; верным считается адрес на телефоне."
-                }
-              }
-            }
-          }
-        },
-        "th" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "เปิดหน้าจอถ่ายโอนบน iPad ค้างไว้ ที่อยู่อาจเปลี่ยนเมื่อเปลี่ยนเครือข่าย ให้ยึดตามที่อยู่ที่แสดงบน iPad"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "เปิดหน้าจอถ่ายโอนบนโทรศัพท์ค้างไว้ ที่อยู่อาจเปลี่ยนเมื่อเปลี่ยนเครือข่าย ให้ยึดตามที่อยู่ที่แสดงบนโทรศัพท์"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "iPad’deki Aktar ekranını açık tutun. Ağ değişirse adres değişebilir; geçerli olan, iPad’de gösterilen adrestir."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Telefondaki Aktar ekranını açık tutun. Ağ değişirse adres değişebilir; geçerli olan, telefonda gösterilen adrestir."
-                }
-              }
-            }
-          }
-        },
-        "vi" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Giữ màn hình Truyền mở trên iPad. Địa chỉ có thể thay đổi khi đổi mạng; địa chỉ hiển thị trên iPad là chính xác."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Giữ màn hình Truyền mở trên điện thoại. Địa chỉ có thể thay đổi khi đổi mạng; địa chỉ hiển thị trên điện thoại là chính xác."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "请保持 iPad 上的传文件页面打开。切换网络后地址可能变化，以 iPad 显示为准。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "请保持手机上的传文件页面打开。切换网络后地址可能变化，以手机显示为准。"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "請保持 iPad 上的傳檔案頁面開啟。切換網路後位址可能改變，請以 iPad 顯示為準。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "請保持手機上的傳檔案頁面開啟。切換網路後位址可能改變，請以手機顯示為準。"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "请先让 iPhone 和电脑连接同一个 Wi-Fi。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -44493,216 +44314,103 @@
         }
       }
     },
-    "轻点左下角的倍速按钮，直接选择 0.25× 到 2×。不是 1× 时按钮会高亮。" : {
+    "轻点后选择 0.25× 到 2×。不是 1× 时按钮会高亮。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اضغط على زر السرعة أسفل اليسار للاختيار من ×0.25 إلى ×2. يُبرَز الزر عندما لا تكون السرعة ×1."
+            "value" : "اضغط للاختيار من ×0.25 إلى ×2. يُبرَز الزر عندما لا تكون السرعة ×1."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe unten links auf die Geschwindigkeitstaste, um 0,25× bis 2× zu wählen. Die Taste ist hervorgehoben, wenn die Geschwindigkeit nicht 1× ist."
+            "value" : "Tippe, um 0,25× bis 2× zu wählen. Die Taste ist hervorgehoben, wenn die Geschwindigkeit nicht 1× ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the speed button at the bottom left to choose from 0.25× to 2×. The button is highlighted when the speed isn’t 1×."
+            "value" : "Tap to choose from 0.25× to 2×. The button is highlighted when the speed isn’t 1×."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca el botón de velocidad abajo a la izquierda para elegir de 0,25× a 2×. El botón se resalta cuando la velocidad no es 1×."
+            "value" : "Toca para elegir de 0,25× a 2×. El botón se resalta cuando la velocidad no es 1×."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez le bouton de vitesse en bas à gauche pour choisir de 0,25× à 2×. Le bouton est mis en évidence quand la vitesse n’est pas 1×."
+            "value" : "Touchez pour choisir de 0,25× à 2×. Le bouton est mis en évidence quand la vitesse n’est pas 1×."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "0.25× से 2× तक चुनने के लिए नीचे बाईं ओर के स्पीड बटन पर टैप करें। स्पीड 1× न होने पर बटन हाइलाइट रहता है।"
+            "value" : "0.25× से 2× तक चुनने के लिए टैप करें। स्पीड 1× न होने पर बटन हाइलाइट रहता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ketuk tombol kecepatan di kiri bawah untuk memilih 0,25× hingga 2×. Tombol disorot saat kecepatan bukan 1×."
+            "value" : "Ketuk untuk memilih 0,25× hingga 2×. Tombol disorot saat kecepatan bukan 1×."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca il pulsante della velocità in basso a sinistra per scegliere da 0,25× a 2×. Il pulsante è evidenziato quando la velocità non è 1×."
+            "value" : "Tocca per scegliere da 0,25× a 2×. Il pulsante è evidenziato quando la velocità non è 1×."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左下の速度ボタンをタップすると、0.25× から 2× までを選べます。1× 以外のときはボタンが強調表示されます。"
+            "value" : "タップすると 0.25× から 2× までを選べます。1× 以外のときはボタンが強調表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "왼쪽 아래의 속도 버튼을 탭하여 0.25×부터 2×까지 선택하십시오. 1×가 아닐 때는 버튼이 강조 표시됩니다."
+            "value" : "탭하여 0.25×부터 2×까지 선택합니다. 1×가 아닐 때는 버튼이 강조 표시됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque no botão de velocidade no canto inferior esquerdo para escolher de 0,25× a 2×. O botão fica destacado quando a velocidade não é 1×."
+            "value" : "Toque para escolher de 0,25× a 2×. O botão fica destacado quando a velocidade não é 1×."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коснитесь кнопки скорости слева внизу, чтобы выбрать от 0,25× до 2×. Если скорость не 1×, кнопка выделяется."
+            "value" : "Коснитесь, чтобы выбрать от 0,25× до 2×. Если скорость не 1×, кнопка выделяется."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แตะปุ่มความเร็วที่มุมซ้ายล่างเพื่อเลือก 0.25× ถึง 2× ปุ่มจะไฮไลท์เมื่อความเร็วไม่ใช่ 1×"
+            "value" : "แตะเพื่อเลือก 0.25× ถึง 2× ปุ่มจะไฮไลท์เมื่อความเร็วไม่ใช่ 1×"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "0,25× ile 2× arasında seçmek için sol alttaki hız düğmesine dokunun. Hız 1× değilken düğme vurgulanır."
+            "value" : "0,25× ile 2× arasında seçmek için dokunun. Hız 1× değilken düğme vurgulanır."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạm vào nút tốc độ ở góc dưới bên trái để chọn từ 0,25× đến 2×. Nút được làm nổi bật khi tốc độ khác 1×."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点左下角的倍速按钮，直接选择 0.25× 到 2×。不是 1× 时按钮会高亮。"
+            "value" : "Chạm để chọn từ 0,25× đến 2×. Nút được làm nổi bật khi tốc độ khác 1×."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下左下角的倍速按鈕，直接選擇 0.25× 到 2×。不是 1× 時按鈕會醒目顯示。"
-          }
-        }
-      }
-    },
-    "轻点画面立即切换播放控件。播放时无操作 3 秒后自动隐藏；暂停时不会自动隐藏，也可以轻点收起。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط على الفيديو لإظهار عناصر التحكم أو إخفائها. أثناء التشغيل تختفي بعد 3 ثوانٍ دون تفاعل؛ وعند الإيقاف المؤقت تبقى حتى تضغط."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf das Video, um die Steuerelemente ein- oder auszublenden. Während der Wiedergabe verschwinden sie nach 3 Sekunden ohne Bedienung; in der Pause bleiben sie, bis du tippst."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap the video to show or hide the controls. While playing, they hide after 3 seconds without interaction; while paused, they stay until you tap."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca el vídeo para mostrar u ocultar los controles. Durante la reproducción se ocultan tras 3 segundos sin interacción; en pausa permanecen hasta que toques."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez la vidéo pour afficher ou masquer les commandes. Pendant la lecture, elles disparaissent après 3 secondes sans action ; en pause, elles restent jusqu’à ce que vous touchiez l’écran."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कंट्रोल दिखाने या छिपाने के लिए वीडियो पर टैप करें। चलते समय 3 सेकंड तक कुछ न करने पर ये छिप जाते हैं; पॉज़ होने पर तब तक दिखते रहते हैं जब तक आप टैप न करें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ketuk video untuk menampilkan atau menyembunyikan kontrol. Saat diputar, kontrol tersembunyi setelah 3 detik tanpa interaksi; saat dijeda, kontrol tetap tampil hingga Anda mengetuk."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca il video per mostrare o nascondere i controlli. Durante la riproduzione scompaiono dopo 3 secondi senza interazione; in pausa restano finché non tocchi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "映像をタップすると再生コントロールの表示・非表示が切り替わります。再生中は 3 秒間操作がないと自動で隠れ、一時停止中は自動では隠れません。タップで閉じることもできます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "화면을 탭하면 재생 컨트롤이 바로 표시되거나 가려집니다. 재생 중에는 3초 동안 조작이 없으면 자동으로 가려지고, 일시 정지 중에는 자동으로 가려지지 않으며 탭하여 닫을 수 있습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque no vídeo para mostrar ou ocultar os controles. Durante a reprodução, eles somem após 3 segundos sem interação; pausado, ficam até você tocar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Коснитесь видео, чтобы показать или скрыть элементы управления. Во время воспроизведения они скрываются через 3 секунды бездействия; на паузе остаются, пока вы не коснетесь экрана."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แตะวิดีโอเพื่อแสดงหรือซ่อนตัวควบคุม ขณะเล่น ตัวควบคุมจะซ่อนหลังจากไม่มีการใช้งาน 3 วินาที ขณะหยุดชั่วคราว ตัวควบคุมจะแสดงอยู่จนกว่าคุณจะแตะ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Denetimleri göstermek veya gizlemek için videoya dokunun. Oynatma sırasında 3 saniye işlem yapılmazsa gizlenirler; duraklatıldığında siz dokunana kadar kalırlar."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chạm vào video để hiện hoặc ẩn điều khiển. Khi đang phát, chúng tự ẩn sau 3 giây không thao tác; khi tạm dừng, chúng vẫn hiện cho đến khi bạn chạm."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点画面立即切换播放控件。播放时无操作 3 秒后自动隐藏；暂停时不会自动隐藏，也可以轻点收起。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "點一下畫面即可切換播放控制項目。播放時 3 秒沒有操作會自動隱藏；暫停時不會自動隱藏，也可以點一下收起。"
+            "value" : "點一下即可選擇 0.25× 到 2×。不是 1× 時按鈕會醒目顯示。"
           }
         }
       }
@@ -45345,6 +45053,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還沒有檔案"
+          }
+        }
+      }
+    },
+    "这些手势在视频周围的黑边上也有效。屏幕边缘的滑动由 iOS 处理。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعمل هذه الإيماءات أيضًا على الأشرطة السوداء حول الفيديو. أما السحب من حواف الشاشة فيتولاه iOS."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Gesten funktionieren auch auf den schwarzen Rändern um das Video. Streichen vom Bildschirmrand aus gehört zu iOS."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These gestures also work on the black bars around the video. Swipes from the screen edges belong to iOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos gestos también funcionan en las franjas negras que rodean el vídeo. Los deslizamientos desde los bordes de la pantalla son de iOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces gestes fonctionnent aussi sur les bandes noires autour de la vidéo. Les balayages depuis les bords de l’écran sont gérés par iOS."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ये जेस्चर वीडियो के आसपास की काली पट्टियों पर भी काम करते हैं। स्क्रीन के किनारे से किए गए स्वाइप iOS संभालता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerakan ini juga berfungsi di bilah hitam di sekitar video. Gesekan dari tepi layar ditangani iOS."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questi gesti funzionano anche sulle bande nere intorno al video. Gli scorrimenti dai bordi dello schermo appartengono a iOS."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらのジェスチャは、ビデオの周りの黒い帯でも使えます。画面の端からのスワイプは iOS が処理します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 제스처는 비디오 주위의 검은 여백에서도 작동합니다. 화면 가장자리에서 시작하는 스와이프는 iOS가 처리합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esses gestos também funcionam nas faixas pretas ao redor do vídeo. Deslizar a partir das bordas da tela é um gesto do iOS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти жесты работают и на черных полосах вокруг видео. Смахивания от краев экрана обрабатывает iOS."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ท่าทางเหล่านี้ใช้ได้บนแถบสีดำรอบวิดีโอด้วย ส่วนการปัดจากขอบหน้าจอเป็นของ iOS"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hareketler videonun çevresindeki siyah bantlarda da çalışır. Ekran kenarından başlayan kaydırmaları iOS yönetir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các cử chỉ này cũng hoạt động trên dải đen quanh video. Thao tác vuốt từ mép màn hình do iOS xử lý."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些手勢在影片周圍的黑邊上也有效。螢幕邊緣的滑動由 iOS 處理。"
           }
         }
       }

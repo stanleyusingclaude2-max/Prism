@@ -32,11 +32,11 @@ enum UploadPage {
         ("retryAll", "重试失败项"),
         ("remember", "传输时，请记住"),
         ("step1", "电脑和手机连接同一 Wi-Fi。"),
-        ("step2", "保持手机的传文件页面打开。"),
+        ("step2", "手机不要锁屏，让 Prism 留在前台。"),
         ("step3", "完成后，打开手机媒体库查看。"),
         ("note", "上传中断时，临时文件会清理。点击重试即可重新上传；同名文件会自动保留为新副本。"),
         ("receiver", "接收设备："),
-        ("footer", "请保持手机上的传文件页面打开。切换网络后地址可能变化，以手机显示为准。"),
+        ("footer", "切换网络后地址可能变化，以手机显示为准。"),
     ]
 
     /// Text the page's script shows, by name. Placeholders become {0}, {1}.
@@ -49,7 +49,7 @@ enum UploadPage {
         ("closed", "连接已关闭，请使用手机上的新地址。"),
         ("connected", "已连接 iPhone"),
         ("disconnected", "连接已断开"),
-        ("unreachable", "无法连接手机。请确认同一 Wi-Fi，并保持手机的传文件页面打开。"),
+        ("unreachable", "无法连接手机。请确认同一 Wi-Fi，并让手机上的 Prism 留在前台。"),
         ("done", "%lld / %lld 已完成"),
         ("pending", "%lld 个待接收"),
         ("noFiles", "还没有文件"),

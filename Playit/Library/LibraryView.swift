@@ -81,10 +81,13 @@ private struct LibraryBrowser: View {
     let onTransfer: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.pageMargins) private var margins
     @Environment(\.openedFiles) private var openedFiles
     @ScaledMetric(relativeTo: .caption) private var scaledHeaderSymbolSize: CGFloat = 16
-    @AppStorage("library.videoGrid") private var videoGrid = false
+    /// An iPad begins with the grid: a list leaves most of its width empty.
+    @AppStorage("library.videoGrid") private var videoGrid = UIDevice.current.userInterfaceIdiom == .pad
     @AppStorage("library.sort") private var sortRaw = MediaSort.importedAt.rawValue
     @AppStorage("library.direction") private var directionRaw = SortDirection.descending.rawValue
     @State private var query = ""
@@ -192,12 +195,7 @@ private struct LibraryBrowser: View {
             // Pinned below the navigation bar, while the list stays the primary
             // scroll view so the large title and the search field can collapse.
             .safeAreaInset(edge: .top, spacing: 0) {
-                if folderPath == nil {
-                    categoryPicker
-                        .padding(margins)
-                        .padding(.bottom, 8)
-                        .background(Theme.bg)
-                }
+                if folderPath == nil { categoryBar }
             }
     }
 
@@ -239,6 +237,7 @@ private struct LibraryBrowser: View {
             .toolbar { navigationToolbar }
             .prismBrandToolbar(isVisible: folderPath == nil) { showsAbout = true }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomStatus }
+            .tabBarMakesRoom(isSelecting)
     }
 
     private var browserWithTasks: some View {
@@ -486,6 +485,41 @@ private struct LibraryBrowser: View {
         .frame(minHeight: 36)
     }
 
+    /// The layout button and the sort menu stand beside the categories where the
+    /// page is wide, or too low for a row of their own: on a phone held sideways
+    /// the bars and four rows of controls left room for one video and a half.
+    private var sortsBesideCategories: Bool {
+        folderPath == nil && !dynamicTypeSize.isAccessibilitySize
+            && (verticalSizeClass == .compact || horizontalSizeClass == .regular)
+    }
+
+    private var categoryBar: some View {
+        HStack(spacing: 12) {
+            categoryPicker
+                // Three words need no more, however wide the page is.
+                .frame(maxWidth: sortsBesideCategories ? 480 : .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if sortsBesideCategories {
+                HStack {
+                    // Its place stays free for the other categories. The control
+                    // under the finger would change its width with it.
+                    layoutToggle.leftOut(effectiveCategory != .videos)
+                    sortMenu
+                }
+                .leftOut(hasNothingToSort)
+                // They take touches above and below the bar as well.
+                .padding(.vertical, -4)
+            }
+        }
+        .padding(.leading, margins.leading)
+        .padding(.trailing, sortsBesideCategories ? headerInsets.trailing : margins.trailing)
+        .padding(.bottom, 8)
+        .background(Theme.bg)
+    }
+
+    /// While the page looks for the files of another category there may be some.
+    private var hasNothingToSort: Bool { completedRequest == nil || (selectionReady && !hasResults) }
+
     /// Around the header, the same in the list and in the grid. The arrow at its
     /// end has a little space of its own beside it.
     private var headerInsets: EdgeInsets {
@@ -502,7 +536,7 @@ private struct LibraryBrowser: View {
                 HStack {
                     sortMenu
                     Spacer()
-                    layoutToggle
+                    if effectiveCategory == .videos { layoutToggle }
                 }
                 .frame(minHeight: 44)
             }
@@ -510,7 +544,7 @@ private struct LibraryBrowser: View {
             HStack {
                 count
                 Spacer()
-                layoutToggle
+                if effectiveCategory == .videos { layoutToggle }
                 sortMenu
             }
             // As high as the layout button, which only the videos have: the
@@ -523,18 +557,16 @@ private struct LibraryBrowser: View {
     /// leaves the text most of the row.
     private var headerSymbolSize: CGFloat { min(scaledHeaderSymbolSize, 28) }
 
-    @ViewBuilder private var layoutToggle: some View {
-        if effectiveCategory == .videos {
-            Button { videoGrid.toggle() } label: {
-                Image(systemName: videoGrid ? "list.bullet" : "square.grid.2x2")
-                    .font(.system(size: headerSymbolSize, weight: .medium))
-                    .foregroundStyle(Theme.subtle)
-                    .touchArea(minWidth: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(videoGrid ? "列表视图" : "网格视图")
-            .accessibilityIdentifier("library.toggleLayout")
+    private var layoutToggle: some View {
+        Button { videoGrid.toggle() } label: {
+            Image(systemName: videoGrid ? "list.bullet" : "square.grid.2x2")
+                .font(.system(size: headerSymbolSize, weight: .medium))
+                .foregroundStyle(Theme.subtle)
+                .touchArea(minWidth: 44)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(videoGrid ? "列表视图" : "网格视图")
+        .accessibilityIdentifier("library.toggleLayout")
     }
 
     private var sortMenu: some View {
@@ -588,10 +620,12 @@ private struct LibraryBrowser: View {
 
     private var mediaList: some View {
         List {
-            listHeader
-                .listRowBackground(Theme.bg)
-                .listRowSeparator(.hidden)
-                .listRowInsets(headerInsets)
+            if !sortsBesideCategories {
+                listHeader
+                    .listRowBackground(Theme.bg)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(headerInsets)
+            }
             ForEach(filteredFolders) { folder in folderRow(folder) }
             ForEach(filteredItems) { item in
                 mediaRow(item)
@@ -630,7 +664,8 @@ private struct LibraryBrowser: View {
                     }
                     DesignIcon(name: "IconFolder", size: 28)
                         .foregroundStyle(Theme.muted).frame(width: 56, height: 56)
-                        .surfaceCard(cornerRadius: 12)
+                        // As round as the thumbnails in the same list.
+                        .surfaceCard(cornerRadius: 10)
                     VStack(alignment: .leading, spacing: 4) {
                         // The weight of the file names in the same list.
                         Text(folder.name)
@@ -915,10 +950,15 @@ private struct LibraryBrowser: View {
 
     private var mediaGrid: some View {
         let videos = effectiveCategory == .videos
-        let columns = [GridItem(.adaptive(minimum: videos ? 150 : 104), spacing: videos ? 12 : 2)]
+        // Six and more in a row, each as small as on a phone, on an iPad.
+        let isLarge = horizontalSizeClass == .regular && verticalSizeClass == .regular
+        let least: CGFloat = videos ? (isLarge ? 200 : 150) : (isLarge ? 150 : 104)
+        let columns = [GridItem(.adaptive(minimum: least), spacing: videos ? 12 : 2)]
         return ScrollView {
-            listHeader
-                .padding(headerInsets)
+            if !sortsBesideCategories {
+                listHeader
+                    .padding(headerInsets)
+            }
             LazyVGrid(columns: columns, spacing: videos ? 16 : 2) {
                 ForEach(filteredItems) { item in
                     Button { open(item) } label: { gridTile(item) }
@@ -931,6 +971,8 @@ private struct LibraryBrowser: View {
             }
             // In line with the count above, as the rows of the list are.
             .padding(videos ? margins : EdgeInsets())
+            // As far from the categories as from each other.
+            .padding(.top, videos && sortsBesideCategories ? 4 : 0)
             .padding(.bottom)
         }
         .accessibilityIdentifier(videos ? "library.videoGrid" : "library.photoGrid")
@@ -1091,7 +1133,9 @@ private struct LibraryBrowser: View {
         } label: {
             Text(isSelecting ? "完成" : "选择").font(AppTypography.subheadline)
         }
-        .foregroundStyle(isSelecting ? Theme.accent : Theme.text)
+        // A bar does not dim a title that has a colour of its own. Grey only on
+        // an empty page: every refresh makes the button wait for a moment.
+        .foregroundStyle(isSelecting ? Theme.accent : hasResults ? Theme.text : Theme.subtle)
         // A page holding only folders can be selected from as well.
         .disabled(!isSelecting && !canSelect)
         .accessibilityLabel(isSelecting ? "完成选择" : effectiveCategory == .folders ? "选择文件夹或文件" : "选择文件")
@@ -1548,12 +1592,17 @@ private struct MoveDestinationSheet: View {
 }
 
 private extension View {
-    /// The bar above the tab bar while selecting, importing or deleting: a
-    /// surface with a hairline along its top edge, so it reads as a toolbar
-    /// rather than as the last row of the list.
+    /// The bar at the bottom while selecting, importing or deleting: a surface
+    /// with a hairline along its top edge, so it reads as a toolbar rather than
+    /// as the last row of the list.
     func libraryStatusBar() -> some View {
         background(Theme.surface)
             .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 0.5) }
+    }
+
+    /// Takes a control away and keeps its place free.
+    func leftOut(_ isLeftOut: Bool) -> some View {
+        opacity(isLeftOut ? 0 : 1).disabled(isLeftOut).allowsHitTesting(!isLeftOut).accessibilityHidden(isLeftOut)
     }
 }
 

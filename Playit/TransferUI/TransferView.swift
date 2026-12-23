@@ -105,7 +105,7 @@ struct TransferView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     let dot = min(captionSize / 2, 12)
                     let middleOfLetters = captionSize * 0.36
-                    Circle().fill(store.isRunning ? Theme.accent : Theme.subtle)
+                    Circle().fill(store.status.needsAttention ? Theme.danger : store.isRunning ? Theme.accent : Theme.subtle)
                         .frame(width: dot, height: dot)
                         // Half as high as the letters. The middle of their line
                         // is not: it is lower in D-DIN than in the system font.
@@ -119,7 +119,7 @@ struct TransferView: View {
                 }
             }
         }
-        .padding(16).surfaceCard(cornerRadius: 16)
+        .padding(16).surfaceCard()
     }
 
     /// The address has to be typed on a computer, so it shrinks as far as it
@@ -145,7 +145,8 @@ struct TransferView: View {
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
-        .surfaceCard(cornerRadius: 12, fill: Theme.raised)
+        // Its corners follow those of the card around it.
+        .surfaceCard(cornerRadius: 10, fill: Theme.raised)
         .onChange(of: address) { _, _ in copiedAddress = false }
     }
 
@@ -222,7 +223,7 @@ struct TransferView: View {
                 .padding(12)
                 // Only the file being received sits on a card.
                 .background {
-                    if upload.state == .receiving { Color.clear.surfaceCard(cornerRadius: 12) }
+                    if upload.state == .receiving { Color.clear.surfaceCard() }
                 }
             }
         }
@@ -330,7 +331,7 @@ private struct TransferMethodButtonStyle: ButtonStyle {
             .padding(.horizontal, 12)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
-            .surfaceCard(cornerRadius: 12, fill: configuration.isPressed ? Theme.raised : Theme.surface)
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .surfaceCard(fill: configuration.isPressed ? Theme.raised : Theme.surface)
+            .contentShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 }

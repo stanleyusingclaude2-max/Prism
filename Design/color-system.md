@@ -26,7 +26,7 @@
 
 ## 材质
 
-- **卡片** `surfaceCard()`：Surface 底 + 顶部 4.5% 白色的微光（`Theme.sheen`）+ 0.5 pt Hairline 边线，代替实色边框。
+- **卡片** `surfaceCard()`：Surface 底 + 顶部 4.5% 白色的微光（`Theme.sheen`）+ 0.5 pt Hairline 边线，代替实色边框。圆角是 `Theme.cardRadius`，和系统分组列表的一组一样：iOS 26 起 26 pt，更早 10 pt；主要按钮和次要按钮也用它，普通高度时在 iOS 26 上正好是胶囊形。卡片里的小卡片和缩略图是 10 pt。
 - **分组列表行** `surfaceRow()`：Surface 底 + Hairline 分隔线。媒体库的分隔线从文字处开始，不从缩略图开始；它画在行里（`LibraryRow`），选择文件时跟着文字右移，系统的分隔线不会。
 - **视频与图片上的控件** `glass()` / `GlassBackground`：超薄材质 + 20–55% 黑色（保证亮画面上白色图标清楚）+ 14% 白色边线。
 - **主要操作** `accentFill()` / `AccentFillBackground` / `PrimaryButtonStyle`：AccentColor → AccentDeep 的纵向渐变，上缘一道高光。次要操作 `SecondaryButtonStyle`：Raised 底的卡片。

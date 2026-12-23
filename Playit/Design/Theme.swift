@@ -39,12 +39,23 @@ enum Theme {
     /// Scrims behind the player's top and bottom controls.
     static let scrimTop = LinearGradient(colors: [.black.opacity(0.68), .clear], startPoint: .top, endPoint: .bottom)
     static let scrimBottom = LinearGradient(colors: [.clear, .black.opacity(0.82)], startPoint: .top, endPoint: .bottom)
+
+    /// How round cards and the buttons between them are: as the groups of the
+    /// system's lists, which stand on the pages around them. iOS 26 made those
+    /// much rounder, and with this radius a button of the usual height is a
+    /// capsule there, as the system's own buttons are.
+    static let cardRadius: CGFloat = {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { return 26 }
+        #endif
+        return 10
+    }()
 }
 
 extension View {
     /// A card on the background: surface fill, a faint sheen at the top and a
     /// hairline edge, instead of a solid border.
-    func surfaceCard(cornerRadius: CGFloat = 16, fill: Color = Theme.surface) -> some View {
+    func surfaceCard(cornerRadius: CGFloat = Theme.cardRadius, fill: Color = Theme.surface) -> some View {
         background {
             let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             shape.fill(fill)
@@ -110,9 +121,9 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, 18)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
-            .accentFill(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accentFill(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.78 : 1) : 0.45)
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 }
 
@@ -127,9 +138,9 @@ struct SecondaryButtonStyle: ButtonStyle {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
-            .surfaceCard(cornerRadius: 12, fill: configuration.isPressed ? Theme.border : Theme.raised)
+            .surfaceCard(fill: configuration.isPressed ? Theme.border : Theme.raised)
             .opacity(isEnabled ? 1 : 0.45)
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 }
 

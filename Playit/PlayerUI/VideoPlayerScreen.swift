@@ -123,7 +123,7 @@ struct VideoPlayerScreen: View {
                 let safeArea = effectiveSafeArea(geometry.safeAreaInsets)
                 let landscape = geometry.size.width > geometry.size.height
                 videoViewport(safeArea: safeArea, topRowArea: besideWindowButtons(safeArea, in: geometry),
-                              isLandscapeInterface: landscape)
+                              isLandscapeInterface: landscape, picture: pictureFrame(in: geometry.size))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.black)
                     .onChange(of: landscape, initial: true) { _, value in
@@ -281,7 +281,7 @@ struct VideoPlayerScreen: View {
                                  })
         }
         .sheet(isPresented: $showsGestureGuide, onDismiss: { refreshChrome(reveal: true) }) {
-            PlaybackGestureGuide()
+            PlaybackGestureGuide(hasLandscapeButton: !isWideScreen)
         }
         .sheet(item: $framePresentation, onDismiss: {
             controller.exportedFrameURL = nil
@@ -336,7 +336,21 @@ struct VideoPlayerScreen: View {
 
     // MARK: Layout
 
-    private func videoViewport(safeArea: EdgeInsets, topRowArea: EdgeInsets, isLandscapeInterface: Bool) -> some View {
+    /// Where the picture lies on the screen. Nil while it is magnified and can
+    /// be anywhere, and while its size is not known yet.
+    private func pictureFrame(in viewport: CGSize) -> CGRect? {
+        guard !controller.isVideoZoomed,
+              let geometry = controller.displayGeometry
+                ?? VideoDisplayGeometry(width: Double(item.pixelWidth ?? 0), height: Double(item.pixelHeight ?? 0),
+                                        rotationDegrees: 0),
+              let frame = VideoSurfaceLayout(viewportWidth: Double(viewport.width), viewportHeight: Double(viewport.height),
+                                             geometry: geometry)?.videoFrame
+        else { return nil }
+        return CGRect(x: frame.x, y: frame.y, width: frame.width, height: frame.height)
+    }
+
+    private func videoViewport(safeArea: EdgeInsets, topRowArea: EdgeInsets, isLandscapeInterface: Bool,
+                               picture: CGRect?) -> some View {
         ZStack {
             // The decoder surface stays mounted and keeps the same layout while controls fade.
             PlaybackSurface(controller: controller, onTap: toggleControls, onSwipe: handleSwipe,
@@ -344,7 +358,8 @@ struct VideoPlayerScreen: View {
                 .accessibilityIdentifier("player.video")
                 .accessibilityValue(tr("%@，%@", isFullscreen ? tr("横屏") : tr("常规"),
                                        controller.isVideoZoomed ? tr("已放大") : tr("完整画面")))
-            playbackChrome(safeArea: safeArea, topRowArea: topRowArea, isLandscapeInterface: isLandscapeInterface)
+            playbackChrome(safeArea: safeArea, topRowArea: topRowArea, isLandscapeInterface: isLandscapeInterface,
+                           picture: picture)
                 .opacity(controlsAreVisible ? 1 : 0)
                 .allowsHitTesting(controlsAreVisible)
                 // Hidden controls are disabled too: keyboard focus cannot land on
@@ -368,6 +383,7 @@ struct VideoPlayerScreen: View {
             }
         }
         .foregroundStyle(Theme.text)
+        .coordinateSpace(.named(playerSpace))
         // The timeline, seek gestures and frame buttons follow the direction the
         // video plays, so they are not mirrored for right-to-left languages.
         .environment(\.layoutDirection, .leftToRight)
@@ -378,7 +394,8 @@ struct VideoPlayerScreen: View {
         .accessibilityIdentifier(isFullscreen ? "player.fullscreen" : "player.viewport")
     }
 
-    private func playbackChrome(safeArea: EdgeInsets, topRowArea: EdgeInsets, isLandscapeInterface: Bool) -> some View {
+    private func playbackChrome(safeArea: EdgeInsets, topRowArea: EdgeInsets, isLandscapeInterface: Bool,
+                                picture: CGRect?) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Button(action: closePlayer) { DesignIcon(name: "IconBack") }
@@ -438,7 +455,7 @@ struct VideoPlayerScreen: View {
                                 showsMilliseconds: !controller.isPlaying && !controller.isScrubbing,
                                 frameNumbering: controller.isPlaying || controller.isScrubbing || controller.isScreenSeeking
                                     ? nil : controller.frameNumbering,
-                                highlighted: controller.isScrubbing)
+                                highlighted: controller.isScrubbing, picture: picture)
                 timeline
                 transportRow(isLandscapeInterface: isLandscapeInterface)
             }
@@ -741,6 +758,13 @@ struct VideoPlayerScreen: View {
         }
     }
 
+    /// An iPad or an unfolded iPhone Duo. It already gives landscape video room,
+    /// and the system may not honor a forced rotation there. Nor can a small
+    /// window on an iPad be turned.
+    private var isWideScreen: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad || (horizontalSizeClass == .regular && verticalSizeClass == .regular)
+    }
+
     @ViewBuilder
     private func rotateButton(isLandscapeInterface: Bool) -> some View {
         if isFullscreen {
@@ -748,12 +772,8 @@ struct VideoPlayerScreen: View {
                 .buttonStyle(ChromeIconButtonStyle())
                 .accessibilityLabel("退出横屏")
                 .accessibilityIdentifier("player.fullscreenToggle")
-        } else if controller.displayGeometry?.fullscreenOrientation == .landscape && !isLandscapeInterface
-                    && horizontalSizeClass != .regular && UIDevice.current.userInterfaceIdiom != .pad {
-            // Portrait and square videos already fill a phone held upright. A wide
-            // screen (iPad, an unfolded iPhone Duo) already gives landscape video
-            // room, and the system may not honor a forced rotation there. Nor can
-            // a small window on an iPad be turned.
+        } else if controller.displayGeometry?.fullscreenOrientation == .landscape && !isLandscapeInterface && !isWideScreen {
+            // Portrait and square videos already fill a phone held upright.
             Button(action: enterFullscreen) { DesignIcon(name: "IconRotate") }
                 .buttonStyle(ChromeIconButtonStyle())
                 .accessibilityLabel("横屏播放")
@@ -1250,6 +1270,9 @@ struct VideoPlayerScreen: View {
     }
 }
 
+/// The coordinate space of the whole player, from edge to edge of its window.
+private let playerSpace = "player"
+
 /// The time readout observes only the playback clock, so a frame tick does not
 /// re-render the rest of the player.
 private struct PlaybackTimeRow: View {
@@ -1259,6 +1282,9 @@ private struct PlaybackTimeRow: View {
     /// Set while paused: the frame on screen is numbered (“第 N 帧”).
     let frameNumbering: FrameNumbering?
     let highlighted: Bool
+    /// Where the picture lies in the player's space, if that is known.
+    let picture: CGRect?
+
     private var time: some View {
         Text(MediaFormatting.time(clock.time, milliseconds: showsMilliseconds))
             .foregroundStyle(highlighted ? Theme.accent : Theme.text)
@@ -1305,12 +1331,33 @@ private struct PlaybackTimeRow: View {
         .allowsHitTesting(false)
     }
 
-    /// Dark behind the words only. One strip from side to side also covered a
-    /// band of the picture, and a pause is there to look at it.
-    private func backed(_ words: some View) -> some View {
-        words
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+    private func backed(_ words: some View) -> some View { words.modifier(DarkOverPicture(picture: picture)) }
+}
+
+/// Dark behind words that stand on the picture, and only behind them: one strip
+/// from side to side also covered a band of the picture, and a pause is there to
+/// look at it.
+///
+/// Beside the picture the words are on black already. Nobody saw the dark shape
+/// there, only that they began 10 points after the progress bar below them.
+private struct DarkOverPicture: ViewModifier {
+    let picture: CGRect?
+    @State private var place: CGRect?
+
+    private var isOnPicture: Bool {
+        guard let picture, let place else { return true }
+        return picture.intersects(place)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, isOnPicture ? 10 : 0).padding(.vertical, 5)
+            .background {
+                if isOnPicture {
+                    RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Color.black.opacity(0.72))
+                }
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(playerSpace)) } action: { place = $0 }
     }
 }
 

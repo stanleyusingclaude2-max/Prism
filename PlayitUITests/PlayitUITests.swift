@@ -159,13 +159,11 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(motion.waitForExistence(timeout: 15))
         Thread.sleep(forTimeInterval: 1.5)
         keepScreenshot("01-library-videos")
-        // The page's own parts begin and end where the system's search field
-        // does, on every device.
-        let search = searchField.frame
-        let categories = app.segmentedControls["library.category"].frame
-        XCTAssertEqual(categories.minX, search.minX, accuracy: 1)
-        XCTAssertEqual(categories.maxX, search.maxX, accuracy: 1)
-        XCTAssertEqual(motion.frame.minX, search.minX, accuracy: 1)
+        checkHeaderEndsWithTheSearchField()
+        // The tiles of the grid, which an iPad begins with, have several places.
+        if !app.scrollViews["library.videoGrid"].exists {
+            XCTAssertEqual(motion.frame.minX, searchField.frame.minX, accuracy: 1)
+        }
         // Until 0.3.13 "+" was a dark icon on the dark bar before iOS 26. It
         // could be tapped, so every other check passed.
         for identifier in ["library.select", "library.settings", "library.import"] {
@@ -213,6 +211,8 @@ final class PlayitUITests: XCTestCase {
         pausePlayback()
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("06-player-paused")
+        // Upright, the picture ends above the times.
+        checkTimes(standOnThePicture: false)
         app.buttons["player.options"].tap()
         Thread.sleep(forTimeInterval: 1.5)
         keepScreenshot("07-player-options")
@@ -413,6 +413,7 @@ final class PlayitUITests: XCTestCase {
     /// The library and the player held sideways (on an iPad, its landscape
     /// layout), kept for review.
     func testCaptureLandscape() {
+        continueAfterFailure = true
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
         XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 15))
@@ -421,6 +422,12 @@ final class PlayitUITests: XCTestCase {
         // screenshot of a landscape layout comes back turned and cut. The
         // screen's comes back whole, turned a quarter.
         keepScreenshot("land-1-library", screen: true)
+        // Below each other, the bars, the categories and the sort menu left room
+        // for one video and a half.
+        checkHeaderEndsWithTheSearchField()
+        XCTAssertEqual(app.buttons["library.sort"].frame.midY,
+                       app.segmentedControls["library.category"].frame.midY, accuracy: 2)
+        selectEverything("land-1b-selecting", screen: true)
         // Sideways, a phone shows two rows, and four swipes did not bring the
         // fifth one up in the simulator: the player opens from the top row.
         let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
@@ -574,10 +581,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertGreaterThan(brightness(of: app).brightest, 0.3, "The inner display stayed black")
         XCTAssertGreaterThan(app.frame.width, closedWidth, "The phone did not open")
         keepScreenshot("open-1-library")
-        let search = searchField.frame
-        let categories = app.segmentedControls["library.category"].frame
-        XCTAssertEqual(categories.minX, search.minX, accuracy: 1)
-        XCTAssertEqual(categories.maxX, search.maxX, accuracy: 1)
+        checkHeaderEndsWithTheSearchField()
         app.buttons["library.select"].tap()
         topRow.tap()
         Thread.sleep(forTimeInterval: 0.5)
@@ -654,10 +658,11 @@ final class PlayitUITests: XCTestCase {
             XCTFail("No search field: \(place). After pulling the list down: \(searchField.exists)")
         }
         check("launch")
-        app.buttons["library.toggleLayout"].tap()
-        check("grid")
-        app.buttons["library.toggleLayout"].tap()
-        check("list")
+        for _ in 1...2 {
+            app.buttons["library.toggleLayout"].tap()
+            Thread.sleep(forTimeInterval: 0.5)
+            check(app.scrollViews["library.videoGrid"].exists ? "grid" : "list")
+        }
         app.buttons["所有图片"].tap()
         check("images")
         app.buttons["文件夹"].tap()
@@ -714,6 +719,9 @@ final class PlayitUITests: XCTestCase {
     func testCaptureSecondaryScreens() {
         let motion = app.buttons["media.sample-motion.mp4"]
         XCTAssertTrue(motion.waitForExistence(timeout: 15))
+        // Only an iPad and an iPhone Duo have their tabs elsewhere.
+        let tabsMakeRoom = tabsAreBelow
+        XCTAssertTrue(tabsMakeRoom || UIDevice.current.userInterfaceIdiom == .pad || setHinge(0))
         app.buttons["library.select"].tap()
         // The two at the top: on a small screen the bar for the selection covers
         // the last row, and a tap meant for it lands on "全选".
@@ -723,6 +731,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(review.label, "已选 2 项")
         Thread.sleep(forTimeInterval: 0.5)
         keepScreenshot("08-library-selecting")
+        XCTAssertFalse(tabsAreBelow, "Two bars, one above the other")
 
         review.tap()
         let reviewDone = app.buttons["selection.reviewDone"]
@@ -742,6 +751,10 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         app.buttons["library.select"].tap()
         XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 5))
+        if tabsMakeRoom {
+            expectation(for: NSPredicate { _, _ in self.tabsAreBelow }, evaluatedWith: nil)
+            waitForExpectations(timeout: 5)
+        }
 
         tab("传文件").tap()
         app.buttons["transfer.usbHelp"].tap()
@@ -1021,6 +1034,10 @@ final class PlayitUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("first-\(name)")
             checkSearchFieldShowsItsPrompt(name)
+            // There is nothing to select. The word was white all the same.
+            let select = app.buttons["library.select"]
+            XCTAssertFalse(select.isEnabled, name)
+            XCTAssertLessThan(brightness(of: select).brightest, 0.7, "\(name): the button looks as if it did something")
             if size == nil {
                 for link in links {
                     XCTAssertLessThan(link.frame.height, 30, "\(name): “\(link.label)” takes two lines")
@@ -1700,6 +1717,10 @@ final class PlayitUITests: XCTestCase {
         }
         XCTAssertTrue(app.staticTexts["上传中断，请保持同一 Wi-Fi 并重试。"].waitForExistence(timeout: 10))
         keepScreenshot("19-transfer-interrupted")
+        // The dot before the line that says so was as blue as in good times.
+        let status = app.staticTexts["transfer.status"].firstMatch.frame
+        let dot = lightestColour(in: CGRect(x: status.minX - 16, y: status.minY, width: 14, height: min(status.height, 20)))
+        XCTAssertGreaterThan(dot.red, dot.blue + 0.2, "The dot is not red: \(dot)")
 
         tab("媒体库").tap()
         app.buttons["所有图片"].tap()
@@ -1754,6 +1775,9 @@ final class PlayitUITests: XCTestCase {
             tapControl(app.buttons["player.close"]) { !clock.exists }
             expectation(for: NSPredicate(format: "label CONTAINS %@", "上次看到 1"), evaluatedWith: row)
             waitForExpectations(timeout: 10)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("22b-watched")
+            checkWatchedLine(of: row)
 
             row.tap()
             guard restart.waitForExistence(timeout: 20) else { return XCTFail("It started from the beginning") }
@@ -2163,12 +2187,14 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(playPause.label, "播放")
         let reset = app.buttons["player.resetZoom"]
         XCTAssertTrue(reset.waitForExistence(timeout: 5))
+        checkTimes(standOnThePicture: true)
         reset.tap()
         expectation(for: NSPredicate { _, _ in
             (video.value as? String)?.contains("完整画面") == true
         }, evaluatedWith: nil)
         waitForExpectations(timeout: 5)
         XCTAssertEqual(playPause.label, "播放")
+        checkTimes(standOnThePicture: false)
     }
 
     func testScreenSwipeSeeksBothWaysAndPreservesPause() {
@@ -2250,8 +2276,11 @@ final class PlayitUITests: XCTestCase {
         revealByScrolling(entry)
         entry.tap()
         XCTAssertTrue(app.navigationBars["操作手势"].waitForExistence(timeout: 5))
-        let guide = app.scrollViews["player.gestureGuide.scroll"]
-        XCTAssertTrue(guide.exists)
+        let items = app.descendants(matching: .any)
+        XCTAssertTrue(items["player.gestureGuide.seek"].firstMatch.exists)
+        // Only where the player has the button. A wide screen never does.
+        if app.horizontalSizeClass != .regular { revealByScrolling(items["player.gestureGuide.landscape"].firstMatch) }
+        revealByScrolling(items["player.gestureGuide.capture"].firstMatch)
         app.buttons["player.gestureGuide.done"].tap()
         expectation(for: NSPredicate { _, _ in
             playPause.isHittable && playPause.label == "播放"
@@ -2476,6 +2505,8 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(clear.isSelected)
         Thread.sleep(forTimeInterval: 2)
         keepScreenshot("rotated-clear-view")
+        // An iPad is wider than the picture, and the end of the times beside it.
+        if UIDevice.current.userInterfaceIdiom == .phone { checkTimes(standOnThePicture: true) }
         clear.tap()
         XCTAssertFalse(clear.isSelected)
         let quickCapture = app.buttons["player.quickCapture"]
@@ -2790,6 +2821,14 @@ final class PlayitUITests: XCTestCase {
     /// as the bar still exists and can be tapped.
     private func brightness(of element: XCUIElement) -> (brightest: Double, median: Double) {
         guard let image = element.screenshot().image.cgImage else { return (0, 0) }
+        let pixels = self.pixels(of: image)
+        let values = pixels.indices.filter { $0 % 4 != 3 }.map { pixels[$0] }.sorted()
+        guard let brightest = values.last else { return (0, 0) }
+        return (Double(brightest) / 255, Double(values[values.count / 2]) / 255)
+    }
+
+    /// Four bytes for each pixel: red, green, blue and one that says nothing.
+    private func pixels(of image: CGImage) -> [UInt8] {
         // A whole screen is made smaller first: all of its pixels take seconds.
         let scale = min(1, 200 / Double(max(image.width, image.height)))
         let width = max(1, Int(Double(image.width) * scale)), height = max(1, Int(Double(image.height) * scale))
@@ -2801,10 +2840,7 @@ final class PlayitUITests: XCTestCase {
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
             return true
         }
-        guard drawn else { return (0, 0) }
-        // The last byte of each pixel says nothing.
-        let values = pixels.indices.filter { $0 % 4 != 3 }.map { pixels[$0] }.sorted()
-        return (Double(values[values.count - 1]) / 255, Double(values[values.count / 2]) / 255)
+        return drawn ? pixels : []
     }
 
     /// Selects all of the library's videos and leaves the selection again. The
@@ -2813,9 +2849,12 @@ final class PlayitUITests: XCTestCase {
     /// the number and the words change.
     private func selectEverything(_ name: String, screen: Bool = false) {
         let done = app.buttons["library.select"], all = app.buttons["selection.all"]
+        let tabsMakeRoom = tabsAreBelow
         done.tap()
         XCTAssertTrue(all.waitForExistence(timeout: 5), name)
-        Thread.sleep(forTimeInterval: 0.5)
+        Thread.sleep(forTimeInterval: 1)
+        // One bar at the bottom, not two.
+        if tabsMakeRoom { XCTAssertFalse(tabsAreBelow, "\(name): the tabs stayed below the bar of the selection") }
         let row = all.frame.midY
         all.tap()
         Thread.sleep(forTimeInterval: 0.5)
@@ -2823,6 +2862,67 @@ final class PlayitUITests: XCTestCase {
         XCTAssertLessThan(app.buttons["selection.review"].frame.height, 60, "\(name): the count stands in pieces")
         XCTAssertEqual(all.frame.midY, row, accuracy: 4, "\(name): the buttons moved")
         done.tap()
+        guard tabsMakeRoom else { return }
+        expectation(for: NSPredicate { _, _ in self.tabsAreBelow }, evaluatedWith: nil)
+        waitForExpectations(timeout: 5)
+    }
+
+    /// Whether the tabs are at the bottom of the screen. An iPad has them at the
+    /// top, and an iPhone Duo at one side while it is wider than high.
+    private var tabsAreBelow: Bool {
+        let bar = app.tabBars.firstMatch, tab = bar.buttons.firstMatch
+        guard bar.exists, tab.exists, tab.isHittable else { return false }
+        return bar.frame.width > bar.frame.height && tab.frame.midY > app.frame.midY
+    }
+
+    /// The library's own controls begin and end where the system's search field
+    /// does, on every device. Where the page is wide or low the sort menu stands
+    /// beside the categories and is the last of them.
+    private func checkHeaderEndsWithTheSearchField() {
+        let search = searchField.frame
+        let categories = app.segmentedControls["library.category"].frame, sort = app.buttons["library.sort"].frame
+        XCTAssertEqual(categories.minX, search.minX, accuracy: 1)
+        let last = abs(sort.midY - categories.midY) < 8 ? sort : categories
+        XCTAssertEqual(last.maxX, search.maxX, accuracy: 2)
+    }
+
+    /// Paused, the times in the player begin and end with the progress bar. Over
+    /// the picture they stand in dark shapes that do so, 10 points further in.
+    private func checkTimes(standOnThePicture: Bool) {
+        let bar = app.descendants(matching: .any)["player.timeline"].firstMatch.frame
+        let inset: CGFloat = standOnThePicture ? 10 : 0
+        XCTAssertEqual(app.staticTexts["player.currentTime"].frame.minX, bar.minX + inset, accuracy: 1)
+        XCTAssertEqual(app.staticTexts["player.duration"].frame.maxX, bar.maxX - inset, accuracy: 1)
+    }
+
+    /// The blue line at the foot of a thumbnail in the list, as long as the part
+    /// of the video that has been watched: here more than a third and less than
+    /// three quarters.
+    private func checkWatchedLine(of row: XCUIElement) {
+        guard !app.scrollViews["library.videoGrid"].exists else { return }
+        // The thumbnail is 96 by 64 points, and the line 3 points high.
+        func line(_ share: CGFloat) -> CGRect {
+            CGRect(x: row.frame.minX + 96 * share, y: row.frame.midY + 30, width: 2, height: 1)
+        }
+        let watched = lightestColour(in: line(0.3)), rest = lightestColour(in: line(0.8))
+        XCTAssertGreaterThan(watched.blue, 0.85, "No line where the video was watched: \(watched)")
+        XCTAssertLessThan(rest.blue, 0.5, "The line goes on after the watched part: \(rest)")
+    }
+
+    /// The lightest colour in a part of the app's screen, each part of it from 0 to 1.
+    private func lightestColour(in area: CGRect) -> (red: Double, green: Double, blue: Double) {
+        guard let screen = app.screenshot().image.cgImage else { return (0, 0, 0) }
+        let scale = CGFloat(screen.width) / app.frame.width
+        let part = CGRect(x: area.minX * scale, y: area.minY * scale, width: area.width * scale, height: area.height * scale)
+        guard let image = screen.cropping(to: part.integral) else { return (0, 0, 0) }
+        let pixels = self.pixels(of: image)
+        var lightest = (red: 0.0, green: 0.0, blue: 0.0)
+        for index in stride(from: 0, to: pixels.count, by: 4) {
+            let red = Double(pixels[index]) / 255, green = Double(pixels[index + 1]) / 255
+            let blue = Double(pixels[index + 2]) / 255
+            if red + green + blue > lightest.red + lightest.green + lightest.blue { lightest = (red, green, blue) }
+        }
+        return lightest
     }
 
     /// A finger lands beside the symbol or the word of a button as often as on

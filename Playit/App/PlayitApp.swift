@@ -87,7 +87,7 @@ struct PlayitApp: App {
                         Button("取消", action: cancelOpen)
                     }
                     .padding(20)
-                    .surfaceCard(cornerRadius: 14)
+                    .surfaceCard()
                     .tint(Theme.accent)
                 }
             }

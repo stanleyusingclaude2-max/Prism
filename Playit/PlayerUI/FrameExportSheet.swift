@@ -29,9 +29,9 @@ struct FrameExportSheet: View {
                         Image(uiImage: preview)
                             .resizable()
                             .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             // Keeps a dark frame from melting into the sheet, like the thumbnails.
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 .strokeBorder(Theme.hairline, lineWidth: 0.5))
                             .accessibilityLabel("保存的画面")
                             .frame(maxWidth: widest(preview))
