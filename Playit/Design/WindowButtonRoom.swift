@@ -66,9 +66,10 @@ extension View {
     /// before the right edge of the window.
     func clearOfWindowButtons(margin: CGFloat) -> some View { modifier(ClearOfWindowButtons(margin: margin)) }
 
-    /// For a page of rows in a sheet, where no tab bar stands below the last one:
-    /// lets it be scrolled above the buttons. They lay on its right half, where
-    /// the files under 已选 have their check marks.
+    /// For a page of rows: lets the last one be scrolled above the buttons. In a
+    /// sheet no tab bar stands below it, and they lay on its right half, where the
+    /// files under 已选 have their check marks. While the iPad is on its side they
+    /// reach higher than the tabs, and lay on the menu of the library's last file.
     func endsAboveWindowButtons(_ isNeeded: Bool) -> some View {
         modifier(EndsAboveWindowButtons(isNeeded: isNeeded))
     }

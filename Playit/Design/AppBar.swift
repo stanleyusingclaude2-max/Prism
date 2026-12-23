@@ -3,9 +3,9 @@ import UIKit
 
 /// Where a page's bar is, which decides where its title can stand.
 enum AppBarPlace {
-    /// A sheet, with a bar of its own and rows down to the end of the window.
+    /// A sheet, with a bar of its own.
     case sheet
-    /// A full-screen cover, with a bar of its own.
+    /// A full-screen cover, with a bar of its own and a picture instead of rows.
     case cover
     /// The library's first page. The mark and the name "Prism" stand at the
     /// start of its bar (`prismBrandToolbar`).
@@ -67,7 +67,7 @@ private struct AppBar: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .endsAboveWindowButtons(place == .sheet)
+            .endsAboveWindowButtons(place != .cover)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(background, for: .navigationBar)

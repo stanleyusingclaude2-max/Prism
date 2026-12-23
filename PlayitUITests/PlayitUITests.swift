@@ -3450,8 +3450,8 @@ final class PlayitUITests: XCTestCase {
     /// An iPad puts buttons of its own into the window of an iPhone app: from
     /// iPadOS 26 on into its top corner, from iPadOS 27 on two more into the lower
     /// right one. They lay on the player's back button, on the end of the tabs, on
-    /// 移动 and 删除 while selecting and on the last row of a page in a sheet, and
-    /// took the touches meant for these.
+    /// 移动 and 删除 while selecting and on the last row of a page, and took the
+    /// touches meant for these.
     func testControlsAreClearOfTheButtonsInAnIPadsWindow() throws {
         guard Self.onIPad, #available(iOS 26.0, *) else { throw XCTSkip("Only an iPad's windows have buttons.") }
         let motion = app.buttons["media.sample-motion.mp4"].firstMatch
@@ -3522,6 +3522,24 @@ final class PlayitUITests: XCTestCase {
             let close = app.buttons["player.close"]
             tapControl(close) { !close.exists }
         }
+        guard Self.systemTurnsTheWindow else { return }
+
+        // While the iPad is on its side the buttons reach higher than the tabs:
+        // the end of a list longer than the window.
+        let (address, session) = try receiverOfAnEmptyLibrary()
+        let video = try longVideo()
+        for number in 1...9 {
+            let saved = try answer(from: address, upload("片段 \(number).mp4", address, session), body: video)
+            XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        }
+        tab("媒体库").tap()
+        showRows()
+        // The newest stand first.
+        let menu = app.buttons["file.options.片段 1.mp4"]
+        scrollToEnd(menu)
+        keepScreenshot("corner-on-its-side-5-list-end")
+        tapMiddle(menu)
+        XCTAssertTrue(app.buttons["file.move.片段 1.mp4"].waitForExistence(timeout: 5), "The last file's menu was covered")
     }
 
     /// Brings a row up from the bottom of the screen, where a tap meant for it
