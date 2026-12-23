@@ -256,6 +256,7 @@ private struct LibraryBrowser: View {
                     in: folderPath == nil ? .library : .tabPage)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: pinsSearchField ? .always : .automatic),
                         prompt: Text(searchPlaceholder))
+            .modifier(BarStaysDuringSearch())
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
             // For the search field: the content above has its own font again.
@@ -1411,6 +1412,19 @@ private struct SearchFieldAboveList: ViewModifier {
                     isPinned = false
                 }
             }
+        }
+    }
+}
+
+/// On an iPad the bar stays in sight during a search. There is room for both,
+/// and from iPadOS 26 on no button stands beside the field that would end the
+/// search and bring the bar back.
+private struct BarStaysDuringSearch: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.1, *), UIDevice.current.userInterfaceIdiom == .pad {
+            content.searchPresentationToolbarBehavior(.avoidHidingContent)
+        } else {
+            content
         }
     }
 }

@@ -73,6 +73,8 @@
 | [51295831335](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51295831335) | 9ea3832 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，选了 20 项：媒体库 16 项，加上这个系统上还没跑过的 4 项，**全部通过**。`testACategoryBeginsAtItsTop` 十次切换，每次新的列表上面都有搜索框（第 13 条），没有图片的「所有图片」也是。97 张截图都看过，没有发现新问题 |
 | [51303928996](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51303928996) | 4bff2d1 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，媒体库 16 项，全程录屏，**全部通过**。这是最后一次改操作条（第 10 条）之后的代码：录屏里删除选中的图片时，「已选 1 项」和「取消全选」一直保留，整条一起变灰，做完收起，标签栏随后回来。87 张截图都看过，没有发现新问题 |
 | [51304029068](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51304029068) | 4bff2d1 | `xcode-27`（Xcode 27.3），iPhone 18 Pro，**iOS 27.3**，媒体库 16 项，全程录屏，**全部通过**。四段录屏里打开 App，都是标题栏、搜索框和分类先出来（0.5～0.7 秒），接着是列表，中间没有别的画面；删除时的操作条和 iOS 26.4 上一样。切换分类十次，搜索框每次都在。78 张截图都看过 |
+| [51303953251](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51303953251) | 4bff2d1 | `macos-latest`，**iPad Pro 13 英寸（M5），iPadOS 26.4**，最后一次改操作条（第 10 条）之后的 19 项，**18 项通过**：主要页面、多选、横屏、三种大小的窗口、十二种语言和字号下的空媒体库、文件夹里的搜索、重名提示、删除列表里最后一个视频、文件夹和文件一起删除。`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` **没有通过**：语言切换本身正常，它随后退出搜索时要点搜索框旁边的按钮，而 iPadOS 26 上没有这个按钮（iPadOS 18 上有「取消」）。83 张截图都看过 |
+| [51311989962](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51311989962) | 2b63e04 | `macos-15`（Xcode 26.3），**iPad Pro 13 英寸（M4），iPadOS 18.5**，13 项里 **12 项通过**，`testCaptureSmallWindow` 按设计跳过（拖窗口的一角缩小它，是 iPadOS 26 才有的）：主要页面、多选、横屏、十二种语言和字号下的空媒体库、文件夹里的搜索、「操作手势」、网格和列表之间的多选，以及每个列表上方的搜索框。52 张截图都看过，没有发现问题 |
 
 运行还在进行，结果逐条补到上表。
 

@@ -525,6 +525,12 @@ final class PlayitUITests: XCTestCase {
             keepScreenshot("window-\(name)-4-photo", screen: true)
             closePhoto.tap()
             app.buttons["所有视频"].tap()
+            searchField.tap()
+            searchField.typeText("legacy")
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("window-\(name)-4b-search", screen: true)
+            XCTAssertTrue(app.buttons["library.brand"].isHittable, "\(name): the search hides the bar")
+            endSearch()
 
             let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
             XCTAssertTrue(topRow.waitForExistence(timeout: 5), name)
@@ -1079,62 +1085,60 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(tab("المكتبة").waitForExistence(timeout: 10))
     }
 
-    /// While a search goes on, its field stands in the place of the page's bar,
-    /// and on an iPad of the tabs. An iPad has no button beside the field that
-    /// ends the search.
-    func testTheBarComesBackAfterASearch() {
+    /// On an iPhone a search takes the place of the bar until it is left. On an
+    /// iPad, where iPadOS 26 has no button that leaves it, the bar stays and can
+    /// be used.
+    func testTheBarIsThereAfterASearch() {
         continueAfterFailure = true
         let onPad = UIDevice.current.userInterfaceIdiom == .pad
-        let film = app.buttons["media.sample-motion.mp4"]
+        let film = app.buttons["media.sample-motion.mp4"], found = app.buttons["media.sample-legacy.avi"]
         XCTAssertTrue(film.waitForExistence(timeout: 15))
-        func look(_ step: String) -> Bool {
-            Thread.sleep(forTimeInterval: 1.5)
-            keepScreenshot("after-search-\(step)")
-            let brand = app.buttons["library.brand"], tabs = tab("媒体库")
-            let isBack = brand.exists && brand.isHittable && tabs.exists && tabs.isHittable
-            print("SEARCH \(step): bar \(isBack), keyboard \(app.keyboards.count), words \(searchField.value ?? ""), all files \(film.exists)")
-            return isBack
+        func checkBar(_ step: String, isThere: Bool) {
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("bar-\(step)")
+            let brand = app.buttons["library.brand"]
+            XCTAssertEqual(brand.exists && brand.isHittable, isThere, "\(step): \(app.debugDescription)")
         }
-        func hideKeyboard() {
-            let keys = app.keyboards.buttons
-            guard onPad, keys.count > 0 else { return }
-            keys.element(boundBy: keys.count - 1).tap()
-        }
-        func search(for words: String) {
-            searchField.tap()
-            searchField.typeText(words)
-            XCTAssertTrue(film.waitForNonExistence(timeout: 5))
-        }
-        search(for: "legacy")
-        _ = look("1-words")
-        if onPad {
-            hideKeyboard()
-            _ = look("2-words-no-keyboard")
-            searchField.buttons.firstMatch.tap()
-            _ = look("3-cleared")
-            hideKeyboard()
-        } else {
-            endSearch()
-        }
-        XCTAssertTrue(look("4-left"))
-        XCTAssertTrue(film.exists)
-
-        search(for: "zzz-no-match")
-        app.buttons["清除搜索"].tap()
-        _ = look("5-own-button")
-        if onPad { hideKeyboard() } else { endSearch() }
-        XCTAssertTrue(look("6-own-button-left"))
-
-        // And without a word.
         searchField.tap()
-        _ = look("7-no-words")
-        if onPad { hideKeyboard() } else { endSearch() }
-        XCTAssertTrue(look("8-no-words-left"))
+        checkBar("1-no-words", isThere: onPad)
+        searchField.typeText("legacy")
+        XCTAssertTrue(film.waitForNonExistence(timeout: 5))
+        checkBar("2-words", isThere: onPad)
+        if onPad {
+            let select = app.buttons["library.select"]
+            select.tap()
+            found.tap()
+            XCTAssertEqual(app.buttons["selection.review"].label, "已选 1 项")
+            checkBar("3-selecting", isThere: true)
+            select.tap()
+            tab("传文件").tap()
+            XCTAssertTrue(app.switches["transfer.toggle"].firstMatch.waitForExistence(timeout: 5))
+            tab("媒体库").tap()
+            XCTAssertTrue(found.waitForExistence(timeout: 5))
+            checkBar("4-other-tab", isThere: true)
+            XCTAssertFalse(film.exists)
+        }
+        endSearch()
+        checkBar("5-left", isThere: true)
         XCTAssertTrue(film.exists)
+        XCTAssertTrue(tab("媒体库").isHittable)
+
+        // "清除搜索" deletes the words. The search goes on.
+        searchField.tap()
+        searchField.typeText("zzz-no-match")
+        let clear = app.buttons["清除搜索"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        clear.tap()
+        XCTAssertTrue(film.waitForExistence(timeout: 5))
+        checkBar("6-own-button", isThere: onPad)
+        endSearch()
+        checkBar("7-left-again", isThere: true)
+        XCTAssertTrue(tab("媒体库").isHittable)
     }
 
     /// Leaves a search by the button beside its field, which has another name on
-    /// every system.
+    /// every system. An iPad has none from iPadOS 26 on: there the words are
+    /// deleted, and the last key of its keyboard puts that away.
     private func endSearch() {
         let field = searchField.frame
         func beside(_ element: XCUIElementSnapshot) -> [CGRect] {
@@ -1143,10 +1147,18 @@ final class PlayitUITests: XCTestCase {
                 && (frame.midX < field.minX || frame.midX > field.maxX)
             return (isBeside ? [frame] : []) + element.children.flatMap(beside)
         }
-        guard let button = (try? app.snapshot()).flatMap({ beside($0).first }) else {
+        if let button = (try? app.snapshot()).flatMap({ beside($0).first }) {
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.midX, dy: button.midY)).tap()
+        } else if UIDevice.current.userInterfaceIdiom == .pad {
+            let delete = searchField.buttons.firstMatch, keyboard = app.keyboards.firstMatch
+            if delete.exists { delete.tap() }
+            if keyboard.waitForExistence(timeout: 3) {
+                let keys = keyboard.buttons
+                keys.element(boundBy: keys.count - 1).tap()
+            }
+        } else {
             return XCTFail("No button beside the search field: \(app.debugDescription)")
         }
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.midX, dy: button.midY)).tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
     }
