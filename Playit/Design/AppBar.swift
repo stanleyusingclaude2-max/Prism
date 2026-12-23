@@ -104,6 +104,9 @@ private struct LeadingBarTitle: ViewModifier {
                             .sharedBackgroundVisibility(.hidden)
                     }
                 }
+                // The system leaves its own title out until a selection has
+                // made room for it in the bar. Then the name stood there twice.
+                .toolbar(removing: title == nil ? nil : .title)
         } else {
             content
         }
