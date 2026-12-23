@@ -49,6 +49,7 @@
 | [51392656224](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51392656224) | 2753878 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，只重跑 `testALongerVideoGoesOnWhereItWasLeft`，**通过**：看到 0:12 离开，再打开时从 0:12 继续，点「从头播放」回到开头；回到媒体库，缩略图下面有看到一半的细线 |
 | [51388160321](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51388160321) | 0f857a7 | `xcode-27`（Xcode 27.3 RC），**iPad mini（A20 Pro），iPadOS 27.3**，Mac 和 Vision Pro 上不让位的改动以后再跑，带录屏，3 项**全部通过**：竖屏主要页面、横向视频上没有横屏按钮，以及竖着、横着时逐个点窗口角上的按钮。15 张截图和上次（51384826315）逐张比较：除了时间和暂停在哪一帧，没有差别 |
 | [51394282701](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51394282701) | bea94cd | **用 Xcode 27.3 构建最后的代码**（手动运行 `ipa.yml`，`runner` 选 `xcode-27`），给 iPhone Duo 用：Release 构建成功，生成 `Prism-0.3.15-29-unsigned.ipa`（16 MB，未签名）。构建后检查：SDK 是 iOS 27.3，`UIDeviceFamily` 只有 iPhone，版本 0.3.15（29），Bundle ID 是 `com.playit.app`，17 种语言齐全，不含测试素材 |
+| [51394337113](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51394337113) | bea94cd | `macos-latest`（Xcode 26.6），**iPad Pro 13 英寸（M5），iPadOS 26.4**，弹出页面的结尾改好以后（最后的代码）再跑，3 项里 **2 项通过**：次级页面、操作手势。没有通过的是 `testControlsAreClearOfTheButtonsInAnIPadsWindow`：竖着时窗口角上的按钮、「更多」滚到最底以后点最后一行都通过了，打开「操作手势」以后，测试程序的查询 90 秒没有等到回答。App 的日志里，主线程一直在逐个回答，每一步用的处理器时间和平时一样，只是那台机器这时几乎不给它处理器，别的进程也一样；不是 App 停住了。单独重跑的结果见下面。13 张整屏截图看过，没有问题；其中 9 张和改动以前（51367034336）逐张比较，除了时间没有差别 |
 
 运行还在进行，结果逐条补到上表。
 
