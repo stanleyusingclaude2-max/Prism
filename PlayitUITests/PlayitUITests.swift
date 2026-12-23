@@ -748,7 +748,9 @@ final class PlayitUITests: XCTestCase {
         app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName",
                                "UICTContentSizeCategoryAccessibilityXL"] + Self.chinese
         app.launch()
-        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 15))
+        // Not a file by its name: the last ones are made when they come into sight.
+        let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+        XCTAssertTrue(topRow.waitForExistence(timeout: 15))
         let layout = app.buttons["library.toggleLayout"], grid = app.scrollViews["library.videoGrid"]
         if grid.exists { layout.tap() }
         let categories = app.segmentedControls["library.category"]
