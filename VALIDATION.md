@@ -18,8 +18,8 @@
 
 | 检查 | 结果 |
 | --- | --- |
-| PlayitCore | 本机 Linux（Swift 6.0.3）262 项，0 失败，1 项跳过（只能在 macOS 上测的照片格式）。这一版没有改这个包 |
-| PlayitTransferCore | 本机 Linux 21 项，0 失败。这一版没有改这个包 |
+| PlayitCore | GitHub 的 Mac 上 266 项，0 失败；本机 Linux（Swift 6.0.3）262 项，0 失败，1 项跳过（只能在 macOS 上测的照片格式）。这一版没有改这个包 |
+| PlayitTransferCore | GitHub 的 Mac 和本机 Linux 上 21 项，0 失败。这一版没有改这个包 |
 | 上传网页 | `node --test scripts/test-upload-page.cjs` 17 项通过 |
 | Swift 语法 | tree-sitter 语法检查 96 个 Swift 文件，0 个错误 |
 | 本地化 | 17 种语言各 399 个界面键（另有 6 个按原样显示）和 3 个 Info.plist 键通过检查 |
