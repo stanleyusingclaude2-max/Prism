@@ -57,12 +57,13 @@ struct TransferView: View {
     /// One instruction at a time: off explains how to start; on shows the address
     /// as the largest thing on the page, because it has to be typed on a computer.
     private var receiverCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let isOn = store.isRunning && !store.isOpening
+        return VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
-                DesignIcon(name: "IconWifi", size: 26, growsWith: .subheadline).foregroundStyle(store.isRunning ? Theme.accent : Theme.muted)
+                DesignIcon(name: "IconWifi", size: 26, growsWith: .subheadline).foregroundStyle(isOn ? Theme.accent : Theme.muted)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Wi-Fi 传输").font(AppTypography.subheadline.weight(.semibold))
-                    Text(store.isRunning ? "传输时请让 Prism 留在前台" : "电脑和手机连同一个 Wi-Fi")
+                    Text(isOn ? "传输时请让 Prism 留在前台" : "电脑和手机连同一个 Wi-Fi")
                         .font(AppTypography.caption).foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -73,7 +74,7 @@ struct TransferView: View {
                 addressCard(address)
             } else if store.status == .draining {
                 ProgressView("正在接收").font(AppTypography.caption).tint(Theme.accent)
-            } else if store.isRunning {
+            } else if isOn {
                 ProgressView("正在开启接收…").font(AppTypography.caption).tint(Theme.accent)
             } else {
                 Text("开启后，在电脑浏览器输入这里显示的地址，把视频或图片拖进网页即可上传。")
@@ -94,18 +95,18 @@ struct TransferView: View {
                 // Turning the switch on lets the computer see this number. Apple
                 // asks for the person's permission before it leaves the device
                 // (reason 85F4.1 in PrivacyInfo.xcprivacy).
-                if !store.isRunning {
+                if !isOn {
                     Text("开启后，网页上也会显示可用空间。")
                         .foregroundStyle(Theme.subtle)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .font(AppTypography.caption)
-            if store.isRunning || store.status != .idle {
+            if isOn || store.status != .idle {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     let dot = min(captionSize / 2, 12)
                     let middleOfLetters = captionSize * 0.36
-                    Circle().fill(store.status.needsAttention ? Theme.danger : store.isRunning ? Theme.accent : Theme.subtle)
+                    Circle().fill(store.status.needsAttention ? Theme.danger : isOn ? Theme.accent : Theme.subtle)
                         .frame(width: dot, height: dot)
                         // Half as high as the letters. The middle of their line
                         // is not: it is lower in D-DIN than in the system font.

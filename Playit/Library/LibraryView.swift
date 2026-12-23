@@ -1179,57 +1179,67 @@ private struct LibraryBrowser: View {
 
     @ViewBuilder private var bottomStatus: some View {
         if isDeletingFolder {
-            HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text("正在删除文件夹…").font(AppTypography.caption); Spacer() }
-                .padding(margins).padding(.vertical).libraryStatusBar()
+            // Nearly every folder is gone in an instant, and the list shows that.
+            AfterAWait { progressLine(tr("正在删除文件夹…")) } meanwhile: {
+                if isSelecting { selectionBar.disabled(true) }
+            }
         } else if isSelecting {
             // Shown before the import status: these buttons are what the
             // person is working with, and an import can take a while.
-            let outside = hiddenCount
-            // One row for everything broke "5 éléments sélectionnés" and
-            // "Tout sélectionner" into pieces on every phone, and the words of
-            // other languages in larger text or on a narrow page.
-            ViewThatFits(in: .horizontal) {
+            selectionBar
+        } else if store.isImporting {
+            progressLine(store.importProgress)
+        }
+    }
+
+    private func progressLine(_ text: String) -> some View {
+        HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text(text).font(AppTypography.caption); Spacer() }
+            .padding(margins).padding(.vertical).libraryStatusBar()
+    }
+
+    private var selectionBar: some View {
+        let outside = hiddenCount
+        // One row for everything broke "5 éléments sélectionnés" and
+        // "Tout sélectionner" into pieces on every phone, and the words of
+        // other languages in larger text or on a narrow page.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                // Both with the room for what a few more taps make of them,
+                // so that the buttons stay where they are meanwhile.
+                ZStack(alignment: .leading) {
+                    selectionCountLine(filteredItems.count + filteredFolders.count + outside).hidden()
+                    selectionSummary(outside: outside)
+                }
+                Spacer()
+                ZStack(alignment: .trailing) {
+                    selectAllTitle(true).hidden()
+                    selectAllTitle(false).hidden()
+                    selectAllButton(.trailing)
+                }
+                selectionActions
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                selectionSummary(outside: outside)
                 HStack(spacing: 8) {
-                    // Both with the room for what a few more taps make of them,
-                    // so that the buttons stay where they are meanwhile.
-                    ZStack(alignment: .leading) {
-                        selectionCountLine(filteredItems.count + filteredFolders.count + outside).hidden()
-                        selectionSummary(outside: outside)
-                    }
+                    selectAllButton(.leading)
                     Spacer()
-                    ZStack(alignment: .trailing) {
-                        selectAllTitle(true).hidden()
-                        selectAllTitle(false).hidden()
-                        selectAllButton(.trailing)
-                    }
                     selectionActions
                 }
-                VStack(alignment: .leading, spacing: 0) {
-                    selectionSummary(outside: outside)
-                    HStack(spacing: 8) {
-                        selectAllButton(.leading)
-                        Spacer()
-                        selectionActions
-                    }
-                }
-                .padding(.vertical, 2)
             }
-            .padding(margins)
-            // The symbols of a toolbar in their 44-point places, like the player's.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .libraryStatusBar()
-            .confirmationDialog(tr("%lld 项不在当前结果中", outside), isPresented: $choosingScope, titleVisibility: .visible) {
-                if selectionCount > outside {
-                    Button("仅当前结果") { performBulkAction(includeHidden: false) }
-                        .accessibilityIdentifier("selection.visibleOnly")
-                }
-                Button(tr("全部已选（%lld 项）", selectionCount)) { performBulkAction(includeHidden: true) }
-                    .accessibilityIdentifier("selection.includeHidden")
-                Button("取消", role: .cancel) {}
+            .padding(.vertical, 2)
+        }
+        .padding(margins)
+        // The symbols of a toolbar in their 44-point places, like the player's.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .libraryStatusBar()
+        .confirmationDialog(tr("%lld 项不在当前结果中", outside), isPresented: $choosingScope, titleVisibility: .visible) {
+            if selectionCount > outside {
+                Button("仅当前结果") { performBulkAction(includeHidden: false) }
+                    .accessibilityIdentifier("selection.visibleOnly")
             }
-        } else if store.isImporting {
-            HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text(store.importProgress).font(AppTypography.caption); Spacer() }
-                .padding(margins).padding(.vertical).libraryStatusBar()
+            Button(tr("全部已选（%lld 项）", selectionCount)) { performBulkAction(includeHidden: true) }
+                .accessibilityIdentifier("selection.includeHidden")
+            Button("取消", role: .cancel) {}
         }
     }
 

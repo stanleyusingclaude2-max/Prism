@@ -79,6 +79,10 @@ enum TransferStatus: Equatable, Sendable {
 @MainActor
 final class TransferStore: ObservableObject {
     @Published private(set) var isRunning = false
+    /// From the switch until the receiver has an address or says what is in the
+    /// way. That takes a tenth of a second: the page stays as it is and changes
+    /// once. After a while the wait is put into words, and this is over.
+    @Published private(set) var isOpening = false
     @Published private(set) var address: String?
     @Published private(set) var expiresAt: Date?
     /// `.idle` is the resting state; the page hides the status line for it.
@@ -93,6 +97,7 @@ final class TransferStore: ObservableObject {
     private var receiver: TransferReceiver?
     private var generation = UUID()
     private var capacityTask: Task<Void, Never>?
+    private var openingTask: Task<Void, Never>?
     private var backgroundObserver: NSObjectProtocol?
 
     init(rootURL: URL, onImport: @escaping @MainActor () -> Void) {
@@ -134,7 +139,13 @@ final class TransferStore: ObservableObject {
         errorMessage = nil
         address = nil
         isRunning = true
-        status = .starting
+        isOpening = true
+        openingTask = Task { [weak self] in
+            try? await Task.sleep(for: .noticeableWait)
+            guard !Task.isCancelled, let self else { return }
+            isOpening = false
+            status = .starting
+        }
         refreshCapacity()
         let receiver = TransferReceiver(rootURL: rootURL, address: ip) { [weak self] event in
             // Events originate from one serial receiver queue. Enqueue onto the
@@ -149,6 +160,7 @@ final class TransferStore: ObservableObject {
     }
 
     func stop() {
+        endOpening()
         generation = UUID()
         receiver?.stop()
         receiver = nil
@@ -161,6 +173,12 @@ final class TransferStore: ObservableObject {
             uploads[index].errorMessage = tr("传输已停止，请在电脑浏览器中重试。")
         }
         refreshCapacity()
+    }
+
+    private func endOpening() {
+        openingTask?.cancel()
+        openingTask = nil
+        isOpening = false
     }
 
     /// Off the main thread, because the system may first have to add up what it
@@ -176,6 +194,7 @@ final class TransferStore: ObservableObject {
     }
 
     private func receive(_ event: TransferReceiver.Event) {
+        endOpening()
         switch event {
         case .ready(let address, let expiresAt):
             self.expiresAt = expiresAt
