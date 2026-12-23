@@ -58,6 +58,7 @@
 | [51277478776](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51277478776) | f4c20bf | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，媒体库、多选、文件夹和横屏的 16 项，全程录屏，14 项通过。`testCaptureLandscape` 和 `testACategoryBeginsAtItsTop` **没有通过，是测试的问题**：前一项和 iOS 18.5 那轮一样，比的是中线；后一项在大字号下等最后一个视频出现，而 iOS 26 要滚到那里才建立那一行，两项都已改。64 张截图看过。录屏里打开 App 后，标题栏下面空约 1 秒，然后直接是列表；这台机器上的第一次启动空 1.3 秒，加载圈 0.8 秒。 |
 | [51277523170](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51277523170) | f4c20bf | `xcode-27`（Xcode 27.3），iPhone 18 Pro，**iOS 27.0**，同样的 16 项，全程录屏，15 项通过；`testCaptureLandscape` 是同一处测试问题。73 张截图看过，查出一个 App 的问题：列表往下滑以后切换分类，新的列表上面没有搜索框，四次里四次都是这样，见第 13 条。 |
 | [51280862593](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51280862593) | 09fc9ad | `xcode-27`（Xcode 27.3），**iPhone Duo，iOS 27.2**，合着，选了 7 项，全程录屏，3 项通过，1 项按设计跳过（合着时标签在侧边，不收）。另外三项**没有通过，都不是 App 的问题**：`testCaptureFoldingPhone` 和 `testCaptureSecondaryScreens` 要设置铰链角度，iOS 27.2 的模拟器不支持，这次忘了指定 27.3；`testVideoSelectionSurvivesGridToggle` 选最后一行，那一行在合着的小屏上被操作条盖住，点到的是「全选」，已改为选第一行。12 张截图看过。录屏里删除文件夹时，底部不再闪过提示条。 |
+| [51282760034](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51282760034) | e88e4f3 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，搜索框相关的 4 项，全程录屏，**全部通过**：列表往下滑以后切换分类，七次里搜索框每次都在，录屏里它和新的列表一起出现，没有跳动；再往下滑，它照样收起。29 张截图看过。 |
 
 运行还在进行，结果逐条补到上表。
 
