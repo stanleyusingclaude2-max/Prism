@@ -29,7 +29,7 @@
 
 - App 名称：“Prism”大概率已被占用，可以用“Prism 视频播放器”之类；桌面上的名字仍是 Prism。
 - 主要语言：简体中文。可以为其他语言另外填写名称、描述、关键词和截图（App Store Connect → 版本页面右上角的语言菜单）；没填的语言显示主要语言的内容。
-- 截图：[Apple 现在的要求](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)是 iPhone 至少一张灵动岛中等屏幕的截图（例如 iPhone 17 Pro，1206×2622）；App 同时支持 iPad，所以还要至少一张 13 英寸 iPad 的截图（2064×2752）。如果不想适配 iPad，可以把 `TARGETED_DEVICE_FAMILY` 改为 `1`（只支持 iPhone）。用 iOS 27.1 或更新的 SDK 构建的 App，2027 年 4 月起还必须有 iPhone Duo 的截图：外屏 1398×2034，内屏 2007×2853。
+- 截图：[Apple 现在的要求](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)是 iPhone 至少一张灵动岛中等屏幕的截图（例如 iPhone 17 Pro，1206×2622）；App 同时支持 iPad，所以还要至少一张 13 英寸 iPad 的截图（2064×2752）。如果不想适配 iPad，可以把 `TARGETED_DEVICE_FAMILY` 改为 `1`（只支持 iPhone）。这要在第一次上架前决定：带着 iPad 支持上架以后，[更新时不能再去掉](https://developer.apple.com/library/archive/qa/qa1623/_index.html)（Apple 的旧文档，已不再更新）；反过来，先只上 iPhone，以后可以再加 iPad。用 iOS 27.1 或更新的 SDK 构建的 App，2027 年 4 月起还必须有 iPhone Duo 的截图：外屏 1398×2034，内屏 2007×2853。
 - 技术支持网址：https://stanleyusingclaude2-max.github.io/Prism/support.html
 - 隐私政策网址：https://stanleyusingclaude2-max.github.io/Prism/privacy.html
 - App 隐私：选择“不收集数据”，与隐私清单一致。
