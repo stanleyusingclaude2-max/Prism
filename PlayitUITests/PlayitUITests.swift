@@ -715,6 +715,9 @@ final class PlayitUITests: XCTestCase {
     /// than a phone's screen.
     func testTheSearchFieldMakesRoomWhileTheListScrolls() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "An iPad shows all the files at once.")
+        if #available(iOS 27.2, *) {} else if #available(iOS 27.0, *) {
+            throw XCTSkip("There the field always stays.")
+        }
         app.terminate()
         app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName",
                                "UICTContentSizeCategoryAccessibilityXXXL"] + Self.chinese

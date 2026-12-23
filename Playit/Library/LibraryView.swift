@@ -1361,15 +1361,17 @@ private func locationText(_ folderPath: String) -> String {
 /// Each category has a list or grid of its own, which begins at its top.
 private enum ListKind: Hashable { case rows(LibraryCategory), grid(LibraryCategory), empty }
 
-/// Keeps the search field above a list that rests at its top.
+/// Keeps the search field above a list that rests at its top. The system takes
+/// it away while a list is pushed up, and did not always bring it back above the
+/// next one.
 ///
-/// On iOS 27 the system left it out there until the list was pulled down: on
-/// 27.0 on an iPad after a change of tabs, on 27.3 after the launch as well.
-/// While the list moves the field comes and goes with it, as it does on the
-/// earlier systems.
+/// Up to iOS 26 it was missing above a grid that took the place of such a list.
+/// It is brought back there, and then left to the system again.
 ///
-/// There it was missing only above a grid that took the place of a list which
-/// had been scrolled. It is brought back, and then left to the system again.
+/// On iOS 27 it was missing above every list that did, on an iPad also after a
+/// change of tabs, and on 27.3 after the launch. From 27.2 it stands still here
+/// until a finger moves the list. On 27.0 it did not come back that way either:
+/// there it always stays, and on 27.1, where nobody has seen it, too.
 private struct SearchFieldAboveList: ViewModifier {
     nonisolated static var isNeeded: Bool {
         if #available(iOS 27.0, *) { return true }
@@ -1385,7 +1387,7 @@ private struct SearchFieldAboveList: ViewModifier {
     @State private var barsWithField: CGFloat = 0
 
     func body(content: Content) -> some View {
-        if #available(iOS 27.0, *) {
+        if #available(iOS 27.2, *) {
             content.onScrollPhaseChange { _, phase, context in
                 guard !isSearching else { return }
                 let geometry = context.geometry
@@ -1397,6 +1399,8 @@ private struct SearchFieldAboveList: ViewModifier {
                 }
             }
             .onChange(of: list) { _, _ in isPinned = true }
+        } else if #available(iOS 27.0, *) {
+            content
         } else {
             content.onChange(of: list) { before, _ in
                 // Not for the first: a folder opens without the field.
