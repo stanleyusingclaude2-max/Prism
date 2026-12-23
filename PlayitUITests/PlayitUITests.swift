@@ -739,29 +739,45 @@ final class PlayitUITests: XCTestCase {
 
     /// The page keeps its files until it has those of the category chosen above
     /// them. Each category still begins at its top, however far down the last
-    /// one was.
+    /// one was, and with the search field above it: on iOS 18 a grid did not
+    /// bring that back.
     func testACategoryBeginsAtItsTop() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "An iPad shows all the files at once.")
+        continueAfterFailure = true
         app.terminate()
         app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName",
                                "UICTContentSizeCategoryAccessibilityXL"] + Self.chinese
         app.launch()
         XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 15))
-        if app.scrollViews["library.videoGrid"].exists { app.buttons["library.toggleLayout"].tap() }
+        let layout = app.buttons["library.toggleLayout"], grid = app.scrollViews["library.videoGrid"]
+        if grid.exists { layout.tap() }
         let categories = app.segmentedControls["library.category"]
-        for (round, (name, unit)) in [("文件夹", "个文件"), ("所有视频", "个视频"), ("文件夹", "个文件"),
-                                      ("所有图片", "张图片"), ("所有视频", "个视频")].enumerated() {
+        var round = 0
+        func scrollAndChoose(_ name: String, _ unit: String) {
+            round += 1
             app.swipeUp()
             Thread.sleep(forTimeInterval: 1)
-            keepScreenshot("top-\(round + 1)-before")
+            keepScreenshot("top-\(round)-before")
             app.buttons[name].tap()
             let count = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", unit)).firstMatch
-            XCTAssertTrue(count.waitForExistence(timeout: 5), "\(name), round \(round + 1)")
+            XCTAssertTrue(count.waitForExistence(timeout: 5), "\(name), round \(round)")
             Thread.sleep(forTimeInterval: 1)
-            keepScreenshot("top-\(round + 1)-\(name)")
-            XCTAssertGreaterThan(count.frame.minY, categories.frame.maxY - 1, "\(name), round \(round + 1)")
-            XCTAssertLessThan(count.frame.minY, categories.frame.maxY + 40, "\(name), round \(round + 1)")
+            keepScreenshot("top-\(round)-\(name)")
+            XCTAssertGreaterThan(count.frame.minY, categories.frame.maxY - 1, "\(name), round \(round)")
+            XCTAssertLessThan(count.frame.minY, categories.frame.maxY + 40, "\(name), round \(round)")
+            XCTAssertTrue(searchField.exists && searchField.isHittable, "No search field: \(name), round \(round)")
         }
+        scrollAndChoose("文件夹", "个文件")
+        scrollAndChoose("所有视频", "个视频")
+        scrollAndChoose("文件夹", "个文件")
+        scrollAndChoose("所有图片", "张图片")
+        scrollAndChoose("所有视频", "个视频")
+        layout.tap()
+        XCTAssertTrue(grid.waitForExistence(timeout: 5))
+        scrollAndChoose("文件夹", "个文件")
+        scrollAndChoose("所有视频", "个视频")
+        XCTAssertTrue(grid.exists)
+        layout.tap()
     }
 
     /// Bars and sheets that the main capture does not reach, kept for checking

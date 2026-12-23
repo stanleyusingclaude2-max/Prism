@@ -215,9 +215,7 @@ private struct LibraryBrowser: View {
 
     private var browserContent: some View {
         resultsContent
-            .modifier(SearchFieldAboveList(isPinned: $pinsSearchField))
-            // Another scroll view, which begins at its top.
-            .onChange(of: listKind) { _, _ in pinsSearchField = SearchFieldAboveList.isNeeded }
+            .modifier(SearchFieldAboveList(list: listKind, isPinned: $pinsSearchField))
             // Pinned below the navigation bar, while the list stays the primary
             // scroll view so the large title and the search field can collapse.
             .safeAreaInset(edge: .top, spacing: 0) {
@@ -225,8 +223,6 @@ private struct LibraryBrowser: View {
             }
     }
 
-    /// Each category has a list or grid of its own, which begins at its top.
-    private enum ListKind: Hashable { case rows(LibraryCategory), grid(LibraryCategory), empty }
     private var listKind: ListKind {
         guard hasResults else { return .empty }
         return shownCategory == .images || (shownCategory == .videos && videoGrid)
@@ -1353,18 +1349,25 @@ private func locationText(_ folderPath: String) -> String {
     folderPath.isEmpty ? tr("本地媒体库") : folderPath.replacingOccurrences(of: "/", with: " / ")
 }
 
+/// Each category has a list or grid of its own, which begins at its top.
+private enum ListKind: Hashable { case rows(LibraryCategory), grid(LibraryCategory), empty }
+
 /// Keeps the search field above a list that rests at its top.
 ///
 /// On iOS 27 the system left it out there until the list was pulled down: on
 /// 27.0 on an iPad after a change of tabs, on 27.3 after the launch as well.
 /// While the list moves the field comes and goes with it, as it does on the
 /// earlier systems.
+///
+/// There it was missing only above a grid that took the place of a list which
+/// had been scrolled. It is brought back, and then left to the system again.
 private struct SearchFieldAboveList: ViewModifier {
     nonisolated static var isNeeded: Bool {
         if #available(iOS 27.0, *) { return true }
         return false
     }
 
+    let list: ListKind
     @Binding var isPinned: Bool
     @Environment(\.isSearching) private var isSearching
     /// How far down the bars reach with the field in them. Once it has made
@@ -1383,8 +1386,18 @@ private struct SearchFieldAboveList: ViewModifier {
                     isPinned = geometry.contentOffset.y <= 1 - barsWithField
                 }
             }
+            .onChange(of: list) { _, _ in isPinned = true }
         } else {
-            content
+            content.onChange(of: list) { before, _ in
+                // Nothing scrolled it away from an empty page. And a folder,
+                // which opens as one, begins without the field.
+                guard before != .empty, !isSearching else { return }
+                isPinned = true
+                Task {
+                    try? await Task.sleep(for: .milliseconds(100))
+                    isPinned = false
+                }
+            }
         }
     }
 }
