@@ -80,6 +80,8 @@ struct VideoPlayerScreen: View {
     @State private var externalSaveState: ExternalSaveState = .available
     @State private var isFullscreen = false
     @State private var interfaceIsLandscape = false
+    /// How much of the top belongs to the time and the battery while they show.
+    @State private var timeRowHeight: CGFloat = 0
     @State private var showsABEditor = false
     @State private var showsRatePicker = false
     /// Below 1 while the finger is held above the progress bar: ½, ¼ or ⅛.
@@ -120,8 +122,8 @@ struct VideoPlayerScreen: View {
     private var playerLayout: some View {
         NavigationStack {
             GeometryReader { geometry in
-                let safeArea = effectiveSafeArea(geometry.safeAreaInsets)
                 let landscape = geometry.size.width > geometry.size.height
+                let safeArea = effectiveSafeArea(geometry.safeAreaInsets, landscape: landscape)
                 videoViewport(safeArea: safeArea, topRowArea: besideWindowButtons(safeArea, in: geometry),
                               isLandscapeInterface: landscape, picture: pictureFrame(in: geometry.size))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -129,6 +131,9 @@ struct VideoPlayerScreen: View {
                     .onChange(of: landscape, initial: true) { _, value in
                         interfaceIsLandscape = value
                         applySubtitleScale()
+                    }
+                    .onChange(of: systemTopInset(geometry.safeAreaInsets), initial: true) { _, top in
+                        if !hidesStatusBar && !isShallow(landscape: landscape) { timeRowHeight = top }
                     }
             }
             .background(.black)
@@ -148,8 +153,10 @@ struct VideoPlayerScreen: View {
     /// sideways has no height for them. An iPad has, and an open iPhone Duo shows
     /// them at the side, in a column that stayed empty without them.
     private var hidesStatusBar: Bool {
-        (interfaceIsLandscape && verticalSizeClass == .compact) || controller.isLocked || !controlsAreVisible
+        isShallow(landscape: interfaceIsLandscape) || controller.isLocked || !controlsAreVisible
     }
+
+    private func isShallow(landscape: Bool) -> Bool { landscape && verticalSizeClass == .compact }
 
     // Split into short modifier chains: each opaque property is a separate
     // type-checking boundary for the compiler.
@@ -1196,12 +1203,20 @@ struct VideoPlayerScreen: View {
 
     // MARK: Orientation
 
+    private func systemTopInset(_ geometryInsets: EdgeInsets) -> CGFloat {
+        max(geometryInsets.top, controller.renderView.window?.safeAreaInsets.top ?? 0)
+    }
+
     /// The viewport runs from left to right in every language, so its leading
     /// side is the left one.
-    private func effectiveSafeArea(_ geometryInsets: EdgeInsets) -> EdgeInsets {
+    ///
+    /// The time goes with the controls, and on an iPhone SE its room at the top
+    /// goes with it: the top row leapt up by 12 points while it faded. The room
+    /// is kept here.
+    private func effectiveSafeArea(_ geometryInsets: EdgeInsets, landscape: Bool) -> EdgeInsets {
         let isMirrored = layoutDirection == .rightToLeft
         let windowInsets = controller.renderView.window?.safeAreaInsets ?? .zero
-        return EdgeInsets(top: max(geometryInsets.top, windowInsets.top),
+        return EdgeInsets(top: max(systemTopInset(geometryInsets), isShallow(landscape: landscape) ? 0 : timeRowHeight),
                           leading: max(isMirrored ? geometryInsets.trailing : geometryInsets.leading, windowInsets.left),
                           bottom: max(geometryInsets.bottom, windowInsets.bottom),
                           trailing: max(isMirrored ? geometryInsets.leading : geometryInsets.trailing, windowInsets.right))
@@ -1459,6 +1474,8 @@ private struct ChromeIconButtonStyle: ButtonStyle {
                 if prominent { AccentFillBackground(shape: Circle()) } else if !quiet { GlassBackground(shape: Circle(), darkness: 0.2) }
             }
             .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
-            .contentShape(Circle())
+            // The corners belong to the button too. A touch there went to the
+            // picture, and that hid the controls.
+            .contentShape(Rectangle())
     }
 }

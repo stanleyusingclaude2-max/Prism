@@ -2735,10 +2735,14 @@ final class PlayitUITests: XCTestCase {
         let close = app.buttons["player.close"]
         expectation(for: NSPredicate(format: "isEnabled == false"), evaluatedWith: close)
         waitForExpectations(timeout: 6)
+        // The time goes with the controls, and without a notch its room does too.
+        // The controls leapt up into it while they faded.
+        let hiddenTop = close.frame.minY
         let video = app.descendants(matching: .any)["player.video"]
         video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: close)
         waitForExpectations(timeout: 5)
+        XCTAssertEqual(close.frame.minY, hiddenTop, accuracy: 1, "The controls fade where they stand")
         XCTAssertEqual(playPause.label, "暂停")
     }
 
@@ -3357,7 +3361,14 @@ final class PlayitUITests: XCTestCase {
     private func tapControl(_ control: XCUIElement, until done: @escaping () -> Bool) {
         for _ in 0..<3 {
             showControls()
-            control.tap()
+            // From iPadOS 26 on a window is moved by its top. The runner keeps clear
+            // of that and touches the lower corner of a button there, where a finger
+            // touches the middle.
+            if Self.onIPad {
+                control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            } else {
+                control.tap()
+            }
             let effect = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in done() }, object: nil)
             if XCTWaiter().wait(for: [effect], timeout: 8) == .completed { return }
         }
