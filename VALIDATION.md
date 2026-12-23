@@ -83,6 +83,8 @@
 | [51329545461](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51329545461) | 76dbd2f | `macos-15`（Xcode 26.3），**iPad Pro 13 英寸（M4），iPadOS 18.5**，最终的代码，和搜索有关的 5 项**全部通过**。这里第 14 条不起作用，和系统原来的做法一样：搜索框占标题栏那一行，旁边有「取消」，点了以后标题栏回来；「Prism」只出现一次。19 张截图都看过，没有发现问题 |
 | [51334769831](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51334769831) | ebd0b6d | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，最终的代码，媒体库 16 项**全部通过**：主要页面、多选、文件夹、重名提示、横屏、搜索和切换分类。切换分类九次，新的列表上面都有搜索框（第 13 条）。80 张截图都看过，没有发现问题 |
 | [51337336201](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51337336201) | 6d35dd8 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，最终的代码，和搜索有关的 5 项**全部通过**。`testTheBarIsThereAfterASearch` 第一次在 iPhone 上跑：搜索时搜索框占标题栏那一行，旁边有关闭按钮，点了以后「选择」、设置和「+」都回来。19 张截图都看过，没有发现问题 |
+| [51337724374](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51337724374) | 6d35dd8 | `xcode-27`（Xcode 27.3 RC），**iPhone Duo，iOS 27.3**，最终的代码，带录屏。6 项通过：合上、半开和展开时的媒体库、多选和播放页，主要的次级页面、文件夹里的搜索、操作手势、每个列表上方的搜索框，以及多选时切换网格。第 7 项 `testTheTabsComeBackHoweverASelectionEnds` 按设计跳过，因为合上的 Duo 标签在侧边，不占底部。33 张截图和三段录屏看过：操作条的按钮不和标签重叠；打开 App、切换分类和进出多选时没有闪过别的页面 |
+| [51343819578](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51343819578) | 5723449 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，最终的代码，补两项，都通过：`testTheBarIsThereAfterASearch`（搜索框旁边有「取消」，点了以后标题栏回来）和 `testTheTabsComeBackHoweverASelectionEnds`。15 张截图都看过，没有发现问题 |
 
 运行还在进行，结果逐条补到上表。
 
