@@ -1079,6 +1079,60 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(tab("المكتبة").waitForExistence(timeout: 10))
     }
 
+    /// While a search goes on, its field stands in the place of the page's bar,
+    /// and on an iPad of the tabs. An iPad has no button beside the field that
+    /// ends the search.
+    func testTheBarComesBackAfterASearch() {
+        continueAfterFailure = true
+        let onPad = UIDevice.current.userInterfaceIdiom == .pad
+        let film = app.buttons["media.sample-motion.mp4"]
+        XCTAssertTrue(film.waitForExistence(timeout: 15))
+        func look(_ step: String) -> Bool {
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("after-search-\(step)")
+            let brand = app.buttons["library.brand"], tabs = tab("媒体库")
+            let isBack = brand.exists && brand.isHittable && tabs.exists && tabs.isHittable
+            print("SEARCH \(step): bar \(isBack), keyboard \(app.keyboards.count), words \(searchField.value ?? ""), all files \(film.exists)")
+            return isBack
+        }
+        func hideKeyboard() {
+            let keys = app.keyboards.buttons
+            guard onPad, keys.count > 0 else { return }
+            keys.element(boundBy: keys.count - 1).tap()
+        }
+        func search(for words: String) {
+            searchField.tap()
+            searchField.typeText(words)
+            XCTAssertTrue(film.waitForNonExistence(timeout: 5))
+        }
+        search(for: "legacy")
+        _ = look("1-words")
+        if onPad {
+            hideKeyboard()
+            _ = look("2-words-no-keyboard")
+            searchField.buttons.firstMatch.tap()
+            _ = look("3-cleared")
+            hideKeyboard()
+        } else {
+            endSearch()
+        }
+        XCTAssertTrue(look("4-left"))
+        XCTAssertTrue(film.exists)
+
+        search(for: "zzz-no-match")
+        app.buttons["清除搜索"].tap()
+        _ = look("5-own-button")
+        if onPad { hideKeyboard() } else { endSearch() }
+        XCTAssertTrue(look("6-own-button-left"))
+
+        // And without a word.
+        searchField.tap()
+        _ = look("7-no-words")
+        if onPad { hideKeyboard() } else { endSearch() }
+        XCTAssertTrue(look("8-no-words-left"))
+        XCTAssertTrue(film.exists)
+    }
+
     /// Leaves a search by the button beside its field, which has another name on
     /// every system.
     private func endSearch() {
