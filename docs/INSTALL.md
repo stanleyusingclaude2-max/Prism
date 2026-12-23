@@ -11,6 +11,7 @@ iPhone 上的 App 必须经过 Apple ID 签名才能安装。本项目生成的�
 ### 1. 获取 IPA
 
 - **从 GitHub 下载**：打开仓库的 Actions → “Build installable IPA” → 最新一次成功的运行，在页面底部 Artifacts 里下载 `Prism-unsigned-ipa`，解压后得到 `Prism-版本-Build-unsigned.ipa`。每次推送到 `main` 都会自动构建；也可以在该页面点 “Run workflow” 手动构建。下载 Artifacts 需要登录 GitHub，文件保留 30 天。
+  - 装到 iPhone Duo 上时，点 “Run workflow” 并在 runner 里填 `xcode-27`。自动构建用的是 Xcode 26，这样的安装包在展开的 iPhone Duo 上只显示在屏幕中间，[四周空出一圈](https://developer.apple.com/iphone-duo/prepare/)；用 Xcode 27.1 或更新版本构建才铺满内屏。
 - **在 Mac 上自己生成**：在源码目录运行 `bash scripts/build-ipa.sh`，生成的文件在 `build/` 目录下。
 
 ### 2. 签名并安装
