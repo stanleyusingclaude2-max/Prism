@@ -41,7 +41,7 @@
   - 不要勾：“字幕”（能读内嵌和外挂字幕，但媒体库里看不出哪些视频带字幕，这是 Apple 的一项要求）和“口述影像”。
 - 欧盟“交易商”（trader）声明：第一次提交新 App 时，App Store Connect 会问你是不是[《数字服务法》所说的交易商](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)。选“是”的话，地址、电话和邮箱会公开显示在欧盟的产品页上。是否属于交易商由你自己判断，Apple 不代为认定。
 - 审核备注：审核员手机里没有视频，写明测试方法，例如“在‘传文件’页开启 Wi-Fi 传输，用同一网络的电脑浏览器上传视频；或从‘文件’App 导入。本地网络权限只用于局域网内接收文件。”
-- iPad：只支持 iPhone 的 App 也能装在 iPad 上，以 iPhone 的样子显示，不需要另外适配。[审核指南 2.4.1](https://developer.apple.com/app-store/review/guidelines/) 要求它们尽可能在 iPad 上也能运行，审核时可能会在 iPad 上打开。
+- iPad：只支持 iPhone 的 App 也能装在 iPad 上，以 iPhone 的样子显示；用 Xcode 27 构建时，在 iPadOS 27 上是一个可以调整大小的窗口，Prism 已经给系统放在窗口角上的按钮让了位。[审核指南 2.4.1](https://developer.apple.com/app-store/review/guidelines/) 要求它们尽可能在 iPad 上也能运行，审核时可能会在 iPad 上打开。
 - 其他设备：不改设置的话，iPhone App 也会出现在 [Apple Vision Pro](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-apple-vision-pro/) 和 [Apple 芯片的 Mac](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon/) 的 App Store 里。Prism 没有在这两种设备上试过，建议在“价格与销售范围”（Pricing and Availability）里把两项都取消勾选。
 
 ## 上传之后

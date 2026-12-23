@@ -1,6 +1,6 @@
 # Prism 0.3.15（Build 29）验证记录
 
-基于 0.3.14（Build 28）。改成只支持 iPhone 的 App，并修了播放页的两处小问题（第 3、4 条），其余代码没有改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 真机上测过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+基于 0.3.14（Build 28）。改成只支持 iPhone 的 App，修了播放页的两处小问题（第 3、4 条），并在 iPad 上给系统的窗口按钮让位（第 6 条），其余代码没有改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 真机上测过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
 ## 改动与依据
 
@@ -9,6 +9,7 @@
 3. **播放页顶部一行往上跳**　看 iPadOS 26.4 的录屏时发现的。没有刘海的屏幕上，状态栏和控制按钮一起收起，它占的 20 pt 也跟着没了，顶部一行就在淡出的 0.2 秒里往上跳 12 pt；在 iPad 显示 iPhone App 的窗口里，还会滑到系统的窗口按钮下面。iPhone SE 也没有刘海，按同样的代码也会这样（改之前没有在 SE 上录过）。现在记住状态栏在的时候的高度，收起时也留着。`testPlayingControlsAutoHideAndVideoTapRestoresThem` 多比一次收起前后的位置。
 4. **播放页的圆按钮**　它们原来只有圆里面能点，点到边角会落在画面上，把控制按钮收起来。iPadOS 26 的窗口能拖着顶部移动，XCUITest 避开那里，改点按钮的左下角，因此查了出来。现在整个 44×44 pt 的方块都能点。
 5. **测试在 iPad 上怎么量**　iPhone App 在 iPad 上不占满屏幕，而系统告诉 App 和测试的是“从左上角开始”，所以原来的滑动和截图都对不准。测试现在从 App 的窗口量起，截图截整个屏幕，点播放页的按钮时点它的中心；在 iPhone 上没有变化。
+6. **iPadOS 27 上的窗口**　用 iOS 27 的 SDK 构建的 iPhone App，在 iPad 上不再是固定大小，而是一个能自由调整大小的窗口（[WWDC26 278](https://developer.apple.com/videos/play/wwdc2026/278/)）。iPad mini 上，窗口一开始是 378 pt 宽、和屏幕一样高。系统的按钮都在窗口里面：左上角是关闭、最小化和放大；右下角是「放大」和「转向」，iPad 竖着时左右并排，横着时上下叠放。看 iPadOS 27.3 的截图时发现，它们盖住了播放页的返回、「下一帧」和横屏按钮，以及多选时的「移动」和「删除」，手指点到的是系统的按钮。左上角要让多少，系统会告诉 App（`containerCornerInsets`，66×75 pt）；播放页顶部一行原来只在 iPad App 里让，现在 iPhone App 在 iPad 上也让。右下角的两个系统不报告：四个角都只有 32 pt 的圆角，所以按量到的位置让（48×48 pt，离边 20 pt）。iPad 竖着时，播放页的按钮、多选栏、进度栏和图片说明移到它们上方；横着时让到它们左边。只在 iPad 上、iPadOS 27 以上、用 iOS 27 的 SDK 构建时才让，iPhone 和 iPhone Duo 不变。新的 UI 测试 `testControlsAreClearOfTheButtonsInAnIPadsWindow` 在竖放和横放时逐个点这些按钮的中心。
 
 ## 检查结果
 
@@ -17,7 +18,7 @@
 | PlayitCore | 本机 Linux（Swift 6.0.3）262 项，0 失败，1 项跳过（只能在 macOS 上测的照片格式）。这一版没有改这个包 |
 | PlayitTransferCore | 本机 Linux 上 21 项，0 失败。这一版没有改这个包 |
 | 上传网页 | `node --test scripts/test-upload-page.cjs` 17 项通过 |
-| Swift 语法 | tree-sitter 语法检查 97 个 Swift 文件，0 个错误 |
+| Swift 语法 | tree-sitter 语法检查 98 个 Swift 文件，0 个错误 |
 | 本地化 | 17 种语言各 398 个界面键（另有 6 个按原样显示）和 3 个 Info.plist 键通过检查 |
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，App 和 UI 测试的版本都是 0.3.15（29），都只支持 iPhone |
 | iOS 构建与测试 | GitHub Actions，见下表 |
@@ -35,6 +36,7 @@
 | [51369160598](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51369160598) | b664362 | **用 Xcode 27.3 构建安装包**（手动运行 `ipa.yml`，`runner` 选 `xcode-27`），给 iPhone Duo 用：前两次没有分到机器，第三次 Release 构建成功，生成 `Prism-0.3.15-29-unsigned.ipa`（16 MB，未签名）。构建后检查：SDK 是 iOS 27.3，`UIDeviceFamily` 只有 iPhone，版本 0.3.15（29），Bundle ID 是 `com.playit.app`，17 种语言齐全，不含测试素材。这是最后几处改动之前的代码，用来确认 [INSTALL.md](docs/INSTALL.md) 里的办法可行；本版的安装包见下面 |
 | [51367034336](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51367034336) | b664362 | `macos-latest`（Xcode 26.6），**iPad Pro 13 英寸（M5），iPadOS 26.4**，测试改好、播放页两处修好以后再跑，带录屏，和上次相同的 13 项**全部通过**（上次 6 项）：主要和次级页面、转横屏、播放和自动隐藏控制按钮、操作手势、左右滑动、上下切换视频、保存原帧、多选、文件夹搜索、搜索后的标题栏、Wi-Fi 传输。43 张整屏截图看过：iPad 竖着、横着，窗口缩小后，每一页都排得下；左上角的窗口按钮在状态栏的高度里，不挡播放页的返回按钮，右下角只有一道调大小的弧线，在按钮外面 |
 | [51368112410](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51368112410) | b664362 | `xcode-27`（Xcode 27.3 RC），**iPhone Duo，iOS 27.3**，播放页两处改动（第 3、4 条）以后再跑，带录屏，8 项：**7 项通过**，1 项按设计跳过（合上的 Duo 标签在侧边）。除了上次的 7 项，加上播放和自动隐藏控制按钮。33 张截图和上一次运行的逐张比较了像素：合上、半开和展开时的排版都没有变，不同的只有时钟、视频停在哪一帧、传输地址和刚读完的缩略图 |
+| [51371464390](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51371464390) | aa02723 | `xcode-27`（Xcode 27.3 RC），**iPad mini（A20 Pro），iPadOS 27.3**，为第 6 条测量窗口，带录屏，6 项里 **4 项通过**：横屏主要页面、次级页面、操作手势、搜索后的标题栏。`testLandscapeVideoRotatesToLandscapeAndBack` 没有通过：系统的「转向」按钮还盖着播放页的横屏按钮。临时的测量量完三种状态后中断：模拟器上按系统的「放大」只亮了一下，窗口没有变；按「转向」以后「放大」不见了，窗口也没有转，下一次点就落在标签栏上。量到的：窗口 378×1158 pt；左上角要让 66×75 pt，另外三个角报告的都是 32×32 pt，而右下角其实有两个 48×48 pt 的系统按钮。33 张截图看过：播放页顶部一行已经在窗口按钮旁边，右下角还盖着多选栏和播放页的按钮 |
 
 运行还在进行，结果逐条补到上表。
 

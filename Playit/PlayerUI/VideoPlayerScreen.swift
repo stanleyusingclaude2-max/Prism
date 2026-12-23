@@ -1227,8 +1227,9 @@ struct VideoPlayerScreen: View {
     }
 
     /// For what stands in the top corners. From iPadOS 26 on a window that does
-    /// not fill the screen has the system's buttons in one of them. The system's
-    /// own bars make room for these; without it they lay over the back button.
+    /// not fill the screen has the system's buttons in one of them, also that of
+    /// an iPhone app. The system's own bars make room for these; without it they
+    /// lay over the back button.
     private func besideWindowButtons(_ safeArea: EdgeInsets, in geometry: GeometryProxy) -> EdgeInsets {
         var area = safeArea
         #if compiler(>=6.2)
@@ -1237,11 +1238,12 @@ struct VideoPlayerScreen: View {
             let isMirrored = layoutDirection == .rightToLeft
             let left = isMirrored ? corners.topTrailing : corners.topLeading
             let right = isMirrored ? corners.topLeading : corners.topTrailing
+            // The insets end 4 points after the buttons. The first item of a bar
+            // stands there in an iPhone app, 12 points later in an iPad app.
+            let gap: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 12 : 0
             // The rounding of the corners, the same on both sides, needs no room.
-            // The insets end 4 points after the buttons, and a bar's first item
-            // stands 16 points after them.
-            if left.width > right.width, left.height > area.top { area.leading = max(area.leading, left.width + 12) }
-            if right.width > left.width, right.height > area.top { area.trailing = max(area.trailing, right.width + 12) }
+            if left.width > right.width, left.height > area.top { area.leading = max(area.leading, left.width + gap) }
+            if right.width > left.width, right.height > area.top { area.trailing = max(area.trailing, right.width + gap) }
         }
         #endif
         return area
