@@ -85,8 +85,12 @@
 | [51337336201](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51337336201) | 6d35dd8 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，最终的代码，和搜索有关的 5 项**全部通过**。`testTheBarIsThereAfterASearch` 第一次在 iPhone 上跑：搜索时搜索框占标题栏那一行，旁边有关闭按钮，点了以后「选择」、设置和「+」都回来。19 张截图都看过，没有发现问题 |
 | [51337724374](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51337724374) | 6d35dd8 | `xcode-27`（Xcode 27.3 RC），**iPhone Duo，iOS 27.3**，最终的代码，带录屏。6 项通过：合上、半开和展开时的媒体库、多选和播放页，主要的次级页面、文件夹里的搜索、操作手势、每个列表上方的搜索框，以及多选时切换网格。第 7 项 `testTheTabsComeBackHoweverASelectionEnds` 按设计跳过，因为合上的 Duo 标签在侧边，不占底部。33 张截图和三段录屏看过：操作条的按钮不和标签重叠；打开 App、切换分类和进出多选时没有闪过别的页面 |
 | [51343819578](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51343819578) | 5723449 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，最终的代码，补两项，都通过：`testTheBarIsThereAfterASearch`（搜索框旁边有「取消」，点了以后标题栏回来）和 `testTheTabsComeBackHoweverASelectionEnds`。15 张截图都看过，没有发现问题 |
+| [51340559449](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51340559449) | 6d35dd8 | `xcode-27`（Xcode 27.3 RC），**iPad mini（A20 Pro），iPadOS 27.3**，最终的代码，和搜索、窗口有关的 11 项**全部通过**。第 14 条第一次在 iPadOS 27 上看到：搜索时标题栏一直在，搜到以后能直接点「选择」，键盘小条后面和页面一个颜色。也是第一次在小尺寸的 iPad 上跑：竖着三列网格，横着五列，两档小窗口里都没有挤。71 张截图都看过，没有发现问题 |
+| [51339046984](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51339046984) | 6d35dd8 | **本版的安装包。**`macos-latest`，Xcode 26.6（17F113）Release 构建成功，没有编译警告，生成 `Prism-0.3.14-28-unsigned.ipa`（16 MB，在运行页面 Artifacts 的 Prism-unsigned-ipa 里，未签名）。构建后检查：17 种语言的 398 个界面键（另有 6 个按原样显示）和 3 个 Info.plist 键齐全，Xcode 提取的 227 个中文键都在目录中，App 包内 6766 条编译后的字符串与目录一致；包里的 Info.plist 是 0.3.14（28）、最低 iOS 17.0、深色外观，隐私清单也在，没有测试素材 |
 
-运行还在进行，结果逐条补到上表。
+77 项 UI 测试在各系统上通过的情况（每一项都是在表里某个提交上通过的，不都是最后一个提交）：iPhone 上，iOS 26.4 和 18.5 各 75 项，17.5 是 74 项，27.3 是 28 项，27.0 是 15 项，27.2 是 4 项；iPad 上，iPadOS 26.4 是 21 项，18.5 是 15 项，27.3 是 11 项；iPhone Duo 上，iOS 27.3 是 7 项，27.2 是 3 项。iPhone 上缺的两项要用别的设备：`testCaptureSmallWindow` 在 iPad 上通过，`testCaptureFoldingPhone` 在 iPhone Duo 上通过。17.5 上还缺 `testTheBarIsThereAfterASearch`，它没有在那里跑过。App 的代码最后几次改动是 4bff2d1（删除和移动时的操作条）、7a85e96（只影响 iOS 27.0 和 27.1 的搜索框）、4c9e2c3 和 3461ada（iPadOS 26 以上搜索时的标题栏）、76dbd2f（媒体库的底色铺到键盘后面）；之后在 iPhone（iOS 18.5 和 26.4）、iPad（iPadOS 18.5、26.4 和 27.3）和 iPhone Duo（iOS 27.3）上重跑了和媒体库有关的测试。
+
+UI 测试能确认改过的流程仍然走得通，截图能确认各语言、几档字号和各种屏幕上的排版，逐帧看的录屏能确认打开、切换和删除时有没有闪。没有测到的有：任何一台真机；真实 Wi-Fi 下的上传、快满的手机、从移动硬盘和 iCloud 导入；蓝牙耳机和 VoiceOver 的朗读；iOS 17.0～17.4、iOS 27.1、iPadOS 17；iOS 27.0 上第 13 条最后的写法，以及 iPad 上的 27.0（那个模拟器一再卡死，没有结果）；合上的 iPhone Duo 横着拿，以及它的分屏；AX1、AX3、AX4 三档字号。这些要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
 ## 0.3.13（Build 27）历史验证记录
 
