@@ -45,6 +45,7 @@
 | [51260452741](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51260452741) | bf0ee39 | `xcode-27`（Xcode 27），iPhone 18 Pro，**iOS 27.3**，和 iOS 26.4 上相同的 3 项，**全部通过**，截图里看到的也一样。 |
 | [51259009858](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51259009858) | d7e9b4a | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，播放、手势、多选、语言切换和横屏的 26 项，**全部通过**：逐帧和拖动定位、长按倍速、A-B 循环、竖拍和横拍视频的转向、从别的 App 打开视频，以及改成英语、阿拉伯语再改回跟随系统。55 张截图看过，没有发现问题。 |
 | [51261925117](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51261925117) | db1d010 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，图片和特殊情况的 14 项，**12 项通过**；另外 2 项（`testCaptureSmallWindow`、`testCaptureFoldingPhone`）在 iPhone 上按设计跳过。121 张截图看过：第一次打开时的空媒体库（7 种语言，三档字号，「选择」是灰色）、五种语言的多选、「操作手势」和保存原帧、AX2 和 AX5 的面板、320 pt 宽的页面、损坏的文件，以及接收停止后的说明。标签栏和操作条同时换过来。 |
+| [51264413537](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51264413537) | d209a48 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，第 3 条改好之后的 16 项，**全部通过**，包括上次失败的 `testTheTabsComeBackHoweverASelectionEnds`：在文件夹里点「选择」，标签栏收起，底部只剩操作条；中途返回上一级、点「完成」和全选删除之后都回来。其余是大字号、横屏、手指按住时的画面、空媒体库、分类和搜索、文件夹删除、转向的视频和播放页面板的无障碍检查。167 张截图看过，没有发现别的问题。 |
 
 运行还在进行，结果逐条补到上表。
 
