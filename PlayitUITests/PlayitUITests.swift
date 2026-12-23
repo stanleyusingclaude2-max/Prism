@@ -428,7 +428,10 @@ final class PlayitUITests: XCTestCase {
         // Below each other, the bars, the categories and the sort menu left room
         // for one video and a half.
         checkHeaderEndsWithTheSearchField()
-        checkSortStandsBesideCategories()
+        // An iPad on its side goes on showing an iPhone app upright.
+        let isWide = page.frame.width > page.frame.height
+        XCTAssertTrue(isWide || Self.onIPad)
+        if isWide { checkSortStandsBesideCategories() }
         selectEverything("land-1b-selecting", screen: true)
         // Sideways, a phone shows two rows, and four swipes did not bring the
         // fifth one up in the simulator: the player opens from the top row.
@@ -452,7 +455,7 @@ final class PlayitUITests: XCTestCase {
         images.tap()
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("land-4-images", screen: true)
-        if UIDevice.current.userInterfaceIdiom == .phone, app.frame.height < 480 {
+        if UIDevice.current.userInterfaceIdiom == .phone, page.frame.height < 480 {
             XCTAssertEqual(app.buttons["media.sample-still.png"].frame.minX,
                            app.segmentedControls["library.category"].frame.minX, accuracy: 1)
         }
@@ -470,10 +473,10 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(app.buttons["library.sort"].waitForExistence(timeout: 15), size)
             // A phone starts an app upright and turns it afterwards.
             let end = Date(timeIntervalSinceNow: 5)
-            while app.frame.width < app.frame.height, Date() < end { Thread.sleep(forTimeInterval: 0.2) }
+            while isWide, app.frame.width < app.frame.height, Date() < end { Thread.sleep(forTimeInterval: 0.2) }
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("land-6-longest-\(size)", screen: true)
-            checkSortStandsBesideCategories(size)
+            if isWide { checkSortStandsBesideCategories(size) }
             checkHeaderEndsWithTheSearchField()
         }
     }
@@ -1147,15 +1150,19 @@ final class PlayitUITests: XCTestCase {
     /// every system. An iPad has none from iPadOS 26 on: there the words are
     /// deleted, and the last key of its keyboard puts that away.
     private func endSearch() {
-        let field = searchField.frame
-        func beside(_ element: XCUIElementSnapshot) -> [CGRect] {
-            let frame = element.frame
-            let isBeside = element.elementType == .button && abs(frame.midY - field.midY) < 12
-                && (frame.midX < field.minX || frame.midX > field.maxX)
-            return (isBeside ? [frame] : []) + element.children.flatMap(beside)
+        // On an iPad the frames of a snapshot begin elsewhere than those of the
+        // elements, so the way from the field to the button is what counts.
+        func frames(_ type: XCUIElement.ElementType, in element: XCUIElementSnapshot) -> [CGRect] {
+            (element.elementType == type ? [element.frame] : []) + element.children.flatMap { frames(type, in: $0) }
         }
-        if let button = (try? app.snapshot()).flatMap({ beside($0).first }) {
-            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.midX, dy: button.midY)).tap()
+        let everything = try? app.snapshot()
+        let field = everything.flatMap { frames(.searchField, in: $0).first } ?? .zero
+        let beside = everything.map { frames(.button, in: $0) }?.first {
+            abs($0.midY - field.midY) < 12 && ($0.midX < field.minX || $0.midX > field.maxX)
+        }
+        if let button = beside {
+            searchField.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: button.midX - field.minX, dy: button.midY - field.minY)).tap()
         } else if UIDevice.current.userInterfaceIdiom == .pad {
             let delete = searchField.buttons.firstMatch, keyboard = app.keyboards.firstMatch
             if delete.exists { delete.tap() }
@@ -2100,7 +2107,7 @@ final class PlayitUITests: XCTestCase {
     private func checkCurrentVideoIsInSight(_ name: String) {
         // Not a button, like the others of the list.
         let current = app.descendants(matching: .any)["player.queue." + name].firstMatch
-        XCTAssertTrue(current.exists && app.frame.contains(current.frame), "The current video is out of sight")
+        XCTAssertTrue(current.exists && page.frame.contains(current.frame), "The current video is out of sight")
         XCTAssertEqual(current.value as? String, "当前视频")
     }
 
@@ -2569,7 +2576,7 @@ final class PlayitUITests: XCTestCase {
         let done = app.buttons["player.gestureGuide.done"]
         // A closed iPhone Duo is low, and iOS 27.3 takes the bar away there while
         // a list moves up. It comes back when the list moves down.
-        if !done.exists { app.swipeDown() }
+        if !done.exists { page.swipeDown() }
         XCTAssertTrue(done.waitForExistence(timeout: 3), "The bar did not come back")
         done.tap()
         expectation(for: NSPredicate { _, _ in
@@ -3041,11 +3048,18 @@ final class PlayitUITests: XCTestCase {
     }
 
     /// `screen` takes the whole screen instead of the app's window.
+    /// An iPhone app is told that it runs on an iPhone, on an iPad too.
+    private static let onIPad = UIDevice.current.model.hasPrefix("iPad")
+        || ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]?.hasPrefix("iPad") == true
+
+    /// What the app fills. An iPad shows an iPhone app in the middle of its
+    /// screen, and the app says that it begins at the screen's corner: what is
+    /// measured from there lies beside it.
+    private var page: XCUIElement { Self.onIPad ? app.windows.firstMatch : app }
+
     private func keepScreenshot(_ name: String, screen: Bool = false) {
-        // An iPad shows an iPhone app in a part of its screen. What stands around
-        // it, and over it, belongs in the picture.
-        let onIPad = UIDevice.current.model.hasPrefix("iPad")
-        let shot = XCTAttachment(screenshot: screen || onIPad ? XCUIScreen.main.screenshot() : app.screenshot())
+        // What stands around the app on an iPad, and over it, belongs in the picture.
+        let shot = XCTAttachment(screenshot: screen || Self.onIPad ? XCUIScreen.main.screenshot() : app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
@@ -3172,7 +3186,7 @@ final class PlayitUITests: XCTestCase {
     private var tabsAreBelow: Bool {
         let bar = app.tabBars.firstMatch, tab = bar.buttons.firstMatch
         guard bar.exists, tab.exists, tab.isHittable else { return false }
-        return bar.frame.width > bar.frame.height && tab.frame.midY > app.frame.midY
+        return bar.frame.width > bar.frame.height && tab.frame.midY > page.frame.midY
     }
 
     /// Turns the setting on or off the way a person does, in the simulator's own
@@ -3254,10 +3268,11 @@ final class PlayitUITests: XCTestCase {
         XCTAssertLessThan(rest.blue, 0.5, "The line goes on after the watched part: \(rest)")
     }
 
-    /// The lightest colour in a part of the app's screen, each part of it from 0 to 1.
+    /// The lightest colour in a part of the screen, each part of it from 0 to 1.
     private func lightestColour(in area: CGRect) -> (red: Double, green: Double, blue: Double) {
-        guard let screen = app.screenshot().image.cgImage else { return (0, 0, 0) }
-        let scale = CGFloat(screen.width) / app.frame.width
+        let picture = (Self.onIPad ? XCUIScreen.main.screenshot() : app.screenshot()).image
+        guard let screen = picture.cgImage else { return (0, 0, 0) }
+        let scale = Self.onIPad ? picture.scale : CGFloat(screen.width) / app.frame.width
         let part = CGRect(x: area.minX * scale, y: area.minY * scale, width: area.width * scale, height: area.height * scale)
         guard let image = screen.cropping(to: part.integral) else { return (0, 0, 0) }
         let pixels = self.pixels(of: image)
@@ -3376,6 +3391,7 @@ final class PlayitUITests: XCTestCase {
     /// its window does not, so a swipe across it misses a sheet in there.
     private func revealByScrolling(_ element: XCUIElement, in window: XCUIElement? = nil) {
         var attempts = 0
+        let window = window ?? (Self.onIPad ? page : nil)
         // A sheet of the largest text is several screens long.
         while !element.waitForExistence(timeout: 1.5) && attempts < 8 {
             if let window {
@@ -3393,10 +3409,10 @@ final class PlayitUITests: XCTestCase {
     /// lands on the tab bar, or beside the part of it that shows.
     private func scrollClear(_ row: XCUIElement) {
         revealByScrolling(row)
-        for _ in 0..<2 where row.frame.midY > app.frame.height * 0.7 {
+        for _ in 0..<2 where row.frame.midY > page.frame.minY + page.frame.height * 0.7 {
             // A drag, as a swipe can carry the row past the top.
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
-                .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+            page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+                .press(forDuration: 0.1, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
         }
     }
 
