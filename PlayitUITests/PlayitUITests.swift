@@ -880,10 +880,7 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         app.buttons["library.select"].tap()
         XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 5))
-        if tabsMakeRoom {
-            expectation(for: NSPredicate { _, _ in self.tabsAreBelow }, evaluatedWith: nil)
-            waitForExpectations(timeout: 5)
-        }
+        if tabsMakeRoom { waitForTabs(below: true, "after the selection") }
 
         tab("传文件").tap()
         app.buttons["transfer.usbHelp"].tap()
@@ -3119,9 +3116,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertLessThan(app.buttons["selection.review"].frame.height, 60, "\(name): the count stands in pieces")
         XCTAssertEqual(all.frame.midY, row, accuracy: 4, "\(name): the buttons moved")
         done.tap()
-        guard tabsMakeRoom else { return }
-        expectation(for: NSPredicate { _, _ in self.tabsAreBelow }, evaluatedWith: nil)
-        waitForExpectations(timeout: 5)
+        if tabsMakeRoom { waitForTabs(below: true, "after the selection of \(name)") }
     }
 
     /// Whether the tabs are at the bottom of the screen. An iPad has them at the
@@ -3158,7 +3153,8 @@ final class PlayitUITests: XCTestCase {
 
     /// Waits until the tabs are at the bottom of the screen, or are not.
     private func waitForTabs(below: Bool, _ when: String) {
-        let end = Date(timeIntervalSinceNow: 5)
+        // On a busy machine one look at the bar takes four seconds.
+        let end = Date(timeIntervalSinceNow: 12)
         while tabsAreBelow != below, Date() < end { Thread.sleep(forTimeInterval: 0.2) }
         XCTAssertEqual(tabsAreBelow, below, "The tabs are \(below ? "not " : "")at the bottom \(when).")
     }

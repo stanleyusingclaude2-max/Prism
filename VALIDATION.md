@@ -59,6 +59,7 @@
 | [51277523170](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51277523170) | f4c20bf | `xcode-27`（Xcode 27.3），iPhone 18 Pro，**iOS 27.0**，同样的 16 项，全程录屏，15 项通过；`testCaptureLandscape` 是同一处测试问题。73 张截图看过，查出一个 App 的问题：列表往下滑以后切换分类，新的列表上面没有搜索框，四次里四次都是这样，见第 13 条。 |
 | [51280862593](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51280862593) | 09fc9ad | `xcode-27`（Xcode 27.3），**iPhone Duo，iOS 27.2**，合着，选了 7 项，全程录屏，3 项通过，1 项按设计跳过（合着时标签在侧边，不收）。另外三项**没有通过，都不是 App 的问题**：`testCaptureFoldingPhone` 和 `testCaptureSecondaryScreens` 要设置铰链角度，iOS 27.2 的模拟器不支持，这次忘了指定 27.3；`testVideoSelectionSurvivesGridToggle` 选最后一行，那一行在合着的小屏上被操作条盖住，点到的是「全选」，已改为选第一行。12 张截图看过。录屏里删除文件夹时，底部不再闪过提示条。 |
 | [51282760034](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51282760034) | e88e4f3 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，搜索框相关的 4 项，全程录屏，**全部通过**：列表往下滑以后切换分类，七次里搜索框每次都在，录屏里它和新的列表一起出现，没有跳动；再往下滑，它照样收起。29 张截图看过。 |
+| [51279472707](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51279472707) | 97e5422 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，其余测试的第一份（14 项），13 项通过。`testCaptureLanguages` 逐个走完 16 种语言、截图也都在，但**算没有通过，是测试的问题**：有两种语言在「完成」之后等标签栏回来，只等 5 秒，而这台机器当时查一次就要 4 秒多；已改为等 12 秒。111 张截图看过：各语言的媒体库、选择栏、「传文件」和「关于」，320 pt 宽的窄页，切换到阿拉伯语再切回，接收文件和传输中断（圆点是红色）。 |
 
 运行还在进行，结果逐条补到上表。
 
