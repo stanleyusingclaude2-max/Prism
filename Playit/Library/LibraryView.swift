@@ -124,6 +124,7 @@ private struct LibraryBrowser: View {
     @State private var deleteItems: [MediaItem] = []
     @State private var folderToDelete: MediaFolder?
     @State private var isDeletingFolder = false
+    @State private var isChangingFiles = false
     @State private var moveItems: [MediaItem] = []
     @State private var isSelecting = false
     /// Selected files by id, and selected folders by path.
@@ -278,7 +279,7 @@ private struct LibraryBrowser: View {
             .onChange(of: store.revision) { _, _ in
                 // Once a deletion is done, the selection is over. Until then the
                 // bar keeps its count, and does not drop to what is left.
-                if !isDeletingFolder { dropVanishedFiles() }
+                if !isDeletingFolder, !isChangingFiles { dropVanishedFiles() }
             }
     }
 
@@ -470,9 +471,7 @@ private struct LibraryBrowser: View {
     private func moveSelectedItems(to folder: String?) {
         let items = moveItems
         moveItems = []
-        Task {
-            if await store.move(items, to: folder) { endSelection() }
-        }
+        changeFiles { await store.move(items, to: folder) }
     }
 
     private func createFolder() {
@@ -494,8 +493,16 @@ private struct LibraryBrowser: View {
     private func deleteSelectedFiles() {
         let items = deleteItems
         deleteItems = []
+        changeFiles { await store.delete(items) }
+    }
+
+    /// Moves or deletes files, and ends the selection they were picked in.
+    private func changeFiles(_ change: @escaping @MainActor () async -> Bool) {
+        isChangingFiles = true
         Task {
-            if await store.delete(items) { endSelection() }
+            let done = await change()
+            isChangingFiles = false
+            if done { endSelection() } else { dropVanishedFiles() }
         }
     }
 
