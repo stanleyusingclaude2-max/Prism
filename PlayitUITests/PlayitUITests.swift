@@ -965,19 +965,19 @@ final class PlayitUITests: XCTestCase {
     /// language. Opened from "About" (the "+" menu entry is checked in
     /// createEmptyFolder): presenting from that menu stalls the Intel Simulator.
     func testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain() {
-        XCTAssertTrue(app.tabBars.buttons["媒体库"].waitForExistence(timeout: 5))
+        XCTAssertTrue(tab("媒体库").waitForExistence(timeout: 5))
         app.buttons["文件夹"].tap()
         let folder = "UITest-Language-" + UUID().uuidString
         createEmptyFolder(named: folder)
         chooseLanguage("language.en", pickerTitle: "Language")
-        XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.tabBars.buttons["Transfer"].exists)
+        XCTAssertTrue(tab("Library").waitForExistence(timeout: 10))
+        XCTAssertTrue(tab("Transfer").exists)
         XCTAssertTrue(app.buttons["Videos"].waitForExistence(timeout: 5))
         keepScreenshot("language-live-en")
 
         // Arabic also turns the layout right to left.
         chooseLanguage("language.ar", pickerTitle: "اللغة")
-        XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
+        XCTAssertTrue(tab("المكتبة").waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-ar")
         checkInterfaceStarts(atTheRight: true, tabs: "المكتبة", "النقل")
@@ -985,10 +985,10 @@ final class PlayitUITests: XCTestCase {
         let film = app.buttons.matching(identifier: "media.sample-legacy.avi").firstMatch
         XCTAssertTrue(film.exists)
         XCTAssertFalse(film.label.contains("KB"), film.label)
-        app.tabBars.buttons["النقل"].tap()
+        tab("النقل").tap()
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-ar-transfer")
-        app.tabBars.buttons["المكتبة"].tap()
+        tab("المكتبة").tap()
         // The symbol stays while the field is used, and after it.
         searchField.tap()
         searchField.typeText("legacy")
@@ -1026,7 +1026,7 @@ final class PlayitUITests: XCTestCase {
         app.buttons["about.done"].tap()
 
         chooseLanguage("language.system", pickerTitle: "语言")
-        XCTAssertTrue(app.tabBars.buttons["媒体库"].waitForExistence(timeout: 10))
+        XCTAssertTrue(tab("媒体库").waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["所有视频"].waitForExistence(timeout: 5))
         checkInterfaceStarts(atTheRight: false, tabs: "媒体库", "传文件")
 
@@ -1034,17 +1034,17 @@ final class PlayitUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(ar)"]
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 15))
+        XCTAssertTrue(tab("المكتبة").waitForExistence(timeout: 15))
         checkInterfaceStarts(atTheRight: true, tabs: "المكتبة", "النقل")
         chooseLanguage("language.en", pickerTitle: "Language")
-        XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 10))
+        XCTAssertTrue(tab("Library").waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-en-after-ar")
         checkInterfaceStarts(atTheRight: false, tabs: "Library", "Transfer")
         XCTAssertTrue(film.label.contains("KB"), film.label)
         // The choice is kept, and the other tests launch with their own.
         chooseLanguage("language.system", pickerTitle: "اللغة")
-        XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))
+        XCTAssertTrue(tab("المكتبة").waitForExistence(timeout: 10))
     }
 
     /// Leaves a search by the button beside its field, which has another name on
@@ -1070,7 +1070,7 @@ final class PlayitUITests: XCTestCase {
     private func checkInterfaceStarts(atTheRight: Bool, tabs first: String, _ second: String) {
         checkSearchSymbol(atTheRight: atTheRight, first)
         XCTAssertEqual(app.buttons["library.brand"].frame.midX > app.buttons["library.import"].frame.midX, atTheRight, first)
-        XCTAssertEqual(app.tabBars.buttons[first].frame.midX > app.tabBars.buttons[second].frame.midX, atTheRight, first)
+        XCTAssertEqual(tab(first).frame.midX > tab(second).frame.midX, atTheRight, first)
     }
 
     private func checkSearchSymbol(atTheRight: Bool, _ page: String) {
@@ -1135,20 +1135,20 @@ final class PlayitUITests: XCTestCase {
             app.terminate()
             app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(\(code))"]
             app.launch()
-            XCTAssertTrue(app.tabBars.buttons[library].waitForExistence(timeout: 15), code)
+            XCTAssertTrue(tab(library).waitForExistence(timeout: 15), code)
             XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 15), code)
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(code)-1-library")
             fieldHeights[code] = searchField.frame.height
             checkSearchFieldShowsItsPrompt(code)
             selectEverything("\(code)-1b-selecting")
-            app.tabBars.buttons[transfer].tap()
+            tab(transfer).tap()
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(code)-2-transfer")
             // The free space and the time left are the longest pair of texts
             // in Italian and Russian.
             if ["it", "ru", "ar"].contains(code) { keepRunningReceiver("\(code)-2-transfer-on") }
-            app.tabBars.buttons[library].tap()
+            tab(library).tap()
             app.buttons["library.brand"].tap()
             XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5), code)
             Thread.sleep(forTimeInterval: 1)
@@ -1513,7 +1513,7 @@ final class PlayitUITests: XCTestCase {
         answerDeletion("删除 1 个文件夹？", with: "删除")
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
         waitForTabs(below: true, "after everything in the folder was deleted")
-        app.tabBars.buttons["传文件"].tap()
+        tab("传文件").tap()
         XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
     }
 
@@ -1601,6 +1601,7 @@ final class PlayitUITests: XCTestCase {
         createEmptyFolder(named: name)
 
         app.buttons["所有视频"].tap()
+        showRows()
         let search = searchField
         search.tap()
         search.typeText(filename)
@@ -1647,11 +1648,12 @@ final class PlayitUITests: XCTestCase {
     func testATakenNameIsSaidOnceAndChangesNothing() {
         let folder = "UITest-Taken-" + UUID().uuidString
         let film = "sample-legacy.avi"
-        app.tabBars.buttons["传文件"].tap()
+        tab("传文件").tap()
         XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["媒体库"].tap()
+        tab("媒体库").tap()
 
         // A file's new name.
+        showRows()
         let options = app.buttons["file.options.sample-portrait.mov"]
         revealByScrolling(options)
         options.tap()
@@ -1691,11 +1693,11 @@ final class PlayitUITests: XCTestCase {
         createEmptyFolder(named: "Harbour", in: folder)
         dismissFailure("目标位置已存在“Harbour”，请使用其他名称。", picture: "43-folder-taken")
 
-        app.tabBars.buttons["传文件"].tap()
+        tab("传文件").tap()
         XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         XCTAssertEqual(app.alerts.count, 0, "The library's message must not follow to this page.")
-        app.tabBars.buttons["媒体库"].tap()
+        tab("媒体库").tap()
         app.buttons["library.settings"].tap()
         app.buttons["folder.deleteCurrent"].tap()
         answerDeletion("删除文件夹“\(folder)”？", with: "删除文件夹", picture: "44-delete-folder")
@@ -1820,7 +1822,7 @@ final class PlayitUITests: XCTestCase {
     }
 
     func testUSBTransferInstructionsAreReachable() {
-        app.tabBars.buttons["传文件"].tap()
+        tab("传文件").tap()
         app.buttons["transfer.usbHelp"].tap()
         XCTAssertTrue(app.navigationBars["USB 传文件"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Mac"].exists)
@@ -1837,7 +1839,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertFalse(app.buttons["导入文件"].exists)
         XCTAssertFalse(app.buttons["从电脑传入"].exists)
 
-        app.tabBars.buttons["传文件"].tap()
+        tab("传文件").tap()
         XCTAssertTrue(app.buttons["transfer.fileImport"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons.matching(identifier: "transfer.fileImport").count, 1)
         XCTAssertEqual(app.buttons.matching(identifier: "transfer.usbHelp").count, 1)
@@ -2858,6 +2860,14 @@ final class PlayitUITests: XCTestCase {
     private func tab(_ title: String) -> XCUIElement {
         let bar = app.tabBars.buttons[title]
         return bar.exists ? bar : app.buttons[title].firstMatch
+    }
+
+    /// A row has a button for what can be done with its file. In the grid, with
+    /// which an iPad begins, that takes a long press.
+    private func showRows() {
+        let layout = app.buttons["library.toggleLayout"]
+        XCTAssertTrue(layout.waitForExistence(timeout: 5))
+        if app.scrollViews["library.videoGrid"].exists { layout.tap() }
     }
 
     /// Answers the question before something is deleted. By the button's title:
