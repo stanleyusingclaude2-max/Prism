@@ -203,7 +203,8 @@ def main() -> int:
     }
     # An iPhone app; an iPad shows it as it would look on a phone. The layouts for
     # iPads are still in the code. "1,2" brings them back, together with the four
-    # orientations under UISupportedInterfaceOrientations~ipad in Info.plist.
+    # orientations under UISupportedInterfaceOrientations~ipad in Info.plist;
+    # validate-project.py checks that neither comes back by accident.
     device_family = "1"
     app_settings = {
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor", "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "29",
@@ -211,6 +212,7 @@ def main() -> int:
         "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks"],
         "MARKETING_VERSION": "0.3.15", "PRODUCT_BUNDLE_IDENTIFIER": "com.playit.app", "PRODUCT_NAME": "$(TARGET_NAME)",
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SUPPORTS_MACCATALYST": "NO", "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        "SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "SWIFT_EMIT_LOC_STRINGS": "YES", "SWIFT_STRICT_CONCURRENCY": "targeted", "SWIFT_VERSION": "5.0", "TARGETED_DEVICE_FAMILY": device_family,
     }
     if (ROOT / "Playit/Resources/Assets.xcassets/AppIcon.appiconset").is_dir():
