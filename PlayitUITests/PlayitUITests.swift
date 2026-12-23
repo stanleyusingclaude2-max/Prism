@@ -2055,7 +2055,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         let clock = app.staticTexts["player.currentTime"], restart = app.buttons["player.restart"]
         // A slow Simulator can miss the five seconds.
-        for _ in 1...3 {
+        for round in 1...3 {
             row.tap()
             waitForPlayer()
             stepToPause()
@@ -2073,8 +2073,9 @@ final class PlayitUITests: XCTestCase {
 
             row.tap()
             guard restart.waitForExistence(timeout: 20) else { return XCTFail("It started from the beginning") }
-            keepScreenshot("22-resumed")
-            touchBeside(restart)
+            let place = (try? restart.snapshot())?.frame
+            if round == 1 { keepScreenshot("22-resumed") }
+            if let place { touchBeside(place) }
             let fromTheStart = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
                 clock.exists && self.seconds(clock.label) < 8 && !restart.exists
             }, object: nil)
@@ -3316,6 +3317,14 @@ final class PlayitUITests: XCTestCase {
     private func touchBeside(_ button: XCUIElement) {
         button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .withOffset(CGVector(dx: -19, dy: -19)).tap()
+    }
+
+    /// The same for a button that goes away on its own: `frame` is where it was
+    /// found, and the touch does not look for it again.
+    private func touchBeside(_ frame: CGRect) {
+        let corner = page.frame.origin
+        page.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX - corner.x - 19, dy: frame.midY - corner.y - 19)).tap()
     }
 
     /// Takes a picture of a sheet, or of a bar in the player, and closes it.
