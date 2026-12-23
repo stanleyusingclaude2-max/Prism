@@ -134,6 +134,9 @@ private struct LibraryBrowser: View {
     @State private var selectedPhoto: PhotoPlace?
     /// What is on the page. None before the library has been read.
     @State private var answer: LibraryAnswer?
+    /// Another page or tab was on screen since the answer. Nothing is looked up
+    /// meanwhile, so files that came since then are not in it.
+    @State private var wasLeft = false
     @State private var folderRevision = -1
     @State private var reviewingSelection = false
     @State private var choosingScope = false
@@ -273,6 +276,7 @@ private struct LibraryBrowser: View {
         browserLayout
             .task(id: "\(folderPath ?? ""): \(store.revision): \(isDeletingFolder): \(effectiveCategory.rawValue)") { await reloadFolders() }
             .task(id: dueRequest) { await updateResults() }
+            .onDisappear { wasLeft = true }
             .onChange(of: store.items.isEmpty) { wasEmpty, isEmpty in
                 guard wasEmpty, !isEmpty, folderPath == nil, searchText.isEmpty, category != .folders,
                       let kind = store.items.first?.kind,
@@ -1069,9 +1073,9 @@ private struct LibraryBrowser: View {
     private var emptyState: some View {
         VStack(spacing: 16) {
             Spacer()
-            // When the first files had come from a computer, the page still had its
-            // answer from the empty library: it asked for a moment to import some.
-            if let answer, !answer.libraryIsEmpty || store.items.isEmpty {
+            // Back from the transfer page with the first files, it asked for a
+            // moment to import some.
+            if let answer, !(wasLeft && answer.libraryIsEmpty && !store.items.isEmpty) {
                 nothingFound(answer)
             } else {
                 AfterAWait {
@@ -1356,6 +1360,7 @@ private struct LibraryBrowser: View {
         }.value
         guard !Task.isCancelled, self.request == request else { return }
         answer = LibraryAnswer(request: request, files: result, ids: ids, libraryIsEmpty: snapshot.isEmpty)
+        wasLeft = false
     }
 }
 
