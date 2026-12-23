@@ -425,8 +425,7 @@ final class PlayitUITests: XCTestCase {
         // Below each other, the bars, the categories and the sort menu left room
         // for one video and a half.
         checkHeaderEndsWithTheSearchField()
-        XCTAssertEqual(app.buttons["library.sort"].frame.midY,
-                       app.segmentedControls["library.category"].frame.midY, accuracy: 2)
+        checkSortStandsBesideCategories()
         selectEverything("land-1b-selecting", screen: true)
         // Sideways, a phone shows two rows, and four swipes did not bring the
         // fifth one up in the simulator: the player opens from the top row.
@@ -465,15 +464,13 @@ final class PlayitUITests: XCTestCase {
             app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(es)", "-library.sort", "lastPlayedAt",
                                    "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + size]
             app.launch()
-            let categories = app.segmentedControls["library.category"], sort = app.buttons["library.sort"]
-            XCTAssertTrue(sort.waitForExistence(timeout: 15), size)
+            XCTAssertTrue(app.buttons["library.sort"].waitForExistence(timeout: 15), size)
             // A phone starts an app upright and turns it afterwards.
             let end = Date(timeIntervalSinceNow: 5)
             while app.frame.width < app.frame.height, Date() < end { Thread.sleep(forTimeInterval: 0.2) }
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("land-6-longest-\(size)", screen: true)
-            XCTAssertEqual(sort.frame.midY, categories.frame.midY, accuracy: 2, size)
-            XCTAssertLessThan(categories.frame.maxX, app.buttons["library.toggleLayout"].frame.minX, size)
+            checkSortStandsBesideCategories(size)
             checkHeaderEndsWithTheSearchField()
         }
     }
@@ -3086,6 +3083,19 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(categories.minX, search.minX, accuracy: 1)
         let last = abs(sort.midY - categories.midY) < 8 ? sort : categories
         XCTAssertEqual(last.maxX, search.maxX, accuracy: 2)
+    }
+
+    /// In one row with the categories, the layout button and the sort menu take
+    /// touches from the top of it to a little below it. Above it they would be in
+    /// the system's bar, where a touch opened the search.
+    private func checkSortStandsBesideCategories(_ name: String = "") {
+        let categories = app.segmentedControls["library.category"].frame
+        let layout = app.buttons["library.toggleLayout"].frame, sort = app.buttons["library.sort"].frame
+        XCTAssertLessThan(categories.maxX, layout.minX, name)
+        for control in [layout, sort] {
+            XCTAssertEqual(control.minY, categories.minY, accuracy: 3, name)
+            XCTAssertGreaterThanOrEqual(control.height, 43.5, name)
+        }
     }
 
     /// Paused, the times in the player begin and end with the progress bar. Over
