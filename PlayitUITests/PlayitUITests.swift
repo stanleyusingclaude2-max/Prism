@@ -575,14 +575,16 @@ final class PlayitUITests: XCTestCase {
         guard setHinge(.pi) else { throw XCTSkip("This device does not fold.") }
         defer { setHinge(0) }
         continueAfterFailure = true
-        // The displays take a moment to change places, and after three seconds
-        // the first picture of the inner one was still black.
+        // The displays take a moment to change places. For two seconds the outer
+        // one still shows the app, and then the inner one is black for a while.
         let opened = Date()
-        while brightness(of: app).brightest < 0.3, Date().timeIntervalSince(opened) < 30 {
+        var brightest = 0.0
+        while brightest < 0.3, Date().timeIntervalSince(opened) < 30 {
             Thread.sleep(forTimeInterval: 0.5)
+            if app.frame.width > closedWidth { brightest = brightness(of: app).brightest }
         }
         print("The inner display showed the app after \(Date().timeIntervalSince(opened)) seconds")
-        XCTAssertGreaterThan(brightness(of: app).brightest, 0.3, "The inner display stayed black")
+        XCTAssertGreaterThan(brightest, 0.3, "The inner display stayed black")
         XCTAssertGreaterThan(app.frame.width, closedWidth, "The phone did not open")
         keepScreenshot("open-1-library")
         checkHeaderEndsWithTheSearchField()
@@ -2289,7 +2291,12 @@ final class PlayitUITests: XCTestCase {
         revealByScrolling(items["player.gestureGuide.capture"].firstMatch)
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("12b-gesture-guide-end")
-        app.buttons["player.gestureGuide.done"].tap()
+        let done = app.buttons["player.gestureGuide.done"]
+        // A closed iPhone Duo is low, and iOS 27.3 takes the bar away there while
+        // a list moves up. It comes back when the list moves down.
+        if !done.exists { app.swipeDown() }
+        XCTAssertTrue(done.waitForExistence(timeout: 3), "The bar did not come back")
+        done.tap()
         expectation(for: NSPredicate { _, _ in
             playPause.isHittable && playPause.label == "播放"
         }, evaluatedWith: nil)
