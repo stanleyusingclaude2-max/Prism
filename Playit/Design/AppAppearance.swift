@@ -66,3 +66,94 @@ struct AppWindowTint: UIViewRepresentable {
         func applyTint() { window?.tintColor = Theme.uiAccent }
     }
 }
+
+#if DEBUG
+/// Temporary, for `testWindowReport`: what the system says about the window and
+/// its corners, written twice a second into the folder after `-prism-window-report`.
+struct WindowReport: View {
+    let name: String
+
+    private static let folder: String? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let flag = arguments.firstIndex(of: "-prism-window-report"), flag + 1 < arguments.count else { return nil }
+        return arguments[flag + 1]
+    }()
+
+    var body: some View {
+        if let folder = Self.folder {
+            GeometryReader { geometry in
+                Writer(file: folder + "/" + name, geometry: Self.describe(geometry))
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private static func describe(_ geometry: GeometryProxy) -> String {
+        var text = "SwiftUI size \(geometry.size) safe \(geometry.safeAreaInsets)"
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            let corners = geometry.containerCornerInsets
+            text += "\nSwiftUI corners TL \(corners.topLeading) TR \(corners.topTrailing) BL \(corners.bottomLeading) BR \(corners.bottomTrailing)"
+        }
+        #endif
+        return text
+    }
+
+    private struct Writer: UIViewRepresentable {
+        let file: String
+        let geometry: String
+
+        func makeUIView(context: Context) -> WriterView { WriterView() }
+
+        func updateUIView(_ view: WriterView, context: Context) {
+            view.file = file
+            view.geometry = geometry
+        }
+    }
+
+    private final class WriterView: UIView {
+        var file = ""
+        var geometry = ""
+        private var timer: Timer?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            timer?.invalidate()
+            guard window != nil else {
+                try? FileManager.default.removeItem(atPath: file)
+                return
+            }
+            timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.write() }
+            }
+        }
+
+        private func write() {
+            guard let window, let scene = window.windowScene else { return }
+            var lines = [geometry]
+            let device = UIDevice.current, traits = window.traitCollection
+            lines.append("device model \(device.model) system \(device.systemName) \(device.systemVersion) idiom \(device.userInterfaceIdiom.rawValue) traits idiom \(traits.userInterfaceIdiom.rawValue) width \(traits.horizontalSizeClass.rawValue) height \(traits.verticalSizeClass.rawValue)")
+            lines.append("window \(window.frame) safe \(window.safeAreaInsets) screen \(scene.screen.bounds) x\(scene.screen.scale) native \(scene.screen.nativeBounds) x\(scene.screen.nativeScale) orientation \(scene.interfaceOrientation.rawValue) fullscreen \(scene.isFullScreen) scene \(scene.effectiveGeometry)")
+            #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                var controller = window.rootViewController
+                while let next = controller?.presentedViewController { controller = next }
+                for (who, view) in [("root", window.rootViewController?.view), ("top", controller?.view), ("self", self)] {
+                    guard let view else { continue }
+                    let regions: [(String, UIView.LayoutRegion)] = [
+                        ("plain", .safeArea(cornerAdaptation: nil)), ("horizontal", .safeArea(cornerAdaptation: .horizontal)),
+                        ("vertical", .safeArea(cornerAdaptation: .vertical)),
+                        ("margins-h", .margins(cornerAdaptation: .horizontal)), ("margins-v", .margins(cornerAdaptation: .vertical)),
+                        ("bar-top", .bar(onEdge: UIRectEdge.top)), ("bar-bottom", .bar(onEdge: UIRectEdge.bottom))
+                    ]
+                    for (name, region) in regions { lines.append("\(who) \(name) \(view.edgeInsets(for: region))") }
+                }
+            }
+            #endif
+            try? lines.joined(separator: "\n").write(toFile: file, atomically: true, encoding: .utf8)
+        }
+    }
+}
+#endif

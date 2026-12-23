@@ -132,6 +132,9 @@ struct PlayitApp: App {
         .preferredColorScheme(.dark)
         .background(Theme.bg)
         .background(AppWindowTint().allowsHitTesting(false))
+        #if DEBUG
+        .background { WindowReport(name: "tabs") }
+        #endif
         .fullScreenCover(item: $activeSession, onDismiss: playbackDismissed) { media in
             switch media {
             case .video(let session):

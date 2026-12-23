@@ -3425,6 +3425,89 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(element.exists)
     }
 
+    /// Temporary: what the system says about the window of an iPhone app on an
+    /// iPad and about its corners, and how the pages stand in it.
+    func testWindowReport() throws {
+        continueAfterFailure = true
+        let folder = NSTemporaryDirectory() + "window-" + UUID().uuidString
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        app.terminate()
+        app.launchArguments += ["-prism-window-report", folder]
+        app.launch()
+        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 20))
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+        func report(_ name: String) {
+            Thread.sleep(forTimeInterval: 2)
+            keepScreenshot("win-" + name, screen: true)
+            for file in ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).sorted() {
+                let text = (try? String(contentsOfFile: folder + "/" + file, encoding: .utf8)) ?? "-"
+                for line in text.split(separator: "\n") { print("REPORT \(name) \(file): \(line)") }
+            }
+            print("REPORT \(name) test: window \(app.windows.firstMatch.frame) app \(app.frame) springboard \(springboard.frame)")
+        }
+        func pages(_ name: String) {
+            report(name + "-library")
+            app.buttons["library.select"].tap()
+            app.buttons["media.sample-motion.mp4"].firstMatch.tap()
+            report(name + "-selecting")
+            for id in ["selection.review", "selection.delete"] { print("REPORT \(name) \(id) \(app.buttons[id].frame)") }
+            app.buttons["library.select"].tap()
+            app.buttons["media.sample-motion.mp4"].firstMatch.tap()
+            waitForPlayer()
+            stepToPause()
+            report(name + "-player")
+            for id in ["player.close", "player.options", "player.nextFrame", "player.fullscreenToggle"] where app.buttons[id].exists {
+                print("REPORT \(name) \(id) \(app.buttons[id].frame)")
+            }
+            // Not in the middle, where the window's buttons may lie.
+            let close = app.buttons["player.close"]
+            for _ in 0..<3 where close.exists {
+                showControls()
+                close.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.85)).tap()
+                _ = close.waitForNonExistence(timeout: 5)
+            }
+        }
+        /// The system's button that far from the right and lower edge of the window.
+        func press(right: CGFloat, below: CGFloat) {
+            let frame = app.windows.firstMatch.frame
+            springboard.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: frame.maxX - right, dy: frame.maxY - below)).tap()
+            Thread.sleep(forTimeInterval: 2)
+        }
+        func listSystemButtons(_ name: String) {
+            for line in springboard.debugDescription.split(separator: "\n")
+            where line.contains("Button") || line.contains("Window") || line.contains("dentifier: 'S") {
+                print("SYSTEM \(name) \(line)")
+            }
+        }
+
+        pages("1-small")
+        listSystemButtons("1-small")
+        guard Self.onIPad else {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            Thread.sleep(forTimeInterval: 2)
+            pages("2-landscape")
+            return
+        }
+        press(right: 109, below: 46)
+        pages("2-enlarged")
+        listSystemButtons("2-enlarged")
+        press(right: 45, below: 46)
+        pages("3-enlarged-turned")
+        press(right: 45, below: 46)
+        press(right: 109, below: 46)
+        report("4-small-again")
+        press(right: 45, below: 46)
+        pages("5-small-turned")
+        press(right: 45, below: 46)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 2)
+        pages("6-ipad-on-its-side")
+        press(right: 46, below: 109)
+        pages("7-ipad-on-its-side-enlarged")
+    }
+
     /// Brings a row up from the bottom of the screen, where a tap meant for it
     /// lands on the tab bar, or beside the part of it that shows.
     private func scrollClear(_ row: XCUIElement) {

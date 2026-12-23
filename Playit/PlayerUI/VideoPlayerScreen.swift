@@ -137,6 +137,9 @@ struct VideoPlayerScreen: View {
                     .onChange(of: systemTopInset(geometry.safeAreaInsets), initial: true) { _, top in
                         if top > 0 && !hidesStatusBar { timeRow = (screen, top) }
                     }
+                    #if DEBUG
+                    .background { WindowReport(name: "player") }
+                    #endif
             }
             .background(.black)
             // The video always uses the whole screen; only the controls respect
@@ -1228,7 +1231,7 @@ struct VideoPlayerScreen: View {
     private func besideWindowButtons(_ safeArea: EdgeInsets, in geometry: GeometryProxy) -> EdgeInsets {
         var area = safeArea
         #if compiler(>=6.2)
-        if #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .pad {
+        if #available(iOS 26.0, *) {
             let corners = geometry.containerCornerInsets
             let isMirrored = layoutDirection == .rightToLeft
             let left = isMirrored ? corners.topTrailing : corners.topLeading
