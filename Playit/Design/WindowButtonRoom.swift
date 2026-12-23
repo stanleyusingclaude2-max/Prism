@@ -24,6 +24,18 @@ struct WindowButtonRoom: Equatable {
     /// iPhone app, which is told that it runs on a phone.
     @MainActor static let isOnIPad = UIDevice.current.model.hasPrefix("iPad")
 
+    /// Whether the system may put the two there: into the window of an iPhone app
+    /// on iPadOS 27.
+    @MainActor static var isPossible: Bool {
+        #if compiler(>=6.4)
+        guard #available(iOS 27.0, *), isOnIPad, UIDevice.current.userInterfaceIdiom == .phone else { return false }
+        // A Mac and a Vision Pro that run the app can pass for an iPad.
+        return !ProcessInfo.processInfo.isiOSAppOnMac && !ProcessInfo.processInfo.isiOSAppOnVision
+        #else
+        return false
+        #endif
+    }
+
     init() {}
 
     /// The system says how much room its buttons in an upper corner take
@@ -32,10 +44,7 @@ struct WindowButtonRoom: Equatable {
     /// from the edges.
     @MainActor
     init(on screen: UIScreen) {
-        #if compiler(>=6.4)
-        guard #available(iOS 27.0, *), Self.isOnIPad, UIDevice.current.userInterfaceIdiom == .phone else { return }
-        // A Mac and a Vision Pro that run the app can pass for an iPad.
-        guard !ProcessInfo.processInfo.isiOSAppOnMac, !ProcessInfo.processInfo.isiOSAppOnVision else { return }
+        guard Self.isPossible else { return }
         let depth: CGFloat = 20 + 48 + 8
         if screen.bounds.width > screen.bounds.height {
             right = depth
@@ -44,7 +53,6 @@ struct WindowButtonRoom: Equatable {
             bottom = depth
             height = depth
         }
-        #endif
     }
 }
 
@@ -82,7 +90,7 @@ private struct WindowButtonRoomFinder: ViewModifier {
         content
             .environment(\.windowButtonRoom, room)
             .background {
-                if WindowButtonRoom.isOnIPad {
+                if WindowButtonRoom.isPossible {
                     WindowProbe { found in if room != found { room = found } }
                         .ignoresSafeArea()
                         .accessibilityHidden(true)
@@ -166,7 +174,7 @@ private struct EndsAboveWindowButtons: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if isNeeded, WindowButtonRoom.isOnIPad {
+        if isNeeded, WindowButtonRoom.isPossible {
             content
                 .safeAreaPadding(.bottom, max(0, room.height - safeArea))
                 .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { safeArea = $0 }
