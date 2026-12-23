@@ -58,6 +58,7 @@
 | [51408779093](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51408779093) | 8feafb8 | **用 Xcode 27.3 构建安装包**（手动运行 `ipa.yml`，`runner` 选 `xcode-27`），给 iPhone Duo 用：Release 构建成功，生成 `Prism-0.3.15-29-unsigned.ipa`（16 MB，未签名）。构建后检查：SDK 是 iOS 27.3，`UIDeviceFamily` 只有 iPhone，版本 0.3.15（29），Bundle ID 是 `com.playit.app`，17 种语言齐全，不含测试素材。之后只再改了媒体库里闪一下的空页面（第 7 条） |
 | [51407596335](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51407596335) | 289ae72 | `xcode-27`（Xcode 27.3 RC），iPhone 15 Pro，**iOS 27.3**，iPad 的让位全部改完以后，在普通手机上再跑一次，6 项**全部通过**：竖屏、横屏和次级页面，操作手势，横向视频转横屏，多选时切换网格。26 张截图看过，没有问题；和 0.3.14 同一机型的截图逐像素比较，竖屏的除了时间、版本号和可用空间没有差别 |
 | [51404964119](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51404964119) | f60bbc2 | `xcode-27`（Xcode 27.3 RC），**iPad mini（A20 Pro），iPadOS 27.3**，弹出页面的结尾和媒体库的长列表也让开按钮以后再跑，带录屏，6 项**全部通过**：竖屏、横屏和次级页面，保存原帧，操作手势，以及竖着、横着时逐个点窗口角上的按钮。「更多」和「操作手势」滚到最底，最后一行都在系统两个按钮的上方，「更多」最后一行点右端也有反应；横着时媒体库放 9 个视频，滚到最底，最后一个的「…」点得到。37 张整屏截图看过：32 张和以前（51384826315）逐张比较，除了时间、可用空间和暂停的那一帧，只有「操作手势」和当前列表的结尾两张不同，正是这次改的；另外 5 张是新的，最后一行也都在按钮上方。第 7 条是看这次的录屏时发现的 |
+| [51409312567](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51409312567) | 8feafb8 | `macos-latest`（Xcode 26.6），**iPad Pro 13 英寸（M5），iPadOS 26.4**，让位全部改完以后再跑，2 项**全部通过**：竖屏主要页面，以及上次（51394337113）没有等到回答的 `testControlsAreClearOfTheButtonsInAnIPadsWindow`。19 张整屏截图看过：15 张和以前（51367034336、51388415672）逐张比较，除了时间、传输地址和暂停的那一帧，没有差别；另外 4 张是弹出页面滚到最底，这个系统的右下角没有按钮，结尾和手机上一样。第一次分配没有等到机器 |
 
 运行还在进行，结果逐条补到上表。
 
