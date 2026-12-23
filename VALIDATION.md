@@ -36,6 +36,7 @@
 | [51247097292](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51247097292) | 829002f | `xcode-27`，iPhone 15 Pro，**iOS 27.3**，和 iOS 18.5 上相同的 9 项，**全部通过**。42 张截图看过：和 iOS 18.5 上一样，横屏时看得见两个完整的视频和第三个的一半，选择时标签栏收起；从 iOS 26 起，「传文件」页的卡片和「操作手势」的分组圆角一样大，按钮是胶囊形。 |
 | [51249373284](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51249373284) | 74ff021 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，和 iOS 18.5 上相同的 9 项，**全部通过**。43 张截图看过：横屏时第一个缩略图从 192 pt 开始（0.3.13 是 244 pt），选择时底部只有操作条，时间和进度条两端对齐，卡片、按钮和系统的分组列表一样圆，中断后圆点是红色。这个提交还没有第 9 条的修正，横屏的图片仍往左多出 16 pt。 |
 | [51251226841](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51251226841) | 57606d8 | `xcode-27`，**iPhone Duo，iOS 27.3**，改好测试后再跑一次，加上另外两项，4 项**全部通过**：`testCaptureFoldingPhone`、`testGestureGuideOpensFromOptionsAndReturnsToPausedVideo`、`testTheSearchFieldStandsAboveEveryList`、`testCaptureSecondaryScreens`。31 张截图看过：展开后横着，选择时侧边的标签还在；竖着，标签在底部，选择时收起；时间只有压在画面上的那一端衬深色底；合着时「操作手势」能滚到最后一条，不被右侧的状态栏挡住。 |
+| [51250266106](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51250266106) | 34d844e | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，第 9 条改好之后，整套测试的前一半，47 项**全部通过**：播放、逐帧、手势、旋转、锁定、保存原帧，文件夹的新建、改名、移动、搜索和删除，多选，切换语言，Wi-Fi 接收。49 张截图看过：选择和删除时底部只有操作条，「操作手势」最后一组完整，「保存原帧」和「传文件」的按钮与卡片是 10 pt 的小圆角，和系统的分组列表一样；最大字号下数量、排序和切换按钮仍各占一行。 |
 
 运行还在进行，结果逐条补到上表。
 
