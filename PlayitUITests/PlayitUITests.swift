@@ -1449,6 +1449,35 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
     }
 
+    /// With Reduce Transparency the tab bar has a ground of its own, and from
+    /// iOS 26 on there are reports of an empty strip that stays when SwiftUI hides
+    /// the bar. The bar of a selection has to go down to the edge all the same.
+    func testNothingIsLeftOfTheTabsWithReducedTransparency() throws {
+        continueAfterFailure = true
+        let select = app.buttons["library.select"], review = app.buttons["selection.review"]
+        XCTAssertTrue(select.waitForExistence(timeout: 10))
+        try XCTSkipUnless(tabsAreBelow, "The tabs are not at the bottom here, so they stay.")
+        func lowestLine(_ name: String) -> CGFloat {
+            select.tap()
+            waitForTabs(below: false, name)
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot(name)
+            let line = review.frame.maxY
+            select.tap()
+            waitForTabs(below: true, "after \(name)")
+            return line
+        }
+        let usual = lowestLine("opaque-1-usual")
+        // A failure must not leave the setting on for the tests that follow.
+        addTeardownBlock { self.reduceTransparency(false) }
+        reduceTransparency(true)
+        app.launch()
+        XCTAssertTrue(select.waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 1.5)
+        keepScreenshot("opaque-2-library")
+        XCTAssertEqual(lowestLine("opaque-3-selecting"), usual, accuracy: 2, "A strip stayed below the bar")
+    }
+
     /// A search covers subfolders at any depth and says where each one is.
     /// Until 0.3.12 it compared only the folders already on screen.
     func testFolderSearchFindsSubfoldersAndSaysWhereTheyAre() {
@@ -2956,6 +2985,30 @@ final class PlayitUITests: XCTestCase {
         let bar = app.tabBars.firstMatch, tab = bar.buttons.firstMatch
         guard bar.exists, tab.exists, tab.isHittable else { return false }
         return bar.frame.width > bar.frame.height && tab.frame.midY > app.frame.midY
+    }
+
+    /// Turns the setting on or off the way a person does, in the simulator's own
+    /// Settings, which are in English.
+    private func reduceTransparency(_ isOn: Bool) {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.terminate()
+        settings.launch()
+        let toggle = settings.switches["Reduce Transparency"].firstMatch
+        for title in ["Accessibility", "Display & Text Size"] where !toggle.exists {
+            let row = settings.staticTexts[title].firstMatch
+            _ = row.waitForExistence(timeout: 5)
+            for _ in 0..<4 where !(row.exists && row.isHittable) { settings.swipeUp(velocity: .slow) }
+            row.tap()
+        }
+        _ = toggle.waitForExistence(timeout: 5)
+        for _ in 0..<4 where !(toggle.exists && toggle.isHittable) { settings.swipeUp(velocity: .slow) }
+        let wanted = isOn ? "1" : "0"
+        if toggle.value as? String != wanted {
+            // The row's middle is its title, which does nothing.
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        XCTAssertEqual(toggle.value as? String, wanted, "Reduce Transparency could not be turned \(isOn ? "on" : "off")")
     }
 
     /// Waits until the tabs are at the bottom of the screen, or are not.
