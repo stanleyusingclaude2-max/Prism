@@ -1668,6 +1668,9 @@ final class PlayitUITests: XCTestCase {
         // found twice, but only in one place.
         let places = app.navigationBars[name].staticTexts
             .matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex.map(\.frame)
+        // iPadOS 27 puts its own buttons into the corner of the narrow window that
+        // an iPhone app gets there, and the bar then has no room for the title.
+        if places.isEmpty, Self.onIPad, page.frame.width < 400 { return }
         let first = places.first ?? .zero
         XCTAssertGreaterThan(first.width, 100, line: line)
         XCTAssertTrue(places.allSatisfy { $0.contains(CGPoint(x: first.midX, y: first.midY)) }, "\(places)", line: line)

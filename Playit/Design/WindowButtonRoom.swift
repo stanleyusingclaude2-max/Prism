@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The room that the system's buttons take in a lower corner of the app's
 /// window, measured from the window's edges.
@@ -14,6 +15,10 @@ struct WindowButtonRoom: Equatable {
     var bottom: CGFloat = 0
     var left: CGFloat = 0
     var right: CGFloat = 0
+
+    /// Only an iPad puts buttons into an app's window, also into that of an
+    /// iPhone app, which is told that it runs on a phone.
+    @MainActor static let isNeeded = UIDevice.current.model.hasPrefix("iPad")
 
     init() {}
 
@@ -60,7 +65,7 @@ private struct WindowButtonMeasure: ViewModifier {
             .environment(\.windowButtonRoom, room)
             .background {
                 #if compiler(>=6.2)
-                if #available(iOS 26.0, *) {
+                if #available(iOS 26.0, *), WindowButtonRoom.isNeeded {
                     Color.clear
                         .onGeometryChange(for: WindowButtonRoom.self) { [layoutDirection] geometry in
                             let corners = geometry.containerCornerInsets

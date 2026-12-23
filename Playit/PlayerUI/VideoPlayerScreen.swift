@@ -1232,7 +1232,7 @@ struct VideoPlayerScreen: View {
     private func besideWindowButtons(_ safeArea: EdgeInsets, in geometry: GeometryProxy) -> EdgeInsets {
         var area = safeArea
         #if compiler(>=6.2)
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, *), WindowButtonRoom.isNeeded {
             let corners = geometry.containerCornerInsets
             let isMirrored = layoutDirection == .rightToLeft
             let left = isMirrored ? corners.topTrailing : corners.topLeading
