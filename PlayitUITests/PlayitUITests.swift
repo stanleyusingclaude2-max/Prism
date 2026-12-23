@@ -1434,6 +1434,31 @@ final class PlayitUITests: XCTestCase {
         XCTAssertFalse(app.alerts["操作未完成"].exists)
     }
 
+    /// Both are gone at once, and with them the selection. The bar's buttons are
+    /// off from the answer to the question until then.
+    func testAFolderAndAFileAreDeletedTogether() {
+        let name = "UITest-Mixed-" + UUID().uuidString, film = "sample-legacy.avi"
+        app.buttons["文件夹"].tap()
+        createEmptyFolder(named: name)
+        let folder = app.buttons["folder.\(name)"], file = app.buttons["media.\(film)"]
+        XCTAssertTrue(file.waitForExistence(timeout: 10))
+        let tabsWereBelow = tabsAreBelow
+        app.buttons["library.select"].tap()
+        folder.tap()
+        file.tap()
+        XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
+        app.buttons["selection.delete"].tap()
+        answerDeletion("删除 1 个文件夹和 1 个文件？", with: "删除", picture: "53-delete-both")
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: folder)
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: file)
+        waitForExpectations(timeout: 10)
+        XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 5), "The selection goes on.")
+        XCTAssertFalse(app.buttons["selection.review"].exists)
+        if tabsWereBelow { waitForTabs(below: true, "after a folder and a file were deleted") }
+        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].exists)
+        XCTAssertFalse(app.alerts["操作未完成"].exists)
+    }
+
     /// The tabs make room for the bar of a selection, and are back when it has
     /// ended, in whatever way: a folder's page can be left in the middle of it, or
     /// close because everything in it was deleted. On the page that comes up then
