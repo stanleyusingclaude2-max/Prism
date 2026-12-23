@@ -57,7 +57,7 @@ struct PhotoViewer: View {
                 }
             }
             .background(Color.black.ignoresSafeArea())
-            .appBar(current?.displayTitle ?? tr("图片"), background: Color.black.opacity(0.6))
+            .appBar(current?.displayTitle ?? tr("图片"), in: .cover, background: Color.black.opacity(0.6))
             .toolbar(chromeHidden ? .hidden : .visible, for: .navigationBar)
             .toolbar {
                 // White like the video player's controls; the tint would have

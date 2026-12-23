@@ -3449,15 +3449,26 @@ final class PlayitUITests: XCTestCase {
 
     /// An iPad puts buttons of its own into the window of an iPhone app: from
     /// iPadOS 26 on into its top corner, from iPadOS 27 on two more into the lower
-    /// right one. They lay on the player's back button, on the end of the tabs and
-    /// on 移动 and 删除 while selecting, and took the touches meant for these.
+    /// right one. They lay on the player's back button, on the end of the tabs, on
+    /// 移动 and 删除 while selecting and on the last row of a page in a sheet, and
+    /// took the touches meant for these.
     func testControlsAreClearOfTheButtonsInAnIPadsWindow() throws {
         guard Self.onIPad, #available(iOS 26.0, *) else { throw XCTSkip("Only an iPad's windows have buttons.") }
         let motion = app.buttons["media.sample-motion.mp4"].firstMatch
         let select = app.buttons["library.select"], all = app.buttons["selection.all"]
         let move = app.navigationBars["移动到文件夹"], playPause = app.buttons["player.playPause"]
+        let guide = app.buttons["player.openGestureGuide"], done = app.buttons["player.gestureGuide.done"]
+        let lastWords = app.descendants(matching: .any)["player.gestureGuide.capture"].firstMatch
         func tapMiddle(_ control: XCUIElement) {
             control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        func scrollToEnd(_ last: XCUIElement) {
+            revealByScrolling(last)
+            for _ in 0..<2 {
+                page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                    .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
+            }
+            Thread.sleep(forTimeInterval: 1)
         }
         for (name, side) in [("upright", UIDeviceOrientation.portrait), ("on-its-side", .landscapeLeft)] {
             XCUIDevice.shared.orientation = side
@@ -3488,6 +3499,26 @@ final class PlayitUITests: XCTestCase {
             tapControl(app.buttons["player.nextFrame"]) { playPause.label == "播放" }
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("corner-\(name)-2-player")
+
+            // The end of a page in a sheet: a finger at the right end of the last
+            // row, and the last words of the longest page.
+            app.buttons["player.options"].tap()
+            scrollToEnd(guide)
+            keepScreenshot("corner-\(name)-3-options-end")
+            let window = page.frame
+            page.coordinate(withNormalizedOffset: CGVector(dx: 1 - 44 / window.width,
+                                                           dy: (guide.frame.midY - window.minY) / window.height)).tap()
+            XCTAssertTrue(done.waitForExistence(timeout: 5), "\(name): 操作手势 was covered")
+            scrollToEnd(lastWords)
+            keepScreenshot("corner-\(name)-4-guide-end")
+            if Self.systemTurnsTheWindow {
+                XCTAssertLessThanOrEqual(lastWords.frame.maxY, page.frame.maxY - (side == .portrait ? 68 : 133),
+                                         "\(name): The end of the guide was covered")
+            }
+            if !done.exists { page.swipeDown() }
+            done.tap()
+            XCTAssertTrue(done.waitForNonExistence(timeout: 5), name)
+
             let close = app.buttons["player.close"]
             tapControl(close) { !close.exists }
         }

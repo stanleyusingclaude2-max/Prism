@@ -14,6 +14,8 @@ struct WindowButtonRoom: Equatable {
     /// costs it less.
     var bottom: CGFloat = 0
     var right: CGFloat = 0
+    /// How far up they reach. A page of rows goes around them only at its end.
+    var height: CGFloat = 0
 
     /// Whether the system has put its buttons there.
     var isNeeded: Bool { bottom > 0 || right > 0 }
@@ -26,7 +28,8 @@ struct WindowButtonRoom: Equatable {
 
     /// The system says how much room its buttons in an upper corner take
     /// (`containerCornerInsets`), but not that these are there. On iPadOS 27.3
-    /// they are 48 points wide and high and stand 20 points from the edges.
+    /// they are 48 points wide and high, 17 points apart, and stand 20 points
+    /// from the edges.
     @MainActor
     init(on screen: UIScreen) {
         #if compiler(>=6.4)
@@ -34,7 +37,13 @@ struct WindowButtonRoom: Equatable {
         // A Mac and a Vision Pro that run the app can pass for an iPad.
         guard !ProcessInfo.processInfo.isiOSAppOnMac, !ProcessInfo.processInfo.isiOSAppOnVision else { return }
         let depth: CGFloat = 20 + 48 + 8
-        if screen.bounds.width > screen.bounds.height { right = depth } else { bottom = depth }
+        if screen.bounds.width > screen.bounds.height {
+            right = depth
+            height = depth + 17 + 48
+        } else {
+            bottom = depth
+            height = depth
+        }
         #endif
     }
 }
@@ -56,6 +65,13 @@ extension View {
     /// For a bar that stands on the lower safe area and ends `margin` points
     /// before the right edge of the window.
     func clearOfWindowButtons(margin: CGFloat) -> some View { modifier(ClearOfWindowButtons(margin: margin)) }
+
+    /// For a page of rows in a sheet, where no tab bar stands below the last one:
+    /// lets it be scrolled above the buttons. They lay on its right half, where
+    /// the files under 已选 have their check marks.
+    func endsAboveWindowButtons(_ isNeeded: Bool) -> some View {
+        modifier(EndsAboveWindowButtons(isNeeded: isNeeded))
+    }
 }
 
 private struct WindowButtonRoomFinder: ViewModifier {
@@ -139,5 +155,22 @@ private struct ClearOfWindowButtons: ViewModifier {
             .padding(.bottom, max(0, room.bottom - safeArea))
             .padding(layoutDirection == .rightToLeft ? .leading : .trailing, max(0, room.right - margin))
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { safeArea = $0 }
+    }
+}
+
+private struct EndsAboveWindowButtons: ViewModifier {
+    let isNeeded: Bool
+    @Environment(\.windowButtonRoom) private var room
+    @State private var safeArea: CGFloat = 0
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isNeeded, WindowButtonRoom.isOnIPad {
+            content
+                .safeAreaPadding(.bottom, max(0, room.height - safeArea))
+                .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { safeArea = $0 }
+        } else {
+            content
+        }
     }
 }

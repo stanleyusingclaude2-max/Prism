@@ -3,8 +3,10 @@ import UIKit
 
 /// Where a page's bar is, which decides where its title can stand.
 enum AppBarPlace {
-    /// A sheet or a full-screen cover, with a bar of its own.
+    /// A sheet, with a bar of its own and rows down to the end of the window.
     case sheet
+    /// A full-screen cover, with a bar of its own.
+    case cover
     /// The library's first page. The mark and the name "Prism" stand at the
     /// start of its bar (`prismBrandToolbar`).
     case library
@@ -41,7 +43,7 @@ private struct AppBar: ViewModifier {
     private var titlePlace: TitlePlace {
         // From iPadOS 18 the tabs stand in the middle of the bar where the
         // window is wide enough.
-        guard #available(iOS 18.0, *), place != .sheet,
+        guard #available(iOS 18.0, *), place != .sheet, place != .cover,
               UIDevice.current.userInterfaceIdiom == .pad, horizontalSizeClass == .regular
         else { return .middle }
         // The chosen tab names the first page.
@@ -65,6 +67,7 @@ private struct AppBar: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .endsAboveWindowButtons(place == .sheet)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(background, for: .navigationBar)
