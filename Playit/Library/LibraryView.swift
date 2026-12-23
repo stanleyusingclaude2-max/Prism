@@ -258,6 +258,10 @@ private struct LibraryBrowser: View {
             // For the search field: the content above has its own font again.
             .font(AppTypography.searchField(at: dynamicTypeSize))
             .background { if LanguageSettings.shared.interfaceIsTurned { SearchFieldSymbol() } }
+            .overlay(alignment: .topLeading) {
+                FieldTrialProbe(list: listKind).frame(width: 4, height: 4).allowsHitTesting(false)
+            }
+            .onChange(of: effectiveCategory) { _, _ in if FieldTrial.variant == 6 { pinsSearchField = true } }
             .toolbar { navigationToolbar }
             .prismBrandToolbar(isVisible: folderPath == nil) { showsAbout = true }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomStatus }
@@ -1386,17 +1390,121 @@ private struct SearchFieldAboveList: ViewModifier {
                     isPinned = geometry.contentOffset.y <= 1 - barsWithField
                 }
             }
-            .onChange(of: list) { _, _ in isPinned = true }
+            .onChange(of: list) { _, _ in trial(staysPinned: true) }
         } else {
             content.onChange(of: list) { before, _ in
                 // Nothing scrolled it away from an empty page. And a folder,
                 // which opens as one, begins without the field.
                 guard before != .empty, !isSearching else { return }
+                trial(staysPinned: false)
+            }
+        }
+    }
+
+    /// EXPERIMENT, not for release.
+    private func trial(staysPinned: Bool) {
+        let variant = FieldTrial.variant
+        guard variant != 5 else { return }
+        if variant == 2 { isPinned = false } else { isPinned = true }
+        Task {
+            if variant == 2 {
+                try? await Task.sleep(for: .milliseconds(60))
                 isPinned = true
-                Task {
-                    try? await Task.sleep(for: .milliseconds(100))
-                    isPinned = false
-                }
+            }
+            guard !staysPinned else { return }
+            try? await Task.sleep(for: .milliseconds(100))
+            isPinned = false
+        }
+    }
+}
+
+/// EXPERIMENT, not for release: ways to bring the search field back above a list
+/// that has taken the place of another one, chosen by a launch argument.
+private enum FieldTrial {
+    static let variant = UserDefaults.standard.integer(forKey: "search.variant")
+}
+
+private struct FieldTrialProbe: UIViewControllerRepresentable {
+    let list: ListKind
+    func makeUIViewController(context: Context) -> Probe { Probe() }
+    func updateUIViewController(_ probe: Probe, context: Context) {
+        let before = probe.list
+        probe.list = list
+        guard let before, before != list, before != .empty else { return }
+        DispatchQueue.main.async { probe.act() }
+    }
+
+    final class Probe: UIViewController {
+        var list: ListKind?
+        private lazy var state = StateView(probe: self)
+
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            state.frame = CGRect(x: 0, y: 0, width: 4, height: 4)
+            state.isAccessibilityElement = true
+            state.accessibilityTraits = .staticText
+            state.accessibilityIdentifier = "trial.state"
+            view.addSubview(state)
+        }
+
+        private var page: UIViewController? {
+            var page = parent
+            while let candidate = page, candidate.navigationItem.searchController == nil { page = candidate.parent }
+            return page
+        }
+
+        private var scroll: UIScrollView? {
+            guard let page else { return nil }
+            if let found = page.contentScrollView(for: .top) { return found }
+            var waiting: [UIView] = [page.view]
+            while !waiting.isEmpty {
+                let next = waiting.removeFirst()
+                if let found = next as? UIScrollView, found.frame.height > 200 { return found }
+                waiting += next.subviews
+            }
+            return nil
+        }
+
+        var summary: String {
+            guard let page, let bar = page.navigationController?.navigationBar else { return "no page" }
+            let field = page.navigationItem.searchController?.searchBar.frame ?? .zero
+            return "hides=\(page.navigationItem.hidesSearchBarWhenScrolling) bar=\(Int(bar.frame.height)) "
+                + "field=\(Int(field.minY))+\(Int(field.height)) "
+                + "offset=\(Int(scroll?.contentOffset.y ?? 9999)) inset=\(Int(scroll?.adjustedContentInset.top ?? 9999)) "
+                + "own=\(page.contentScrollView(for: .top) != nil)"
+        }
+
+        func act() {
+            guard let page, let navigation = page.navigationController else { return }
+            let item = page.navigationItem
+            switch FieldTrial.variant {
+            case 1: navigation.navigationBar.sizeToFit()
+            case 3:
+                navigation.view.setNeedsLayout()
+                navigation.view.layoutIfNeeded()
+            case 4, 5:
+                if let scroll { scroll.contentOffset.y = -(scroll.adjustedContentInset.top + 60) }
+            case 7:
+                let controller = item.searchController
+                item.searchController = nil
+                item.searchController = controller
+            case 8:
+                navigation.setNavigationBarHidden(true, animated: false)
+                navigation.setNavigationBarHidden(false, animated: false)
+            default: break
+            }
+        }
+
+        final class StateView: UIView {
+            private weak var probe: Probe?
+            init(probe: Probe) {
+                self.probe = probe
+                super.init(frame: .zero)
+            }
+            required init?(coder: NSCoder) { nil }
+            override var accessibilityLabel: String? {
+                get { MainActor.assumeIsolated { probe?.summary } }
+                set {}
             }
         }
     }
