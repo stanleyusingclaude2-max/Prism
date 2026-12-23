@@ -458,6 +458,24 @@ final class PlayitUITests: XCTestCase {
         tab("传文件").tap()
         Thread.sleep(forTimeInterval: 1.5)
         keepScreenshot("land-5-transfer", screen: true)
+        // The longest words the sort menu has, beside the categories: at the
+        // usual text size and at the largest that keeps them in one row.
+        for size in ["L", "XXXL"] {
+            app.terminate()
+            app.launchArguments = ["-prism-sample-media", "-AppleLanguages", "(es)", "-library.sort", "lastPlayedAt",
+                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + size]
+            app.launch()
+            let categories = app.segmentedControls["library.category"], sort = app.buttons["library.sort"]
+            XCTAssertTrue(sort.waitForExistence(timeout: 15), size)
+            // A phone starts an app upright and turns it afterwards.
+            let end = Date(timeIntervalSinceNow: 5)
+            while app.frame.width < app.frame.height, Date() < end { Thread.sleep(forTimeInterval: 0.2) }
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("land-6-longest-\(size)", screen: true)
+            XCTAssertEqual(sort.frame.midY, categories.frame.midY, accuracy: 2, size)
+            XCTAssertLessThan(categories.frame.maxX, app.buttons["library.toggleLayout"].frame.minX, size)
+            checkHeaderEndsWithTheSearchField()
+        }
     }
 
     /// From iPadOS 26 on, a drag of its corner makes any app's window smaller,
