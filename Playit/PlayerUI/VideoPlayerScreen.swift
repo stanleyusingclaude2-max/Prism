@@ -80,8 +80,9 @@ struct VideoPlayerScreen: View {
     @State private var externalSaveState: ExternalSaveState = .available
     @State private var isFullscreen = false
     @State private var interfaceIsLandscape = false
-    /// How much of the top belongs to the time and the battery while they show.
-    @State private var timeRowHeight: CGFloat = 0
+    /// How much of the top belongs to the time and the battery while they show,
+    /// and the size of the screen this was seen on.
+    @State private var timeRow = (screen: CGSize.zero, height: CGFloat.zero)
     @State private var showsABEditor = false
     @State private var showsRatePicker = false
     /// Below 1 while the finger is held above the progress bar: ½, ¼ or ⅛.
@@ -122,10 +123,11 @@ struct VideoPlayerScreen: View {
     private var playerLayout: some View {
         NavigationStack {
             GeometryReader { geometry in
-                let landscape = geometry.size.width > geometry.size.height
-                let safeArea = effectiveSafeArea(geometry.safeAreaInsets, landscape: landscape)
+                let screen = geometry.size
+                let safeArea = effectiveSafeArea(geometry.safeAreaInsets, screen: screen)
+                let landscape = screen.width > screen.height
                 videoViewport(safeArea: safeArea, topRowArea: besideWindowButtons(safeArea, in: geometry),
-                              isLandscapeInterface: landscape, picture: pictureFrame(in: geometry.size))
+                              isLandscapeInterface: landscape, picture: pictureFrame(in: screen))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.black)
                     .onChange(of: landscape, initial: true) { _, value in
@@ -133,7 +135,7 @@ struct VideoPlayerScreen: View {
                         applySubtitleScale()
                     }
                     .onChange(of: systemTopInset(geometry.safeAreaInsets), initial: true) { _, top in
-                        if !hidesStatusBar && !isShallow(landscape: landscape) { timeRowHeight = top }
+                        if top > 0 && !hidesStatusBar { timeRow = (screen, top) }
                     }
             }
             .background(.black)
@@ -153,10 +155,8 @@ struct VideoPlayerScreen: View {
     /// sideways has no height for them. An iPad has, and an open iPhone Duo shows
     /// them at the side, in a column that stayed empty without them.
     private var hidesStatusBar: Bool {
-        isShallow(landscape: interfaceIsLandscape) || controller.isLocked || !controlsAreVisible
+        (interfaceIsLandscape && verticalSizeClass == .compact) || controller.isLocked || !controlsAreVisible
     }
-
-    private func isShallow(landscape: Bool) -> Bool { landscape && verticalSizeClass == .compact }
 
     // Split into short modifier chains: each opaque property is a separate
     // type-checking boundary for the compiler.
@@ -1212,11 +1212,11 @@ struct VideoPlayerScreen: View {
     ///
     /// The time goes with the controls, and on an iPhone SE its room at the top
     /// goes with it: the top row leapt up by 12 points while it faded. The room
-    /// is kept here.
-    private func effectiveSafeArea(_ geometryInsets: EdgeInsets, landscape: Bool) -> EdgeInsets {
+    /// is kept here, until the phone is turned or unfolded.
+    private func effectiveSafeArea(_ geometryInsets: EdgeInsets, screen: CGSize) -> EdgeInsets {
         let isMirrored = layoutDirection == .rightToLeft
         let windowInsets = controller.renderView.window?.safeAreaInsets ?? .zero
-        return EdgeInsets(top: max(systemTopInset(geometryInsets), isShallow(landscape: landscape) ? 0 : timeRowHeight),
+        return EdgeInsets(top: max(systemTopInset(geometryInsets), timeRow.screen == screen ? timeRow.height : 0),
                           leading: max(isMirrored ? geometryInsets.trailing : geometryInsets.leading, windowInsets.left),
                           bottom: max(geometryInsets.bottom, windowInsets.bottom),
                           trailing: max(isMirrored ? geometryInsets.leading : geometryInsets.trailing, windowInsets.right))
