@@ -167,6 +167,7 @@
 | [51195118621](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51195118621) | b989f5f | `macos-15`，iPhone 16 Pro，**iOS 18.5**，播放器的 28 项测试加首页搜索框一项，29 项**全部通过**，用时 17 分钟，内容和 51186994864 相同。15 张截图都看过。 |
 | [51198053526](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51198053526) | 3ae699b | `macos-15-intel`，iPhone 15 Pro，**iOS 17.5**，和 51198123787 同一项测试，结论也相同：在 App 里换成阿拉伯语后打开文件夹，等 4 秒再下拉，放大镜在正确的一头；之后停在测试没有认出的提示框（370159c 已改测试）。 |
 | [51202520903](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51202520903) | 370159c | `macos-15-intel`，iPhone 16 Pro，**iOS 18.5**，加长后的 `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` **通过**，用时 3 分钟。10 张截图都看过；从阿拉伯语换回英语后，文件大小的单位仍是阿拉伯语，随后改正（d8a0814）。 |
+| [51201963616](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51201963616) | fb2479b | `macos-15`，iPhone 15 Pro，**iOS 17.5**，改过的两个面板：`testCaptureLargeTextPanels`、`testCaptureSecondaryScreens`、`testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent` 3 项**全部通过**。28 张截图都看过，和 51194366003 对比：最大字号下「文件大小」和“本地媒体库”各在一行里，“sample-rotated.mov”只在连字符和扩展名处换行。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
