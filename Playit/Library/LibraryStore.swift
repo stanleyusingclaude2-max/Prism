@@ -179,7 +179,7 @@ final class LibraryStore: ObservableObject {
     let rootURL: URL
     @Published private(set) var items: [MediaItem] = []
     @Published private(set) var isImporting = false
-    @Published private(set) var isLoading = false
+    /// Both are 0 until the library has been read.
     @Published private(set) var revision = 0
     @Published private(set) var queryRevision = 0
     @Published private(set) var folderRemoval = FolderRemoval(revision: 0, paths: [])
@@ -239,8 +239,6 @@ final class LibraryStore: ObservableObject {
     }
 
     private func scanLibrary() async {
-        // Only the first scan has nothing to show while it runs.
-        if revision == 0 { isLoading = true }
         await cleanupEmptyFoldersOnLaunch()
         do {
             learnedDuringScan.removeAll()
@@ -248,7 +246,6 @@ final class LibraryStore: ObservableObject {
             // A request that arrived during the scan may follow a delete or move
             // this scan missed. Its scan replaces this one, so stale rows never return.
             guard !refreshRequestedAgain else { return }
-            if isLoading { isLoading = false }
             // The app rescans each time it returns to the foreground. When no file
             // or folder changed, the list, the search results and the selection
             // stay as they are; each rescan used to rebuild all of them.
@@ -260,7 +257,9 @@ final class LibraryStore: ObservableObject {
             loadMissingMetadata(in: items)
         } catch {
             guard !refreshRequestedAgain else { return }
-            if isLoading { isLoading = false }
+            // The library's page waits for the first scan. Where that fails, it
+            // goes on with what there is, and does not wait for ever.
+            if queryRevision == 0 { queryRevision = 1 }
             report(userMessage(for: error))
         }
     }

@@ -26,13 +26,17 @@ private struct LibraryQueryRequest: Hashable, Sendable {
     let folder: String?
     let sort: MediaSort
     let direction: SortDirection
+    /// 0 until the library has been read.
     let revision: Int
+}
 
-    /// Whether both look for the same files. Their order, and what an import
-    /// or a metadata pass has changed since, are left out.
-    func looksForTheSame(as other: LibraryQueryRequest) -> Bool {
-        category == other.category && search == other.search && folder == other.folder
-    }
+/// The files found for a request. A page keeps them until it has the next
+/// answer: while it had none it said for a moment that there was nothing.
+private struct LibraryAnswer {
+    let request: LibraryQueryRequest
+    let files: [MediaItem]
+    let ids: Set<String>
+    let libraryIsEmpty: Bool
 }
 
 struct LibraryView: View {
@@ -127,23 +131,20 @@ private struct LibraryBrowser: View {
     @State private var selectedFolders = Set<String>()
     @State private var selectionDeletion: SelectionDeletion?
     @State private var selectedPhoto: PhotoPlace?
-    @State private var results: [MediaItem] = []
-    @State private var resultsCategory: LibraryCategory = .videos
-    @State private var resultsFolder: String?
-    @State private var completedRequest: LibraryQueryRequest?
+    /// What is on the page. None before the library has been read.
+    @State private var answer: LibraryAnswer?
     @State private var folderRevision = -1
     @State private var reviewingSelection = false
     @State private var choosingScope = false
     @State private var pendingMove = false
 
     private var selectionReady: Bool {
-        completedRequest == request && (effectiveCategory != .folders || folderRevision == store.revision)
+        answer?.request == request && (effectiveCategory != .folders || folderRevision == store.revision)
     }
 
-    @State private var resultIDs = Set<String>()
     private var marked: MediaSelection { MediaSelection(files: Set(selectedFiles.keys), folders: selectedFolders) }
     private var visibleScope: MediaSelection {
-        MediaSelection(files: resultIDs, folders: Set(filteredFolders.map(\.path)))
+        MediaSelection(files: answer?.ids ?? [], folders: Set(filteredFolders.map(\.path)))
     }
     private var hiddenCount: Int {
         guard selectionReady, selectionCount > 0 else { return 0 }
@@ -161,6 +162,9 @@ private struct LibraryBrowser: View {
     /// Inside a folder the browser always shows that folder's own contents; the
     /// "all videos / all images" summaries belong to the library root.
     private var effectiveCategory: LibraryCategory { folderPath == nil ? category : .folders }
+    /// The category on the page. The control above it is ahead of it while the
+    /// files of another one are looked up.
+    private var shownCategory: LibraryCategory { answer?.request.category ?? effectiveCategory }
     /// Keyboards add a space after a suggested word, and spaces alone are not a
     /// search.
     private var searchText: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -168,17 +172,23 @@ private struct LibraryBrowser: View {
         LibraryQueryRequest(category: effectiveCategory, search: searchText, folder: folderPath, sort: sort,
                             direction: direction, revision: store.queryRevision)
     }
-    private var filteredItems: [MediaItem] {
-        resultsCategory == effectiveCategory && resultsFolder == folderPath ? results : []
+    /// The request, once it can be answered. The library has to be read first. On
+    /// a page with folders these have to be there too, so that the files come
+    /// with them and not one after the other.
+    private var dueRequest: LibraryQueryRequest? {
+        let request = request
+        let waitsForFolders = request.category == .folders && folderRevision < 0 && store.revision > 0
+        return request.revision == 0 || waitsForFolders ? nil : request
     }
+    private var filteredItems: [MediaItem] { answer?.files ?? [] }
     /// The folders on screen. A search finds those in subfolders too, as it does
     /// with files. Only names can be compared, so any other order keeps them
     /// from A to Z.
     private var filteredFolders: [MediaFolder] {
-        guard effectiveCategory == .folders else { return [] }
-        let search = searchText
-        let shown = search.isEmpty ? listing.children : listing.descendants.filter { $0.name.localizedStandardContains(search) }
-        return sort == .name && direction == .descending ? shown.reversed() : shown
+        guard let request = answer?.request, request.category == .folders else { return [] }
+        let shown = request.search.isEmpty
+            ? listing.children : listing.descendants.filter { $0.name.localizedStandardContains(request.search) }
+        return request.sort == .name && request.direction == .descending ? shown.reversed() : shown
     }
     private var selectedItems: [MediaItem] {
         selectedFiles.values.sorted { $0.id.localizedStandardCompare($1.id) == .orderedAscending }
@@ -190,12 +200,13 @@ private struct LibraryBrowser: View {
     private var photoItems: [MediaItem] { filteredItems.filter { $0.kind == .image } }
     private var hasResults: Bool { !filteredItems.isEmpty || !filteredFolders.isEmpty }
     private var countText: String {
-        switch effectiveCategory {
+        switch shownCategory {
         case .videos: return tr("%lld 个视频", filteredItems.count)
         case .images: return tr("%lld 张图片", filteredItems.count)
         case .folders:
-            if searchText.isEmpty { return Self.summary(folders: filteredFolders.count, files: filteredItems.count) }
-            return tr("找到 %lld 项", filteredFolders.count + filteredItems.count)
+            let (folders, files) = (filteredFolders.count, filteredItems.count)
+            return answer?.request.search.isEmpty ?? true
+                ? Self.summary(folders: folders, files: files) : tr("找到 %lld 项", folders + files)
         }
     }
 
@@ -214,16 +225,18 @@ private struct LibraryBrowser: View {
             }
     }
 
-    private enum ListKind { case rows, grid, empty }
+    /// Each category has a list or grid of its own, which begins at its top.
+    private enum ListKind: Hashable { case rows(LibraryCategory), grid(LibraryCategory), empty }
     private var listKind: ListKind {
         guard hasResults else { return .empty }
-        return effectiveCategory == .images || (effectiveCategory == .videos && videoGrid) ? .grid : .rows
+        return shownCategory == .images || (shownCategory == .videos && videoGrid)
+            ? .grid(shownCategory) : .rows(shownCategory)
     }
 
     @ViewBuilder private var resultsContent: some View {
         switch listKind {
-        case .grid: mediaGrid
-        case .rows: mediaList
+        case .grid: mediaGrid.id(listKind)
+        case .rows: mediaList.id(listKind)
         case .empty:
             GeometryReader { geometry in
                 ScrollView {
@@ -257,7 +270,7 @@ private struct LibraryBrowser: View {
     private var browserWithTasks: some View {
         browserLayout
             .task(id: "\(folderPath ?? ""): \(store.revision): \(isDeletingFolder): \(effectiveCategory.rawValue)") { await reloadFolders() }
-            .task(id: request) { await updateResults() }
+            .task(id: dueRequest) { await updateResults() }
             .onChange(of: store.items.isEmpty) { wasEmpty, isEmpty in
                 guard wasEmpty, !isEmpty, folderPath == nil, searchText.isEmpty, category != .folders,
                       let kind = store.items.first?.kind,
@@ -517,22 +530,26 @@ private struct LibraryBrowser: View {
                 HStack {
                     // Its place stays free for the other categories. The control
                     // under the finger would change its width with it.
-                    layoutToggle.leftOut(effectiveCategory != .videos)
+                    layoutToggle.leftOut(shownCategory != .videos)
                     sortMenu
                 }
-                .leftOut(hasNothingToSort)
-                // They take touches above and below the bar as well.
-                .padding(.vertical, -4)
+                .leftOut(!hasResults)
+                // They take touches down to the end of the bar.
+                .padding(.bottom, -Self.belowCategories)
             }
         }
         .padding(.leading, margins.leading)
         .padding(.trailing, sortsBesideCategories ? headerInsets.trailing : margins.trailing)
-        .padding(.bottom, 8)
+        .padding(.bottom, Self.belowCategories)
         .background(Theme.bg)
     }
 
-    /// While the page looks for the files of another category there may be some.
-    private var hasNothingToSort: Bool { completedRequest == nil || (selectionReady && !hasResults) }
+    private static let belowCategories: CGFloat = 8
+
+    /// Beside the categories, a control of 44 points stands in the 36 of the
+    /// categories and the space below them. The space above belongs to the
+    /// system's bar: a touch there opened the search.
+    private var belowHeaderSymbols: CGFloat { sortsBesideCategories ? Self.belowCategories : 0 }
 
     /// Around the header, the same in the list and in the grid. The arrow at its
     /// end has a little space of its own beside it.
@@ -550,7 +567,7 @@ private struct LibraryBrowser: View {
                 HStack {
                     sortMenu
                     Spacer()
-                    if effectiveCategory == .videos { layoutToggle }
+                    if shownCategory == .videos { layoutToggle }
                 }
                 .frame(minHeight: 44)
             }
@@ -558,7 +575,7 @@ private struct LibraryBrowser: View {
             HStack {
                 count
                 Spacer()
-                if effectiveCategory == .videos { layoutToggle }
+                if shownCategory == .videos { layoutToggle }
                 sortMenu
             }
             // As high as the layout button, which only the videos have: the
@@ -576,6 +593,7 @@ private struct LibraryBrowser: View {
             Image(systemName: videoGrid ? "list.bullet" : "square.grid.2x2")
                 .font(.system(size: headerSymbolSize, weight: .medium))
                 .foregroundStyle(Theme.subtle)
+                .padding(.bottom, belowHeaderSymbols)
                 .touchArea(minWidth: 44)
         }
         .buttonStyle(.plain)
@@ -617,6 +635,7 @@ private struct LibraryBrowser: View {
                 }
             }
             .foregroundStyle(Theme.muted)
+            .padding(.bottom, belowHeaderSymbols)
             .touchArea()
         }
         .accessibilityLabel(tr("排序方式，%@，%@", sort.title, direction == .ascending ? tr("升序") : tr("降序")))
@@ -965,7 +984,7 @@ private struct LibraryBrowser: View {
     }
 
     private var mediaGrid: some View {
-        let videos = effectiveCategory == .videos
+        let videos = shownCategory == .videos
         // Six and more in a row, each as small as on a phone, on an iPad.
         let isLarge = horizontalSizeClass == .regular && verticalSizeClass == .regular
         let least: CGFloat = videos ? (isLarge ? 200 : 150) : (isLarge ? 150 : 104)
@@ -1033,70 +1052,68 @@ private struct LibraryBrowser: View {
         .contentShape(Rectangle())
     }
 
-    /// The page has no answer yet to what is asked now, so it cannot say that
-    /// there is nothing. Later changes in the library do not count: an import
-    /// makes one every two seconds, and each flashed a spinner on an empty page.
-    private var isSearching: Bool { completedRequest?.looksForTheSame(as: request) != true }
-    private var isReadingFolders: Bool {
-        effectiveCategory == .folders && folderRevision < 0 && store.revision > 0
-    }
-
     private var emptyState: some View {
         VStack(spacing: 16) {
             Spacer()
-            if store.isLoading || isSearching {
-                ProgressView(store.isLoading ? "正在读取媒体库…" : "正在检索…").tint(Theme.accent)
-            } else if isReadingFolders {
-                ProgressView("正在读取文件夹…").tint(Theme.accent)
-            } else if !searchText.isEmpty {
-                // The same icon size and colour as the empty pages below, and
-                // centred lines when a long name or a translation wraps.
-                Image(systemName: "magnifyingglass").font(.system(size: 40)).foregroundStyle(Theme.subtle)
-                    .accessibilityHidden(true)
-                Text("没有找到“\(searchText)”").font(AppTypography.headline).foregroundStyle(Theme.text)
-                    .multilineTextAlignment(.center).lineLimit(3)
-                // Only the library's first page has media types to switch between.
-                Text(folderPath == nil ? "试试其他名称，或切换媒体类型。" : "试试其他名称。")
-                    .font(AppTypography.subheadline).foregroundStyle(Theme.muted)
-                    .multilineTextAlignment(.center)
-                Button("清除搜索") { query = "" }.buttonStyle(SecondaryButtonStyle())
-            } else if folderPath == nil && store.items.isEmpty && listing.children.isEmpty {
-                // The first screen a new user sees: the mark, then one way in.
-                PrismBrandMark(height: 96)
-                    .padding(.bottom, 4)
-                VStack(spacing: 6) {
-                    // Both wrap in the longer languages and in larger text.
-                    Text("导入视频或图片").font(AppTypography.headline).foregroundStyle(Theme.text)
-                        .multilineTextAlignment(.center)
-                    Text("文件只在本机播放，Prism 不会上传。")
-                        .font(AppTypography.subheadline).foregroundStyle(Theme.muted)
-                        .multilineTextAlignment(.center)
-                }
-                Button { showPhotoPicker = true } label: {
-                    Label("从相册导入", systemImage: "photo.on.rectangle")
-                        .padding(.horizontal, 12)
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .accessibilityIdentifier("library.emptyPhotos")
-                ButtonPair(spacing: 20) { singleLine in
-                    Button { showImporter = true } label: { Text("从文件导入").singleLineTitle(singleLine) }
-                        .accessibilityIdentifier("library.emptyFiles")
-                    Button(action: onTransfer) { Text("从电脑传入").singleLineTitle(singleLine) }
-                        .accessibilityIdentifier("library.emptyComputer")
-                }
-                .font(AppTypography.subheadline)
+            if let answer {
+                nothingFound(answer)
             } else {
-                Image(systemName: effectiveCategory == .folders ? "folder" : effectiveCategory == .images ? "photo.on.rectangle" : "film.stack")
-                    .font(.system(size: 40)).foregroundStyle(Theme.subtle)
-                    .accessibilityHidden(true)
-                Text(folderPath != nil ? "文件夹是空的" : effectiveCategory == .images ? "还没有图片" : effectiveCategory == .folders ? "整理你的本地媒体" : "把喜欢的片段带过来")
-                    .font(AppTypography.headline).foregroundStyle(Theme.text).multilineTextAlignment(.center)
-                Text("使用右上角“+”导入文件，或前往“传文件”从电脑传入。")
-                    .font(AppTypography.subheadline).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                AfterAWait {
+                    ProgressView(folderPath == nil ? "正在读取媒体库…" : "正在读取文件夹…").tint(Theme.accent)
+                }
             }
             Spacer()
         }
         .frame(maxWidth: .infinity).padding(24)
+    }
+
+    @ViewBuilder private func nothingFound(_ answer: LibraryAnswer) -> some View {
+        if !answer.request.search.isEmpty {
+            // The same icon size and colour as the empty pages below, and
+            // centred lines when a long name or a translation wraps.
+            Image(systemName: "magnifyingglass").font(.system(size: 40)).foregroundStyle(Theme.subtle)
+                .accessibilityHidden(true)
+            Text("没有找到“\(answer.request.search)”").font(AppTypography.headline).foregroundStyle(Theme.text)
+                .multilineTextAlignment(.center).lineLimit(3)
+            // Only the library's first page has media types to switch between.
+            Text(folderPath == nil ? "试试其他名称，或切换媒体类型。" : "试试其他名称。")
+                .font(AppTypography.subheadline).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+            Button("清除搜索") { query = "" }.buttonStyle(SecondaryButtonStyle())
+        } else if folderPath == nil && answer.libraryIsEmpty && listing.children.isEmpty {
+            // The first screen a new user sees: the mark, then one way in.
+            PrismBrandMark(height: 96)
+                .padding(.bottom, 4)
+            VStack(spacing: 6) {
+                // Both wrap in the longer languages and in larger text.
+                Text("导入视频或图片").font(AppTypography.headline).foregroundStyle(Theme.text)
+                    .multilineTextAlignment(.center)
+                Text("文件只在本机播放，Prism 不会上传。")
+                    .font(AppTypography.subheadline).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+            }
+            Button { showPhotoPicker = true } label: {
+                Label("从相册导入", systemImage: "photo.on.rectangle")
+                    .padding(.horizontal, 12)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("library.emptyPhotos")
+            ButtonPair(spacing: 20) { singleLine in
+                Button { showImporter = true } label: { Text("从文件导入").singleLineTitle(singleLine) }
+                    .accessibilityIdentifier("library.emptyFiles")
+                Button(action: onTransfer) { Text("从电脑传入").singleLineTitle(singleLine) }
+                    .accessibilityIdentifier("library.emptyComputer")
+            }
+            .font(AppTypography.subheadline)
+        } else {
+            Image(systemName: shownCategory == .folders ? "folder" : shownCategory == .images ? "photo.on.rectangle" : "film.stack")
+                .font(.system(size: 40)).foregroundStyle(Theme.subtle)
+                .accessibilityHidden(true)
+            Text(folderPath != nil ? "文件夹是空的" : shownCategory == .images ? "还没有图片" : shownCategory == .folders ? "整理你的本地媒体" : "把喜欢的片段带过来")
+                .font(AppTypography.headline).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+            Text("使用右上角“+”导入文件，或前往“传文件”从电脑传入。")
+                .font(AppTypography.subheadline).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+        }
     }
 
     @ToolbarContentBuilder private var navigationToolbar: some ToolbarContent {
@@ -1153,7 +1170,7 @@ private struct LibraryBrowser: View {
         }
         // A bar does not dim a title that has a colour of its own. Grey only on
         // an empty page: every refresh makes the button wait for a moment.
-        .foregroundStyle(isSelecting ? Theme.accent : hasResults ? Theme.text : Theme.subtle)
+        .foregroundStyle(isSelecting ? Theme.accent : hasResults || answer == nil ? Theme.text : Theme.subtle)
         // A page holding only folders can be selected from as well.
         .disabled(!isSelecting && !canSelect)
         .accessibilityLabel(isSelecting ? "完成选择" : effectiveCategory == .folders ? "选择文件夹或文件" : "选择文件")
@@ -1297,7 +1314,7 @@ private struct LibraryBrowser: View {
     }
 
     private func updateResults() async {
-        let request = request
+        guard let request = dueRequest else { return }
         if !request.search.isEmpty {
             do { try await Task.sleep(for: .milliseconds(120)) }
             catch { return }
@@ -1311,11 +1328,7 @@ private struct LibraryBrowser: View {
             return (filtered, Set(filtered.map(\.id)))
         }.value
         guard !Task.isCancelled, self.request == request else { return }
-        results = result
-        resultIDs = ids
-        completedRequest = request
-        resultsCategory = request.category
-        resultsFolder = request.folder
+        answer = LibraryAnswer(request: request, files: result, ids: ids, libraryIsEmpty: snapshot.isEmpty)
     }
 }
 
@@ -1554,8 +1567,9 @@ private struct MoveDestinationSheet: View {
     @ObservedObject var store: LibraryStore
     let onMove: (String?) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var folders: [MediaFolder] = []
-    @State private var isLoading = true
+    /// None while they are being read.
+    @State private var folders: [MediaFolder]?
+    @State private var readingTakesLong = false
 
     var body: some View {
         NavigationStack {
@@ -1564,7 +1578,7 @@ private struct MoveDestinationSheet: View {
                     destination(icon: "tray") { Text("本地媒体库") }
                 }
                 .surfaceRow()
-                ForEach(folders) { folder in
+                ForEach(folders ?? []) { folder in
                     Button { onMove(folder.path) } label: {
                         destination(icon: "folder") {
                             Text(verbatim: folder.path.replacingOccurrences(of: "/", with: " / "))
@@ -1573,7 +1587,7 @@ private struct MoveDestinationSheet: View {
                     .accessibilityIdentifier("move.destination.\(folder.path)")
                     .surfaceRow()
                 }
-                if isLoading { ProgressView("正在读取文件夹…").surfaceRow() }
+                if folders == nil && readingTakesLong { ProgressView("正在读取文件夹…").surfaceRow() }
             }
             .scrollContentBackground(.hidden).background(Theme.bg)
             .appBar(tr("移动到文件夹"))
@@ -1583,7 +1597,11 @@ private struct MoveDestinationSheet: View {
                         .accessibilityIdentifier("move.cancel")
                 }
             }
-            .task { folders = await store.allFolders(); isLoading = false }
+            .task { folders = await store.allFolders() }
+            .task {
+                try? await Task.sleep(for: .noticeableWait)
+                readingTakesLong = true
+            }
         }
         .appTextStyle()
         .tint(Theme.accent)

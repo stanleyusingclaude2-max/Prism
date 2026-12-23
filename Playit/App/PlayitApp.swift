@@ -82,13 +82,16 @@ struct PlayitApp: App {
             .onOpenURL(perform: openFromFiles)
             .overlay {
                 if openingFile {
-                    VStack(spacing: 12) {
-                        ProgressView("正在打开视频…")
-                        Button("取消", action: cancelOpen)
+                    // A file on this device is there at once.
+                    AfterAWait {
+                        VStack(spacing: 12) {
+                            ProgressView("正在打开视频…")
+                            Button("取消", action: cancelOpen)
+                        }
+                        .padding(20)
+                        .surfaceCard()
+                        .tint(Theme.accent)
                     }
-                    .padding(20)
-                    .surfaceCard()
-                    .tint(Theme.accent)
                 }
             }
             .messageAlert(messages, waits: activeSession != nil || pendingSession != nil || openingFile)

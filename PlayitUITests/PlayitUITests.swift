@@ -740,6 +740,33 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
+    /// The page keeps its files until it has those of the category chosen above
+    /// them. Each category still begins at its top, however far down the last
+    /// one was.
+    func testACategoryBeginsAtItsTop() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "An iPad shows all the files at once.")
+        app.terminate()
+        app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName",
+                               "UICTContentSizeCategoryAccessibilityXL"] + Self.chinese
+        app.launch()
+        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 15))
+        if app.scrollViews["library.videoGrid"].exists { app.buttons["library.toggleLayout"].tap() }
+        let categories = app.segmentedControls["library.category"]
+        for (round, (name, unit)) in [("文件夹", "个文件"), ("所有视频", "个视频"), ("文件夹", "个文件"),
+                                      ("所有图片", "张图片"), ("所有视频", "个视频")].enumerated() {
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("top-\(round + 1)-before")
+            app.buttons[name].tap()
+            let count = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", unit)).firstMatch
+            XCTAssertTrue(count.waitForExistence(timeout: 5), "\(name), round \(round + 1)")
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("top-\(round + 1)-\(name)")
+            XCTAssertGreaterThan(count.frame.minY, categories.frame.maxY - 1, "\(name), round \(round + 1)")
+            XCTAssertLessThan(count.frame.minY, categories.frame.maxY + 40, "\(name), round \(round + 1)")
+        }
+    }
+
     /// Bars and sheets that the main capture does not reach, kept for checking
     /// that they use the app's surfaces rather than the system's grey lists.
     func testCaptureSecondaryScreens() {
