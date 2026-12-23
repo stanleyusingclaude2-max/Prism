@@ -35,6 +35,7 @@
 | [51247074546](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51247074546) | 829002f | `macos-latest`，**iPad Pro 13 英寸（M5），iPadOS 26.4**，选了 6 项，5 项通过：`testCaptureMainScreens`、`testCaptureLandscape`、`testCaptureSecondaryScreens`、`testCaptureSmallWindow`、`testTheSearchFieldStandsAboveEveryList`。`testGestureGuideOpensFromOptionsAndReturnsToPausedVideo` 失败的原因在测试里：它打开面板以后才看是不是宽屏，这时系统报的已经不是整个屏幕的尺寸，于是去找 iPad 上本来就没有的“横屏”那一条；改为先看播放页有没有横屏按钮。51 张截图看过：首次打开就是网格，竖屏一行四个、横屏一行六个的位置；分类、切换和排序在同一行；选择时顶部的标签还在，底部只有操作条；窗口缩小后标签到了底部，数量和排序回到单独一行。 |
 | [51247097292](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51247097292) | 829002f | `xcode-27`，iPhone 15 Pro，**iOS 27.3**，和 iOS 18.5 上相同的 9 项，**全部通过**。42 张截图看过：和 iOS 18.5 上一样，横屏时看得见两个完整的视频和第三个的一半，选择时标签栏收起；从 iOS 26 起，「传文件」页的卡片和「操作手势」的分组圆角一样大，按钮是胶囊形。 |
 | [51249373284](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51249373284) | 74ff021 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，和 iOS 18.5 上相同的 9 项，**全部通过**。43 张截图看过：横屏时第一个缩略图从 192 pt 开始（0.3.13 是 244 pt），选择时底部只有操作条，时间和进度条两端对齐，卡片、按钮和系统的分组列表一样圆，中断后圆点是红色。这个提交还没有第 9 条的修正，横屏的图片仍往左多出 16 pt。 |
+| [51251226841](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51251226841) | 57606d8 | `xcode-27`，**iPhone Duo，iOS 27.3**，改好测试后再跑一次，加上另外两项，4 项**全部通过**：`testCaptureFoldingPhone`、`testGestureGuideOpensFromOptionsAndReturnsToPausedVideo`、`testTheSearchFieldStandsAboveEveryList`、`testCaptureSecondaryScreens`。31 张截图看过：展开后横着，选择时侧边的标签还在；竖着，标签在底部，选择时收起；时间只有压在画面上的那一端衬深色底；合着时「操作手势」能滚到最后一条，不被右侧的状态栏挡住。 |
 
 运行还在进行，结果逐条补到上表。
 
