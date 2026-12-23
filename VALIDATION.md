@@ -177,6 +177,8 @@
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
+72 项 UI 测试在各系统上通过的情况（每一项都是在表里某个提交上通过的，不都是最后一个提交）：iPhone，iOS 26.4 上 70 项、iOS 17.5 上 70 项、iOS 18.5 上 69 项、iOS 27.3 上 26 项；iPad 上 iPadOS 26.4 有 17 项、18.5 有 8 项、27.3 有 4 项。iPhone 上缺的两项要用别的设备：`testCaptureSmallWindow` 在 iPad 上通过，`testCaptureFoldingPhone` 在 iPhone Duo 上通过。
+
 UI 测试能确认改过的流程仍然走得通，模拟器截图能确认 17 种语言和几档字号，以及 iPhone、iPhone SE、iPhone Duo 和 iPad 上的排版，系统是 iOS 17.5、18.5、26.4、27.0、27.2 和 27.3。Wi-Fi 接收端由测试程序在模拟器里连接过。真机的手感和字体渲染、真实 Wi-Fi 下的上传、快满的手机、从移动硬盘和 iCloud 导入、AX1、AX3、AX4 三档字号，以及 iPad 实机，都要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
 ## 0.3.12（Build 26）历史验证记录
