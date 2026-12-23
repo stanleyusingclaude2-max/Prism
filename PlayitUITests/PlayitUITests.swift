@@ -1385,6 +1385,44 @@ final class PlayitUITests: XCTestCase {
         XCTAssertFalse(app.alerts["操作未完成"].exists)
     }
 
+    /// The tabs make room for the bar of a selection, and are back when it has
+    /// ended, in whatever way: a folder's page can be left in the middle of it, or
+    /// close because everything in it was deleted. On the page that comes up then
+    /// they make room again.
+    func testTheTabsComeBackHoweverASelectionEnds() throws {
+        let select = app.buttons["library.select"]
+        XCTAssertTrue(select.waitForExistence(timeout: 10))
+        try XCTSkipUnless(tabsAreBelow, "The tabs are not at the bottom here, so they stay.")
+        let name = "UITest-Tabs-" + UUID().uuidString
+        app.buttons["文件夹"].tap()
+        createEmptyFolder(named: name)
+        let folder = app.buttons["folder.\(name)"]
+        folder.tap()
+        XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
+        createEmptyFolder(named: "A", in: name)
+
+        select.tap()
+        waitForTabs(below: false, "selecting in a folder")
+        goBack(from: name)
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
+        waitForTabs(below: true, "after leaving the folder in the middle of it")
+        select.tap()
+        waitForTabs(below: false, "selecting on the page before it")
+        select.tap()
+        waitForTabs(below: true, "after 完成")
+
+        folder.tap()
+        XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
+        select.tap()
+        app.buttons["selection.all"].tap()
+        app.buttons["selection.delete"].tap()
+        answerDeletion("删除 1 个文件夹？", with: "删除")
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
+        waitForTabs(below: true, "after everything in the folder was deleted")
+        app.tabBars.buttons["传文件"].tap()
+        XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
+    }
+
     /// A search covers subfolders at any depth and says where each one is.
     /// Until 0.3.12 it compared only the folders already on screen.
     func testFolderSearchFindsSubfoldersAndSaysWhereTheyAre() {
@@ -2891,6 +2929,13 @@ final class PlayitUITests: XCTestCase {
         let bar = app.tabBars.firstMatch, tab = bar.buttons.firstMatch
         guard bar.exists, tab.exists, tab.isHittable else { return false }
         return bar.frame.width > bar.frame.height && tab.frame.midY > app.frame.midY
+    }
+
+    /// Waits until the tabs are at the bottom of the screen, or are not.
+    private func waitForTabs(below: Bool, _ when: String) {
+        let end = Date(timeIntervalSinceNow: 5)
+        while tabsAreBelow != below, Date() < end { Thread.sleep(forTimeInterval: 0.2) }
+        XCTAssertEqual(tabsAreBelow, below, "The tabs are \(below ? "not " : "")at the bottom \(when).")
     }
 
     /// The library's own controls begin and end where the system's search field
