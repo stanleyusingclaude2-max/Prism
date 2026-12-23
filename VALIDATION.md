@@ -54,6 +54,7 @@
 | [51267419972](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51267419972) | 2d453d8 | `macos-26-intel`，iPhone 17 Pro，**iOS 26.4**，多选和文件夹的 7 项，6 项通过。`testVideoSelectionSurvivesGridToggle` 没有真正跑起来：这种 Intel 机器很慢，打开 App 后两分钟还读不到第一个页面；同一项在 Apple 芯片的机器上是通过的。之后不再用这种机器跑界面测试。 |
 | [51268007634](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51268007634) | 415456e | `macos-26-intel`，**iPad Pro 13 英寸（M5），iPadOS 26.4**，选了 6 项，5 项通过：图片多选、文件夹多选和全选删除、隐藏的已选项、「关于」和看图、十二种语言和字号下的空媒体库。`testVideoSelectionSurvivesGridToggle` **没有通过，是 App 的问题**：网格/列表切换按钮的上沿有一条伸进了系统的导航栏，点那里打开的是搜索，见第 11 条。15 张截图看过；在文件夹里多选时，文件夹的名称出现了两次，见第 12 条。 |
 | [51277501520](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51277501520) | f4c20bf | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，第 10、11 条改好之后，媒体库、多选、文件夹和横屏的 16 项，全程录屏，15 项通过。`testCaptureLandscape` **没有通过，是测试的问题**：它要求切换、排序按钮和分类栏的中线相差不到 2 pt，而第 11 条把按钮能点的范围往下移了 4 pt；截图里图标、文字和分类栏在同一条线上。82adfa8 改为比较上沿。逐帧看了四段录屏：打开 App 后，标题栏下面空约 0.5 秒，然后直接是列表；整轮里第一次启动最慢，空 1.2 秒后淡入加载圈，再过 0.5 秒是列表。切换分类、打开文件夹时没有空白页，也没有一闪而过的提示。69 张截图看过，其中一张看出第 13 条的问题：切到「所有图片」后没有搜索框。 |
+| [51278034300](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51278034300) | 4d7c230 | `macos-latest`（Xcode 26.4.1），**iPad Pro 13 英寸（M5），iPadOS 26.4**，第 11、12 条改好之后，8 项，全程录屏，5 项通过：三种大小的窗口、空文件夹的删除、文件夹里的搜索、多选文件夹后删除、网格和列表之间的多选（上一轮在这里查出第 11 条，现在按钮按得到）。另外三项**没有通过，都是测试的问题**：两项按手机的方式找标签栏，而 iPadOS 26 不把顶部的标签列为标签栏；一项在列表里找「…」，而 iPad 现在默认用网格。dd6b2cc 已改。23 张截图看过：在文件夹里多选时名称只有一处，在返回按钮旁边（第 12 条）；窗口最窄时（375 pt）名称放不下，由系统省掉，和 0.3.13 一样。 |
 
 运行还在进行，结果逐条补到上表。
 
