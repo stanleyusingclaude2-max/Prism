@@ -1,6 +1,6 @@
 # Prism 0.3.14（Build 28）验证记录
 
-基于 0.3.13（Build 27）。这次只改界面：打开和切换时的闪烁、横屏和 iPad 上的媒体库、多选时的底栏、「操作手势」、圆角、播放页的时间，以及几处小问题。解码、渲染、文件处理和 Wi-Fi 接收没有改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 或 iPad 真机上测过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+基于 0.3.13（Build 27）。这次只改界面：打开和切换时的闪烁、横屏和 iPad 上的媒体库、多选时的底栏、iPad 上的搜索、「操作手势」、圆角、播放页的时间，以及几处小问题。解码、渲染、文件处理和 Wi-Fi 接收没有改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 或 iPad 真机上测过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
 ## 改动与依据
 
@@ -17,6 +17,7 @@
 11. **横屏和 iPad 上切换、排序按钮能点的范围**　第 1 条把这两个按钮放进分类栏以后，它们 44 pt 高的范围比分类栏高，上沿有一条伸进系统的导航栏，点那里打开的是搜索。iPad 上的 `testVideoSelectionSurvivesGridToggle` 查了出来。现在从分类栏的顶部开始，往下用到分类栏的底边，仍是 44 pt。
 12. **iPad 上文件夹的名称**　iPadOS 26 把标签放在标题的位置，所以从 0.3.13 起，文件夹的名称由 App 显示在返回按钮旁边。在文件夹里点「选择」以后，系统又在下面单独一行显示了一遍，字体不同，也不居中。现在不让系统再显示这个标题。
 13. **切换分类后没有搜索框**　列表往上推，搜索框按系统的设计收起；这时切换分类，新的列表从顶部开始，搜索框却没有回来，要再往下拉一下。截图和录屏查出来的：iOS 18.5 上只在切到网格时这样，iOS 27.0 上每次都这样（四次里四次）。0.3.13 没有专门查过，不清楚是不是也这样。iOS 26 和更早的系统上，换成另一个列表时先固定搜索框 0.1 秒，再交还给系统；iOS 27.2 起它一直固定，手指推动列表时才放开。这两种做法在 iOS 17.5、18.5、26.4、27.2 和 27.3 的模拟器上都确认有效，录屏里搜索框和新的列表一起出现，没有跳动。iOS 27.0 上同样的做法不起作用；为它准备的对照实验（九种做法各试一遍，[51285939074](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51285939074)）两次卡在模拟器安装 App 这一步，一次没有分到机器，没有结果。所以在 iOS 27.0 和没有测过的 27.1 上，搜索框一直显示，不再收起，列表推动时少大约 50 pt 的高度。`testACategoryBeginsAtItsTop` 检查十次切换，包括切到网格、切到没有文件的分类，以及从没有文件的分类切出来（那里推一下，搜索框也会收起）。
+14. **iPad 上的搜索**　`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 第一次在 iPad 上跑时没有通过，由此查出来的：iPadOS 26 上点搜索框，它移到最上面一行，原来在那里的 Prism、标签、「选择」、设置和「+」都不见，旁边也没有结束搜索的按钮（iPadOS 18 上有「取消」，iPhone 上有 ×；[Apple 的文档](https://developer.apple.com/documentation/uikit/uisearchbar/setshowscancelbutton(_:animated:))写明 iPad 上不显示取消按钮）。现在 iPadOS 26 以上搜索时标题栏留在原处，搜到以后可以直接点「选择」，也可以换标签；用的是 `searchPresentationToolbarBehavior(.avoidHidingContent)`。新的 UI 测试 `testTheBarIsThereAfterASearch` 在搜索中点「选择」、选中一个文件、换到「传文件」再回来，每一步都确认标题栏在。同样的写法在 iPadOS 18.5 上试过，没有采用：那里搜索时系统自己收起顶部的标签，原来标签的位置上又出现一次「Prism」。所以 iPhone 和较早的 iPadOS 照旧。
 
 ## 检查结果
 
@@ -75,6 +76,9 @@
 | [51304029068](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51304029068) | 4bff2d1 | `xcode-27`（Xcode 27.3），iPhone 18 Pro，**iOS 27.3**，媒体库 16 项，全程录屏，**全部通过**。四段录屏里打开 App，都是标题栏、搜索框和分类先出来（0.5～0.7 秒），接着是列表，中间没有别的画面；删除时的操作条和 iOS 26.4 上一样。切换分类十次，搜索框每次都在。78 张截图都看过 |
 | [51303953251](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51303953251) | 4bff2d1 | `macos-latest`，**iPad Pro 13 英寸（M5），iPadOS 26.4**，最后一次改操作条（第 10 条）之后的 19 项，**18 项通过**：主要页面、多选、横屏、三种大小的窗口、十二种语言和字号下的空媒体库、文件夹里的搜索、重名提示、删除列表里最后一个视频、文件夹和文件一起删除。`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` **没有通过**：语言切换本身正常，它随后退出搜索时要点搜索框旁边的按钮，而 iPadOS 26 上没有这个按钮（iPadOS 18 上有「取消」）。83 张截图都看过 |
 | [51311989962](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51311989962) | 2b63e04 | `macos-15`（Xcode 26.3），**iPad Pro 13 英寸（M4），iPadOS 18.5**，13 项里 **12 项通过**，`testCaptureSmallWindow` 按设计跳过（拖窗口的一角缩小它，是 iPadOS 26 才有的）：主要页面、多选、横屏、十二种语言和字号下的空媒体库、文件夹里的搜索、「操作手势」、网格和列表之间的多选，以及每个列表上方的搜索框。52 张截图都看过，没有发现问题 |
+| [51317698576](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51317698576) | c8b1e49 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，媒体库 16 项，加上上下滑切换视频、「看清」和「传文件」各一项，全程录屏，19 项**全部通过**，包括上次因测试问题没有通过的 `testACategoryBeginsAtItsTop` 和 `testVerticalSwipeSwitchesVideosInTheCurrentList`。切换分类九次，新的列表上面都有搜索框（第 13 条）。录屏里打开 App 先出现标题栏和分类（0.27 秒），接着是列表；「传文件」的开关打开后，卡片直接换成地址，只变一次（第 10 条）。82 张截图都看过，没有发现问题 |
+| [51319475498](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51319475498) | 4c9e2c3 | `macos-15`（Xcode 26.3），**iPad Pro 13 英寸（M4），iPadOS 18.5**，第 14 条的第一种写法（所有 iPad 都用），和搜索、多选、语言、主要页面、横屏有关的 10 项，**9 项通过**，包括 `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`。`testTheBarIsThereAfterASearch` **没有通过**：iPadOS 18 搜索时自己收起顶部的标签，测试换不了标签；截图里原来标签的位置上又出现一次「Prism」。这个系统本来就有「取消」，所以第 14 条改为只用在 iPadOS 26 以上。51 张截图都看过 |
+| [51319449308](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51319449308) | 4c9e2c3 | `macos-latest`，**iPad Pro 13 英寸（M5），iPadOS 26.4**，第 14 条改好之后，和搜索、多选、语言、主要页面、横屏、三种大小的窗口有关的 11 项，全程录屏，**全部通过**，包括上次没有通过的 `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`。搜索时标签、「选择」、设置和「+」都在原处，搜索中选中文件、换标签再回来都正常；阿拉伯语和最窄的窗口里也是。78 张截图都看过，没有发现问题 |
 
 运行还在进行，结果逐条补到上表。
 

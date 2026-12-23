@@ -1416,12 +1416,14 @@ private struct SearchFieldAboveList: ViewModifier {
     }
 }
 
-/// On an iPad the bar stays in sight during a search. There is room for both,
-/// and from iPadOS 26 on no button stands beside the field that would end the
-/// search and bring the bar back.
+/// From iPadOS 26 on the bar stays in sight during a search: no button stands
+/// beside the field that would end the search and bring the bar back.
+///
+/// iPadOS 18 has that button. It takes the tabs away with or without this, and
+/// with it "Prism" stood in their place a second time.
 private struct BarStaysDuringSearch: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 17.1, *), UIDevice.current.userInterfaceIdiom == .pad {
+        if #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .pad {
             content.searchPresentationToolbarBehavior(.avoidHidingContent)
         } else {
             content

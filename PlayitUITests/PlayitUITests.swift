@@ -1085,12 +1085,13 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(tab("المكتبة").waitForExistence(timeout: 10))
     }
 
-    /// On an iPhone a search takes the place of the bar until it is left. On an
-    /// iPad, where iPadOS 26 has no button that leaves it, the bar stays and can
-    /// be used.
+    /// A search takes the place of the bar until it is left. An iPad has no
+    /// button that leaves it from iPadOS 26 on: there the bar stays, and can be
+    /// used.
     func testTheBarIsThereAfterASearch() {
         continueAfterFailure = true
-        let onPad = UIDevice.current.userInterfaceIdiom == .pad
+        var barStays = false
+        if #available(iOS 26.0, *) { barStays = UIDevice.current.userInterfaceIdiom == .pad }
         let film = app.buttons["media.sample-motion.mp4"], found = app.buttons["media.sample-legacy.avi"]
         XCTAssertTrue(film.waitForExistence(timeout: 15))
         func checkBar(_ step: String, isThere: Bool) {
@@ -1100,11 +1101,11 @@ final class PlayitUITests: XCTestCase {
             XCTAssertEqual(brand.exists && brand.isHittable, isThere, "\(step): \(app.debugDescription)")
         }
         searchField.tap()
-        checkBar("1-no-words", isThere: onPad)
+        checkBar("1-no-words", isThere: barStays)
         searchField.typeText("legacy")
         XCTAssertTrue(film.waitForNonExistence(timeout: 5))
-        checkBar("2-words", isThere: onPad)
-        if onPad {
+        checkBar("2-words", isThere: barStays)
+        if barStays {
             let select = app.buttons["library.select"]
             select.tap()
             found.tap()
@@ -1130,7 +1131,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(clear.waitForExistence(timeout: 5))
         clear.tap()
         XCTAssertTrue(film.waitForExistence(timeout: 5))
-        checkBar("6-own-button", isThere: onPad)
+        checkBar("6-own-button", isThere: barStays)
         endSearch()
         checkBar("7-left-again", isThere: true)
         XCTAssertTrue(tab("媒体库").isHittable)
