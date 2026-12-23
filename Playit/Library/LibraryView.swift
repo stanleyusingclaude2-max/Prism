@@ -139,8 +139,10 @@ private struct LibraryBrowser: View {
     @State private var choosingScope = false
     @State private var pendingMove = false
 
+    /// Not while files are moved or deleted, which ends the selection.
     private var selectionReady: Bool {
-        answer?.request == request && (effectiveCategory != .folders || folderRevision == store.revision)
+        !isChangingFiles && !isDeletingFolder && answer?.request == request
+            && (effectiveCategory != .folders || folderRevision == store.revision)
     }
 
     private var marked: MediaSelection { MediaSelection(files: Set(selectedFiles.keys), folders: selectedFolders) }
@@ -197,7 +199,7 @@ private struct LibraryBrowser: View {
     private var selectedFolderList: [MediaFolder] { listing.descendants.filter { selectedFolders.contains($0.path) } }
     private var selectionCount: Int { selectedFiles.count + selectedFolders.count }
     private var canSelect: Bool { selectionReady && hasResults }
-    private var allVisibleSelected: Bool { canSelect && marked.covers(visibleScope) }
+    private var allVisibleSelected: Bool { hasResults && marked.covers(visibleScope) }
     private var photoItems: [MediaItem] { filteredItems.filter { $0.kind == .image } }
     private var hasResults: Bool { !filteredItems.isEmpty || !filteredFolders.isEmpty }
     private var countText: String {
@@ -1195,7 +1197,7 @@ private struct LibraryBrowser: View {
         } else if isSelecting {
             // Shown before the import status: these buttons are what the
             // person is working with, and an import can take a while.
-            selectionBar
+            selectionBar.disabled(isChangingFiles)
         } else if store.isImporting {
             progressLine(store.importProgress)
         }
