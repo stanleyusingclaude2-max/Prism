@@ -7,13 +7,16 @@ import UIKit
 /// Built with the iOS 27 SDK, an iPhone app stands on iPadOS 27 in a window that
 /// can be made larger and smaller. "Enlarge" and "turn" lie over its corner: side
 /// by side while the iPad is upright, one above the other while it is on its
-/// side. There they covered 移动 and 删除 while selecting, and half of the
-/// player's controls.
+/// side. There they covered 移动 and 删除 while selecting, a third of the tabs
+/// and half of the player's controls.
 struct WindowButtonRoom: Equatable {
     /// Only one is more than zero: a bar goes around the buttons where that
     /// costs it less.
     var bottom: CGFloat = 0
     var right: CGFloat = 0
+
+    /// Whether the system has put its buttons there.
+    var isNeeded: Bool { bottom > 0 || right > 0 }
 
     /// Only an iPad puts buttons into an app's window, also into that of an
     /// iPhone app, which is told that it runs on a phone.
@@ -44,8 +47,8 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// For the outermost view of the window: tells the pages about the room, also
-    /// those shown over it.
+    /// For the outermost view of the window: lifts the tabs above the buttons and
+    /// tells the pages about the room, also those shown over it.
     func findsWindowButtonRoom() -> some View { modifier(WindowButtonRoomFinder()) }
 
     /// For a bar that stands on the lower safe area and ends `margin` points
@@ -61,18 +64,65 @@ private struct WindowButtonRoomFinder: ViewModifier {
             .environment(\.windowButtonRoom, room)
             .background {
                 if WindowButtonRoom.isOnIPad {
-                    // The window gets another height when the iPad is turned.
-                    Color.clear
-                        .onGeometryChange(for: CGSize.self) { $0.size } action: { _ in find() }
+                    WindowProbe { found in if room != found { room = found } }
                         .ignoresSafeArea()
+                        .accessibilityHidden(true)
                 }
             }
     }
+}
 
-    private func find() {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        guard let screen = scenes.first?.screen else { return }
-        room = WindowButtonRoom(on: screen)
+/// Looks at the window again when it gets another size and when the iPad is
+/// turned. SwiftUI cannot move the tabs, so this does it.
+private struct WindowProbe: UIViewRepresentable {
+    let onChange: (WindowButtonRoom) -> Void
+
+    func makeUIView(context: Context) -> ProbeView { ProbeView() }
+
+    func updateUIView(_ view: ProbeView, context: Context) { view.onChange = onChange }
+
+    final class ProbeView: UIView {
+        var onChange: (WindowButtonRoom) -> Void = { _ in }
+        private var geometry: NSKeyValueObservation?
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            // A small window can keep its size while the iPad is turned.
+            geometry = window?.windowScene?.observe(\.effectiveGeometry) { [weak self] _, _ in
+                DispatchQueue.main.async { [weak self] in self?.setNeedsLayout() }
+            }
+            setNeedsLayout()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            DispatchQueue.main.async { [weak self] in self?.read() }
+        }
+
+        private func read() {
+            guard let window, let scene = window.windowScene else { return }
+            let room = WindowButtonRoom(on: scene.screen)
+            if let root = window.rootViewController {
+                liftTabs(of: root, by: max(0, room.bottom - window.safeAreaInsets.bottom))
+            }
+            onChange(room)
+        }
+
+        private func liftTabs(of controller: UIViewController, by height: CGFloat) {
+            if let tabs = controller as? UITabBarController {
+                if tabs.additionalSafeAreaInsets.bottom != height { tabs.additionalSafeAreaInsets.bottom = height }
+            } else {
+                controller.children.forEach { liftTabs(of: $0, by: height) }
+            }
+        }
     }
 }
 

@@ -3063,16 +3063,26 @@ final class PlayitUITests: XCTestCase {
         return true
     }
 
-    /// `screen` takes the whole screen instead of the app's window.
     /// An iPhone app is told that it runs on an iPhone, on an iPad too.
     private static let onIPad = UIDevice.current.model.hasPrefix("iPad")
         || ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]?.hasPrefix("iPad") == true
+
+    /// An iPad with iPadOS 27 puts a button for turning it into the window of an
+    /// iPhone app that was built with the iOS 27 SDK, and does not let the app
+    /// turn it.
+    private static var systemTurnsTheWindow: Bool {
+        #if compiler(>=6.4)
+        if #available(iOS 27.0, *) { return onIPad }
+        #endif
+        return false
+    }
 
     /// What the app fills. An iPad shows an iPhone app in the middle of its
     /// screen, and the app says that it begins at the screen's corner: what is
     /// measured from there lies beside it.
     private var page: XCUIElement { Self.onIPad ? app.windows.firstMatch : app }
 
+    /// `screen` takes the whole screen instead of the app's window.
     private func keepScreenshot(_ name: String, screen: Bool = false) {
         // What stands around the app on an iPad, and over it, belongs in the picture.
         let shot = XCTAttachment(screenshot: screen || Self.onIPad ? XCUIScreen.main.screenshot() : app.screenshot())
@@ -3430,8 +3440,8 @@ final class PlayitUITests: XCTestCase {
 
     /// An iPad puts buttons of its own into the window of an iPhone app: from
     /// iPadOS 26 on into its top corner, from iPadOS 27 on two more into the lower
-    /// right one. They lay on the player's back button and on 移动 and 删除 while
-    /// selecting, and took the touches meant for these.
+    /// right one. They lay on the player's back button, on the end of the tabs and
+    /// on 移动 and 删除 while selecting, and took the touches meant for these.
     func testControlsAreClearOfTheButtonsInAnIPadsWindow() throws {
         guard Self.onIPad, #available(iOS 26.0, *) else { throw XCTSkip("Only an iPad's windows have buttons.") }
         let motion = app.buttons["media.sample-motion.mp4"].firstMatch
@@ -3444,6 +3454,11 @@ final class PlayitUITests: XCTestCase {
             XCUIDevice.shared.orientation = side
             Thread.sleep(forTimeInterval: 2)
             XCTAssertTrue(motion.waitForExistence(timeout: 10), name)
+            keepScreenshot("corner-\(name)-0-library")
+            tab("传文件").coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.7)).tap()
+            XCTAssertTrue(app.switches["transfer.toggle"].firstMatch.waitForExistence(timeout: 5),
+                          "\(name): 传文件 was covered")
+            tab("媒体库").tap()
             select.tap()
             motion.tap()
             Thread.sleep(forTimeInterval: 1)
@@ -3467,88 +3482,6 @@ final class PlayitUITests: XCTestCase {
             let close = app.buttons["player.close"]
             tapControl(close) { !close.exists }
         }
-    }
-
-    /// Temporary: what the system says about the window of an iPhone app on an
-    /// iPad and about its corners, and how the pages stand in it.
-    func testWindowReport() throws {
-        continueAfterFailure = true
-        let folder = NSTemporaryDirectory() + "window-" + UUID().uuidString
-        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-        app.terminate()
-        app.launchArguments += ["-prism-window-report", folder]
-        app.launch()
-        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 20))
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-
-        func report(_ name: String) {
-            Thread.sleep(forTimeInterval: 2)
-            keepScreenshot("win-" + name, screen: true)
-            for file in ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).sorted() {
-                let text = (try? String(contentsOfFile: folder + "/" + file, encoding: .utf8)) ?? "-"
-                for line in text.split(separator: "\n") { print("REPORT \(name) \(file): \(line)") }
-            }
-            print("REPORT \(name) test: window \(app.windows.firstMatch.frame) app \(app.frame) springboard \(springboard.frame)")
-        }
-        func pages(_ name: String) {
-            report(name + "-library")
-            app.buttons["library.select"].tap()
-            app.buttons["media.sample-motion.mp4"].firstMatch.tap()
-            report(name + "-selecting")
-            for id in ["selection.review", "selection.delete"] { print("REPORT \(name) \(id) \(app.buttons[id].frame)") }
-            app.buttons["library.select"].tap()
-            app.buttons["media.sample-motion.mp4"].firstMatch.tap()
-            waitForPlayer()
-            stepToPause()
-            report(name + "-player")
-            for id in ["player.close", "player.options", "player.nextFrame", "player.fullscreenToggle"] where app.buttons[id].exists {
-                print("REPORT \(name) \(id) \(app.buttons[id].frame)")
-            }
-            // Not in the middle, where the window's buttons may lie.
-            let close = app.buttons["player.close"]
-            for _ in 0..<3 where close.exists {
-                showControls()
-                close.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.85)).tap()
-                _ = close.waitForNonExistence(timeout: 5)
-            }
-        }
-        func listSystemButtons(_ name: String) {
-            for line in springboard.debugDescription.split(separator: "\n")
-            where line.contains("Button") || line.contains("Window") || line.contains("dentifier: 'S") {
-                print("SYSTEM \(name) \(line)")
-            }
-        }
-
-        pages("1-upright")
-        listSystemButtons("1-upright")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        Thread.sleep(forTimeInterval: 2)
-        pages("2-on-its-side")
-        listSystemButtons("2-on-its-side")
-        guard Self.onIPad else { return }
-        XCUIDevice.shared.orientation = .portrait
-        Thread.sleep(forTimeInterval: 2)
-        // The window's lower right corner is its handle.
-        func pull(by offset: CGVector) {
-            let frame = app.windows.firstMatch.frame
-            let corner = springboard.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: frame.maxX - 7, dy: frame.maxY - 7))
-            corner.press(forDuration: 0.3, thenDragTo: corner.withOffset(offset))
-            Thread.sleep(forTimeInterval: 2)
-        }
-        pull(by: CGVector(dx: 150, dy: -120))
-        pages("3-wider")
-        listSystemButtons("3-wider")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        Thread.sleep(forTimeInterval: 2)
-        pages("4-wider-on-its-side")
-        listSystemButtons("4-wider-on-its-side")
-        XCUIDevice.shared.orientation = .portrait
-        app.terminate()
-        app.launchArguments += ["-prism-raise-tabs"]
-        app.launch()
-        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 20))
-        pages("5-raised")
     }
 
     /// Brings a row up from the bottom of the screen, where a tap meant for it
@@ -3652,9 +3585,9 @@ final class PlayitUITests: XCTestCase {
     private func assertLandscapeRotation(filename: String) {
         openVideo(filename)
         let toggle = app.buttons["player.fullscreenToggle"]
-        if app.horizontalSizeClass == .regular {
+        if app.horizontalSizeClass == .regular || Self.systemTurnsTheWindow {
             XCTAssertFalse(toggle.waitForExistence(timeout: 2),
-                           "Wide screens (iPad, an unfolded iPhone Duo) already give landscape video room.")
+                           "A wide screen (an unfolded iPhone Duo) already gives landscape video room, and an iPad's window has a button of the system for turning it.")
             return
         }
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))

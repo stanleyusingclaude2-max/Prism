@@ -138,9 +138,6 @@ struct VideoPlayerScreen: View {
                     .onChange(of: systemTopInset(geometry.safeAreaInsets), initial: true) { _, top in
                         if top > 0 && !hidesStatusBar { timeRow = (screen, top) }
                     }
-                    #if DEBUG
-                    .background { WindowReport(name: "player") }
-                    #endif
             }
             .background(.black)
             // The video always uses the whole screen; only the controls respect
@@ -292,7 +289,7 @@ struct VideoPlayerScreen: View {
                                  })
         }
         .sheet(isPresented: $showsGestureGuide, onDismiss: { refreshChrome(reveal: true) }) {
-            PlaybackGestureGuide(hasLandscapeButton: !isWideScreen)
+            PlaybackGestureGuide(hasLandscapeButton: offersLandscape)
         }
         .sheet(item: $framePresentation, onDismiss: {
             controller.exportedFrameURL = nil
@@ -769,11 +766,13 @@ struct VideoPlayerScreen: View {
         }
     }
 
-    /// An iPad or an unfolded iPhone Duo. It already gives landscape video room,
-    /// and the system may not honor a forced rotation there. Nor can a small
-    /// window on an iPad be turned.
-    private var isWideScreen: Bool {
-        UIDevice.current.userInterfaceIdiom == .pad || (horizontalSizeClass == .regular && verticalSizeClass == .regular)
+    /// An iPad and an unfolded iPhone Duo already give landscape video room, and
+    /// the system may not honor a forced rotation there. Nor can a small window
+    /// on an iPad be turned. That of an iPhone app on iPadOS 27 refuses it as
+    /// well; the system has put its own button for turning into it.
+    private var offersLandscape: Bool {
+        let isWideScreen = horizontalSizeClass == .regular && verticalSizeClass == .regular
+        return UIDevice.current.userInterfaceIdiom != .pad && !isWideScreen && !windowButtonRoom.isNeeded
     }
 
     @ViewBuilder
@@ -783,7 +782,7 @@ struct VideoPlayerScreen: View {
                 .buttonStyle(ChromeIconButtonStyle())
                 .accessibilityLabel("退出横屏")
                 .accessibilityIdentifier("player.fullscreenToggle")
-        } else if controller.displayGeometry?.fullscreenOrientation == .landscape && !isLandscapeInterface && !isWideScreen {
+        } else if controller.displayGeometry?.fullscreenOrientation == .landscape && !isLandscapeInterface && offersLandscape {
             // Portrait and square videos already fill a phone held upright.
             Button(action: enterFullscreen) { DesignIcon(name: "IconRotate") }
                 .buttonStyle(ChromeIconButtonStyle())
