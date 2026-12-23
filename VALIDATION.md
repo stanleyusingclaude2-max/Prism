@@ -70,6 +70,7 @@
 | [51295092828](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51295092828) | 717e338 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，其余测试的第二份（20 项），**全部通过**：左右拖动、长按倍速、A-B 循环、「看清」、当前列表、保存原帧、不允许访问照片、损坏的文件、从别的 App 打开文件、降低透明度后的多选、可变帧率的帧号，以及次要页面的无障碍检查。20 张截图看过，没有发现问题。 |
 | [51297743228](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51297743228) | 9ea3832 | `xcode-27`（Xcode 27.3），iPhone 18 Pro，**iOS 27.2**，搜索框相关的 4 项，全程录屏，**全部通过**：往下滑以后切换分类，十次里搜索框每次都在，包括切到网格、切到没有图片的「所有图片」，以及在那一页往上推一下再切回网格。34 张截图看过。 |
 | [51293191254](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51293191254) | 07966e3 | `macos-15`，iPhone 16 Pro，**iOS 18.5**，选了 11 项（这个系统上还没跑过的）：全部通过。包括三项辅助功能检查、各语言和大字号的页面、手指按住时的画面、文件夹和文件一起删除、打开着页面时的提示、「降低透明度」下的标签栏，以及换字号后看图页停在原来的图片。216 张截图都看过，没有发现新问题 |
+| [51295831335](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51295831335) | 9ea3832 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，选了 20 项：媒体库 16 项，加上这个系统上还没跑过的 4 项，**全部通过**。`testACategoryBeginsAtItsTop` 十次切换，每次新的列表上面都有搜索框（第 13 条），没有图片的「所有图片」也是。97 张截图都看过，没有发现新问题 |
 
 运行还在进行，结果逐条补到上表。
 
