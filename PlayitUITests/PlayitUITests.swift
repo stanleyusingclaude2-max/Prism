@@ -778,6 +778,24 @@ final class PlayitUITests: XCTestCase {
         scrollAndChoose("所有视频", "个视频")
         XCTAssertTrue(grid.exists)
         layout.tap()
+
+        // The field stands above a category without files as well.
+        app.buttons["所有图片"].tap()
+        XCTAssertTrue(app.buttons["media.sample-still.png"].waitForExistence(timeout: 5))
+        app.buttons["library.select"].tap()
+        app.buttons["selection.all"].tap()
+        app.buttons["selection.delete"].tap()
+        answerDeletion("删除 1 个文件？", with: "删除")
+        let empty = app.staticTexts["还没有图片"]
+        XCTAssertTrue(empty.waitForExistence(timeout: 10))
+        scrollAndChoose("所有视频", "个视频")
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        app.buttons["所有图片"].tap()
+        XCTAssertTrue(empty.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("top-empty")
+        XCTAssertTrue(searchField.exists && searchField.isHittable, "No search field above a category without files")
     }
 
     /// Bars and sheets that the main capture does not reach, kept for checking
