@@ -1424,6 +1424,7 @@ final class PlayitUITests: XCTestCase {
 
         select.tap()
         waitForTabs(below: false, "selecting in a folder")
+        keepScreenshot("tabs-0-folder")
         goBack(from: name)
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
         waitForTabs(below: true, "after leaving the folder in the middle of it")
@@ -1439,6 +1440,7 @@ final class PlayitUITests: XCTestCase {
 
         folder.tap()
         XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
+        waitForTabs(below: true, "in the folder that was left in the middle of a selection")
         select.tap()
         app.buttons["selection.all"].tap()
         app.buttons["selection.delete"].tap()

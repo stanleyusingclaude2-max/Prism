@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 extension View {
-    /// Takes the tab bar away while the page has a bar of its own at the bottom.
+    /// Takes the tab bar away while a page has a bar of its own at the bottom.
+    /// For the outermost view of a tab.
     ///
     /// The two stood one above the other while files were being selected: 117
     /// points, most of them for tabs nobody changes in the middle of that. Only
@@ -29,8 +30,8 @@ private struct TabBarRoom: ViewModifier {
     }
 }
 
-/// Finds out whether something keeps the page away from the bottom of the
-/// window. SwiftUI has no value for the place of the tabs.
+/// Finds out whether something keeps the tab's content away from the bottom of
+/// the window. SwiftUI has no value for the place of the tabs.
 private struct TabBarProbe: UIViewRepresentable {
     let onChange: (_ tabsAreBelow: Bool) -> Void
 
@@ -49,7 +50,12 @@ private struct TabBarProbe: UIViewRepresentable {
         @available(*, unavailable)
         required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-        // As large as the page's safe area, so it is laid out again when a bar
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            setNeedsLayout()
+        }
+
+        // As large as the tab's safe area, so it is laid out again when a bar
         // comes or goes and when the device turns or unfolds.
         override func layoutSubviews() {
             super.layoutSubviews()

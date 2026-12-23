@@ -41,14 +41,24 @@ struct LibraryView: View {
     let onTransfer: () -> Void
     @State private var category: LibraryCategory = .videos
     @State private var routes: [FolderRoute] = []
+    /// The page where files are being selected: its folder, or "" for the
+    /// library's own.
+    @State private var selectingPage: String?
+
+    private var pageOnScreen: String { routes.last?.path ?? "" }
 
     var body: some View {
         NavigationStack(path: $routes) {
             browser(folder: nil)
                 .navigationDestination(for: FolderRoute.self) { route in browser(folder: route.path) }
         }
+        // Out here and not on each page: iOS 17 left the tab bar where it was
+        // when a folder's page asked for its room after it had opened.
+        .tabBarMakesRoom(selectingPage == pageOnScreen)
         .tint(Theme.accent)
         .appTextStyle()
+        // A page that is left in the middle of a selection does not say so.
+        .onChange(of: routes) { _, _ in selectingPage = nil }
         .onChange(of: store.folderRemoval) { _, removal in
             if let index = routes.firstIndex(where: { removal.paths.contains($0.path) }) {
                 routes.removeSubrange(index...)
@@ -65,6 +75,10 @@ struct LibraryView: View {
                     routes.removeSubrange(index...)
                 }
             },
+            onSelecting: { selects in
+                let page = folder ?? ""
+                if selects { selectingPage = page } else if selectingPage == page { selectingPage = nil }
+            },
             onPlay: onPlay, onTransfer: onTransfer
         )
         .readingPageMargins()
@@ -77,6 +91,7 @@ private struct LibraryBrowser: View {
     @Binding var category: LibraryCategory
     let onNavigate: (String) -> Void
     let onFolderDeleted: (String) -> Void
+    let onSelecting: (Bool) -> Void
     let onPlay: (MediaItem, [MediaItem]) -> Void
     let onTransfer: () -> Void
 
@@ -237,7 +252,6 @@ private struct LibraryBrowser: View {
             .toolbar { navigationToolbar }
             .prismBrandToolbar(isVisible: folderPath == nil) { showsAbout = true }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomStatus }
-            .tabBarMakesRoom(isSelecting)
     }
 
     private var browserWithTasks: some View {
@@ -787,12 +801,14 @@ private struct LibraryBrowser: View {
         selectedFiles = Dictionary(uniqueKeysWithValues: files.map { ($0.id, $0) })
         selectedFolders = folderPaths
         isSelecting = true
+        onSelecting(true)
     }
 
     private func endSelection() {
         selectedFiles.removeAll()
         selectedFolders.removeAll()
         isSelecting = false
+        onSelecting(false)
     }
 
     private func toggleSelection(of folder: MediaFolder) {
