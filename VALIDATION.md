@@ -71,6 +71,8 @@
 | [51297743228](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51297743228) | 9ea3832 | `xcode-27`（Xcode 27.3），iPhone 18 Pro，**iOS 27.2**，搜索框相关的 4 项，全程录屏，**全部通过**：往下滑以后切换分类，十次里搜索框每次都在，包括切到网格、切到没有图片的「所有图片」，以及在那一页往上推一下再切回网格。34 张截图看过。 |
 | [51293191254](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51293191254) | 07966e3 | `macos-15`，iPhone 16 Pro，**iOS 18.5**，选了 11 项（这个系统上还没跑过的）：全部通过。包括三项辅助功能检查、各语言和大字号的页面、手指按住时的画面、文件夹和文件一起删除、打开着页面时的提示、「降低透明度」下的标签栏，以及换字号后看图页停在原来的图片。216 张截图都看过，没有发现新问题 |
 | [51295831335](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51295831335) | 9ea3832 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，选了 20 项：媒体库 16 项，加上这个系统上还没跑过的 4 项，**全部通过**。`testACategoryBeginsAtItsTop` 十次切换，每次新的列表上面都有搜索框（第 13 条），没有图片的「所有图片」也是。97 张截图都看过，没有发现新问题 |
+| [51303928996](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51303928996) | 4bff2d1 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，媒体库 16 项，全程录屏，**全部通过**。这是最后一次改操作条（第 10 条）之后的代码：录屏里删除选中的图片时，「已选 1 项」和「取消全选」一直保留，整条一起变灰，做完收起，标签栏随后回来。87 张截图都看过，没有发现新问题 |
+| [51304029068](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51304029068) | 4bff2d1 | `xcode-27`（Xcode 27.3），iPhone 18 Pro，**iOS 27.3**，媒体库 16 项，全程录屏，**全部通过**。四段录屏里打开 App，都是标题栏、搜索框和分类先出来（0.5～0.7 秒），接着是列表，中间没有别的画面；删除时的操作条和 iOS 26.4 上一样。切换分类十次，搜索框每次都在。78 张截图都看过 |
 
 运行还在进行，结果逐条补到上表。
 
