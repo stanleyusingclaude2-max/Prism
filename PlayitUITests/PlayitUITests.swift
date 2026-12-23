@@ -1414,6 +1414,7 @@ final class PlayitUITests: XCTestCase {
         first.tap()
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 1 项")
         XCTAssertTrue(app.navigationBars[parent].exists)
+        checkThatTheNameStandsOnce(parent)
         XCTAssertTrue(first.isSelected)
         first.tap()
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 0 项")
@@ -1507,6 +1508,19 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(lowestLine("opaque-3-selecting"), usual, accuracy: 2, "A strip stayed below the bar")
     }
 
+    /// A folder's page says which folder it is, and says it once. On an iPad the
+    /// tabs stand where the title would be: iPadOS 26 leaves the title out, or
+    /// puts it in a row below them, as iPadOS 18 always does.
+    private func checkThatTheNameStandsOnce(_ name: String, line: UInt = #line) {
+        // A bar item is an element around the text in it, so the name may be
+        // found twice, but only in one place.
+        let places = app.navigationBars[name].staticTexts
+            .matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex.map(\.frame)
+        let first = places.first ?? .zero
+        XCTAssertGreaterThan(first.width, 100, line: line)
+        XCTAssertTrue(places.allSatisfy { $0.contains(CGPoint(x: first.midX, y: first.midY)) }, "\(places)", line: line)
+    }
+
     /// A search covers subfolders at any depth and says where each one is.
     /// Until 0.3.12 it compared only the folders already on screen.
     func testFolderSearchFindsSubfoldersAndSaysWhereTheyAre() {
@@ -1516,17 +1530,8 @@ final class PlayitUITests: XCTestCase {
         app.buttons["folder.\(parent)"].tap()
         XCTAssertTrue(app.navigationBars[parent].waitForExistence(timeout: 5))
         createEmptyFolder(named: "Harbour", in: parent)
-        // The page says which folder it is, and says it once. On an iPad the
-        // tabs stand where the title would be: iPadOS 26 leaves the title out,
-        // while iPadOS 18 puts it in a row below them.
         keepScreenshot("folder-page")
-        // A bar item is an element around the text in it, so the name may be
-        // found twice, but only in one place.
-        let titles = app.navigationBars[parent].staticTexts
-            .matching(NSPredicate(format: "label == %@", parent)).allElementsBoundByIndex.map(\.frame)
-        let title = titles.first ?? .zero
-        XCTAssertGreaterThan(title.width, 100)
-        XCTAssertTrue(titles.allSatisfy { $0.contains(CGPoint(x: title.midX, y: title.midY)) }, "\(titles)")
+        checkThatTheNameStandsOnce(parent)
         goBack(from: parent)
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
 
