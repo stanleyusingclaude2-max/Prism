@@ -31,6 +31,8 @@ struct WindowButtonRoom: Equatable {
     init(on screen: UIScreen) {
         #if compiler(>=6.4)
         guard #available(iOS 27.0, *), Self.isOnIPad, UIDevice.current.userInterfaceIdiom == .phone else { return }
+        // A Mac and a Vision Pro that run the app can pass for an iPad.
+        guard !ProcessInfo.processInfo.isiOSAppOnMac, !ProcessInfo.processInfo.isiOSAppOnVision else { return }
         let depth: CGFloat = 20 + 48 + 8
         if screen.bounds.width > screen.bounds.height { right = depth } else { bottom = depth }
         #endif
