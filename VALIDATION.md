@@ -1,11 +1,14 @@
 # Prism 0.3.15（Build 29）验证记录
 
-基于 0.3.14（Build 28）。改成只支持 iPhone 的 App，App 的 Swift 代码没有改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 真机上测过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+基于 0.3.14（Build 28）。改成只支持 iPhone 的 App，并修了播放页的两处小问题（第 3、4 条），其余代码没有改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 真机上测过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
 ## 改动与依据
 
 1. **只支持 iPhone**　`TARGETED_DEVICE_FAMILY` 从 `1,2` 改为 `1`（App 和 UI 测试），Info.plist 里去掉 iPad 的方向声明；Bundle ID 仍是 `com.playit.app`。App Store 的更新能加上 iPad，但不能去掉已经支持的设备（[Apple QA1623](https://developer.apple.com/library/archive/qa/qa1623/_index.html)，旧文档，已不再更新），所以要在第一次上架前决定。`validate-project.py` 现在也检查这两处，免得以后不小心又带上 iPad。iPad 的排版还留在代码里：其中一部分展开的 iPhone Duo 也在用，其余的不会用到，等以后加上 iPad 时再用。
 2. **Xcode 的运行目标**　`SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO`：和早就关掉的 Mac 一样，Xcode 的设备列表里不再出现“Apple Vision（Designed for iPhone）”。App Store 是否在 Mac 和 Vision Pro 上提供这个 App，要在 App Store Connect 里设，写进了 [APP-STORE.md](docs/APP-STORE.md)。
+3. **播放页顶部一行往上跳**　看 iPadOS 26.4 的录屏时发现的。没有刘海的屏幕上，状态栏和控制按钮一起收起，它占的 20 pt 也跟着没了，顶部一行就在淡出的 0.2 秒里往上跳 12 pt；在 iPad 显示 iPhone App 的窗口里，还会滑到系统的窗口按钮下面。iPhone SE 也没有刘海，按同样的代码也会这样（改之前没有在 SE 上录过）。现在记住状态栏在的时候的高度，收起时也留着。`testPlayingControlsAutoHideAndVideoTapRestoresThem` 多比一次收起前后的位置。
+4. **播放页的圆按钮**　它们原来只有圆里面能点，点到边角会落在画面上，把控制按钮收起来。iPadOS 26 的窗口能拖着顶部移动，XCUITest 避开那里，改点按钮的左下角，因此查了出来。现在整个 44×44 pt 的方块都能点。
+5. **测试在 iPad 上怎么量**　iPhone App 在 iPad 上不占满屏幕，而系统告诉 App 和测试的是“从左上角开始”，所以原来的滑动和截图都对不准。测试现在从 App 的窗口量起，截图截整个屏幕，点播放页的按钮时点它的中心；在 iPhone 上没有变化。
 
 ## 检查结果
 
@@ -23,6 +26,9 @@
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
+| [51356928301](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51356928301) | df55c84 | `xcode-27`（Xcode 27.3 RC），**iPhone Duo，iOS 27.3**，只支持 iPhone 的版本，带录屏，和 0.3.14 一样的 7 项。6 项通过：合上、半开和展开时的媒体库、多选和播放页，主要的次级页面、文件夹里的搜索、操作手势、每个列表上方的搜索框，以及多选时切换网格；第 7 项 `testTheTabsComeBackHoweverASelectionEnds` 按设计跳过（合上的 Duo 标签在侧边，不占底部）。33 张截图和 0.3.14 的逐张比较了像素：排版完全一样，展开后仍铺满内屏，不同的只有时钟、版本号、光标、传输地址、视频暂停的时刻、还没读完的缩略图和文件夹的随机名字 |
+| [51356995109](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51356995109) | df55c84 | `macos-15`（Xcode 26.3），**iPad Pro 11 英寸（M4），iPadOS 18.5**，只支持 iPhone 的版本第一次在 iPad 上跑，13 项里 **8 项通过**：播放和自动隐藏控制按钮、转横屏、左右滑动、上下切换视频、保存原帧、多选、文件夹搜索、Wi-Fi 传输。iPad 把它显示成屏幕中间 375×667 的竖屏窗口，右下角有系统的转向和放大按钮；窗口里和 iPhone SE 上一样，没有被裁的地方，文字写的是“手机”。没有通过的 5 项是测试的问题：测试从屏幕的左上角量位置，滑动落在窗口外面；iPad 横过来时，这个窗口仍是竖的。测试已改成从 App 的窗口量起，再跑的结果见下面 |
+| [51356960542](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51356960542) | df55c84 | `macos-latest`（Xcode 26.6），**iPad Pro 13 英寸（M5），iPadOS 26.4**，只支持 iPhone 的版本，带录屏，13 项里 **6 项通过**：转横屏、左右滑动、上下切换视频、多选、文件夹搜索、Wi-Fi 传输。iPad 把它显示成屏幕中间一个竖着的窗口，里面是 390×844 pt，按屏幕的高度放大（iPad 竖着 1.63 倍，横着 1.22 倍）；左上角有系统的窗口按钮，在状态栏的高度里，不挡媒体库的内容。没有通过的 7 项有两个原因：测试从屏幕的左上角量位置（和 iPadOS 18.5 上一样，已改），以及点「更多」时点的是按钮的左下角，那里点不中，第 3、4 条就是从这里查出来的。改好以后再跑的结果见下面 |
 
 运行还在进行，结果逐条补到上表。
 
