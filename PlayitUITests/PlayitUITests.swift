@@ -801,46 +801,15 @@ final class PlayitUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("top-empty")
         XCTAssertTrue(searchField.exists && searchField.isHittable, "No search field above a category without files")
-    }
-
-    /// EXPERIMENT, not for release: which way brings the search field back.
-    func testTrialOfTheSearchField() throws {
-        continueAfterFailure = true
-        let layout = app.buttons["library.toggleLayout"], grid = app.scrollViews["library.videoGrid"]
-        let categories = app.segmentedControls["library.category"]
-        let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
-        for variant in [0, 1, 2, 3, 4, 5, 6, 7, 8] {
-            app.terminate()
-            app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName",
-                                   "UICTContentSizeCategoryAccessibilityXL", "-search.variant", "\(variant)"] + Self.chinese
-            app.launch()
-            guard topRow.waitForExistence(timeout: 15) else { XCTFail("TRIAL \(variant): no list"); continue }
-            if grid.exists { layout.tap() }
-            func report(_ what: String) {
-                let field = searchField
-                let isThere = field.exists && field.isHittable
-                let state = app.descendants(matching: .any)["trial.state"].firstMatch
-                XCTFail("TRIAL \(variant) \(what): field=\(isThere) categories=\(Int(categories.frame.minY)) "
-                    + "row=\(Int(topRow.frame.minY)) | \(state.exists ? state.label : "?")")
-                keepScreenshot("trial-\(variant)-\(what)")
-            }
-            report("0-launch")
-            app.swipeUp()
-            Thread.sleep(forTimeInterval: 1)
-            report("1-scrolled")
-            app.buttons["文件夹"].tap()
-            Thread.sleep(forTimeInterval: 1.2)
-            report("2-rows")
-            app.swipeUp()
-            Thread.sleep(forTimeInterval: 1)
-            report("3-scrolled")
-            app.buttons["所有图片"].tap()
-            Thread.sleep(forTimeInterval: 1.2)
-            report("4-grid")
-            app.swipeUp()
-            Thread.sleep(forTimeInterval: 1)
-            report("5-swiped")
-        }
+        // A swipe takes it away from there too. This time a grid comes next.
+        app.buttons["所有视频"].tap()
+        XCTAssertTrue(layout.waitForExistence(timeout: 5))
+        layout.tap()
+        XCTAssertTrue(grid.waitForExistence(timeout: 5))
+        app.buttons["所有图片"].tap()
+        XCTAssertTrue(empty.waitForExistence(timeout: 5))
+        scrollAndChoose("所有视频", "个视频")
+        XCTAssertTrue(grid.exists)
     }
 
     /// Bars and sheets that the main capture does not reach, kept for checking
