@@ -308,7 +308,7 @@ Prism 支持 17 种语言：简体中文、繁體中文、English、日本語、
 
 先双击根目录的 `准备工程.command`，或在终端进入源码目录执行 `bash scripts/prepare-mac.sh`。工具会检查目录完整性和依赖连接，失败日志保存在 `.prism/logs/`。针对 GitHub SSL 错误的说明见 [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)。
 
-1. 使用 Xcode 16 或更新版本打开 `Prism.xcodeproj`，选择 `Prism` scheme。
+1. 使用 Xcode 16 或更新版本打开 `Prism.xcodeproj`，选择 `Prism` scheme。装到 iPhone Duo 上时请用 Xcode 27.1 或更新版本：展开后能用多大的屏幕，[取决于构建时的 SDK](https://developer.apple.com/iphone-duo/prepare/)，27.1 起才铺满整个内屏。
 2. 等待 Swift Package 下载完成。MPVKit 包含较大的解码库，首次解析需要联网。
 3. 选择 iPhone 模拟器运行；连接真机时，在 Signing & Capabilities 中选择自己的开发团队，并按需修改 Bundle Identifier。
 4. 启动后从右上角 `+` 导入视频，或者进入“传文件”开启 Wi-Fi 接收。电脑与手机连接相同 Wi-Fi，在电脑浏览器输入手机显示的完整地址，再拖入文件。
