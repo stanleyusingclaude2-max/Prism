@@ -2561,7 +2561,9 @@ final class PlayitUITests: XCTestCase {
         pausePlayback()
         let playPause = app.buttons["player.playPause"]
         let hasLandscapeButton = app.buttons["player.fullscreenToggle"].exists
-        app.buttons["player.options"].tap()
+        // At a corner of the round button. A touch there went to the picture, and
+        // that hid the controls.
+        app.buttons["player.options"].coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.9)).tap()
         let entry = app.buttons["player.openGestureGuide"]
         revealByScrolling(entry)
         entry.tap()
