@@ -2279,6 +2279,7 @@ final class PlayitUITests: XCTestCase {
         openVideo("sample-motion.mp4")
         pausePlayback()
         let playPause = app.buttons["player.playPause"]
+        let hasLandscapeButton = app.buttons["player.fullscreenToggle"].exists
         app.buttons["player.options"].tap()
         let entry = app.buttons["player.openGestureGuide"]
         revealByScrolling(entry)
@@ -2286,8 +2287,10 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["操作手势"].waitForExistence(timeout: 5))
         let items = app.descendants(matching: .any)
         XCTAssertTrue(items["player.gestureGuide.seek"].firstMatch.exists)
-        // Only where the player has the button. A wide screen never does.
-        if app.horizontalSizeClass != .regular { revealByScrolling(items["player.gestureGuide.landscape"].firstMatch) }
+        // Above the row about the lock, but only where the player has the button.
+        // A wide screen never does.
+        revealByScrolling(items["player.gestureGuide.lock"].firstMatch)
+        XCTAssertEqual(items["player.gestureGuide.landscape"].firstMatch.exists, hasLandscapeButton)
         revealByScrolling(items["player.gestureGuide.capture"].firstMatch)
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("12b-gesture-guide-end")
