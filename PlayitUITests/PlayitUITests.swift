@@ -450,6 +450,10 @@ final class PlayitUITests: XCTestCase {
         images.tap()
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("land-4-images", screen: true)
+        if UIDevice.current.userInterfaceIdiom == .phone, app.frame.height < 480 {
+            XCTAssertEqual(app.buttons["media.sample-still.png"].frame.minX,
+                           app.segmentedControls["library.category"].frame.minX, accuracy: 1)
+        }
         app.buttons["所有视频"].tap()
         tab("传文件").tap()
         Thread.sleep(forTimeInterval: 1.5)

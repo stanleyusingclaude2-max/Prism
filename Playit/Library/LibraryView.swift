@@ -969,8 +969,10 @@ private struct LibraryBrowser: View {
                         .accessibilityIdentifier("media.\(item.filename)")
                 }
             }
-            // In line with the count above, as the rows of the list are.
-            .padding(videos ? margins : EdgeInsets())
+            // In line with the count above, as the rows of the list are. Photos
+            // go from edge to edge, but not on a phone held sideways: there the
+            // edge is that of the safe area, which nobody sees.
+            .padding(videos || verticalSizeClass == .compact ? margins : EdgeInsets())
             // As far from the categories as from each other.
             .padding(.top, videos && sortsBesideCategories ? 4 : 0)
             .padding(.bottom)
