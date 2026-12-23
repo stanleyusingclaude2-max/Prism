@@ -1427,10 +1427,15 @@ final class PlayitUITests: XCTestCase {
         goBack(from: name)
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
         waitForTabs(below: true, "after leaving the folder in the middle of it")
-        select.tap()
-        waitForTabs(below: false, "selecting on the page before it")
-        select.tap()
-        waitForTabs(below: true, "after 完成")
+        // One bar goes and the other comes: neither may flash or jump.
+        keepScreenshots("tabs-1-go", closely: true) {
+            select.tap()
+            waitForTabs(below: false, "selecting on the page before it")
+        }
+        keepScreenshots("tabs-2-come-back", closely: true) {
+            select.tap()
+            waitForTabs(below: true, "after 完成")
+        }
 
         folder.tap()
         XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
@@ -2878,13 +2883,14 @@ final class PlayitUITests: XCTestCase {
     }
 
     /// Pictures of what is gone once the finger is lifted. The gesture keeps
-    /// this thread busy, so another one takes them. Four are kept.
-    private func keepScreenshots(_ name: String, during gesture: () -> Void) {
-        let camera = Camera()
+    /// this thread busy, so another one takes them. Four are kept, and of a bar
+    /// that comes or goes sixteen, one close after the other.
+    private func keepScreenshots(_ name: String, closely: Bool = false, during gesture: () -> Void) {
+        let camera = Camera(pause: closely ? 0.02 : 0.3), most = closely ? 16 : 4
         camera.start()
         gesture()
         let pictures = camera.stop()
-        let step = max(1, (pictures.count + 3) / 4)
+        let step = max(1, (pictures.count + most - 1) / most)
         for (index, picture) in pictures.enumerated() where index % step == 0 {
             let shot = XCTAttachment(screenshot: picture)
             shot.name = "\(name)-\(index / step + 1)"
@@ -3259,9 +3265,12 @@ final class PlayitUITests: XCTestCase {
 
 /// Takes one picture of the screen after the other, on a thread of its own.
 private final class Camera: NSObject {
+    private let pause: TimeInterval
     private let lock = NSLock()
     private var running = true
     private var pictures: [XCUIScreenshot] = []
+
+    init(pause: TimeInterval) { self.pause = pause }
 
     func start() {
         Thread(target: self, selector: #selector(work), object: nil).start()
@@ -3282,7 +3291,7 @@ private final class Camera: NSObject {
             pictures.append(picture)
             goesOn = running
             lock.unlock()
-            Thread.sleep(forTimeInterval: 0.3)
+            Thread.sleep(forTimeInterval: pause)
         }
     }
 }
