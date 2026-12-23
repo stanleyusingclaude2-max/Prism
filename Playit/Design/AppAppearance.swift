@@ -133,6 +133,18 @@ struct WindowReport: View {
         private func write() {
             guard let window, let scene = window.windowScene else { return }
             var lines = [geometry]
+            func findTabs(in controller: UIViewController?) -> UITabBarController? {
+                guard let controller else { return nil }
+                if let tabs = controller as? UITabBarController { return tabs }
+                for child in controller.children { if let tabs = findTabs(in: child) { return tabs } }
+                return nil
+            }
+            if let tabs = findTabs(in: window.rootViewController) {
+                let raise: CGFloat = ProcessInfo.processInfo.arguments.contains("-prism-raise-tabs") ? 56 : 0
+                if raise > 0, tabs.additionalSafeAreaInsets.bottom != raise { tabs.additionalSafeAreaInsets.bottom = raise }
+                lines.append("tabs \(tabs.tabBar.frame) hidden \(tabs.tabBar.isHidden) bar safe \(tabs.tabBar.safeAreaInsets) tabs safe \(tabs.view.safeAreaInsets) added \(tabs.additionalSafeAreaInsets) page safe \(tabs.selectedViewController?.view.safeAreaInsets ?? .zero)")
+                for view in tabs.tabBar.subviews { lines.append("tabs has \(type(of: view)) \(view.frame)") }
+            }
             let device = UIDevice.current, traits = window.traitCollection
             lines.append("device model \(device.model) system \(device.systemName) \(device.systemVersion) idiom \(device.userInterfaceIdiom.rawValue) traits idiom \(traits.userInterfaceIdiom.rawValue) width \(traits.horizontalSizeClass.rawValue) height \(traits.verticalSizeClass.rawValue)")
             lines.append("window \(window.frame) safe \(window.safeAreaInsets) screen \(scene.screen.bounds) x\(scene.screen.scale) native \(scene.screen.nativeBounds) x\(scene.screen.nativeScale) orientation \(scene.interfaceOrientation.rawValue) fullscreen \(scene.isFullScreen) scene \(scene.effectiveGeometry)")

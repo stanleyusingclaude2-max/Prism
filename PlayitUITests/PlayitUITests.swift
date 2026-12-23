@@ -3428,6 +3428,47 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(element.exists)
     }
 
+    /// An iPad puts buttons of its own into the window of an iPhone app: from
+    /// iPadOS 26 on into its top corner, from iPadOS 27 on two more into the lower
+    /// right one. They lay on the player's back button and on 移动 and 删除 while
+    /// selecting, and took the touches meant for these.
+    func testControlsAreClearOfTheButtonsInAnIPadsWindow() throws {
+        guard Self.onIPad, #available(iOS 26.0, *) else { throw XCTSkip("Only an iPad's windows have buttons.") }
+        let motion = app.buttons["media.sample-motion.mp4"].firstMatch
+        let select = app.buttons["library.select"], all = app.buttons["selection.all"]
+        let move = app.navigationBars["移动到文件夹"], playPause = app.buttons["player.playPause"]
+        func tapMiddle(_ control: XCUIElement) {
+            control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        for (name, side) in [("upright", UIDeviceOrientation.portrait), ("on-its-side", .landscapeLeft)] {
+            XCUIDevice.shared.orientation = side
+            Thread.sleep(forTimeInterval: 2)
+            XCTAssertTrue(motion.waitForExistence(timeout: 10), name)
+            select.tap()
+            motion.tap()
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("corner-\(name)-1-selecting")
+            tapMiddle(app.buttons["selection.move"])
+            XCTAssertTrue(move.waitForExistence(timeout: 5), "\(name): 移动 was covered")
+            move.buttons["取消"].tap()
+            XCTAssertTrue(move.waitForNonExistence(timeout: 5), name)
+            tapMiddle(app.buttons["selection.delete"])
+            answerDeletion("删除 1 个文件？", with: "取消")
+            tapMiddle(all)
+            XCTAssertEqual(all.label, "取消全选", "\(name): 全选 was covered")
+            select.tap()
+
+            motion.tap()
+            waitForPlayer()
+            // A step to the next frame pauses.
+            tapControl(app.buttons["player.nextFrame"]) { playPause.label == "播放" }
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot("corner-\(name)-2-player")
+            let close = app.buttons["player.close"]
+            tapControl(close) { !close.exists }
+        }
+    }
+
     /// Temporary: what the system says about the window of an iPhone app on an
     /// iPad and about its corners, and how the pages stand in it.
     func testWindowReport() throws {
@@ -3471,13 +3512,6 @@ final class PlayitUITests: XCTestCase {
                 _ = close.waitForNonExistence(timeout: 5)
             }
         }
-        /// The system's button that far from the right and lower edge of the window.
-        func press(right: CGFloat, below: CGFloat) {
-            let frame = app.windows.firstMatch.frame
-            springboard.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: frame.maxX - right, dy: frame.maxY - below)).tap()
-            Thread.sleep(forTimeInterval: 2)
-        }
         func listSystemButtons(_ name: String) {
             for line in springboard.debugDescription.split(separator: "\n")
             where line.contains("Button") || line.contains("Window") || line.contains("dentifier: 'S") {
@@ -3485,30 +3519,36 @@ final class PlayitUITests: XCTestCase {
             }
         }
 
-        pages("1-small")
-        listSystemButtons("1-small")
-        guard Self.onIPad else {
-            XCUIDevice.shared.orientation = .landscapeLeft
-            Thread.sleep(forTimeInterval: 2)
-            pages("2-landscape")
-            return
-        }
-        press(right: 109, below: 46)
-        pages("2-enlarged")
-        listSystemButtons("2-enlarged")
-        press(right: 45, below: 46)
-        pages("3-enlarged-turned")
-        press(right: 45, below: 46)
-        press(right: 109, below: 46)
-        report("4-small-again")
-        press(right: 45, below: 46)
-        pages("5-small-turned")
-        press(right: 45, below: 46)
+        pages("1-upright")
+        listSystemButtons("1-upright")
         XCUIDevice.shared.orientation = .landscapeLeft
         Thread.sleep(forTimeInterval: 2)
-        pages("6-ipad-on-its-side")
-        press(right: 46, below: 109)
-        pages("7-ipad-on-its-side-enlarged")
+        pages("2-on-its-side")
+        listSystemButtons("2-on-its-side")
+        guard Self.onIPad else { return }
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 2)
+        // The window's lower right corner is its handle.
+        func pull(by offset: CGVector) {
+            let frame = app.windows.firstMatch.frame
+            let corner = springboard.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: frame.maxX - 7, dy: frame.maxY - 7))
+            corner.press(forDuration: 0.3, thenDragTo: corner.withOffset(offset))
+            Thread.sleep(forTimeInterval: 2)
+        }
+        pull(by: CGVector(dx: 150, dy: -120))
+        pages("3-wider")
+        listSystemButtons("3-wider")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 2)
+        pages("4-wider-on-its-side")
+        listSystemButtons("4-wider-on-its-side")
+        XCUIDevice.shared.orientation = .portrait
+        app.terminate()
+        app.launchArguments += ["-prism-raise-tabs"]
+        app.launch()
+        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].waitForExistence(timeout: 20))
+        pages("5-raised")
     }
 
     /// Brings a row up from the bottom of the screen, where a tap meant for it

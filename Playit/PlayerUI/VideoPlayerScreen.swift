@@ -470,7 +470,7 @@ struct VideoPlayerScreen: View {
                 timeline
                 transportRow(isLandscapeInterface: isLandscapeInterface)
             }
-            .padding(.leading, max(16, safeArea.leading, windowButtonRoom.left))
+            .padding(.leading, max(16, safeArea.leading))
             .padding(.trailing, max(16, safeArea.trailing, windowButtonRoom.right))
             .padding(.top, 22)
             .padding(.bottom, max(12, safeArea.bottom, windowButtonRoom.bottom))
@@ -1232,7 +1232,7 @@ struct VideoPlayerScreen: View {
     private func besideWindowButtons(_ safeArea: EdgeInsets, in geometry: GeometryProxy) -> EdgeInsets {
         var area = safeArea
         #if compiler(>=6.2)
-        if #available(iOS 26.0, *), WindowButtonRoom.isNeeded {
+        if #available(iOS 26.0, *), WindowButtonRoom.isOnIPad {
             let corners = geometry.containerCornerInsets
             let isMirrored = layoutDirection == .rightToLeft
             let left = isMirrored ? corners.topTrailing : corners.topLeading
