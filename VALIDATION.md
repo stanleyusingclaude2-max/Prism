@@ -40,6 +40,7 @@
 | [51375672351](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51375672351) | a7b3d46 | `macos-latest`（Xcode 26.6），**iPhone SE（第 3 代），iOS 26.4**，没有刘海的屏幕，带录屏，9 项**全部通过**：主要和次级页面、横屏页面、转横屏、播放和自动隐藏控制按钮、上下切换视频、双指放大、旋转编码的视频、操作手势。第 3 条就是在这块屏幕上确认的：录屏里时间、电量和顶部一行一起在约 0.2 秒里淡出，返回按钮始终在同一行（35 pt 处），再点画面时也在原处淡入；测试里另外比较了隐藏前后的位置。28 张截图看过，没有发现问题。前两次没有分到机器 |
 | [51374677565](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51374677565) | a7b3d46 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，播放页两处改动（第 3、4 条）以后，和播放有关的 33 项**全部通过**：逐帧、拖动和精确拖动、长按倍速、双指放大、上下切换、当前列表、A-B 循环、保存原帧、续播、损坏的文件、从别的 App 打开、横屏、操作手势，以及中文、阿拉伯语、法语和俄语下手指按着时的画面。91 张截图都看过，没有发现问题 |
 | [51378604110](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51378604110) | 993c483 | `xcode-27`（Xcode 27.3 RC），**iPad mini（A20 Pro），iPadOS 27.3**，右下角让位以后再量一次，带录屏，4 项里 **3 项通过**。新的 `testControlsAreClearOfTheButtonsInAnIPadsWindow` 第一次跑就通过：iPad 竖着、横着，「移动」「删除」「全选」「下一帧」和返回的中心都点得到。横屏页面和临时的测量也通过：窗口拉小以后（378×1035 pt）、再把 iPad 横过来，按钮仍在系统按钮的上方或左边。`testLandscapeVideoRotatesToLandscapeAndBack` 没有通过：横屏按钮点得到了，但系统不接受 App 要求的转屏，录屏里图标只变了一帧就恢复，所以现在这里不再显示它。测量里还试了把标签栏抬高，可行，也已采用。27 张截图看过，除了标签栏右端还压在「放大」下面，没有别的问题 |
+| [51381050324](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51381050324) | 4549346 | `xcode-27`（Xcode 27.3 RC），**iPhone Duo，iOS 27.3**，窗口按钮让位（第 6 条）以后再跑，8 项：**7 项通过**，1 项按设计跳过（合上的 Duo 标签在侧边）。33 张截图和上一次运行的逐张比较了像素：合上、半开、展开和展开后竖着拿时的排版都没有变，不同的只有时钟、可用空间、视频停在哪一帧和文件夹的随机名字 |
 
 运行还在进行，结果逐条补到上表。
 
