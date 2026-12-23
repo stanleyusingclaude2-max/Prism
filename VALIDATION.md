@@ -4,7 +4,7 @@
 
 ## 改动与依据
 
-1. **只支持 iPhone**　`TARGETED_DEVICE_FAMILY` 从 `1,2` 改为 `1`（App 和 UI 测试），Info.plist 里去掉 iPad 的方向声明；Bundle ID 仍是 `com.playit.app`。App Store 的更新能加上 iPad，但不能去掉已经支持的设备（[Apple QA1623](https://developer.apple.com/library/archive/qa/qa1623/_index.html)，旧文档，已不再更新），所以要在第一次上架前决定。`validate-project.py` 现在也检查这两处，免得以后不小心又带上 iPad。iPad 的排版还留在代码里，不会用到。
+1. **只支持 iPhone**　`TARGETED_DEVICE_FAMILY` 从 `1,2` 改为 `1`（App 和 UI 测试），Info.plist 里去掉 iPad 的方向声明；Bundle ID 仍是 `com.playit.app`。App Store 的更新能加上 iPad，但不能去掉已经支持的设备（[Apple QA1623](https://developer.apple.com/library/archive/qa/qa1623/_index.html)，旧文档，已不再更新），所以要在第一次上架前决定。`validate-project.py` 现在也检查这两处，免得以后不小心又带上 iPad。iPad 的排版还留在代码里：其中一部分展开的 iPhone Duo 也在用，其余的不会用到，等以后加上 iPad 时再用。
 2. **Xcode 的运行目标**　`SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO`：和早就关掉的 Mac 一样，Xcode 的设备列表里不再出现“Apple Vision（Designed for iPhone）”。App Store 是否在 Mac 和 Vision Pro 上提供这个 App，要在 App Store Connect 里设，写进了 [APP-STORE.md](docs/APP-STORE.md)。
 
 ## 检查结果

@@ -30,7 +30,7 @@
 
 - App 名称：“Prism”大概率已被占用，可以用“Prism 视频播放器”之类；桌面上的名字仍是 Prism。
 - 主要语言：简体中文。可以为其他语言另外填写名称、描述、关键词和截图（App Store Connect → 版本页面右上角的语言菜单）；没填的语言显示主要语言的内容。
-- 截图：[Apple 现在的要求](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)是 iPhone 至少一张灵动岛中等屏幕的截图（例如 iPhone 17 Pro，1206×2622）；只支持 iPhone，不需要 iPad 的截图。用 iOS 27.1 或更新的 SDK 构建的 App，2027 年 4 月起还必须有 iPhone Duo 的截图：外屏 1398×2034，内屏 2007×2853。
+- 截图：[Apple 现在的要求](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)是 iPhone 至少一张灵动岛中等屏幕的截图（例如 iPhone 17 Pro，1206×2622）；只支持 iPhone，不需要 iPad 的截图。用 iOS 27.1 或更新的 SDK 构建的 App，2027 年 4 月起还必须有 iPhone Duo 的截图：外屏 1398×2034，内屏 2007×2853。交了 Duo 的截图以后，产品页会显示这个 App 适配 iPhone Duo 的标记。
 - 技术支持网址：https://stanleyusingclaude2-max.github.io/Prism/support.html
 - 隐私政策网址：https://stanleyusingclaude2-max.github.io/Prism/privacy.html
 - App 隐私：选择“不收集数据”，与隐私清单一致。
