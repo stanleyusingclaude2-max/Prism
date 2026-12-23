@@ -24,6 +24,10 @@ on:
         description: "The iOS version to test on, for example 27.2 or, on macos-15, 17.5. A simulator that is not installed (about 7 GB) is downloaded first; iPhone is then an iPhone 15 Pro."
         required: false
         default: ""
+      recordings:
+        description: "true keeps the screen recordings of tests that pass, too (about 30 MB for each minute)."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -150,6 +154,14 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('id=' + selected['udid'] + '\n')
           PY
+      # Xcode throws the recording of a test away when the test passes. It shows
+      # what lasts a frame or two, which pictures miss.
+      - name: Keep every screen recording
+        if: inputs.recordings == 'true'
+        run: |
+          SCHEME=Prism.xcodeproj/xcshareddata/xcschemes/Prism.xcscheme
+          /usr/bin/sed -i '' 's/<TestAction /<TestAction systemAttachmentLifetime="keepAlways" /' "$SCHEME"
+          grep -c 'systemAttachmentLifetime="keepAlways"' "$SCHEME"
       - name: Build application and UI tests
         shell: bash
         run: |
