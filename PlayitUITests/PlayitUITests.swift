@@ -3042,7 +3042,10 @@ final class PlayitUITests: XCTestCase {
 
     /// `screen` takes the whole screen instead of the app's window.
     private func keepScreenshot(_ name: String, screen: Bool = false) {
-        let shot = XCTAttachment(screenshot: screen ? XCUIScreen.main.screenshot() : app.screenshot())
+        // An iPad shows an iPhone app in a part of its screen. What stands around
+        // it, and over it, belongs in the picture.
+        let onIPad = UIDevice.current.model.hasPrefix("iPad")
+        let shot = XCTAttachment(screenshot: screen || onIPad ? XCUIScreen.main.screenshot() : app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
