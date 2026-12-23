@@ -2830,15 +2830,21 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(motion.waitForExistence(timeout: 10))
         motion.tap()
         waitForPlayer()
+        swipeToAnotherVideo()
+    }
+
+    /// The open video can be the last of its list: then the other way. Its name
+    /// tells, not the notice about that, which is gone again after a moment and
+    /// was missed on a machine that took a minute for the swipe.
+    private func swipeToAnotherVideo() {
         let filename = app.staticTexts["player.filename"]
-        let first = filename.label
+        let another = NSPredicate(format: "label != %@", filename.label)
         let video = app.descendants(matching: .any)["player.video"]
         video.swipeUp()
-        if app.staticTexts["player.notice"].waitForExistence(timeout: 2) {
-            // The opened clip was the last one; go the other way.
-            video.swipeDown()
-        }
-        expectation(for: NSPredicate(format: "label != %@", first), evaluatedWith: filename)
+        let upwards = XCTNSPredicateExpectation(predicate: another, object: filename)
+        if XCTWaiter().wait(for: [upwards], timeout: 5) == .completed { return }
+        video.swipeDown()
+        expectation(for: another, evaluatedWith: filename)
         waitForExpectations(timeout: 15)
     }
 
@@ -2864,13 +2870,7 @@ final class PlayitUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("clear-view-on")
 
-        let filename = app.staticTexts["player.filename"]
-        let first = filename.label
-        let video = app.descendants(matching: .any)["player.video"]
-        video.swipeUp()
-        if app.staticTexts["player.notice"].waitForExistence(timeout: 2) { video.swipeDown() }
-        expectation(for: NSPredicate(format: "label != %@", first), evaluatedWith: filename)
-        waitForExpectations(timeout: 15)
+        swipeToAnotherVideo()
         // The next video plays and its controls hide; paused, they stay. Until
         // it plays, its button already says 播放.
         waitForPlayer()

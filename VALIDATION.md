@@ -64,6 +64,7 @@
 | [51285987748](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51285987748) | cdea327 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，第 13 条的试验，全程录屏：同一段操作（往下滑、切换分类、再往下滑、再切换）用九种写法各走一遍，比较搜索框回不回来。这项测试用“失败”来报告读数，所以这一轮按设计是红的。现在用的写法两次都带回搜索框，和新的列表一起出现，没有跳动，再往下滑照样收起。试验代码已经撤掉，没有留在工程里。 |
 | [51286140351](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51286140351) | cdea327 | `xcode-27`（Xcode 27.3），iPhone 18 Pro，**iOS 27.3**，同一个试验，全程录屏，同样按设计是红的。现在用的写法两次都带回搜索框，和新的列表一起出现，没有跳动，再往下滑照样收起。 |
 | [51289713419](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51289713419) | f7a8d18 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，同一个试验，全程录屏，同样按设计是红的。结果和 iOS 18.5 一样：现在用的写法两次都带回搜索框，没有跳动。 |
+| [51290592282](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51290592282) | 07966e3 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，其余测试的第一份（22 项），第一次编译撤掉试验代码以后的提交，没有警告。21 项通过，包括 `testCaptureLanguages`（16 种语言，搜索框的高度都一样）、切换到阿拉伯语再切回、逐帧和拖动定位、长按倍速，以及把一个文件夹和一个文件一起删掉。`testVerticalSwipeSwitchesVideosInTheCurrentList` **没有通过，是测试的问题**：这一次点过搜索框以后，模拟器一直不报告动画结束，每一步都多等 1 分钟；打开的正好是列表里最后一个视频，测试靠“已经是最后一个”的提示改往反方向滑，等它去看时提示早已消失。已改为看文件名有没有变。86 张截图看过，没有发现问题。 |
 
 运行还在进行，结果逐条补到上表。
 
