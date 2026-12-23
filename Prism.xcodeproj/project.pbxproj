@@ -207,6 +207,16 @@
 			isa = "PBXBuildFile";
 			fileRef = 79ED397FCA019C5CA32DEFF7;
 		};
+		2CC9FF3C5C31B7C7314BD346 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "WindowButtonRoom.swift";
+			sourceTree = "<group>";
+		};
+		19AE8606E9BA9FE08C1E2437 = {
+			isa = "PBXBuildFile";
+			fileRef = 2CC9FF3C5C31B7C7314BD346;
+		};
 		11BBBF2CF75803EDA6CF0CA1 = {
 			isa = "PBXGroup";
 			children = (
@@ -225,6 +235,7 @@
 				5FD8AD9DADE8C63F8027DA04,
 				62F11B92F97BC231C0DDCA7B,
 				79ED397FCA019C5CA32DEFF7,
+				2CC9FF3C5C31B7C7314BD346,
 			);
 			path = "Design";
 			sourceTree = "<group>";
@@ -835,6 +846,7 @@
 				0BC3B116E48737F4836040BC,
 				847269F7FB4445CDAB121358,
 				3C0144084A240647DF5A2B7B,
+				19AE8606E9BA9FE08C1E2437,
 				4BF8B5C3A6E426139A1E7FEF,
 				526930764CF82D57311B34D9,
 				0E701BC5C694ECB991D3B313,

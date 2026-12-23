@@ -142,12 +142,17 @@ struct WindowReport: View {
                 while let next = controller?.presentedViewController { controller = next }
                 for (who, view) in [("root", window.rootViewController?.view), ("top", controller?.view), ("self", self)] {
                     guard let view else { continue }
-                    let regions: [(String, UIView.LayoutRegion)] = [
+                    var regions: [(String, UIView.LayoutRegion)] = [
                         ("plain", .safeArea(cornerAdaptation: nil)), ("horizontal", .safeArea(cornerAdaptation: .horizontal)),
                         ("vertical", .safeArea(cornerAdaptation: .vertical)),
-                        ("margins-h", .margins(cornerAdaptation: .horizontal)), ("margins-v", .margins(cornerAdaptation: .vertical)),
-                        ("bar-top", .bar(onEdge: UIRectEdge.top)), ("bar-bottom", .bar(onEdge: UIRectEdge.bottom))
+                        ("margins-h", .margins(cornerAdaptation: .horizontal)), ("margins-v", .margins(cornerAdaptation: .vertical))
                     ]
+                    #if compiler(>=6.4)
+                    if #available(iOS 27.2, *) {
+                        regions.append(("bar-top", .bar(onEdge: UIRectEdge.top)))
+                        regions.append(("bar-bottom", .bar(onEdge: UIRectEdge.bottom)))
+                    }
+                    #endif
                     for (name, region) in regions { lines.append("\(who) \(name) \(view.edgeInsets(for: region))") }
                 }
             }

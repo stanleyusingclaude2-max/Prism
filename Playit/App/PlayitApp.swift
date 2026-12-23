@@ -146,6 +146,7 @@ struct PlayitApp: App {
                 PhotoViewer(store: library, items: [item], place: PhotoPlace(item.id))
             }
         }
+        .measuresWindowButtonRoom()
     }
 
     /// Locking the screen pauses whatever the app is doing: a transfer, a film,

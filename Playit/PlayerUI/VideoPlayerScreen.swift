@@ -58,6 +58,7 @@ struct VideoPlayerScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.windowButtonRoom) private var windowButtonRoom
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
@@ -469,10 +470,10 @@ struct VideoPlayerScreen: View {
                 timeline
                 transportRow(isLandscapeInterface: isLandscapeInterface)
             }
-            .padding(.leading, max(16, safeArea.leading))
-            .padding(.trailing, max(16, safeArea.trailing))
+            .padding(.leading, max(16, safeArea.leading, windowButtonRoom.left))
+            .padding(.trailing, max(16, safeArea.trailing, windowButtonRoom.right))
             .padding(.top, 22)
-            .padding(.bottom, max(12, safeArea.bottom))
+            .padding(.bottom, max(12, safeArea.bottom, windowButtonRoom.bottom))
             .background {
                 Theme.scrimBottom
                     .allowsHitTesting(false)

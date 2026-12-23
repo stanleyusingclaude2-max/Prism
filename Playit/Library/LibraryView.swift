@@ -1208,7 +1208,7 @@ private struct LibraryBrowser: View {
 
     private func progressLine(_ text: String) -> some View {
         HStack(spacing: 10) { ProgressView().tint(Theme.accent); Text(text).font(AppTypography.caption); Spacer() }
-            .padding(margins).padding(.vertical).libraryStatusBar()
+            .padding(margins).padding(.vertical).clearOfWindowButtons(margin: margins.trailing).libraryStatusBar()
     }
 
     private var selectionBar: some View {
@@ -1245,6 +1245,7 @@ private struct LibraryBrowser: View {
         .padding(margins)
         // The symbols of a toolbar in their 44-point places, like the player's.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .clearOfWindowButtons(margin: margins.trailing)
         .libraryStatusBar()
         .confirmationDialog(tr("%lld 项不在当前结果中", outside), isPresented: $choosingScope, titleVisibility: .visible) {
             if selectionCount > outside {

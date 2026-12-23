@@ -51,6 +51,7 @@ struct PhotoViewer: View {
                     .padding(.horizontal, 16).padding(.vertical, 8)
                     .glass(Capsule(), darkness: 0.4)
                     .padding(.bottom, 8)
+                    .clearOfWindowButtons(margin: 16)
                     .allowsHitTesting(false)
                     .transition(.opacity)
                 }
