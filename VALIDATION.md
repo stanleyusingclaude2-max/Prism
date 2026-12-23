@@ -171,6 +171,7 @@
 | [51202023395](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51202023395) | fb2479b | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，改过的两个面板：51201963616 的 3 项加 `testCaptureSecondaryLanguages`，4 项**全部通过**。68 张截图都看过：最大字号下和 iOS 17.5 一样完整；默认字号下，简体中文、德语、法语、俄语、泰语和阿拉伯语的「已选」「移动到文件夹」没有变化。 |
 | [51198095298](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51198095298) | 3ae699b | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，完整 UI 测试的前一半（47 项），46 项通过，用时 38 分钟。唯一失败的是 `testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain`，和 51198123787 一样停在测试没有认出的阿拉伯语提示框，前面的步骤都通过，放大镜在正确的一头。45 张截图都看过。 |
 | [51206603760](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51206603760) | d8a0814 | `macos-15-intel`，iPhone 16 Pro，**iOS 18.5**，`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` **通过**，用时 6 分钟，这次也核对文件大小的单位：中文换成阿拉伯语后不再是“KB”，阿拉伯语换成英语后是“KB”。10 张截图都看过，传文件页的可用空间也跟着换。 |
+| [51198174345](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51198174345) | 3ae699b | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，完整 UI 测试的后一半（15 项）：13 项通过，2 项因机型跳过（`testCaptureFoldingPhone`、`testCaptureSmallWindow`），用时 47 分钟。292 张截图和 51136220099（95c331e）逐张比对：289 张同名的截图里 260 张几乎逐像素相同，其余的差别来自滚动位置、局域网地址、倒计时和手势停在哪一帧。 |
 
 另有十多次运行在 15 分钟内没有等到空闲的苹果芯片机器，被 GitHub 取消，没有逐一列出。
 
