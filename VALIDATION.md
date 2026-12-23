@@ -51,6 +51,7 @@
 | [51394282701](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51394282701) | bea94cd | **用 Xcode 27.3 构建最后的代码**（手动运行 `ipa.yml`，`runner` 选 `xcode-27`），给 iPhone Duo 用：Release 构建成功，生成 `Prism-0.3.15-29-unsigned.ipa`（16 MB，未签名）。构建后检查：SDK 是 iOS 27.3，`UIDeviceFamily` 只有 iPhone，版本 0.3.15（29），Bundle ID 是 `com.playit.app`，17 种语言齐全，不含测试素材 |
 | [51394337113](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51394337113) | bea94cd | `macos-latest`（Xcode 26.6），**iPad Pro 13 英寸（M5），iPadOS 26.4**，弹出页面的结尾改好以后（最后的代码）再跑，3 项里 **2 项通过**：次级页面、操作手势。没有通过的是 `testControlsAreClearOfTheButtonsInAnIPadsWindow`：竖着时窗口角上的按钮、「更多」滚到最底以后点最后一行都通过了，打开「操作手势」以后，测试程序的查询 90 秒没有等到回答。App 的日志里，主线程一直在逐个回答，每一步和卡住以前一样是 0.1～0.2 毫秒，只是最慢的 55 秒里有 54 秒在等那台机器分给它时间；不是 App 停住了。单独重跑的结果见下面。13 张整屏截图看过，没有问题；其中 9 张和改动以前（51367034336）逐张比较，除了时间没有差别 |
 | [51399132032](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51399132032) | 3c5b79e | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，弹出页面的结尾改好以后再跑，4 项**全部通过**：主要页面、次级页面、从标志打开「关于」、操作手势。确认那次改动在手机上不起作用：18 张截图里，11 张和改动以前（51384909339）逐像素比较，除了时间没有差别；6 张只是示例文件的先后顺序不同；多出来的一张是「操作手势」滚到最底 |
+| [51400215929](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51400215929) | 3c5b79e | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，这一版还没有重跑过的 23 项里的 13 项，**全部通过**：三项无障碍检查，「关于」里的页面在字号改变时不关闭，别的 App 打开的文件，从后台回来时的提示，降低透明度时的标签栏，导入和设置的入口，USB 说明，拖动带菜单的行，第一次打开时的画面（8 种语言，几档字号）。43 张截图里，39 张和 0.3.14 的同名截图逐像素比较：除了时间、版本号、可用空间和暂停的那一帧，没有差别；另外 4 张看过，没有问题 |
 
 运行还在进行，结果逐条补到上表。
 
