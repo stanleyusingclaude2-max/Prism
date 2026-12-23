@@ -1151,7 +1151,8 @@ final class PlayitUITests: XCTestCase {
     /// deleted, and the last key of its keyboard puts that away.
     private func endSearch() {
         // On an iPad the frames of a snapshot begin elsewhere than those of the
-        // elements, so the way from the field to the button is what counts.
+        // elements, so the way from the field to the button is what counts. From
+        // iPadOS 26 on they may also be of the size inside the enlarged window.
         func frames(_ type: XCUIElement.ElementType, in element: XCUIElementSnapshot) -> [CGRect] {
             (element.elementType == type ? [element.frame] : []) + element.children.flatMap { frames(type, in: $0) }
         }
@@ -1161,8 +1162,9 @@ final class PlayitUITests: XCTestCase {
             abs($0.midY - field.midY) < 12 && ($0.midX < field.minX || $0.midX > field.maxX)
         }
         if let button = beside {
+            let scale = searchField.frame.width / field.width
             searchField.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: button.midX - field.minX, dy: button.midY - field.minY)).tap()
+                .withOffset(CGVector(dx: (button.midX - field.minX) * scale, dy: (button.midY - field.minY) * scale)).tap()
         } else if UIDevice.current.userInterfaceIdiom == .pad {
             let delete = searchField.buttons.firstMatch, keyboard = app.keyboards.firstMatch
             if delete.exists { delete.tap() }
