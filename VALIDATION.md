@@ -39,6 +39,7 @@
 | [51250266106](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51250266106) | 34d844e | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，第 9 条改好之后，整套测试的前一半，47 项**全部通过**：播放、逐帧、手势、旋转、锁定、保存原帧，文件夹的新建、改名、移动、搜索和删除，多选，切换语言，Wi-Fi 接收。49 张截图看过：选择和删除时底部只有操作条，「操作手势」最后一组完整，「保存原帧」和「传文件」的按钮与卡片是 10 pt 的小圆角，和系统的分组列表一样；最大字号下数量、排序和切换按钮仍各占一行。 |
 | [51252371655](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51252371655) | 3823a17 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，第 9 条改好之后，图片和特殊情况的一组，13 项里 **11 项通过**；另外 2 项（`testCaptureSmallWindow`、`testCaptureFoldingPhone`）在 iPhone 上按设计跳过。113 张截图看过：「操作手势」在德语、法语、俄语、阿拉伯语和泰语里分成三组，没有截断；第一次打开时媒体库是空的，十二种语言和字号下「选择」都是灰的；320 pt 宽的页面和 AX2、AX5 字号没有重叠或缺字；选择时底部只有操作条。 |
 | [51255356127](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51255356127) | 4a0782b | `xcode-27`（Xcode 27），iPhone 18 Pro，**iOS 27.3**，媒体库和播放器的 16 项，**全部通过**，包括新增的 `testTheTabsComeBackHoweverASelectionEnds`：点「完成」、删掉所选的文件夹、中途离开文件夹后，标签栏都会回来。90 张截图看过：搜索框在每个列表上方，删除前的询问在操作条上方，四种语言的拖动、长按和放大提示都完整。 |
+| [51252444944](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51252444944) | 3823a17 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，第 9 条改好之后，图片和无障碍检查的另一组，12 项**全部通过**。220 张截图看过：17 种语言的媒体库、多选、「传文件」和「关于」，放不下的几种语言里操作条自动分成两行，没有缺字；XXXL、AX2、AX5 三档字号没有重叠；横屏时三个控件在同一行，图片和分类栏对齐；看过一段的 20 秒视频，缩略图底部有进度细线。 |
 
 运行还在进行，结果逐条补到上表。
 
