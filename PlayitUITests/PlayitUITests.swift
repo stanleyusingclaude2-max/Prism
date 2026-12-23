@@ -120,8 +120,11 @@ final class PlayitUITests: XCTestCase {
 
     func testVideoSelectionSurvivesGridToggle() {
         let toggle = app.buttons["library.toggleLayout"]
-        let movie = app.buttons["media.sample-motion.mp4"]
-        XCTAssertTrue(movie.waitForExistence(timeout: 10))
+        let topRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+        XCTAssertTrue(topRow.waitForExistence(timeout: 10))
+        // On a closed iPhone Duo the bar for the selection covers the last row,
+        // and a tap meant for it lands on "全选".
+        let movie = app.buttons[topRow.identifier]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         if app.scrollViews["library.videoGrid"].exists { toggle.tap() }
         app.buttons["library.select"].tap()
