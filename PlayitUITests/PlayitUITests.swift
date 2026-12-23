@@ -1168,7 +1168,10 @@ final class PlayitUITests: XCTestCase {
             keepSheet("\(code)-7-move", closedBy: "move.cancel")
             select.tap()
 
-            app.tabBars.buttons.element(boundBy: 1).tap()
+            // The tabs made room for the selection's bar and come back first.
+            let transfer = app.tabBars.buttons.element(boundBy: 1)
+            XCTAssertTrue(transfer.waitForExistence(timeout: 5), code)
+            transfer.tap()
             app.buttons["transfer.usbHelp"].tap()
             keepSheet("\(code)-8-usb", closedBy: "transfer.usbHelpDone")
             app.tabBars.buttons.element(boundBy: 0).tap()
