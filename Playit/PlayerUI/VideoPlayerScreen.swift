@@ -1241,9 +1241,12 @@ struct VideoPlayerScreen: View {
             // The insets end 4 points after the buttons. The first item of a bar
             // stands there in an iPhone app, 12 points later in an iPad app.
             let gap: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 12 : 0
-            // The rounding of the corners, the same on both sides, needs no room.
-            if left.width > right.width, left.height > area.top { area.leading = max(area.leading, left.width + gap) }
-            if right.width > left.width, right.height > area.top { area.trailing = max(area.trailing, right.width + gap) }
+            // In an iPhone app on iPadOS 26 the buttons stand higher than the row,
+            // beside the time. The rounding of the corners, the same on both
+            // sides, needs no room either.
+            let top = area.top + 4
+            if left.width > right.width, left.height > top { area.leading = max(area.leading, left.width + gap) }
+            if right.width > left.width, right.height > top { area.trailing = max(area.trailing, right.width + gap) }
         }
         #endif
         return area
