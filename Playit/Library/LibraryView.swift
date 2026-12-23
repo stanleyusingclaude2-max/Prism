@@ -280,17 +280,23 @@ private struct LibraryBrowser: View {
             // Files only disappear through a rescan or a folder deletion, and both
             // bump the revision. Comparing the whole item list on every update did not scale.
             .onChange(of: store.revision) { _, _ in
-                guard !selectedFiles.isEmpty else { return }
-                var surviving = [String: MediaItem]()
-                var changed = false
-                for item in store.items {
-                    guard let original = selectedFiles[item.id] else { continue }
-                    if original.matchesVersion(of: item) { surviving[item.id] = original }
-                    else { changed = true }
-                }
-                selectedFiles = surviving
-                if changed { store.report(tr("文件已更改，请重新选择。")) }
+                // Once a deletion is done, the selection is over. Until then the
+                // bar keeps its count, and does not drop to what is left.
+                if !isDeletingFolder { dropVanishedFiles() }
             }
+    }
+
+    private func dropVanishedFiles() {
+        guard !selectedFiles.isEmpty else { return }
+        var surviving = [String: MediaItem]()
+        var changed = false
+        for item in store.items {
+            guard let original = selectedFiles[item.id] else { continue }
+            if original.matchesVersion(of: item) { surviving[item.id] = original }
+            else { changed = true }
+        }
+        selectedFiles = surviving
+        if changed { store.report(tr("文件已更改，请重新选择。")) }
     }
 
     private var browserWithImporter: some View {
@@ -812,7 +818,7 @@ private struct LibraryBrowser: View {
                 endSelection()
             }
             isDeletingFolder = false
-            if deleted { paths.forEach(onFolderDeleted) }
+            if deleted { paths.forEach(onFolderDeleted) } else { dropVanishedFiles() }
         }
     }
 
