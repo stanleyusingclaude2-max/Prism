@@ -43,6 +43,7 @@
 | [51255110119](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51255110119) | a38ed46 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，选了 14 项，13 项通过：主要页面、多选和删除、「传文件」接收和中断、「操作手势」、五种语言的次要页面、四种语言的播放设置、320 pt 宽的页面、无障碍检查。117 张截图看过。新增的 `testTheTabsComeBackHoweverASelectionEnds` **没有通过，是 App 的问题**：首页上点「选择」会收起标签栏，在文件夹里不会，两条栏仍叠在一起；iOS 27.3 上没有这个问题。见第 3 条，改好后重跑的结果在下面。 |
 | [51260432974](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51260432974) | bf0ee39 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，标签栏和横屏的 3 项，**全部通过**。`testTheTabsComeBackHoweverASelectionEnds` 在点「选择」和「完成」前后连续截图：标签栏和操作条同时换过来，没有拍到两条叠着的画面。`testNothingIsLeftOfTheTabsWithReducedTransparency` 在系统设置里打开“降低透明度”：操作条仍贴着屏幕底部，没有留下空条。横屏最长的排序名称（西班牙语）在 L 和 XXXL 字号下都和分类在同一行。 |
 | [51260452741](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51260452741) | bf0ee39 | `xcode-27`（Xcode 27），iPhone 18 Pro，**iOS 27.3**，和 iOS 26.4 上相同的 3 项，**全部通过**，截图里看到的也一样。 |
+| [51259009858](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51259009858) | d7e9b4a | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，播放、手势、多选、语言切换和横屏的 26 项，**全部通过**：逐帧和拖动定位、长按倍速、A-B 循环、竖拍和横拍视频的转向、从别的 App 打开视频，以及改成英语、阿拉伯语再改回跟随系统。55 张截图看过，没有发现问题。 |
 
 运行还在进行，结果逐条补到上表。
 
