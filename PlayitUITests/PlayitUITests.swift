@@ -2737,12 +2737,17 @@ final class PlayitUITests: XCTestCase {
         waitForExpectations(timeout: 6)
         // The time goes with the controls, and without a notch its room does too.
         // The controls leapt up into it while they faded.
-        let hiddenTop = close.frame.minY
+        let edges = ["player.close", "player.options", "player.timeline"].map { app.descendants(matching: .any)[$0].firstMatch }
+        let hidden = edges.map(\.frame)
         let video = app.descendants(matching: .any)["player.video"]
         video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: close)
         waitForExpectations(timeout: 5)
-        XCTAssertEqual(close.frame.minY, hiddenTop, accuracy: 1, "The controls fade where they stand")
+        for (control, place) in zip(edges, hidden) {
+            XCTAssertEqual(control.frame.minX, place.minX, accuracy: 1, "\(control) moved while it faded")
+            XCTAssertEqual(control.frame.minY, place.minY, accuracy: 1, "\(control) moved while it faded")
+            XCTAssertEqual(control.frame.width, place.width, accuracy: 1, "\(control) moved while it faded")
+        }
         XCTAssertEqual(playPause.label, "暂停")
     }
 
