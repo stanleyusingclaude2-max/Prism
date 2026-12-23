@@ -122,14 +122,18 @@ jobs:
           if [ -n "$SYSTEM" ]; then
             [ "$DEVICE" = iPhone ] && DEVICE='iPhone 15 Pro'
             # The full name, or the first model with this name in its own that
-            # runs this system.
+            # runs this system. Two systems can have one name, the second of them
+            # for a single model: the identifier tells them apart.
+            create() { xcrun simctl create "$1, iOS $SYSTEM" "$1" "$2" 2>> /tmp/create.log; }
             while read -r model; do
-              id="$(xcrun simctl create "$model, iOS $SYSTEM" "$model" "iOS$SYSTEM" 2>/dev/null)" || continue
+              id="$(create "$model" "iOS$SYSTEM")" ||
+                id="$(create "$model" "com.apple.CoreSimulator.SimRuntime.iOS-${SYSTEM//./-}")" || continue
               echo "Created: $model, iOS $SYSTEM, $id"
               echo "id=$id" >> "$GITHUB_OUTPUT"
               exit 0
             done < <(echo "$DEVICE"
                      xcrun simctl list devicetypes | sed -n 's/ (com\.apple\..*//p' | grep -F "$DEVICE")
+            sort -u /tmp/create.log
             echo "No model with \"$DEVICE\" in its name runs iOS $SYSTEM."
             exit 1
           fi
