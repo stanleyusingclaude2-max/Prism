@@ -1599,7 +1599,10 @@ private extension View {
     /// as the last row of the list.
     func libraryStatusBar() -> some View {
         background(Theme.surface)
-            .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 0.5) }
+            .overlay(alignment: .top) {
+                // From side to side, as the surface, on a phone held sideways too.
+                Rectangle().fill(Theme.hairline).frame(height: 0.5).ignoresSafeArea(edges: .horizontal)
+            }
     }
 
     /// Takes a control away and keeps its place free.
