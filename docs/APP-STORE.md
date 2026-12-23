@@ -12,7 +12,7 @@
 
 ## 上传前（在 Mac 上）
 
-1. 用 Xcode 26 或更新版本打开 `Prism.xcodeproj`，在 Signing & Capabilities 里选择你的开发者团队。Apple 从 2026 年 4 月 28 日起只接受用 iOS 26 或更新的 SDK 构建的 App，[2027 年 4 月起要求 iOS 27 SDK](https://developer.apple.com/app-store/submitting/)，也就是 Xcode 27。要让 iPhone Duo 展开后铺满内屏，需要用 [Xcode 27.1 或更新版本](https://developer.apple.com/iphone-duo/prepare/)构建；用较早的版本构建也能运行，四周或右边会空出一块。工程已经满足 iOS 27 SDK 新增的两条要求：Info.plist 有启动画面（`UILaunchScreen`），App 采用场景生命周期。
+1. 用 Xcode 26 或更新版本打开 `Prism.xcodeproj`，在 Signing & Capabilities 里选择你的开发者团队。Apple 从 2026 年 4 月 28 日起只接受用 iOS 26 或更新的 SDK 构建的 App，[2027 年 4 月起要求 iOS 27 SDK](https://developer.apple.com/cn/app-store/submitting/)，也就是 Xcode 27。要让 iPhone Duo 展开后铺满内屏，需要用 [Xcode 27.1 或更新版本](https://developer.apple.com/cn/iphone-duo/prepare/)构建；用较早的版本构建也能运行，四周或右边会空出一块。工程已经满足 iOS 27 SDK 新增的两条要求：Info.plist 有启动画面（`UILaunchScreen`），App 采用场景生命周期。
 2. Bundle Identifier 现在是 `com.playit.app`，很可能已被占用，改成自己的（例如 `com.你的名字.prism`）。上架后不能再改。改的时候同时修改 `scripts/generate-project.py` 里的 `PRODUCT_BUNDLE_IDENTIFIER`，否则下次重新生成工程会被改回去。
 3. 编译并运行测试：
    ```sh
@@ -30,19 +30,19 @@
 
 - App 名称：“Prism”大概率已被占用，可以用“Prism 视频播放器”之类；桌面上的名字仍是 Prism。
 - 主要语言：简体中文。可以为其他语言另外填写名称、描述、关键词和截图（App Store Connect → 版本页面右上角的语言菜单）；没填的语言显示主要语言的内容。
-- 截图：[Apple 现在的要求](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)是 iPhone 至少一张灵动岛中等屏幕的截图（例如 iPhone 17 Pro，1206×2622）；只支持 iPhone，不需要 iPad 的截图。用 iOS 27.1 或更新的 SDK 构建的 App，2027 年 4 月起还必须有 iPhone Duo 的截图：外屏 1398×2034，内屏 2007×2853。交了 Duo 的截图以后，产品页会显示这个 App 适配 iPhone Duo 的标记。
+- 截图：[Apple 现在的要求](https://developer.apple.com/cn/help/app-store-connect/reference/app-information/screenshot-specifications/)是 iPhone 至少一张灵动岛中等屏幕的截图（例如 iPhone 17 Pro，1206×2622）；只支持 iPhone，不需要 iPad 的截图。用 iOS 27.1 或更新的 SDK 构建的 App，2027 年 4 月起还必须有 iPhone Duo 的截图：外屏 1398×2034，内屏 2007×2853。交了 Duo 的截图以后，产品页会显示这个 App 适配 iPhone Duo 的标记。
 - 技术支持网址：https://stanleyusingclaude2-max.github.io/Prism/support.html
 - 隐私政策网址：https://stanleyusingclaude2-max.github.io/Prism/privacy.html
 - App 隐私：选择“不收集数据”，与隐私清单一致。
-- 年龄分级：按问卷如实填写。2026 年 11 月 16 日起[问卷多了两项](https://developer.apple.com/news/?id=yxkh08us)：与他人共享所在位置、约会与交友，Prism 都没有。所有 App 须在 2027 年 1 月 12 日前填好。
-- 辅助功能标签（Accessibility Nutrition Labels）：产品页上会列出 App 支持哪些辅助功能，在 App Store Connect 里为 iPhone 填写。[现在自愿填写](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels)，Apple 说以后会成为提交的条件，日期还没有公布；不填时产品页会写明还没有说明。常用的操作都能在这项功能下完成才可以勾选，按目前的检查：
+- 年龄分级：按问卷如实填写。2026 年 11 月 16 日起[问卷多了两项](https://developer.apple.com/cn/news/?id=yxkh08us)：与他人共享所在位置、约会与交友，Prism 都没有。所有 App 须在 2027 年 1 月 12 日前填好。
+- 辅助功能信息标签（Accessibility Nutrition Labels）：产品页上会列出 App 支持哪些辅助功能，在 App Store Connect 里为 iPhone 填写。[现在自愿填写](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels)，Apple 说以后会成为提交的条件，日期还没有公布；不填时产品页会写明还没有说明。常用的操作都能在这项功能下完成才可以勾选，按目前的检查：
   - 可以勾：“深色界面”（App 始终是深色，包括启动画面）、“不只依靠颜色区分”（选中的项目有勾或图标）、“足够的对比度”（App 自己的文字和底色至少 4.8:1，Apple 的标准是 4.5:1；搜索框里的提示文字由系统绘制，要淡一些）、“减弱动态效果”（开启后标志不再随手机晃动，控件不再淡入淡出）。
   - 在真机上走一遍再决定：“较大文字”（模拟器上看过最大一档，见验证记录）、“VoiceOver”和“语音控制”（打开、播放、逐帧、保存原帧、删除、传文件和设置都要能完成）。
   - 不要勾：“字幕”（能读内嵌和外挂字幕，但媒体库里看不出哪些视频带字幕，这是 Apple 的一项要求）和“口述影像”。
-- 欧盟“交易商”（trader）声明：第一次提交新 App 时，App Store Connect 会问你是不是[《数字服务法》所说的交易商](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)。选“是”的话，地址、电话和邮箱会公开显示在欧盟的产品页上。是否属于交易商由你自己判断，Apple 不代为认定。
+- 欧盟“交易商”（trader）声明：第一次提交新 App 时，App Store Connect 会问你是不是[《数字服务法》所说的交易商](https://developer.apple.com/cn/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)。选“是”的话，地址、电话和邮箱会公开显示在欧盟的产品页上。是否属于交易商由你自己判断，Apple 不代为认定。
 - 审核备注：审核员手机里没有视频，写明测试方法，例如“在‘传文件’页开启 Wi-Fi 传输，用同一网络的电脑浏览器上传视频；或从‘文件’App 导入。本地网络权限只用于局域网内接收文件。”
-- iPad：只支持 iPhone 的 App 也能装在 iPad 上，以 iPhone 的样子显示；用 Xcode 27 构建时，在 iPadOS 27 上是一个可以调整大小的窗口，Prism 已经给系统放在窗口角上的按钮让了位。[审核指南 2.4.1](https://developer.apple.com/app-store/review/guidelines/) 要求它们尽可能在 iPad 上也能运行，审核时可能会在 iPad 上打开。
-- 其他设备：不改设置的话，iPhone App 也会出现在 [Apple Vision Pro](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-apple-vision-pro/) 和 [Apple 芯片的 Mac](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon/) 的 App Store 里。Prism 没有在这两种设备上试过，建议在“价格与销售范围”（Pricing and Availability）里把两项都取消勾选。
+- iPad：只支持 iPhone 的 App 也能装在 iPad 上，以 iPhone 的样子显示；用 Xcode 27 构建时，在 iPadOS 27 上是一个可以调整大小的窗口，Prism 已经给系统放在窗口角上的按钮让了位。[审核指南 2.4.1](https://developer.apple.com/cn/app-store/review/guidelines/) 要求它们尽可能在 iPad 上也能运行，审核时可能会在 iPad 上打开。
+- 其他设备：不改设置的话，iPhone App 也会出现在 [Apple Vision Pro](https://developer.apple.com/cn/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-apple-vision-pro/) 和 [Apple 芯片的 Mac](https://developer.apple.com/cn/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon/) 的 App Store 里。Prism 没有在这两种设备上试过，建议都去掉：App 页面左侧点“价格与销售范围”，取消勾选“在 Apple Vision Pro 上提供此 App”，以及“搭载 Apple 芯片的 Mac 上的可用性”下面的“提供此 App”，再点右上方的“保存”。
 
 ## 上传之后
 
