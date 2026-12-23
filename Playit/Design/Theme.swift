@@ -227,8 +227,17 @@ enum MediaFormatting {
 
     /// "24.5 MB", whose number and unit stay on one line.
     static func bytes(_ count: Int64) -> String {
-        ByteCountFormatter.string(fromByteCount: count, countStyle: .file)
-            .replacingOccurrences(of: " ", with: "\u{00A0}")
+        let text: String
+        if Localizer.shared.languageHasChanged {
+            // ByteCountFormatter keeps to the language the app was opened in:
+            // after Arabic, the sizes in English still ended in Arabic letters.
+            let locale = Locale(identifier: Localizer.shared.language.rawValue + "@numbers=latn")
+            text = count.formatted(.byteCount(style: .file, spellsOutZero: false).locale(locale))
+                .replacingOccurrences(of: "kB", with: "KB")
+        } else {
+            text = ByteCountFormatter.string(fromByteCount: count, countStyle: .file)
+        }
+        return text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// "MOV · 1080p · 24 MB". Right to left, the parts follow one another from

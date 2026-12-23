@@ -902,6 +902,10 @@ final class PlayitUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-ar")
         checkInterfaceStarts(atTheRight: true, tabs: "المكتبة", "النقل")
+        // The unit of a size changes too: Foundation keeps the launch language's.
+        let film = app.buttons.matching(identifier: "media.sample-legacy.avi").firstMatch
+        XCTAssertTrue(film.exists)
+        XCTAssertFalse(film.label.contains("KB"), film.label)
         app.tabBars.buttons["النقل"].tap()
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-ar-transfer")
@@ -958,6 +962,7 @@ final class PlayitUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("language-live-en-after-ar")
         checkInterfaceStarts(atTheRight: false, tabs: "Library", "Transfer")
+        XCTAssertTrue(film.label.contains("KB"), film.label)
         // The choice is kept, and the other tests launch with their own.
         chooseLanguage("language.system", pickerTitle: "اللغة")
         XCTAssertTrue(app.tabBars.buttons["المكتبة"].waitForExistence(timeout: 10))

@@ -184,6 +184,7 @@ final class Localizer: @unchecked Sendable {
     private var bundle: Bundle = .main
     private var locale = Locale.current
     private var current = AppLanguage.english
+    private var launch: AppLanguage?
 
     func use(_ language: AppLanguage) {
         let languageBundle = Bundle.main.path(forResource: language.rawValue, ofType: "lproj").flatMap(Bundle.init(path:))
@@ -191,6 +192,7 @@ final class Localizer: @unchecked Sendable {
             bundle = languageBundle ?? .main
             locale = Locale(identifier: language.rawValue)
             current = language
+            if launch == nil { launch = language }
         }
         _ = LanguageOverrideBundle.installed
     }
@@ -203,6 +205,10 @@ final class Localizer: @unchecked Sendable {
 
     /// The language text is looked up in now.
     var language: AppLanguage { lock.withLock { current } }
+
+    /// Whether another language was chosen since the app was opened. The words of
+    /// some system formatters stay in the one it was opened in.
+    var languageHasChanged: Bool { lock.withLock { launch != nil && launch != current } }
 
     /// The language's own bundle, or nil while that is the main bundle itself.
     fileprivate var languageBundle: Bundle? {
