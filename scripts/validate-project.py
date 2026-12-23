@@ -200,6 +200,8 @@ def main() -> int:
             settings = objects[config_id]["buildSettings"]
             require(settings.get("PRODUCT_NAME") in {name, "$(TARGET_NAME)"}, f"Unexpected product/executable name: {name}")
             require(settings.get("PRODUCT_BUNDLE_IDENTIFIER") == bundle_id, f"Bundle ID must preserve overwrite-install compatibility: {name}")
+            # An update in the App Store can add the iPad and can never drop it again.
+            require(settings.get("TARGETED_DEVICE_FAMILY") == "1", f"Prism is an iPhone app; do not add the iPad by accident: {name}")
             if name == "PrismUITests":
                 require(settings.get("TEST_TARGET_NAME") == "Prism", "UI tests must launch the renamed Prism app")
             target_versions.add((settings.get("MARKETING_VERSION"), settings.get("CURRENT_PROJECT_VERSION")))
@@ -272,6 +274,7 @@ def main() -> int:
     # only go by this key, and the light ones hid the app's pale buttons and text.
     require(info.get("UIUserInterfaceStyle") == "Dark", "The app is dark only; UIUserInterfaceStyle must say so")
     require({"UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"} <= set(info["UISupportedInterfaceOrientations"]), "Phone orientation declaration is incomplete")
+    require(not any(key.endswith("~ipad") for key in info), "Prism is an iPhone app; Info.plist must not declare anything for iPads")
     privacy = plistlib.loads((ROOT / "Playit/Resources/PrivacyInfo.xcprivacy").read_bytes())
     require(privacy.get("NSPrivacyTracking") is False, "Unexpected privacy tracking declaration")
     for entry in privacy.get("NSPrivacyAccessedAPITypes", []):

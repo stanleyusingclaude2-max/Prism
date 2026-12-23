@@ -1,8 +1,28 @@
-# Prism 0.3.14（Build 28）验证记录
+# Prism 0.3.15（Build 29）验证记录
+
+基于 0.3.14（Build 28）。改成只支持 iPhone 的 App，App 的 Swift 代码没有改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 真机上测过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
+
+## 改动与依据
+
+1. **只支持 iPhone**　`TARGETED_DEVICE_FAMILY` 从 `1,2` 改为 `1`（App 和 UI 测试），Info.plist 里去掉 iPad 的方向声明；Bundle ID 仍是 `com.playit.app`。App Store 的更新能加上 iPad，但不能去掉已经支持的设备（[Apple QA1623](https://developer.apple.com/library/archive/qa/qa1623/_index.html)，旧文档，已不再更新），所以要在第一次上架前决定。`validate-project.py` 现在也检查这两处，免得以后不小心又带上 iPad。iPad 的排版还留在代码里，不会用到。
+
+## 检查结果
+
+| 检查 | 结果 |
+| --- | --- |
+
+## GitHub Actions 结果
+
+| 运行 | 提交 | 结果 |
+| --- | --- | --- |
+
+运行还在进行，结果逐条补到上表。
+
+## 0.3.14（Build 28）历史验证记录
 
 基于 0.3.13（Build 27）。这次只改界面：打开和切换时的闪烁、横屏和 iPad 上的媒体库、多选时的底栏、iPad 上的搜索、「操作手势」、圆角、播放页的时间，以及几处小问题。解码、渲染、文件处理和 Wi-Fi 接收没有改。下表是 Linux 和 GitHub Actions 上的实际结果。没有在 iPhone 或 iPad 真机上测过，需要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
-## 改动与依据
+### 改动与依据
 
 1. **横屏和宽屏的媒体库**　量 0.3.13 的截图：iPhone 17 Pro 横着拿时（402 pt 高），第一个缩略图从 244 pt 开始，只看得见一个半视频。分类、网格/列表切换和排序现在在同一行，单独的数量不再显示。只用在竖直方向是紧凑的手机、iPad 和展开的 iPhone Duo 上；竖着拿的手机照旧，因为那里放不下。辅助功能字号下也照旧上下排。
 2. **iPad 的网格**　iPad 上「所有视频」默认用网格，格子最小宽度从 150 pt 改为 200 pt，图片从 104 pt 改为 150 pt。以前选过列表的人不受影响。
@@ -19,7 +39,7 @@
 13. **切换分类后没有搜索框**　列表往上推，搜索框按系统的设计收起；这时切换分类，新的列表从顶部开始，搜索框却没有回来，要再往下拉一下。截图和录屏查出来的：iOS 18.5 上只在切到网格时这样，iOS 27.0 上每次都这样（四次里四次）。0.3.13 没有专门查过，不清楚是不是也这样。iOS 26 和更早的系统上，换成另一个列表时先固定搜索框 0.1 秒，再交还给系统；iOS 27.2 起它一直固定，手指推动列表时才放开。这两种做法在 iOS 17.5、18.5、26.4、27.2 和 27.3 的模拟器上都确认有效，录屏里搜索框和新的列表一起出现，没有跳动。iOS 27.0 上同样的做法不起作用；为它准备的对照实验（九种做法各试一遍，[51285939074](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51285939074)）两次卡在模拟器安装 App 这一步，一次没有分到机器，没有结果。所以在 iOS 27.0 和没有测过的 27.1 上，搜索框一直显示，不再收起，列表推动时少大约 50 pt 的高度。这个写法用的是系统“一直显示”的设定，但没有在 iOS 27.0 上实际看过：改好以后又试了三次（iPhone 两次，iPad 一次），模拟器都在安装 App 时或第一项测试之前卡死。`testACategoryBeginsAtItsTop` 检查十次切换，包括切到网格、切到没有文件的分类，以及从没有文件的分类切出来（那里推一下，搜索框也会收起）。
 14. **iPad 上的搜索**　`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 第一次在 iPad 上跑时没有通过，由此查出来的：iPadOS 26 上点搜索框，它移到最上面一行，原来在那里的 Prism、标签、「选择」、设置和「+」都不见，旁边也没有结束搜索的按钮（iPadOS 18 上有「取消」，iPhone 上有 ×；[Apple 的文档](https://developer.apple.com/documentation/uikit/uisearchbar/setshowscancelbutton(_:animated:))写明 iPad 上不显示取消按钮）。现在 iPadOS 26 以上搜索时标题栏留在原处，搜到以后可以直接点「选择」，也可以换标签；用的是 `searchPresentationToolbarBehavior(.avoidHidingContent)`。新的 UI 测试 `testTheBarIsThereAfterASearch` 在搜索中点「选择」、选中一个文件、换到「传文件」再回来，每一步都确认标题栏在。同样的写法在 iPadOS 18.5 上试过，没有采用：那里搜索时系统自己收起顶部的标签，原来标签的位置上又出现一次「Prism」。所以 iPhone 和较早的 iPadOS 照旧。看截图时还发现：iPad 上键盘收起后，或者接着硬件键盘时，底部只剩一条小工具条，它后面那一整条是纯黑的，比页面的底色深；现在页面的底色一直铺到最下面，同一个测试也比较这两处的颜色。
 
-## 检查结果
+### 检查结果
 
 | 检查 | 结果 |
 | --- | --- |
@@ -31,7 +51,7 @@
 | 工程 | 用 `scripts/generate-project.py` 重新生成的工程与提交内容一致。`validate-project.py` 通过，App 和 UI 测试的版本都是 0.3.14（28） |
 | iOS 构建与测试 | GitHub Actions，见下表 |
 
-## GitHub Actions 结果
+### GitHub Actions 结果
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |

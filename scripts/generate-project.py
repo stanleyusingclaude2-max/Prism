@@ -201,21 +201,25 @@ def main() -> int:
         "GCC_WARN_UNDECLARED_SELECTOR": "YES", "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE", "GCC_WARN_UNUSED_FUNCTION": "YES",
         "GCC_WARN_UNUSED_VARIABLE": "YES", "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "SDKROOT": "iphoneos", "SWIFT_VERSION": "5.0",
     }
+    # An iPhone app; an iPad shows it as it would look on a phone. The layouts for
+    # iPads are still in the code. "1,2" brings them back, together with the four
+    # orientations under UISupportedInterfaceOrientations~ipad in Info.plist.
+    device_family = "1"
     app_settings = {
-        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor", "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "28",
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor", "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "29",
         "DEVELOPMENT_TEAM": "", "ENABLE_PREVIEWS": "YES", "GENERATE_INFOPLIST_FILE": "NO", "INFOPLIST_FILE": "Playit/Resources/Info.plist",
         "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks"],
-        "MARKETING_VERSION": "0.3.14", "PRODUCT_BUNDLE_IDENTIFIER": "com.playit.app", "PRODUCT_NAME": "$(TARGET_NAME)",
+        "MARKETING_VERSION": "0.3.15", "PRODUCT_BUNDLE_IDENTIFIER": "com.playit.app", "PRODUCT_NAME": "$(TARGET_NAME)",
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SUPPORTS_MACCATALYST": "NO", "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
-        "SWIFT_EMIT_LOC_STRINGS": "YES", "SWIFT_STRICT_CONCURRENCY": "targeted", "SWIFT_VERSION": "5.0", "TARGETED_DEVICE_FAMILY": "1,2",
+        "SWIFT_EMIT_LOC_STRINGS": "YES", "SWIFT_STRICT_CONCURRENCY": "targeted", "SWIFT_VERSION": "5.0", "TARGETED_DEVICE_FAMILY": device_family,
     }
     if (ROOT / "Playit/Resources/Assets.xcassets/AppIcon.appiconset").is_dir():
         app_settings["ASSETCATALOG_COMPILER_APPICON_NAME"] = "AppIcon"
     test_settings = {
-        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "28", "DEVELOPMENT_TEAM": "", "GENERATE_INFOPLIST_FILE": "YES",
+        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "29", "DEVELOPMENT_TEAM": "", "GENERATE_INFOPLIST_FILE": "YES",
         "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks"],
-        "MARKETING_VERSION": "0.3.14", "PRODUCT_BUNDLE_IDENTIFIER": "com.playit.app.uitests", "PRODUCT_NAME": "$(TARGET_NAME)",
-        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SWIFT_VERSION": "5.0", "TARGETED_DEVICE_FAMILY": "1,2", "TEST_TARGET_NAME": "Prism",
+        "MARKETING_VERSION": "0.3.15", "PRODUCT_BUNDLE_IDENTIFIER": "com.playit.app.uitests", "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SWIFT_VERSION": "5.0", "TARGETED_DEVICE_FAMILY": device_family, "TEST_TARGET_NAME": "Prism",
     }
     project_config = configurations("Project", project_settings)
     # The short test clips are only for UI tests and demos (-prism-sample-media
