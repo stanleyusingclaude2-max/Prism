@@ -40,6 +40,9 @@
 | [51252371655](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51252371655) | 3823a17 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，第 9 条改好之后，图片和特殊情况的一组，13 项里 **11 项通过**；另外 2 项（`testCaptureSmallWindow`、`testCaptureFoldingPhone`）在 iPhone 上按设计跳过。113 张截图看过：「操作手势」在德语、法语、俄语、阿拉伯语和泰语里分成三组，没有截断；第一次打开时媒体库是空的，十二种语言和字号下「选择」都是灰的；320 pt 宽的页面和 AX2、AX5 字号没有重叠或缺字；选择时底部只有操作条。 |
 | [51255356127](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51255356127) | 4a0782b | `xcode-27`（Xcode 27），iPhone 18 Pro，**iOS 27.3**，媒体库和播放器的 16 项，**全部通过**，包括新增的 `testTheTabsComeBackHoweverASelectionEnds`：点「完成」、删掉所选的文件夹、中途离开文件夹后，标签栏都会回来。90 张截图看过：搜索框在每个列表上方，删除前的询问在操作条上方，四种语言的拖动、长按和放大提示都完整。 |
 | [51252444944](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51252444944) | 3823a17 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，第 9 条改好之后，图片和无障碍检查的另一组，12 项**全部通过**。220 张截图看过：17 种语言的媒体库、多选、「传文件」和「关于」，放不下的几种语言里操作条自动分成两行，没有缺字；XXXL、AX2、AX5 三档字号没有重叠；横屏时三个控件在同一行，图片和分类栏对齐；看过一段的 20 秒视频，缩略图底部有进度细线。 |
+| [51255110119](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51255110119) | a38ed46 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，选了 14 项，13 项通过：主要页面、多选和删除、「传文件」接收和中断、「操作手势」、五种语言的次要页面、四种语言的播放设置、320 pt 宽的页面、无障碍检查。117 张截图看过。新增的 `testTheTabsComeBackHoweverASelectionEnds` **没有通过，是 App 的问题**：首页上点「选择」会收起标签栏，在文件夹里不会，两条栏仍叠在一起；iOS 27.3 上没有这个问题。见第 3 条，改好后重跑的结果在下面。 |
+| [51260432974](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51260432974) | bf0ee39 | `macos-latest`，iPhone 17 Pro，**iOS 26.4**，标签栏和横屏的 3 项，**全部通过**。`testTheTabsComeBackHoweverASelectionEnds` 在点「选择」和「完成」前后连续截图：标签栏和操作条同时换过来，没有拍到两条叠着的画面。`testNothingIsLeftOfTheTabsWithReducedTransparency` 在系统设置里打开“降低透明度”：操作条仍贴着屏幕底部，没有留下空条。横屏最长的排序名称（西班牙语）在 L 和 XXXL 字号下都和分类在同一行。 |
+| [51260452741](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51260452741) | bf0ee39 | `xcode-27`（Xcode 27），iPhone 18 Pro，**iOS 27.3**，和 iOS 26.4 上相同的 3 项，**全部通过**，截图里看到的也一样。 |
 
 运行还在进行，结果逐条补到上表。
 
