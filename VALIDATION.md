@@ -61,6 +61,9 @@
 | [51282760034](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51282760034) | e88e4f3 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，搜索框相关的 4 项，全程录屏，**全部通过**：列表往下滑以后切换分类，七次里搜索框每次都在，录屏里它和新的列表一起出现，没有跳动；再往下滑，它照样收起。29 张截图看过。 |
 | [51279472707](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51279472707) | 97e5422 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，其余测试的第一份（14 项），13 项通过。`testCaptureLanguages` 逐个走完 16 种语言、截图也都在，但**算没有通过，是测试的问题**：有两种语言在「完成」之后等标签栏回来，只等 5 秒，而这台机器当时查一次就要 4 秒多；已改为等 12 秒。111 张截图看过：各语言的媒体库、选择栏、「传文件」和「关于」，320 pt 宽的窄页，切换到阿拉伯语再切回，接收文件和传输中断（圆点是红色）。 |
 | [51284361083](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51284361083) | 078d1e6 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，第 13 条改好之后，媒体库、多选、文件夹、搜索框和横屏的 16 项，全程录屏，15 项通过。`testACategoryBeginsAtItsTop` **算没有通过，是测试的问题**：开头等最后一个视频出现，而大字号下要滚到那里才有，已改为等第一个；它后面的内容照样跑完，切换八次分类和一次切到没有图片的「所有图片」，搜索框每次都在。75 张截图看过。 |
+| [51285987748](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51285987748) | cdea327 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，第 13 条的试验，全程录屏：同一段操作（往下滑、切换分类、再往下滑、再切换）用九种写法各走一遍，比较搜索框回不回来。这项测试用“失败”来报告读数，所以这一轮按设计是红的。现在用的写法两次都带回搜索框，和新的列表一起出现，没有跳动，再往下滑照样收起。试验代码已经撤掉，没有留在工程里。 |
+| [51286140351](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51286140351) | cdea327 | `xcode-27`（Xcode 27.3），iPhone 18 Pro，**iOS 27.3**，同一个试验，全程录屏，同样按设计是红的。现在用的写法两次都带回搜索框，和新的列表一起出现，没有跳动，再往下滑照样收起。 |
+| [51289713419](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51289713419) | f7a8d18 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，同一个试验，全程录屏，同样按设计是红的。结果和 iOS 18.5 一样：现在用的写法两次都带回搜索框，没有跳动。 |
 
 运行还在进行，结果逐条补到上表。
 
