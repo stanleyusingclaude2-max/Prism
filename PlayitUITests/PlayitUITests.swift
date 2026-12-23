@@ -1135,6 +1135,12 @@ final class PlayitUITests: XCTestCase {
         endSearch()
         checkBar("7-left-again", isThere: true)
         XCTAssertTrue(tab("媒体库").isHittable)
+        guard barStays else { return }
+        // A small bar is left of the keyboard. The page goes on below it.
+        func colour(at y: CGFloat) -> Double {
+            lightestColour(in: CGRect(x: app.frame.width * 0.4, y: y, width: 4, height: 4)).blue
+        }
+        XCTAssertEqual(colour(at: app.frame.maxY - 12), colour(at: app.frame.height * 0.7), accuracy: 0.01)
     }
 
     /// Leaves a search by the button beside its field, which has another name on

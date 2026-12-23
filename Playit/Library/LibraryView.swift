@@ -249,7 +249,9 @@ private struct LibraryBrowser: View {
     private var browserLayout: some View {
         browserContent
             .font(AppTypography.body)
-            .background(Theme.bg)
+            // Behind the keyboard too: with a hardware keyboard an iPad shows only a
+            // small bar at the bottom while searching, on a black strip otherwise.
+            .background { Theme.bg.ignoresSafeArea() }
             // Inline everywhere: on iOS 26 the large title was laid out but not drawn,
             // leaving an empty band above the search field.
             .appBar(folderPath.map { ($0 as NSString).lastPathComponent } ?? "Prism",
