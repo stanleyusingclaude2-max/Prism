@@ -631,6 +631,8 @@ final class PlayitUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 3)
         guard app.frame.height > app.frame.width else { return }
         keepScreenshot("open-11-upright-library")
+        XCTAssertTrue(tabsAreBelow, "The tabs are not at the bottom")
+        selectEverything("open-11b-upright-selecting")
         topRow.tap()
         waitForPlayer()
         pausePlayback()
@@ -2281,6 +2283,8 @@ final class PlayitUITests: XCTestCase {
         // Only where the player has the button. A wide screen never does.
         if app.horizontalSizeClass != .regular { revealByScrolling(items["player.gestureGuide.landscape"].firstMatch) }
         revealByScrolling(items["player.gestureGuide.capture"].firstMatch)
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("12b-gesture-guide-end")
         app.buttons["player.gestureGuide.done"].tap()
         expectation(for: NSPredicate { _, _ in
             playPause.isHittable && playPause.label == "播放"
