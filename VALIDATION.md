@@ -59,8 +59,13 @@
 | [51514569180](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51514569180) | 3af0cd5 | `xcode-27`（Xcode 27.3 RC），iPhone 18 Pro，**iOS 27.3**，最后的代码，14 项，全程录屏，**全部通过**：主要页面、最大几档字号下的弹出页面、每个分类从头开始、Wi-Fi 传输、列表重新读取时点击有效、搜索、网格、多选、拖动列表。66 张截图逐一看过；录屏里，从搜索结果进文件夹、删掉它再回来，结果还在，键盘没有再弹出来（第 11 条） |
 | [51516969660](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51516969660) | 47e4235 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，最后的代码，同样 6 项，全程录屏，**全部通过**：列表重新读取时点击有效、从搜索结果进文件夹再返回、删除最后一个文件后文件夹自动消失、分类和搜索、搜索时的标题栏、勾选的文件不在当前结果里时先问删哪些。12 张截图逐一看过 |
 | [51519413300](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51519413300) | 47e4235 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，最后的代码，同样 6 项，全程录屏，**全部通过**。12 张截图逐一看过 |
+| [51519775468](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51519775468) | edec24c | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，只跑改过的「文件夹和文件一起删除」，全程录屏，**通过**：确认删除以后，文件夹、文件和多选的操作条一起消失，标签栏同时回来 |
+| [51522124165](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51522124165) | db5cdca | `xcode-27`（Xcode 27.3 RC），iPhone Duo（合上），**iOS 27.3**，只跑改过的「文件夹和文件一起删除」，全程录屏，**通过**：点第一行，勾选的正好是文件夹和这一个文件，确认删除后两行和操作条一起消失，右侧的按钮回来 |
+| [51521996219](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51521996219) | db5cdca | **本版的安装包。**用 Xcode 26.6 构建（手动运行 `ipa.yml`，默认的 `macos-latest`），App 的代码和推到 `main` 的一样，`main` 只比它多了这份记录：Release 构建成功，生成 `Prism-0.3.16-30-unsigned.ipa`（16 MB，未签名）。构建后检查：SDK 是 iOS 26.5，`UIDeviceFamily` 只有 iPhone，版本 0.3.16（30），Bundle ID 是 `com.playit.app`，17 种语言齐全，不含测试素材 |
 
-运行还在进行，结果逐条补到上表。
+82 项 UI 测试里，80 项这一版都重跑过并通过了（每一项都是在表里某个提交上通过的，不都是最后一个提交）。iPhone 上，iOS 26.4 是 79 项，适合在普通 iPhone 上跑的都在里面；27.3 是 23 项，18.5 是 42 项，17.5 是 42 项。iPhone Duo 上，iOS 27.3 是 10 项，27.2 是 3 项。剩下的两项，`testCaptureSmallWindow` 和 `testControlsAreClearOfTheButtonsInAnIPadsWindow`，只适合 iPad 上的窗口，这一版没有改到那里，没有重跑。
+
+UI 测试能确认改过的流程走得通，截图能确认排版，逐帧看的录屏能确认改名、移动和删除时列表不闪。没有测到的有：任何一台真机；真实 Wi-Fi 下从电脑传文件夹，以及 Safari、Edge 和 Firefox 里的上传网页（只用了 Chromium）；手机上扫描大媒体库的实际秒数；从移动硬盘和 iCloud 导入、蓝牙耳机和 VoiceOver 的朗读；iOS 17.0～17.4、27.0 和 27.1；iPad、Mac 和 Vision Pro。这些要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
 ## 0.3.15（Build 29）历史验证记录
 
