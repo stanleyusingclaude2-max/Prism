@@ -672,6 +672,29 @@ final class PlayitUITests: XCTestCase {
         keepScreenshot("open-12-upright-player")
         let close = app.buttons["player.close"]
         tapControl(close) { !close.exists }
+
+        // A picture, whose buttons stand in all four corners.
+        app.buttons["所有图片"].tap()
+        let photo = app.buttons["media.sample-still.png"]
+        XCTAssertTrue(photo.waitForExistence(timeout: 5))
+        photo.tap()
+        let delete = app.buttons["photo.delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        for (name, orientation) in [("open-13-upright-photo", UIDeviceOrientation.landscapeLeft), ("open-14-photo", .portrait)] {
+            XCUIDevice.shared.orientation = orientation
+            Thread.sleep(forTimeInterval: 3)
+            keepScreenshot(name)
+            XCTAssertTrue(app.frame.contains(delete.frame), "\(name): \(delete.frame) in \(app.frame)")
+        }
+        delete.tap()
+        let question = app.alerts["删除 1 个文件？"]
+        XCTAssertTrue(question.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("open-15-delete-photo")
+        question.buttons["取消"].firstMatch.tap()
+        XCTAssertTrue(question.waitForNonExistence(timeout: 5))
+        app.buttons["photo.close"].tap()
+        XCTAssertTrue(photo.waitForExistence(timeout: 5))
     }
 
     /// The search field goes away while a list scrolls, and stands above it when
