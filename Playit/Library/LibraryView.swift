@@ -1767,7 +1767,7 @@ private struct MoveDestinationSheet: View {
                 }
             }
             .navigationDestination(isPresented: $namesNewFolder) {
-                NewFolderPage(parent: page) { onMove(.newFolder(name: $0, parent: page)) }
+                NewFolderPage(store: store, parent: page) { onMove(.newFolder(name: $0, parent: page)) }
             }
             .task { folders = await store.allFolders() }
             .task {
@@ -1822,12 +1822,16 @@ private struct MoveDestinationSheet: View {
 
 /// Asks for the name of the folder that things are moved into. A page of the
 /// sheet, and not an alert over it as in the library: on iOS 26.4 that alert did
-/// not follow what was typed, and its button closed it and did nothing.
+/// not follow what was typed, and its button closed it and did nothing. The page
+/// also stays open for another name when one is taken.
 private struct NewFolderPage: View {
+    let store: LibraryStore
     /// Where the folder is made. None for the library itself.
     let parent: String?
     let onCreate: (String) -> Void
     @State private var name = ""
+    /// Why the name does not do.
+    @State private var refusal: String?
     @FocusState private var isNaming: Bool
 
     private var hasName: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -1842,11 +1846,14 @@ private struct NewFolderPage: View {
                     .submitLabel(.done)
                     .focused($isNaming)
                     .onSubmit(create)
+                    .onChange(of: name) { refusal = nil }
                     .frame(minHeight: 36)
                     .accessibilityIdentifier("move.nameInput")
                     .surfaceRow()
             } footer: {
-                if let parent {
+                if let refusal {
+                    Text(verbatim: refusal).sectionCaption(Theme.danger)
+                } else if let parent {
                     Text("将在“\((parent as NSString).lastPathComponent)”中创建。").sectionCaption()
                 }
             }
@@ -1867,7 +1874,12 @@ private struct NewFolderPage: View {
 
     private func create() {
         guard hasName else { return }
-        onCreate(name)
+        let refusal = store.refusal(ofNewFolder: name, in: parent)
+        self.refusal = refusal
+        guard let refusal else { onCreate(name); return }
+        // The return key puts the keyboard away.
+        isNaming = true
+        UIAccessibility.post(notification: .announcement, argument: refusal)
     }
 }
 

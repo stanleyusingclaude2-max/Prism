@@ -1966,12 +1966,7 @@ final class PlayitUITests: XCTestCase {
         app.buttons["media.单张.png"].tap()
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
         app.buttons["selection.move"].tap()
-        // The name is taken: nothing has moved, and both are still picked.
-        nameNewFolder("春天", picture: "71-new-folder-page")
-        dismissFailure("目标位置已存在“春天”，请使用其他名称。", picture: "72-new-folder-taken")
-        XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
-        app.buttons["selection.move"].tap()
-        nameNewFolder("合集", picture: "65-move-to-new-folder")
+        nameNewFolder("合集", after: "春天", picture: "65-move-to-new-folder")
         XCTAssertTrue(app.navigationBars["移动到文件夹"].waitForNonExistence(timeout: 10))
         XCTAssertTrue(app.buttons["folder.合集"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 5), "The selection goes on.")
@@ -2021,9 +2016,10 @@ final class PlayitUITests: XCTestCase {
         choice.tap()
     }
 
-    /// In the sheet that asks where to move something. `byReturn`: with the
-    /// keyboard's own key.
-    private func nameNewFolder(_ name: String, in parent: String? = nil, byReturn: Bool = false, picture: String) {
+    /// In the sheet that asks where to move something. `taken`: a name that is
+    /// tried first and is there already. `byReturn`: with the keyboard's own key.
+    private func nameNewFolder(_ name: String, after taken: String? = nil, in parent: String? = nil,
+                               byReturn: Bool = false, picture: String) {
         let open = app.buttons["move.newFolder"], create = app.buttons["move.create"]
         XCTAssertTrue(open.waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
@@ -2036,6 +2032,20 @@ final class PlayitUITests: XCTestCase {
         // The keyboard comes with the page, without a tap on the field.
         expectation(for: NSPredicate(format: "hasKeyboardFocus == true"), evaluatedWith: field)
         waitForExpectations(timeout: 8)
+        if let taken {
+            // It is said on the page, which stays open for another name.
+            let refusal = app.staticTexts["目标位置已存在“\(taken)”，请使用其他名称。"]
+            for byReturn in [false, true] {
+                field.typeText(taken)
+                if byReturn { field.typeText("\n") } else { create.tap() }
+                XCTAssertTrue(refusal.waitForExistence(timeout: 5))
+                Thread.sleep(forTimeInterval: 1)
+                keepScreenshot(byReturn ? "72-new-folder-taken-by-return" : "71-new-folder-taken")
+                field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: taken.count))
+                XCTAssertFalse(refusal.exists)
+                XCTAssertFalse(create.isEnabled)
+            }
+        }
         field.typeText(name)
         XCTAssertTrue(create.isEnabled)
         keepScreenshot(picture)

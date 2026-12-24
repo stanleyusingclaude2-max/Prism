@@ -278,6 +278,24 @@ final class FolderChangesTests: XCTestCase {
 
     /// The folder in which a file was deleted outside the app, and whose name
     /// came back: the old entry of the index does not describe the new file.
+    func testANameForANewFolderIsCheckedBeforeOneIsMade() throws {
+        try makeFolders("旅行", "旅行/海边")
+        try add("clip.mp4")
+        XCTAssertEqual(try repository.placeForNewFolder(named: " 山里 ", in: "旅行").lastPathComponent, "山里")
+        XCTAssertFalse(exists("旅行/山里"))
+        XCTAssertNoThrow(try repository.placeForNewFolder(named: "海边"))
+        let refused: [(name: String, folder: String?, error: MediaLibraryError)] = [
+            ("海边", "旅行", .destinationExists("海边")), ("clip.mp4", nil, .destinationExists("clip.mp4")),
+            ("  ", nil, .invalidName), (".hidden", nil, .invalidName), ("a/b", nil, .invalidName),
+            (String(repeating: "名", count: 300), nil, .nameTooLong),
+        ]
+        for (name, folder, error) in refused {
+            XCTAssertThrowsError(try repository.placeForNewFolder(named: name, in: folder), name) {
+                XCTAssertEqual($0 as? MediaLibraryError, error, name)
+            }
+        }
+    }
+
     func testAStaleEntryOfTheIndexGivesWay() throws {
         try makeFolders("旅行", "目标")
         let old = try add("a.mp4", to: "目标")

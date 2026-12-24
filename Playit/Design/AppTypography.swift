@@ -112,7 +112,7 @@ extension View {
     /// level under the white titles of its rows. They took the white that the
     /// sheets set for everything in them. Before iOS 26 the system also wrote the
     /// headings in capitals: "MAC" for "Mac", and whole lines in German.
-    func sectionCaption() -> some View {
-        font(AppTypography.caption).foregroundStyle(Theme.muted).textCase(nil)
+    func sectionCaption(_ tint: Color = Theme.muted) -> some View {
+        font(AppTypography.caption).foregroundStyle(tint).textCase(nil)
     }
 }

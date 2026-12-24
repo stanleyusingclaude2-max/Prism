@@ -454,6 +454,12 @@ final class LibraryStore: ObservableObject {
         }
     }
 
+    /// Why there cannot be a new folder with this name, or nil when there can.
+    func refusal(ofNewFolder name: String, in parent: String?) -> String? {
+        do { try worker.repository.placeForNewFolder(named: name, in: parent); return nil }
+        catch { return userMessage(for: error) }
+    }
+
     /// Moves folders and files together, all of them or none.
     func move(folders: [MediaFolder], files: [MediaItem], to destination: MoveDestination,
               followed: @MainActor (MediaRelocation) -> Void) async -> Bool {

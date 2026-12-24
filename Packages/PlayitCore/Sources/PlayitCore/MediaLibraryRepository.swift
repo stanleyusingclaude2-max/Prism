@@ -200,16 +200,25 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     public func createFolder(named name: String, in folder: String? = nil) throws -> URL {
         try serialized {
             try prepare()
-            let parent = try resolvedPath(folder ?? "", allowRoot: true)
-            try requireDirectory(parent)
-            let destination = parent.appendingPathComponent(try validatedName(name), isDirectory: true)
-            guard !MediaFilename.isTooLong(destination) else { throw MediaLibraryError.nameTooLong }
-            guard !entryExists(destination) else {
-                throw MediaLibraryError.destinationExists(destination.lastPathComponent)
-            }
+            let destination = try placeForNewFolder(named: name, in: folder)
             try fileManager.createDirectory(at: destination, withIntermediateDirectories: false)
             return destination
         }
+    }
+
+    /// Where `createFolder` would make a folder. It throws what that would, and
+    /// makes nothing. A look at the folder is enough for it, so it does not wait
+    /// for a scan that is under way.
+    @discardableResult
+    public func placeForNewFolder(named name: String, in folder: String? = nil) throws -> URL {
+        let parent = try resolvedPath(folder ?? "", allowRoot: true)
+        try requireDirectory(parent)
+        let destination = parent.appendingPathComponent(try validatedName(name), isDirectory: true)
+        guard !MediaFilename.isTooLong(destination) else { throw MediaLibraryError.nameTooLong }
+        guard !entryExists(destination) else {
+            throw MediaLibraryError.destinationExists(destination.lastPathComponent)
+        }
+        return destination
     }
 
     @discardableResult
