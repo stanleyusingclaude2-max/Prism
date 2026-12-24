@@ -36,6 +36,25 @@ public struct MediaRelocation: Equatable, Sendable {
         }
         return path
     }
+
+    /// The folder all of them went into, with what they brought. `folders` and
+    /// `files` are the ones that were picked. Those that went along in another
+    /// one of them are counted there. None when it is the library itself.
+    public func destination(of folders: [MediaFolder], files: [MediaItem]) -> MediaFolder? {
+        guard let first = destinations.values.first else { return nil }
+        let path = parentPath(of: first)
+        guard !path.isEmpty else { return nil }
+        func arrived(_ old: String) -> Bool { parentPath(of: self.path(after: old)) == path }
+        var videos = 0, images = 0
+        for folder in folders where arrived(folder.path) {
+            videos += folder.videoCount
+            images += folder.imageCount
+        }
+        for file in files where arrived(file.relativePath) {
+            if file.kind == .video { videos += 1 } else { images += 1 }
+        }
+        return MediaFolder(path: path, videoCount: videos, imageCount: images)
+    }
 }
 
 extension Array where Element == MediaItem {

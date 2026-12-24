@@ -241,6 +241,28 @@ final class FolderChangesTests: XCTestCase {
                        ["旅行/精选/海边/a.mp4", "旅行/精选/b.mp4", "旅行/c.mp4"])
     }
 
+    /// The new folder is known with its counts before the library is read again.
+    func testTheFolderMadeForAMoveIsKnownAtOnce() throws {
+        try makeFolders("旅行", "旅行/海边", "旅行/海边/日出")
+        let nested = try add("a.mp4", to: "旅行/海边")
+        try add("a.jpg", to: "旅行/海边/日出")
+        let loose = try add("b.jpg", to: "旅行")
+        try add("c.mp4", to: "旅行")
+        let before = try repository.folderIndex()
+        // The file and the inner folder go along with the outer one.
+        let folders = before.descendants(of: "旅行"), files = [loose, nested]
+        XCTAssertEqual(folders.map(\.path).sorted(), ["旅行/海边", "旅行/海边/日出"])
+        let relocation = try repository.move(folders: folders.map(\.path), items: files, toNewFolder: " 精选 ", in: "旅行")
+        let made = try XCTUnwrap(relocation.destination(of: folders, files: files))
+        XCTAssertEqual(try repository.folderIndex().children(in: "旅行"), [made])
+        XCTAssertEqual([made.path, made.name], ["旅行/精选", "精选"])
+        XCTAssertEqual([made.videoCount, made.imageCount, made.mediaCount], [1, 2, 3])
+
+        let back = try repository.move(folders: [], items: [try XCTUnwrap(repository.scan().first { $0.filename == "b.jpg" })], to: nil)
+        XCTAssertNil(back.destination(of: [], files: [loose]), "The library itself is no folder of its own.")
+        XCTAssertNil(MediaRelocation().destination(of: [], files: []))
+    }
+
     func testAMoveThatFailsLeavesNoNewFolder() throws {
         try makeFolders("精选")
         let item = try add("a.mp4")

@@ -29,6 +29,8 @@ struct LibraryChange: Equatable {
     var revision: UInt64 = 0
     var relocation = MediaRelocation()
     var removal = MediaRemoval()
+    /// The folder that was made for what moved, with what is in it.
+    var made: MediaFolder?
 }
 
 /// Where folders and files are moved to. A folder of none is the library itself.
@@ -55,8 +57,11 @@ struct FolderListing: Sendable {
     mutating func follow(_ change: LibraryChange, in folder: String?) {
         if !change.relocation.isEmpty {
             let folder = change.relocation.path(after: folder ?? "")
-            descendants = Self.inOrder(descendants.following(change.relocation)
-                .filter { folder.isEmpty || $0.path.hasPrefix(folder + "/") })
+            var folders = descendants.following(change.relocation)
+            // It takes the place of what went into it. A moment later, the rows
+            // below moved up and down again.
+            if let made = change.made, !folders.contains(where: { $0.path == made.path }) { folders.append(made) }
+            descendants = Self.inOrder(folders.filter { folder.isEmpty || $0.path.hasPrefix(folder + "/") })
             children = descendants.filter { ($0.path as NSString).deletingLastPathComponent == folder }
         }
         children.removeAll { change.removal.includesFolder(at: $0.path) }
@@ -454,7 +459,9 @@ final class LibraryStore: ObservableObject {
               followed: @MainActor (MediaRelocation) -> Void) async -> Bool {
         do {
             let moved = try await worker.move(folders: folders.map(\.path), items: files, to: destination)
-            apply(moved.relocation, removal: MediaRemoval(folders: moved.removed))
+            var made: MediaFolder?
+            if case .newFolder = destination { made = moved.relocation.destination(of: folders, files: files) }
+            apply(moved.relocation, removal: MediaRemoval(folders: moved.removed), made: made)
             followed(moved.relocation)
             await refresh()
             return true
@@ -467,18 +474,19 @@ final class LibraryStore: ObservableObject {
 
     /// The files are at their new places already, or gone. Their rows follow at
     /// once, even if the scan after this fails or is superseded by another one.
-    private func apply(_ relocation: MediaRelocation = MediaRelocation(), removal: MediaRemoval = MediaRemoval()) {
+    private func apply(_ relocation: MediaRelocation = MediaRelocation(), removal: MediaRemoval = MediaRemoval(),
+                       made: MediaFolder? = nil) {
         guard !relocation.isEmpty || !removal.isEmpty else { return }
         items = items.following(relocation).filter { !removal.includes($0) }
         importFolders = importFolders.mapValues { relocation.path(after: $0) }
         revision += 1
         queryRevision += 1
-        announce(relocation, removal: removal)
+        announce(relocation, removal: removal, made: made)
     }
 
-    private func announce(_ relocation: MediaRelocation = MediaRelocation(), removal: MediaRemoval) {
+    private func announce(_ relocation: MediaRelocation = MediaRelocation(), removal: MediaRemoval, made: MediaFolder? = nil) {
         guard !relocation.isEmpty || !removal.isEmpty else { return }
-        lastChange = LibraryChange(revision: lastChange.revision &+ 1, relocation: relocation, removal: removal)
+        lastChange = LibraryChange(revision: lastChange.revision &+ 1, relocation: relocation, removal: removal, made: made)
     }
 
     /// Deletes folders and files as one operation, with a single rescan. Returns
