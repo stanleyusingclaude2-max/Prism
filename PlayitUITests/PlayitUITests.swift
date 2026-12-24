@@ -1694,6 +1694,24 @@ final class PlayitUITests: XCTestCase {
             select.press(forDuration: slowTap)
             XCTAssertTrue(all.waitForNonExistence(timeout: 5), "完成, \(round)")
         }
+        // A menu that is open stays open, and what is chosen in it counts.
+        app.buttons["file.options.sample-motion.mp4"].tap()
+        let several = app.buttons["多选"]
+        XCTAssertTrue(several.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertTrue(several.isHittable)
+        several.tap()
+        XCTAssertTrue(review.waitForExistence(timeout: 5), "多选")
+        XCTAssertEqual(review.label, "已选 1 项")
+        select.tap()
+        XCTAssertTrue(review.waitForNonExistence(timeout: 5))
+        // A name that is typed meanwhile is taken as it was typed.
+        for (old, new) in [("sample-motion", "sample-typed"), ("sample-typed", "sample-motion")] {
+            app.buttons["file.options.\(old).mp4"].tap()
+            app.buttons["重命名"].firstMatch.tap()
+            answerRename(of: "\(old).mp4", with: new, picture: "73-\(new)-while-read-again")
+            XCTAssertTrue(app.buttons["media.\(new).mp4"].waitForExistence(timeout: 10), new)
+        }
     }
 
     /// With Reduce Transparency the tab bar has a ground of its own, and from
