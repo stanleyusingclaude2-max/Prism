@@ -348,6 +348,11 @@ final class PlayitUITests: XCTestCase {
             app.buttons["selection.review"].tap()
             keepSheet("\(label)-11-review", closedBy: "selection.reviewDone")
             app.buttons["selection.move"].tap()
+            app.buttons["move.newFolder"].tap()
+            XCTAssertTrue(app.textFields["move.nameInput"].waitForExistence(timeout: 5), label)
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("\(label)-12b-new-folder")
+            goBack(from: "新建文件夹")
             keepSheet("\(label)-12-move", closedBy: "move.cancel")
             select.tap()
 
@@ -1360,6 +1365,13 @@ final class PlayitUITests: XCTestCase {
             app.buttons["selection.review"].tap()
             keepSheet("\(code)-6-review", closedBy: "selection.reviewDone")
             app.buttons["selection.move"].tap()
+            app.buttons["move.newFolder"].tap()
+            let folderName = app.textFields["move.nameInput"]
+            XCTAssertTrue(folderName.waitForExistence(timeout: 5), code)
+            Thread.sleep(forTimeInterval: 1.5)
+            keepScreenshot("\(code)-7b-new-folder")
+            goBack(in: app.navigationBars.containing(.button, identifier: "move.create").firstMatch)
+            XCTAssertTrue(folderName.waitForNonExistence(timeout: 5), code)
             keepSheet("\(code)-7-move", closedBy: "move.cancel")
             select.tap()
 
@@ -1954,8 +1966,9 @@ final class PlayitUITests: XCTestCase {
         app.buttons["media.单张.png"].tap()
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
         app.buttons["selection.move"].tap()
-        nameNewFolder("", picture: nil)
-        dismissFailure("名称不能为空，也不能包含斜杠或使用隐藏文件名称。", picture: "71-folder-without-a-name")
+        // The name is taken: nothing has moved, and both are still picked.
+        nameNewFolder("春天", picture: "71-new-folder-page")
+        dismissFailure("目标位置已存在“春天”，请使用其他名称。", picture: "72-new-folder-taken")
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
         app.buttons["selection.move"].tap()
         nameNewFolder("合集", picture: "65-move-to-new-folder")
@@ -1970,7 +1983,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["合集"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["file.options.合集/单张.png"].waitForExistence(timeout: 10))
         chooseAction("move", ofFolder: "合集/清晨")
-        nameNewFolder("早上", in: "合集", picture: "66-move-to-new-folder-inside")
+        nameNewFolder("早上", in: "合集", byReturn: true, picture: "66-move-to-new-folder-inside")
         XCTAssertTrue(app.buttons["folder.合集/早上"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["folder.合集/清晨"].exists)
 
@@ -2008,25 +2021,26 @@ final class PlayitUITests: XCTestCase {
         choice.tap()
     }
 
-    /// In the sheet that asks where to move something.
-    private func nameNewFolder(_ name: String, in parent: String? = nil, picture: String?) {
-        let create = app.buttons["move.newFolder"]
-        XCTAssertTrue(create.waitForExistence(timeout: 10))
+    /// In the sheet that asks where to move something. `byReturn`: with the
+    /// keyboard's own key.
+    private func nameNewFolder(_ name: String, in parent: String? = nil, byReturn: Bool = false, picture: String) {
+        let open = app.buttons["move.newFolder"], create = app.buttons["move.create"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
-        create.tap()
-        let prompt = app.alerts["新建文件夹"]
-        XCTAssertTrue(prompt.waitForExistence(timeout: 5))
-        if let parent { XCTAssertTrue(prompt.staticTexts["将在“\(parent)”中创建。"].exists, prompt.debugDescription) }
-        if !name.isEmpty {
-            let field = prompt.textFields.firstMatch
-            field.tap()
-            field.typeText(name)
-        }
-        if let picture { keepScreenshot(picture) }
-        let button = prompt.buttons["创建"].firstMatch
-        XCTAssertTrue(button.isEnabled)
-        button.tap()
-        XCTAssertTrue(prompt.waitForNonExistence(timeout: 10))
+        open.tap()
+        let field = app.textFields["move.nameInput"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["新建文件夹"].exists)
+        XCTAssertFalse(create.isEnabled, "A folder needs a name.")
+        if let parent { XCTAssertTrue(app.staticTexts["将在“\(parent)”中创建。"].exists, app.debugDescription) }
+        // The keyboard comes with the page, without a tap on the field.
+        expectation(for: NSPredicate(format: "hasKeyboardFocus == true"), evaluatedWith: field)
+        waitForExpectations(timeout: 8)
+        field.typeText(name)
+        XCTAssertTrue(create.isEnabled)
+        keepScreenshot(picture)
+        if byReturn { field.typeText("\n") } else { create.tap() }
+        XCTAssertTrue(field.waitForNonExistence(timeout: 10))
     }
 
     private func move(_ path: String, to folder: String) {
@@ -3398,8 +3412,9 @@ final class PlayitUITests: XCTestCase {
 
     /// Back from the page with this title. An iPhone Duo shows the back button
     /// among those at the side of the screen, not in the bar with the title.
-    private func goBack(from title: String) {
-        let bar = app.navigationBars[title]
+    private func goBack(from title: String) { goBack(in: app.navigationBars[title]) }
+
+    private func goBack(in bar: XCUIElement) {
         let back = [bar.buttons["BackButton"], app.buttons["BackButton"]].map(\.firstMatch).first { $0.exists }
         // Systems before iOS 26 give it no name, but it is the first in the bar.
         (back ?? bar.buttons.firstMatch).tap()

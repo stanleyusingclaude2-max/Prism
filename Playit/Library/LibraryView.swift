@@ -44,6 +44,12 @@ private struct LibraryQueryRequest: Hashable, Sendable {
     let direction: SortDirection
     /// 0 until the library has been read.
     let revision: Int
+
+    /// The same question, whatever has changed in the library since.
+    func asksTheSame(as other: Self) -> Bool {
+        Self(category: category, search: search, folder: folder, sort: sort, direction: direction,
+             revision: other.revision) == other
+    }
 }
 
 /// The files found for a request. A page keeps them until it has the next
@@ -176,10 +182,14 @@ private struct LibraryBrowser: View {
     @State private var choosingScope = false
     @State private var pendingMove = false
 
-    /// Not while files are moved or deleted, which ends the selection.
+    /// Not while files are moved or deleted, which ends the selection, nor until
+    /// another search or category has its answer. The same list being read again
+    /// does not count. During an import that happens many times, the buttons were
+    /// off for each of these moments, and a finger on one of them just then had
+    /// tapped in vain.
     private var selectionReady: Bool {
-        !isChangingFiles && !isDeletingFolder && answer?.request == request
-            && (effectiveCategory != .folders || folderRevision == store.revision)
+        !isChangingFiles && !isDeletingFolder && answer?.request.asksTheSame(as: request) == true
+            && (effectiveCategory != .folders || folderRevision >= 0)
     }
 
     private var marked: MediaSelection { MediaSelection(files: Set(selectedFiles.keys), folders: selectedFolders) }
@@ -534,6 +544,8 @@ private struct LibraryBrowser: View {
     }
 
     private func move(_ picked: PickedMedia, to destination: MoveDestination) {
+        // A second tap can reach the page while it closes.
+        guard moving != nil else { return }
         moving = nil
         changeFiles {
             await store.move(folders: picked.folders, files: picked.files, to: destination, followed: onRelocation)
@@ -1258,7 +1270,7 @@ private struct LibraryBrowser: View {
             Text(isSelecting ? "完成" : "选择").font(AppTypography.subheadline)
         }
         // A bar does not dim a title that has a colour of its own. Grey only on
-        // an empty page: every refresh makes the button wait for a moment.
+        // an empty page, not while another category is looked up.
         .foregroundStyle(isSelecting ? Theme.accent : hasResults || answer == nil ? Theme.text : Theme.subtle)
         // A page holding only folders can be selected from as well.
         .disabled(!isSelecting && !canSelect)
@@ -1718,7 +1730,6 @@ private struct MoveDestinationSheet: View {
     @State private var folders: [MediaFolder]?
     @State private var readingTakesLong = false
     @State private var namesNewFolder = false
-    @State private var newFolderName = ""
 
     /// Where all of them are already. It is no place to move them to.
     private var origin: String? {
@@ -1739,7 +1750,7 @@ private struct MoveDestinationSheet: View {
         NavigationStack {
             List {
                 Section {
-                    Button { newFolderName = ""; namesNewFolder = true } label: {
+                    Button { namesNewFolder = true } label: {
                         row(icon: "folder.badge.plus", tint: Theme.accent) { Text("新建文件夹") }
                     }
                     .accessibilityIdentifier("move.newFolder")
@@ -1755,18 +1766,8 @@ private struct MoveDestinationSheet: View {
                         .accessibilityIdentifier("move.cancel")
                 }
             }
-            .alert("新建文件夹", isPresented: $namesNewFolder) {
-                TextField("文件夹名称", text: $newFolderName)
-                    .autocorrectionDisabled()
-                    .accessibilityIdentifier("move.nameInput")
-                Button("取消", role: .cancel) {}
-                // Not disabled without a name, as it is in the library: in an alert
-                // over a sheet iOS 26.4 left it so whatever was typed. The library
-                // says that a folder needs a name.
-                Button("创建") { onMove(.newFolder(name: newFolderName, parent: page)) }
-                    .accessibilityIdentifier("move.create")
-            } message: {
-                if let page { Text("将在“\((page as NSString).lastPathComponent)”中创建。") }
+            .navigationDestination(isPresented: $namesNewFolder) {
+                NewFolderPage(parent: page) { onMove(.newFolder(name: $0, parent: page)) }
             }
             .task { folders = await store.allFolders() }
             .task {
@@ -1816,6 +1817,57 @@ private struct MoveDestinationSheet: View {
         }
         .frame(minHeight: 36)
         .contentShape(Rectangle())
+    }
+}
+
+/// Asks for the name of the folder that things are moved into. A page of the
+/// sheet, and not an alert over it as in the library: on iOS 26.4 that alert did
+/// not follow what was typed, and its button closed it and did nothing.
+private struct NewFolderPage: View {
+    /// Where the folder is made. None for the library itself.
+    let parent: String?
+    let onCreate: (String) -> Void
+    @State private var name = ""
+    @FocusState private var isNaming: Bool
+
+    private var hasName: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        List {
+            Section {
+                TextField("文件夹名称", text: $name)
+                    .font(AppTypography.subheadline)
+                    .foregroundStyle(Theme.text)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .focused($isNaming)
+                    .onSubmit(create)
+                    .frame(minHeight: 36)
+                    .accessibilityIdentifier("move.nameInput")
+                    .surfaceRow()
+            } footer: {
+                if let parent {
+                    Text("将在“\((parent as NSString).lastPathComponent)”中创建。").sectionCaption()
+                }
+            }
+        }
+        .scrollContentBackground(.hidden).background(Theme.bg)
+        .appBar(tr("新建文件夹"))
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("创建", action: create)
+                    // A bar does not dim a title that has a colour of its own.
+                    .foregroundStyle(hasName ? Theme.accent : Theme.subtle)
+                    .disabled(!hasName)
+                    .accessibilityIdentifier("move.create")
+            }
+        }
+        .onAppear { isNaming = true }
+    }
+
+    private func create() {
+        guard hasName else { return }
+        onCreate(name)
     }
 }
 
