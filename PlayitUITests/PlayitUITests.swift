@@ -1694,7 +1694,9 @@ final class PlayitUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-prism-sample-media", "-prism-renew-lists"] + Self.chinese
         app.launch()
-        let row = app.buttons["media.sample-motion.mp4"], select = app.buttons["library.select"]
+        // The first one: on a closed iPhone Duo the bar of a selection covers the last.
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'")).firstMatch
+        let select = app.buttons["library.select"]
         let review = app.buttons["selection.review"], all = app.buttons["selection.all"]
         let move = app.buttons["selection.move"], cancel = app.buttons["move.cancel"]
         // Long enough for the list to be read again meanwhile.
@@ -2589,7 +2591,10 @@ final class PlayitUITests: XCTestCase {
         askToDeleteTheVideo(picture: "69-player-options-end")
         answerDeletion("删除 1 个文件？", with: "取消", picture: "70-delete-video")
         XCTAssertTrue(app.buttons["player.delete"].exists, "The sheet is gone.")
-        app.buttons["player.settingsDone"].tap()
+        // A closed iPhone Duo puts the bar away while the list is pushed up.
+        let done = app.buttons["player.settingsDone"]
+        for _ in 1...4 where !done.exists { app.swipeDown() }
+        done.tap()
         let name = app.staticTexts["player.filename"]
         XCTAssertEqual(name.label, "乙")
 
