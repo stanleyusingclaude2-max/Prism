@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "UI tests to run, comma-separated (for example testCaptureMainScreens). Empty runs all."
+        description: "UI tests to run, separated by commas or spaces (for example testCaptureMainScreens). Empty runs all."
         required: false
         default: ""
       runner:
@@ -42,6 +42,16 @@ jobs:
         package: [PlayitCore, PlayitTransferCore]
     steps:
       - uses: actions/checkout@v4
+      # Here, before a Mac is taken. xcodebuild runs nothing for a name that no
+      # test has, and calls it a success.
+      - name: Check the names of the UI tests to run
+        shell: bash
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          for name in ${ONLY//,/ }; do
+            grep -qF "func $name()" PlayitUITests/PlayitUITests.swift || { echo "::error::There is no UI test $name."; exit 1; }
+          done
       - name: Test Foundation package
         run: swift test --package-path "Packages/${{ matrix.package }}"
 
@@ -225,11 +235,7 @@ jobs:
         run: |
           set -o pipefail
           ONLY_ARGS=()
-          IFS=',' read -ra NAMES <<< "${ONLY:-}"
-          for name in "${NAMES[@]}"; do
-            name="$(echo "$name" | xargs)"
-            [ -n "$name" ] && ONLY_ARGS+=("-only-testing:PrismUITests/PlayitUITests/$name")
-          done
+          for name in ${ONLY//,/ }; do ONLY_ARGS+=("-only-testing:PrismUITests/PlayitUITests/$name"); done
           # The longest test takes 8 minutes, on the slowest machine 20.
           xcodebuild test-without-building ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"} \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 \
@@ -240,6 +246,7 @@ jobs:
             -parallel-testing-enabled NO \
             -resultBundlePath /tmp/playit-test-results.xcresult \
             CODE_SIGNING_ALLOWED=NO | tee /tmp/playit-tests.log
+          if grep -q "Executed 0 tests" /tmp/playit-tests.log; then echo "::error::No test was run."; exit 1; fi
       # The small files first: a slow machine takes minutes for the results, and
       # a cancelled job has five.
       - name: Keep the logs

@@ -27,6 +27,7 @@
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
+| [51533800477](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51533800477) | e39f575 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，只跑新的「文件夹按选的顺序排」，全程录屏，对照用：App 还是 0.3.16 的代码。选「导入时间」「升序」以后，按钮上的字换了，三个文件夹仍然是 Alps、Beach、City，应该是 Beach、Alps、City，**按预期失败**：用户说的问题重现了，见第 1 条 |
 
 运行还在进行，结果逐条补到上表。
 
