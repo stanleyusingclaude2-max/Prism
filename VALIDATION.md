@@ -40,6 +40,7 @@
 | [51478204619](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51478204619) | 6c090df | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，3 项，全程录屏：「Wi-Fi 传输」和「离开 App」通过，被拒绝的上传在这个系统上也读得到原因。「文件夹改名和移动」又停在「移动时新建文件夹」：「创建」不再是灰的，可是点了只关掉提示框，没有移动，也没有说明，见第 3 条，后面的运行用改好的代码 |
 | [51482031940](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51482031940) | 236002a | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，只跑「列表重新读取时点击有效」，全程录屏，对照用：App 还是改之前的代码，第一次点「选择」就没有反应，**按预期失败**，见第 10 条 |
 | [51482570524](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51482570524) | c4148c9 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，改动涉及的测试第 1 份（共 2 份），19 项，**全部通过**；59 张截图逐一看过。「文件夹改名和移动」走完整个流程，移动时新建文件夹用的是移动页面里的新一页：键盘自己出来，点「创建」和键盘上的「完成」都行。这次运行里名字重复时还是回到媒体库提示，后来改成就在这一页说明 |
+| [51482522277](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51482522277) | c4148c9 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，完整 UI 测试的第 3 份，16 项，15 项通过；82 张截图逐一看过，包括三档大字号的 39 张。「每个分类从头开始」停在切换分类：字号很大时，手指在分类上停久一点，系统会弹出放大的选项，这台机器忙，测试里轻点的一下被当成了停留。App 没有问题；测试改成在放大的选项里也会选，并新增一步，确认在那里选了以后分类真的切换 |
 
 运行还在进行，结果逐条补到上表。
 
