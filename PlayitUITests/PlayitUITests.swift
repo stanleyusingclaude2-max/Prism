@@ -1727,7 +1727,8 @@ final class PlayitUITests: XCTestCase {
         for _ in 1...20 where !app.frame.contains(seen) || seen.isEmpty { seen = several.frame }
         XCTAssertTrue(app.frame.contains(seen) && !seen.isEmpty, "\(seen)")
         Thread.sleep(forTimeInterval: 1.5)
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: seen.midX, dy: seen.midY)).tap()
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: seen.midX, dy: seen.midY))
+            .press(forDuration: slowTap)
         XCTAssertTrue(review.waitForExistence(timeout: 5), "多选")
         XCTAssertEqual(review.label, "已选 1 项")
         select.tap()
