@@ -474,7 +474,7 @@ final class LibraryStore: ObservableObject {
 
     /// The files are at their new places already. Their rows follow at once,
     /// even if the scan after this fails or is superseded by another one.
-    private func follow(_ relocation: MediaRelocation, _ followed: (MediaRelocation) -> Void) {
+    private func follow(_ relocation: MediaRelocation, _ followed: @MainActor (MediaRelocation) -> Void) {
         guard !relocation.isEmpty else { return }
         items = items.following(relocation)
         importFolders = importFolders.mapValues { relocation.path(after: $0) }
