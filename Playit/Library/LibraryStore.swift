@@ -159,6 +159,7 @@ private actor LibraryWorker {
     }
     func delete(folders: [String], items: [MediaItem]) throws -> Set<String> {
         try repository.delete(folders: folders, items: items)
+        directoryIndex = nil
         return missingFolders(in: ancestorFolders(of: folders + items.map(\.folderPath)))
     }
     func cleanupEmptyFolders() throws -> Set<String> { Set(try repository.cleanupEmptyFolders()) }
@@ -460,7 +461,8 @@ final class LibraryStore: ObservableObject {
         catch { return userMessage(for: error) }
     }
 
-    /// Moves folders and files together, all of them or none.
+    /// Moves folders and files together, all of them or none. It does not wait
+    /// for the scan: a selection stayed until then, without the rows it was for.
     func move(folders: [MediaFolder], files: [MediaItem], to destination: MoveDestination,
               followed: @MainActor (MediaRelocation) -> Void) async -> Bool {
         do {
@@ -469,7 +471,7 @@ final class LibraryStore: ObservableObject {
             if case .newFolder = destination { made = moved.relocation.destination(of: folders, files: files) }
             apply(moved.relocation, removal: MediaRemoval(folders: moved.removed), made: made)
             followed(moved.relocation)
-            await refresh()
+            beginRefresh()
             return true
         } catch {
             report(userMessage(for: error))
@@ -495,8 +497,8 @@ final class LibraryStore: ObservableObject {
         lastChange = LibraryChange(revision: lastChange.revision &+ 1, relocation: relocation, removal: removal, made: made)
     }
 
-    /// Deletes folders and files as one operation, with a single rescan. Returns
-    /// whether the deletion was committed.
+    /// Deletes folders and files as one operation, with a single rescan, which
+    /// it does not wait for either. Returns whether the deletion was committed.
     func delete(folders: [MediaFolder] = [], files: [MediaItem] = []) async -> Bool {
         let paths = folders.map(\.path)
         guard !paths.isEmpty || !files.isEmpty,
@@ -505,7 +507,7 @@ final class LibraryStore: ObservableObject {
         defer { deletingFolderPaths.subtract(paths) }
         do {
             try await commitDeletion(folders: paths, files: files)
-            await refresh()
+            beginRefresh()
             return true
         } catch {
             let message = userMessage(for: error)
