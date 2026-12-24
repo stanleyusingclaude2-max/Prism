@@ -26,11 +26,34 @@ struct FolderRemoval: Equatable {
     let paths: Set<String>
 }
 
+/// Where folders and files are moved to. A folder of none is the library itself.
+enum MoveDestination: Sendable {
+    case folder(String?)
+    /// Made for them.
+    case newFolder(name: String, parent: String?)
+}
+
 /// The folders directly in a folder, and those at any depth below it for a
 /// search. Both are in the order of their names.
 struct FolderListing: Sendable {
     var children: [MediaFolder] = []
     var descendants: [MediaFolder] = []
+
+    static func inOrder(_ folders: [MediaFolder]) -> [MediaFolder] {
+        folders.sorted {
+            let byName = $0.name.localizedStandardCompare($1.name)
+            return byName == .orderedSame ? $0.path < $1.path : byName == .orderedAscending
+        }
+    }
+
+    /// Takes folders to their new names and places at once, before the library
+    /// has been read again. `folder` is the one whose listing this is.
+    mutating func follow(_ relocation: MediaRelocation, in folder: String?) {
+        let folder = relocation.path(after: folder ?? "")
+        descendants = Self.inOrder(descendants.following(relocation)
+            .filter { folder.isEmpty || $0.path.hasPrefix(folder + "/") })
+        children = descendants.filter { ($0.path as NSString).deletingLastPathComponent == folder }
+    }
 
     /// Takes deleted folders and everything in them off both lists.
     mutating func remove(_ paths: [String]) {
@@ -111,19 +134,26 @@ private actor LibraryWorker {
     }
     func createFolder(_ name: String, in folder: String?) throws { _ = try repository.createFolder(named: name, in: folder) }
     func rename(_ item: MediaItem, to name: String) throws { _ = try repository.rename(item: item, to: name) }
-    func move(_ items: [MediaItem], to folder: String?) throws -> Set<String> {
-        _ = try repository.move(items: items, to: folder)
-        return missingFolders(in: ancestorFolders(of: items.map(\.folderPath)))
+    func renameFolder(at path: String, to name: String) throws -> MediaRelocation {
+        let relocation = try repository.renameFolder(at: path, to: name)
+        directoryIndex = nil
+        return relocation
     }
-    func delete(_ items: [MediaItem]) throws -> Set<String> {
-        try repository.delete(items: items)
-        return missingFolders(in: ancestorFolders(of: items.map(\.folderPath)))
+    /// Also returns the folders that are gone because nothing was left in them.
+    func move(folders: [String], items: [MediaItem], to destination: MoveDestination) throws
+        -> (relocation: MediaRelocation, removed: Set<String>) {
+        let relocation: MediaRelocation
+        switch destination {
+        case .folder(let path):
+            relocation = try repository.move(folders: folders, items: items, to: path)
+        case .newFolder(let name, let parent):
+            relocation = try repository.move(folders: folders, items: items, toNewFolder: name, in: parent)
+        }
+        directoryIndex = nil
+        let left = items.map(\.folderPath) + folders.map { ($0 as NSString).deletingLastPathComponent }
+        return (relocation, missingFolders(in: ancestorFolders(of: left)))
     }
-    func deleteFolder(at path: String) throws -> Set<String> {
-        try repository.deleteFolder(at: path)
-        return missingFolders(in: ancestorFolders(of: [path]))
-    }
-    func deleteSelection(folders: [String], items: [MediaItem]) throws -> Set<String> {
+    func delete(folders: [String], items: [MediaItem]) throws -> Set<String> {
         try repository.delete(folders: folders, items: items)
         return missingFolders(in: ancestorFolders(of: folders + items.map(\.folderPath)))
     }
@@ -138,10 +168,7 @@ private actor LibraryWorker {
         let descendants = index.descendants(of: folder)
         // Without subfolders below them, the children are in order already.
         guard descendants.count > children.count else { return FolderListing(children: children, descendants: children) }
-        return FolderListing(children: children, descendants: descendants.sorted {
-            let byName = $0.name.localizedStandardCompare($1.name)
-            return byName == .orderedSame ? $0.path < $1.path : byName == .orderedAscending
-        })
+        return FolderListing(children: children, descendants: FolderListing.inOrder(descendants))
     }
 
     func missingFolders(in candidates: Set<String>) -> Set<String> {
@@ -199,6 +226,9 @@ final class LibraryStore: ObservableObject {
     private var shownFolders: MediaFolderIndex?
     private var importChain: Task<Void, Never>?
     private var queuedImportBatches = 0
+    /// The folder of each import that waits or runs. It may get another name or
+    /// place meanwhile.
+    private var importFolders: [UUID: String] = [:]
     private var metadataTask: Task<Void, Never>?
     private var attemptedMetadata = Set<String>()
     private var deletingFolderPaths = Set<String>()
@@ -218,13 +248,15 @@ final class LibraryStore: ObservableObject {
     /// Rescans the library. Calls that arrive while a scan is running share one
     /// follow-up scan: a Wi-Fi transfer of hundreds of files refreshes after every
     /// file, and each scan replaces the whole list the grid is showing.
-    func refresh() async {
+    func refresh() async { await beginRefresh().value }
+
+    @discardableResult
+    private func beginRefresh() -> Task<Void, Never> {
         if let running = refreshTask {
-            refreshRequestedAgain = true
             // The running task scans again before finishing, so this call's
             // changes are included when it completes.
-            await running.value
-            return
+            refreshRequestedAgain = true
+            return running
         }
         let task = Task { [weak self] in
             guard let self else { return }
@@ -235,7 +267,7 @@ final class LibraryStore: ObservableObject {
             refreshTask = nil
         }
         refreshTask = task
-        await task.value
+        return task
     }
 
     private func scanLibrary() async {
@@ -310,11 +342,14 @@ final class LibraryStore: ObservableObject {
         guard !sources.isEmpty else { return }
         queuedImportBatches += 1
         isImporting = true
+        let id = UUID()
+        importFolders[id] = folder
         let previous = importChain
         let batch = Task { [weak self] in
             await previous?.value
             guard let self else { return }
-            await performImport(sources, into: folder)
+            await performImport(sources, id: id)
+            importFolders[id] = nil
             queuedImportBatches -= 1
             if queuedImportBatches == 0 {
                 isImporting = false
@@ -329,7 +364,7 @@ final class LibraryStore: ObservableObject {
     /// hundreds more is taller than the screen.
     private static let reportedFailures = 5
 
-    private func performImport(_ sources: [LibraryImportSource], into folder: String?) async {
+    private func performImport(_ sources: [LibraryImportSource], id: UUID) async {
         var failures: [String] = []
         var lastPublish = ContinuousClock.now
         var pending = 0
@@ -339,7 +374,13 @@ final class LibraryStore: ObservableObject {
             importProgress = tr("正在导入 %lld / %lld", index + 1, sources.count)
                 + (waiting > 0 ? tr("，另有 %lld 批等待", waiting) : "")
             do {
-                try await worker.importItem(source, into: folder)
+                let folder = importFolders[id]
+                do { try await worker.importItem(source, into: folder) }
+                catch {
+                    // Once more if the folder was renamed or moved during the copy.
+                    guard importFolders[id] != folder else { throw error }
+                    try await worker.importItem(source, into: importFolders[id])
+                }
                 pending += 1
                 unpublished = true
             }
@@ -395,9 +436,26 @@ final class LibraryStore: ObservableObject {
         catch { report(userMessage(for: error)); await refresh() }
     }
 
-    func move(_ items: [MediaItem], to folder: String?) async -> Bool {
+    /// `followed` runs in the moment the rows change, so that a page can take
+    /// its folder's new path along with them.
+    func renameFolder(at path: String, to name: String, followed: @MainActor (MediaRelocation) -> Void) async {
+        await cleanupEmptyFoldersOnLaunch()
         do {
-            recordRemovedFolders(try await worker.move(items, to: folder))
+            follow(try await worker.renameFolder(at: path, to: name), followed)
+            await refresh()
+        } catch {
+            report(userMessage(for: error))
+            await refresh()
+        }
+    }
+
+    /// Moves folders and files together, all of them or none.
+    func move(folders: [MediaFolder], files: [MediaItem], to destination: MoveDestination,
+              followed: @MainActor (MediaRelocation) -> Void) async -> Bool {
+        do {
+            let moved = try await worker.move(folders: folders.map(\.path), items: files, to: destination)
+            follow(moved.relocation, followed)
+            recordRemovedFolders(moved.removed)
             await refresh()
             return true
         } catch {
@@ -407,61 +465,27 @@ final class LibraryStore: ObservableObject {
         }
     }
 
-    func delete(_ items: [MediaItem]) async -> Bool {
-        do {
-            recordRemovedFolders(try await worker.delete(items))
-            await refresh()
-            return true
-        } catch {
-            report(userMessage(for: error))
-            await refresh()
-            return false
-        }
+    /// The files are at their new places already. Their rows follow at once,
+    /// even if the scan after this fails or is superseded by another one.
+    private func follow(_ relocation: MediaRelocation, _ followed: (MediaRelocation) -> Void) {
+        guard !relocation.isEmpty else { return }
+        items = items.following(relocation)
+        importFolders = importFolders.mapValues { relocation.path(after: $0) }
+        revision += 1
+        queryRevision += 1
+        followed(relocation)
     }
 
-    @discardableResult
-    func deleteFolder(_ folder: MediaFolder) async -> Bool {
-        guard deletingFolderPaths.insert(folder.path).inserted else { return false }
-        defer { deletingFolderPaths.remove(folder.path) }
-        do {
-            let removed = try await worker.deleteFolder(at: folder.path)
-            // The filesystem mutation has committed. Invalidate the old rows
-            // even if a subsequent scan fails or is superseded by another one.
-            items.removeAll { $0.folderPath == folder.path || $0.folderPath.hasPrefix(folder.path + "/") }
-            revision += 1
-            queryRevision += 1
-            recordRemovedFolders(removed)
-            await refresh()
-            return true
-        } catch {
-            let message = userMessage(for: error)
-            await refresh()
-            report(message)
-            return false
-        }
-    }
-
-    /// Deletes the folders and files picked in selection mode as one operation,
-    /// with a single rescan. Returns whether the deletion was committed.
-    @discardableResult
-    func deleteSelection(folders: [MediaFolder], files: [MediaItem]) async -> Bool {
+    /// Deletes folders and files as one operation, with a single rescan. Returns
+    /// whether the deletion was committed.
+    func delete(folders: [MediaFolder] = [], files: [MediaItem] = []) async -> Bool {
         let paths = folders.map(\.path)
         guard !paths.isEmpty || !files.isEmpty,
               !paths.contains(where: { isDeletingFolderPath($0) }) else { return false }
         deletingFolderPaths.formUnion(paths)
         defer { deletingFolderPaths.subtract(paths) }
         do {
-            let removed = try await worker.deleteSelection(folders: paths, items: files)
-            // The filesystem change has committed. Drop the old rows even if
-            // the rescan below fails or is superseded by another one.
-            let fileIDs = Set(files.map(\.id))
-            items.removeAll { item in
-                fileIDs.contains(item.id) ||
-                    paths.contains { item.folderPath == $0 || item.folderPath.hasPrefix($0 + "/") }
-            }
-            revision += 1
-            queryRevision += 1
-            recordRemovedFolders(removed)
+            try await commitDeletion(folders: paths, files: files)
             await refresh()
             return true
         } catch {
@@ -470,6 +494,29 @@ final class LibraryStore: ObservableObject {
             report(message)
             return false
         }
+    }
+
+    /// Deletes the photo or video that is being looked at. It does not wait for
+    /// the scan, so the next one is there at once. The page over the library
+    /// says itself what went wrong: the library's own message waits until that
+    /// page is closed.
+    func deleteOpened(_ item: MediaItem) async throws {
+        defer { beginRefresh() }
+        try await commitDeletion(folders: [], files: [item])
+    }
+
+    private func commitDeletion(folders paths: [String], files: [MediaItem]) async throws {
+        let removed = try await worker.delete(folders: paths, items: files)
+        // The filesystem change has committed. Drop the old rows even if the
+        // scan after this fails or is superseded by another one.
+        let fileIDs = Set(files.map(\.id))
+        items.removeAll { item in
+            fileIDs.contains(item.id) ||
+                paths.contains { item.folderPath == $0 || item.folderPath.hasPrefix($0 + "/") }
+        }
+        revision += 1
+        queryRevision += 1
+        recordRemovedFolders(removed)
     }
 
     private func recordRemovedFolders(_ paths: Set<String>) {

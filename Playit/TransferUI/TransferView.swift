@@ -77,7 +77,7 @@ struct TransferView: View {
             } else if isOn {
                 ProgressView("正在开启接收…").font(AppTypography.caption).tint(Theme.accent)
             } else {
-                Text("开启后，在电脑浏览器输入这里显示的地址，把视频或图片拖进网页即可上传。")
+                Text("开启后，在电脑浏览器输入这里显示的地址，把视频、图片或文件夹拖进网页即可上传。")
                     .font(AppTypography.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 4) {

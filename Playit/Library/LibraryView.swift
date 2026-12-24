@@ -14,11 +14,27 @@ private enum LibraryCategory: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-private struct FolderRoute: Hashable { let path: String }
-/// Folders and files picked in selection mode, waiting for confirmation.
-private struct SelectionDeletion {
-    let folders: [MediaFolder]
-    let files: [MediaItem]
+/// An open folder. It stays the same one when it gets another name, so its page
+/// stays open and only shows the new name.
+private final class FolderRoute: ObservableObject, Hashable {
+    @Published var path: String
+
+    init(path: String) { self.path = path }
+
+    static func == (left: FolderRoute, right: FolderRoute) -> Bool { left === right }
+    func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
+}
+private struct FolderPage<Browser: View>: View {
+    @ObservedObject var route: FolderRoute
+    @ViewBuilder let browser: (String) -> Browser
+
+    var body: some View { browser(route.path) }
+}
+/// Folders and files that wait for a place to go or for a confirmation.
+private struct PickedMedia: Identifiable {
+    let id = UUID()
+    var folders: [MediaFolder] = []
+    var files: [MediaItem] = []
 }
 private struct LibraryQueryRequest: Hashable, Sendable {
     let category: LibraryCategory
@@ -54,7 +70,9 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack(path: $routes) {
             browser(folder: nil)
-                .navigationDestination(for: FolderRoute.self) { route in browser(folder: route.path) }
+                .navigationDestination(for: FolderRoute.self) { route in
+                    FolderPage(route: route) { browser(folder: $0) }
+                }
         }
         // Out here and not on each page: iOS 17 left the tab bar where it was
         // when a folder's page asked for its room after it had opened.
@@ -79,6 +97,9 @@ struct LibraryView: View {
                     routes.removeSubrange(index...)
                 }
             },
+            onRelocation: { relocation in
+                for route in routes { route.path = relocation.path(after: route.path) }
+            },
             onSelecting: { selects in
                 let page = folder ?? ""
                 if selects { selectingPage = page } else if selectingPage == page { selectingPage = nil }
@@ -95,6 +116,7 @@ private struct LibraryBrowser: View {
     @Binding var category: LibraryCategory
     let onNavigate: (String) -> Void
     let onFolderDeleted: (String) -> Void
+    let onRelocation: (MediaRelocation) -> Void
     let onSelecting: (Bool) -> Void
     let onPlay: (MediaItem, [MediaItem]) -> Void
     let onTransfer: () -> Void
@@ -120,17 +142,18 @@ private struct LibraryBrowser: View {
     @State private var showsLanguage = false
     @State private var newFolderName = ""
     @State private var renameItem: MediaItem?
+    @State private var folderToRename: MediaFolder?
     @State private var renameValue = ""
     @State private var deleteItems: [MediaItem] = []
     @State private var folderToDelete: MediaFolder?
     @State private var isDeletingFolder = false
     @State private var isChangingFiles = false
-    @State private var moveItems: [MediaItem] = []
+    @State private var moving: PickedMedia?
     @State private var isSelecting = false
     /// Selected files by id, and selected folders by path.
     @State private var selectedFiles = [String: MediaItem]()
     @State private var selectedFolders = Set<String>()
-    @State private var selectionDeletion: SelectionDeletion?
+    @State private var selectionDeletion: PickedMedia?
     @State private var selectedPhoto: PhotoPlace?
     /// What is on the page. None before the library has been read.
     @State private var answer: LibraryAnswer?
@@ -317,12 +340,13 @@ private struct LibraryBrowser: View {
         showPhotoPicker = false
         reviewingSelection = false
         choosingScope = false
-        moveItems = []
+        moving = nil
         showsAbout = false
         showsLanguage = false
         selectedPhoto = nil
         showCreateFolder = false
         renameItem = nil
+        folderToRename = nil
         deleteItems = []
         folderToDelete = nil
         selectionDeletion = nil
@@ -339,8 +363,8 @@ private struct LibraryBrowser: View {
                 .ignoresSafeArea()
             }
             .sheet(isPresented: $reviewingSelection) { selectionReview }
-            .sheet(isPresented: movePresented) {
-                MoveDestinationSheet(store: store, onMove: moveSelectedItems)
+            .sheet(item: $moving) { picked in
+                MoveDestinationSheet(store: store, picked: picked, page: folderPath) { move(picked, to: $0) }
             }
             // Both sheets can hold the language picker; a new language is
             // applied to the rest of the interface once they close.
@@ -359,17 +383,9 @@ private struct LibraryBrowser: View {
                 .accessibilityIdentifier("folder.nameInput")
             Button("取消", role: .cancel) { newFolderName = "" }
             Button("创建", action: createFolder)
-                .disabled(waitsForFolderName)
+                .disabled(waitsForName(newFolderName))
                 .accessibilityIdentifier("folder.create")
         }
-    }
-
-    /// On iOS 17 a button that is disabled when its alert comes up closes the alert
-    /// and does nothing else, even once it can be tapped. There it always can be,
-    /// and the library says that a folder needs a name.
-    private var waitsForFolderName: Bool {
-        guard #available(iOS 18.0, *) else { return false }
-        return newFolderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var browserWithRenameAlert: some View {
@@ -382,14 +398,21 @@ private struct LibraryBrowser: View {
         } message: { Text("不填写扩展名时会保留原来的格式。") }
     }
 
-    // Alerts, as nothing deleted comes back. A confirmation dialog is a bubble on
-    // an iPad and, from iOS 26, on an iPhone: its arrow points at the view the
-    // dialog belongs to, and in the middle of the page that was some other file.
+    private var browserWithFolderRenameAlert: some View {
+        browserWithRenameAlert.alert("重命名", isPresented: folderRenamePresented) {
+            TextField("文件夹名称", text: $renameValue)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("folder.renameInput")
+            Button("取消", role: .cancel) { folderToRename = nil }
+            Button("保存", action: saveFolderRename)
+                .disabled(renameValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .accessibilityIdentifier("folder.rename.save")
+        }
+    }
+
     private var browserWithFileDeleteAlert: some View {
-        browserWithRenameAlert.alert("删除 \(deleteItems.count) 个文件？", isPresented: fileDeletePresented) {
-            Button("取消", role: .cancel) { deleteItems = [] }
-            Button("删除", role: .destructive, action: deleteSelectedFiles)
-        } message: { Text("文件将从 Prism 的本地媒体库中删除，变空的文件夹会自动清理。") }
+        browserWithFolderRenameAlert
+            .fileDeletionAlert(count: deleteItems.count, isPresented: fileDeletePresented, onDelete: deleteSelectedFiles)
     }
 
     private var browserWithFolderDeleteAlert: some View {
@@ -418,12 +441,12 @@ private struct LibraryBrowser: View {
             : tr("删除 %lld 个文件夹和 %lld 个文件？", pending.folders.count, pending.files.count)
     }
 
-    private var movePresented: Binding<Bool> {
-        Binding(get: { !moveItems.isEmpty }, set: { if !$0 { moveItems = [] } })
-    }
-
     private var renamePresented: Binding<Bool> {
         Binding(get: { renameItem != nil }, set: { if !$0 { renameItem = nil } })
+    }
+
+    private var folderRenamePresented: Binding<Bool> {
+        Binding(get: { folderToRename != nil }, set: { if !$0 { folderToRename = nil } })
     }
 
     private var fileDeletePresented: Binding<Bool> {
@@ -467,7 +490,13 @@ private struct LibraryBrowser: View {
         guard !Task.isCancelled else { return }
         listing = snapshot
         folderRevision = revision
-        selectedFolders.formIntersection(Set(snapshot.descendants.map(\.path)))
+        // As with the files: a move that is under way keeps its count.
+        if !isChangingFiles { dropVanishedFolders() }
+    }
+
+    private func dropVanishedFolders() {
+        guard !selectedFolders.isEmpty else { return }
+        selectedFolders.formIntersection(listing.descendants.map(\.path))
     }
 
     private func importSelectedFiles(_ result: Result<[URL], Error>) {
@@ -477,10 +506,17 @@ private struct LibraryBrowser: View {
         }
     }
 
-    private func moveSelectedItems(to folder: String?) {
-        let items = moveItems
-        moveItems = []
-        changeFiles { await store.move(items, to: folder) }
+    private func move(_ picked: PickedMedia, to destination: MoveDestination) {
+        moving = nil
+        changeFiles {
+            await store.move(folders: picked.folders, files: picked.files, to: destination, followed: follow)
+        }
+    }
+
+    /// The rows and the open pages change together with the files.
+    private func follow(_ relocation: MediaRelocation) {
+        listing.follow(relocation, in: folderPath)
+        onRelocation(relocation)
     }
 
     private func createFolder() {
@@ -499,10 +535,22 @@ private struct LibraryBrowser: View {
         Task { await store.rename(item, to: name) }
     }
 
+    private func beginRename(of folder: MediaFolder) {
+        renameValue = folder.name
+        folderToRename = folder
+    }
+
+    private func saveFolderRename() {
+        guard let folder = folderToRename else { return }
+        let name = renameValue
+        folderToRename = nil
+        Task { await store.renameFolder(at: folder.path, to: name, followed: follow) }
+    }
+
     private func deleteSelectedFiles() {
         let items = deleteItems
         deleteItems = []
-        changeFiles { await store.delete(items) }
+        changeFiles { await store.delete(files: items) }
     }
 
     /// Moves or deletes files, and ends the selection they were picked in.
@@ -511,7 +559,7 @@ private struct LibraryBrowser: View {
         Task {
             let done = await change()
             isChangingFiles = false
-            if done { endSelection() } else { dropVanishedFiles() }
+            if done { endSelection() } else { dropVanishedFiles(); dropVanishedFolders() }
         }
     }
 
@@ -684,7 +732,7 @@ private struct LibraryBrowser: View {
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if !isSelecting {
                             Button(role: .destructive) { deleteItems = [item] } label: { Label("删除", systemImage: "trash") }
-                            Button { moveItems = [item] } label: { Label("移动", systemImage: "folder") }.tint(Theme.raised)
+                            Button { moving = PickedMedia(files: [item]) } label: { Label("移动", systemImage: "folder") }.tint(Theme.raised)
                         }
                     }
             }
@@ -756,16 +804,26 @@ private struct LibraryBrowser: View {
         .modifier(LibraryRow(isSelecting: isSelecting, picture: 56))
         .disabled(isDeletingFolder)
         .contextMenu { if !isSelecting { folderMenuActions(folder) } }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) { if !isSelecting { folderActions(folder) } }
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            if !isSelecting {
+                deleteButton(for: folder)
+                Button { moving = PickedMedia(folders: [folder]) } label: { Label("移动", systemImage: "folder") }.tint(Theme.raised)
+            }
+        }
         .libraryListRow(isSelecting: isSelecting)
     }
 
+    /// In the order of a file's actions.
     @ViewBuilder private func folderMenuActions(_ folder: MediaFolder) -> some View {
+        Button { beginRename(of: folder) } label: { Label("重命名", systemImage: "pencil") }
+            .accessibilityIdentifier("folder.rename.\(folder.path)")
+        Button { moving = PickedMedia(folders: [folder]) } label: { Label("移动到文件夹", systemImage: "folder") }
+            .accessibilityIdentifier("folder.move.\(folder.path)")
         Button { beginSelection(folderPaths: [folder.path]) } label: { Label("多选", systemImage: "checkmark.circle") }
-        folderActions(folder)
+        deleteButton(for: folder)
     }
 
-    private func folderActions(_ folder: MediaFolder) -> some View {
+    private func deleteButton(for folder: MediaFolder) -> some View {
         Button(role: .destructive) { folderToDelete = folder } label: {
             Label("删除文件夹", systemImage: "trash")
         }
@@ -778,7 +836,7 @@ private struct LibraryBrowser: View {
         folderToDelete = nil
         isDeletingFolder = true
         Task {
-            let deleted = await store.deleteFolder(folder)
+            let deleted = await store.delete(folders: [folder])
             if deleted { listing.remove([folder.path]) }
             isDeletingFolder = false
             if deleted { onFolderDeleted(folder.path) }
@@ -802,29 +860,23 @@ private struct LibraryBrowser: View {
         }
         let chosenItems = selectedItems.filter { scope.files.contains($0.id) }
         guard !chosenFolders.isEmpty || !chosenItems.isEmpty else { return }
-        if pendingMove {
-            guard chosenFolders.isEmpty else { return }
-            moveItems = chosenItems
-            return
-        }
-        guard !chosenFolders.isEmpty else {
-            deleteItems = chosenItems
-            return
-        }
         // Neither are the files in it.
         let files = chosenItems.filter { item in
             !chosenFolders.contains { item.folderPath == $0.path || item.folderPath.hasPrefix($0.path + "/") }
         }
-        selectionDeletion = SelectionDeletion(folders: chosenFolders, files: files)
+        let picked = PickedMedia(folders: chosenFolders, files: files)
+        if pendingMove { moving = picked }
+        else if chosenFolders.isEmpty { deleteItems = files }
+        else { selectionDeletion = picked }
     }
 
-    private func deleteSelection(_ pending: SelectionDeletion) {
+    private func deleteSelection(_ pending: PickedMedia) {
         selectionDeletion = nil
         guard !isDeletingFolder else { return }
         isDeletingFolder = true
         Task {
             let paths = pending.folders.map(\.path)
-            let deleted = await store.deleteSelection(folders: pending.folders, files: pending.files)
+            let deleted = await store.delete(folders: pending.folders, files: pending.files)
             if deleted {
                 listing.remove(paths)
                 endSelection()
@@ -993,7 +1045,7 @@ private struct LibraryBrowser: View {
 
     @ViewBuilder private func fileActions(_ item: MediaItem) -> some View {
         Button { renameValue = item.filename; renameItem = item } label: { Label("重命名", systemImage: "pencil") }
-        Button { moveItems = [item] } label: { Label("移动到文件夹", systemImage: "folder") }
+        Button { moving = PickedMedia(files: [item]) } label: { Label("移动到文件夹", systemImage: "folder") }
             .accessibilityIdentifier("file.move.\(item.relativePath)")
         ShareLink(item: store.url(for: item)) { Label("分享文件", systemImage: "square.and.arrow.up") }
         Button { beginSelection(files: [item]) } label: { Label("多选", systemImage: "checkmark.circle") }
@@ -1146,6 +1198,8 @@ private struct LibraryBrowser: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if let folderPath {
+                        Button { beginRename(of: MediaFolder(path: folderPath)) } label: { Label("重命名", systemImage: "pencil") }
+                            .accessibilityIdentifier("folder.renameCurrent")
                         Button(role: .destructive) { folderToDelete = MediaFolder(path: folderPath) } label: {
                             Label("删除当前文件夹", systemImage: "trash")
                         }
@@ -1311,23 +1365,22 @@ private struct LibraryBrowser: View {
 
     /// What can be done with the selection.
     @ViewBuilder private var selectionActions: some View {
-        // Only files can be moved; the button waits until no folder is selected.
+        let canChange = selectionReady && selectionCount > 0
         Button { requestBulkAction(move: true) } label: {
             Image(systemName: "folder").frame(width: 44).touchArea()
         }
-            .disabled(!selectionReady || selectedFiles.isEmpty || !selectedFolders.isEmpty)
-            .accessibilityLabel(selectedFolders.isEmpty ? "移动所选文件" : "移动所选文件，文件夹不能移动")
-            .accessibilityIdentifier("selection.move")
-        let canDelete = selectionReady && selectionCount > 0
+        .disabled(!canChange)
+        .accessibilityLabel("移动所选项目")
+        .accessibilityIdentifier("selection.move")
         Button(role: .destructive, action: { requestBulkAction(move: false) }) {
             // The palette's coral, as in the delete confirmations, not
             // the system's bright red.
             Image(systemName: "trash")
                 .foregroundStyle(Theme.danger)
-                .opacity(canDelete ? 1 : 0.35)
+                .opacity(canChange ? 1 : 0.35)
                 .frame(width: 44).touchArea()
         }
-        .disabled(!canDelete)
+        .disabled(!canChange)
         .accessibilityLabel("删除所选项目")
         .accessibilityIdentifier("selection.delete")
     }
@@ -1631,31 +1684,53 @@ private struct MediaRowDetails: View {
     }
 }
 
+/// On iOS 17 a button that is disabled when its alert comes up closes the alert
+/// and does nothing else, even once it can be tapped. There it always can be,
+/// and the library says that a folder needs a name.
+private func waitsForName(_ name: String) -> Bool {
+    guard #available(iOS 18.0, *) else { return false }
+    return name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+}
+
 private struct MoveDestinationSheet: View {
     @ObservedObject var store: LibraryStore
-    let onMove: (String?) -> Void
+    let picked: PickedMedia
+    /// The folder of the page they were picked on, where a new one is made.
+    let page: String?
+    let onMove: (MoveDestination) -> Void
     @Environment(\.dismiss) private var dismiss
     /// None while they are being read.
     @State private var folders: [MediaFolder]?
     @State private var readingTakesLong = false
+    @State private var namesNewFolder = false
+    @State private var newFolderName = ""
+
+    /// Where all of them are already. It is no place to move them to.
+    private var origin: String? {
+        let places = Set(picked.files.map(\.folderPath)
+            + picked.folders.map { ($0.path as NSString).deletingLastPathComponent })
+        return places.count == 1 ? places.first : nil
+    }
+
+    /// A folder cannot go into itself, nor into one that goes along with it.
+    private var destinations: [MediaFolder] {
+        (folders ?? []).filter { folder in
+            folder.path != origin
+                && !picked.folders.contains { folder.path == $0.path || folder.path.hasPrefix($0.path + "/") }
+        }
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                Button { onMove(nil) } label: {
-                    destination(icon: "tray") { Text("本地媒体库") }
-                }
-                .surfaceRow()
-                ForEach(folders ?? []) { folder in
-                    Button { onMove(folder.path) } label: {
-                        destination(icon: "folder") {
-                            Text(verbatim: folder.path.replacingOccurrences(of: "/", with: " / "))
-                        }
+                Section {
+                    Button { newFolderName = ""; namesNewFolder = true } label: {
+                        row(icon: "folder.badge.plus", tint: Theme.accent) { Text("新建文件夹") }
                     }
-                    .accessibilityIdentifier("move.destination.\(folder.path)")
+                    .accessibilityIdentifier("move.newFolder")
                     .surfaceRow()
                 }
-                if folders == nil && readingTakesLong { ProgressView("正在读取文件夹…").surfaceRow() }
+                Section { places }
             }
             .scrollContentBackground(.hidden).background(Theme.bg)
             .appBar(tr("移动到文件夹"))
@@ -1664,6 +1739,17 @@ private struct MoveDestinationSheet: View {
                     Button("取消") { dismiss() }.foregroundStyle(Theme.text)
                         .accessibilityIdentifier("move.cancel")
                 }
+            }
+            .alert("新建文件夹", isPresented: $namesNewFolder) {
+                TextField("文件夹名称", text: $newFolderName)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("move.nameInput")
+                Button("取消", role: .cancel) {}
+                Button("创建") { onMove(.newFolder(name: newFolderName, parent: page)) }
+                    .disabled(waitsForName(newFolderName))
+                    .accessibilityIdentifier("move.create")
+            } message: {
+                if let page { Text("将在“\((page as NSString).lastPathComponent)”中创建。") }
             }
             .task { folders = await store.allFolders() }
             .task {
@@ -1676,15 +1762,36 @@ private struct MoveDestinationSheet: View {
         .preferredColorScheme(.dark)
     }
 
+    @ViewBuilder private var places: some View {
+        if origin != "" {
+            Button { onMove(.folder(nil)) } label: {
+                row(icon: "tray") { Text("本地媒体库") }
+            }
+            .accessibilityIdentifier("move.destination.library")
+            .surfaceRow()
+        }
+        ForEach(destinations) { folder in
+            Button { onMove(.folder(folder.path)) } label: {
+                row(icon: "folder") {
+                    Text(verbatim: folder.path.replacingOccurrences(of: "/", with: " / "))
+                }
+            }
+            .accessibilityIdentifier("move.destination.\(folder.path)")
+            .surfaceRow()
+        }
+        if folders == nil && readingTakesLong { ProgressView("正在读取文件夹…").surfaceRow() }
+    }
+
     /// Destinations read as places, not as accent-coloured actions: white
-    /// names and neutral icons, like the folder rows of the library.
-    private func destination<Title: View>(icon: String, @ViewBuilder title: () -> Title) -> some View {
+    /// names and neutral icons, like the folder rows of the library. Only the
+    /// new folder has a tint.
+    private func row<Title: View>(icon: String, tint: Color? = nil, @ViewBuilder title: () -> Title) -> some View {
         // Not a Label: up to iOS 18 its second line began under the icon.
         HStack(spacing: 12) {
-            ListNameIcon(systemImage: icon)
+            ListNameIcon(systemImage: icon, tint: tint ?? Theme.muted)
             title()
                 .font(AppTypography.subheadline)
-                .foregroundStyle(Theme.text)
+                .foregroundStyle(tint ?? Theme.text)
                 // The way to a folder within folders.
                 .nameLines(2, atLargeText: 4)
                 .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }

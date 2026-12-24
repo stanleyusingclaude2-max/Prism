@@ -69,6 +69,27 @@ public enum MediaFilename {
         return url(keeping: max(1, fitting))
     }
 
+    /// The folder at `path` in `root`, with every folder on the way to it that
+    /// is not there yet. A file or a link in the way is never followed: a
+    /// computer names the path when it sends a whole folder.
+    public static func folder(at path: String, in root: URL) throws -> URL {
+        guard !path.isEmpty else { return root }
+        let names = path.unicodeScalars.split(separator: "/", omittingEmptySubsequences: false).map { String($0) }
+        guard names.allSatisfy(isValid) else { throw MediaLibraryError.invalidPath }
+        var folder = root
+        for name in names {
+            folder.appendPathComponent(name, isDirectory: true)
+            if lookUp(folder) == ENOENT {
+                // Another writer may make it at the same moment.
+                do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false) }
+                catch { guard lookUp(folder) == 0 else { throw error } }
+            }
+            let values = try folder.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard values.isDirectory == true, values.isSymbolicLink != true else { throw MediaLibraryError.invalidPath }
+        }
+        return folder
+    }
+
     /// Moves a finished file into `directory` under `name`, or under the next
     /// free number. A file that is already there is never replaced.
     public static func place(_ file: URL, named name: String, in directory: URL) throws -> URL {

@@ -1975,7 +1975,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(waitForLabel(copy, "地址已复制", timeout: 5))
         let page = try answer(from: address, ["GET \(session) HTTP/1.1"])
         XCTAssertTrue(page.hasPrefix("HTTP/1.1 200"), page)
-        XCTAssertTrue(page.contains("把视频或图片拖到这里"))
+        XCTAssertTrue(page.contains("把视频、图片或文件夹拖到这里"))
 
         // The page asks about each file before it sends it.
         let small = try answer(from: address, ["GET \(session)status HTTP/1.1", "X-Prism-File-Size: 1000"])

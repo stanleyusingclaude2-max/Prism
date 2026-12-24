@@ -144,6 +144,27 @@ struct SecondaryButtonStyle: ButtonStyle {
     }
 }
 
+/// A round button over video and photos.
+struct ChromeIconButtonStyle: ButtonStyle {
+    var prominent = false
+    var diameter: CGFloat = 44
+    var quiet = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(width: diameter, height: diameter)
+            .foregroundStyle(prominent ? Theme.onAccent : Theme.text)
+            .background {
+                if prominent { AccentFillBackground(shape: Circle()) } else if !quiet { GlassBackground(shape: Circle(), darkness: 0.2) }
+            }
+            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
+            // The corners belong to the button too. A touch there went to the
+            // picture, and that hid the controls.
+            .contentShape(Rectangle())
+    }
+}
+
 extension View {
     /// Room for a finger around a button's label. Only what is drawn takes a
     /// touch: an empty frame does not, nor one that is set on the button

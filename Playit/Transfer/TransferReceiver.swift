@@ -259,7 +259,7 @@ final class TransferReceiver: @unchecked Sendable {
             return
         }
         do {
-            guard let filename = try TransferFilePolicy.uploadFilename(target: head.target, token: token) else {
+            guard let destination = try TransferFilePolicy.uploadDestination(target: head.target, token: token) else {
                 client.reject(404, tr("地址不存在，请使用手机当前显示的地址。"))
                 return
             }
@@ -272,7 +272,7 @@ final class TransferReceiver: @unchecked Sendable {
                     return
                 }
                 if let receipt = receipts[id] {
-                    guard receipt.originalName == filename, receipt.byteCount == length else {
+                    guard receipt.originalName == destination.path, receipt.byteCount == length else {
                         client.reject(400, tr("请求格式无效。"))
                         return
                     }
@@ -293,6 +293,10 @@ final class TransferReceiver: @unchecked Sendable {
                 client.reject(507, tr("手机剩余空间不足，请清理空间后重试。"))
                 return
             }
+            // Said before the file is sent rather than after it.
+            guard !MediaFilename.isTooLong(rootURL.appendingPathComponent(destination.folder, isDirectory: true)) else {
+                throw TransferHTTPError.invalidFilename
+            }
             let temporaryDirectory = rootURL.appendingPathComponent(Self.incomingFolderName, isDirectory: true)
             try FileManager.default.createDirectory(at: temporaryDirectory, withIntermediateDirectories: true)
             let info = try temporaryDirectory.resourceValues(forKeys: [.isSymbolicLinkKey])
@@ -300,7 +304,7 @@ final class TransferReceiver: @unchecked Sendable {
                 client.reject(500, tr("无法安全创建接收文件，请检查媒体目录。"))
                 return
             }
-            try client.beginUpload(filename: filename, total: length,
+            try client.beginUpload(of: destination, total: length,
                                    temporaryURL: temporaryDirectory.appendingPathComponent(client.id.uuidString + ".part"))
             if let expectation = head.headers["expect"] {
                 guard expectation.lowercased() == "100-continue" else {
@@ -326,13 +330,17 @@ final class TransferReceiver: @unchecked Sendable {
     }
 
     /// Saves a complete upload under its own name, or the next free number,
-    /// numbered and shortened as the library does with every other import.
-    fileprivate func commit(temporaryURL: URL, filename: String, byteCount: Int64, requestID: UUID?) throws -> String {
-        let savedName = try MediaFilename.place(temporaryURL, named: filename, in: rootURL).lastPathComponent
+    /// numbered and shortened as the library does with every other import. Its
+    /// folder is made only now: a folder whose files all fail leaves nothing.
+    fileprivate func commit(temporaryURL: URL, destination: UploadDestination, byteCount: Int64,
+                            requestID: UUID?) throws -> UploadDestination {
+        let folder = try MediaFilename.folder(at: destination.folder, in: rootURL)
+        let name = try MediaFilename.place(temporaryURL, named: destination.filename, in: folder).lastPathComponent
+        let saved = UploadDestination(filename: name, folder: destination.folder)
         if let requestID {
-            receipts.record(id: requestID, originalName: filename, byteCount: byteCount, savedName: savedName)
+            receipts.record(id: requestID, originalName: destination.path, byteCount: byteCount, savedName: saved.path)
         }
-        return savedName
+        return saved
     }
 }
 
@@ -348,6 +356,7 @@ fileprivate final class TransferConnection {
     private var temporaryURL: URL?
     private var file: FileHandle?
     var requestID: UUID?
+    private var destination = UploadDestination(filename: "")
     private var upload: TransferUpload?
     private var lastPublication = 0.0
 
@@ -412,11 +421,12 @@ fileprivate final class TransferConnection {
         }
     }
 
-    func beginUpload(filename: String, total: Int64, temporaryURL: URL) throws {
+    func beginUpload(of destination: UploadDestination, total: Int64, temporaryURL: URL) throws {
         try Data().write(to: temporaryURL, options: .withoutOverwriting)
         self.temporaryURL = temporaryURL
+        self.destination = destination
         file = try FileHandle(forWritingTo: temporaryURL)
-        let upload = TransferUpload(id: id, name: filename, receivedBytes: 0,
+        let upload = TransferUpload(id: id, name: destination.filename, receivedBytes: 0,
                                     totalBytes: total, state: .receiving)
         self.upload = upload
         owner?.publish(upload)
@@ -449,13 +459,14 @@ fileprivate final class TransferConnection {
             try file?.synchronize()
             try file?.close()
             file = nil
-            current.name = try owner.commit(temporaryURL: temporaryURL, filename: current.name,
-                                            byteCount: current.totalBytes, requestID: requestID)
+            let saved = try owner.commit(temporaryURL: temporaryURL, destination: destination,
+                                         byteCount: current.totalBytes, requestID: requestID)
             self.temporaryURL = nil
+            current.name = saved.filename
             current.state = .completed
             upload = current
             owner.publish(current)
-            respondJSON(201, ["message": tr("已存入媒体库"), "filename": current.name])
+            respondJSON(201, ["message": tr("已存入媒体库"), "filename": saved.path])
         } catch {
             reject(500, tr("无法保存文件：%@", userMessage(for: error)))
         }

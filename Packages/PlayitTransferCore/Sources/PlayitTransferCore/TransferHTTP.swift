@@ -93,6 +93,20 @@ public struct TransferNetworkContinuity: Sendable {
     }
 }
 
+/// What an upload says about its file: the name, and the folder of the library
+/// it goes into when a whole folder is sent ("旅行/第 1 天"), "" otherwise.
+public struct UploadDestination: Equatable, Sendable {
+    public let filename: String
+    public let folder: String
+
+    public init(filename: String, folder: String = "") {
+        self.filename = filename
+        self.folder = folder
+    }
+
+    public var path: String { folder.isEmpty ? filename : folder + "/" + filename }
+}
+
 public enum TransferFilePolicy {
     /// The first UUID field contains 32 random bits. Eight lowercase hex digits
     /// keep the temporary local-network address practical to type by hand.
@@ -126,15 +140,8 @@ public enum TransferFilePolicy {
     /// `CharacterSet.controlCharacters` also holds the joiner inside emoji
     /// such as 🏃‍♂️.
     public static func validatedFilename(_ input: String) throws -> String {
-        let name = input.precomposedStringWithCanonicalMapping
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let first = name.unicodeScalars.first, first != ".",
-              !name.unicodeScalars.contains(where: {
-                  $0 == "/" || $0 == "\\" || $0.value < 0x20 || (0x7F...0x9F).contains($0.value)
-              }),
-              (name as NSString).lastPathComponent == name else {
-            throw TransferHTTPError.invalidFilename
-        }
+        let name = try validatedName(input)
+        guard (name as NSString).lastPathComponent == name else { throw TransferHTTPError.invalidFilename }
         let fileExtension = (name as NSString).pathExtension.lowercased()
         guard supportedExtensions.contains(fileExtension) else {
             throw TransferHTTPError.unsupportedFile
@@ -142,17 +149,42 @@ public enum TransferFilePolicy {
         return name
     }
 
+    /// The rules for a name, whether of a file or of a folder.
+    private static func validatedName(_ input: String) throws -> String {
+        let name = input.precomposedStringWithCanonicalMapping
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let first = name.unicodeScalars.first, first != ".",
+              !name.unicodeScalars.contains(where: {
+                  $0 == "/" || $0 == "\\" || $0.value < 0x20 || (0x7F...0x9F).contains($0.value)
+              }) else {
+            throw TransferHTTPError.invalidFilename
+        }
+        return name
+    }
+
+    /// The way to a folder inside the library. Each name on it has to pass by
+    /// itself, so none can lead out of the library or into a hidden folder.
+    public static func validatedFolder(_ input: String) throws -> String {
+        guard !input.isEmpty else { return "" }
+        return try input.unicodeScalars.split(separator: "/", omittingEmptySubsequences: false)
+            .map { try validatedName(String($0)) }
+            .joined(separator: "/")
+    }
+
     /// The URL must identify this receiver session exactly; a query cannot
-    /// change the target directory or access files outside the media root.
-    public static func uploadFilename(target: String, token: String) throws -> String? {
+    /// name a place outside the media root.
+    public static func uploadDestination(target: String, token: String) throws -> UploadDestination? {
         guard let components = URLComponents(string: target),
               components.scheme == nil, components.host == nil,
               components.percentEncodedPath == "/\(token)/upload" else { return nil }
-        let names = (components.queryItems ?? []).filter { $0.name == "name" }
-        guard names.count == 1, let name = names.first?.value else {
+        let query = components.queryItems ?? []
+        let names = query.filter { $0.name == "name" }
+        let folders = query.filter { $0.name == "folder" }
+        guard names.count == 1, let name = names.first?.value, folders.count <= 1 else {
             throw TransferHTTPError.invalidFilename
         }
-        return try validatedFilename(name)
+        return UploadDestination(filename: try validatedFilename(name),
+                                 folder: try validatedFolder(folders.first?.value ?? ""))
     }
 
     public static func isSameOrigin(_ origin: String?, authority: String) -> Bool {

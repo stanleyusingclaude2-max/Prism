@@ -14,6 +14,19 @@ extension View {
     func messageAlert(_ messages: [AppMessage], waits: Bool) -> some View {
         modifier(MessageAlert(messages: messages, waits: waits))
     }
+
+    /// Asks before files are deleted. An alert, as nothing deleted comes back. A
+    /// confirmation dialog is a bubble on an iPad and, from iOS 26, on an iPhone:
+    /// its arrow points at the view the dialog belongs to, and in the middle of
+    /// the page that was some other file.
+    func fileDeletionAlert(count: Int, isPresented: Binding<Bool>, onDelete: @escaping () -> Void) -> some View {
+        alert("删除 \(count) 个文件？", isPresented: isPresented) {
+            Button("取消", role: .cancel) {}
+            Button("删除", role: .destructive, action: onDelete)
+        } message: {
+            Text("文件将从 Prism 的本地媒体库中删除，变空的文件夹会自动清理。")
+        }
+    }
 }
 
 extension UIApplication {

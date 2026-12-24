@@ -25,9 +25,9 @@ final class TransferHTTPTests: XCTestCase {
 
     func testShortSessionTokenMustMatchExactly() throws {
         let token = "a1b2c3d4"
-        XCTAssertEqual(try TransferFilePolicy.uploadFilename(target: "/a1b2c3d4/upload?name=clip.mp4", token: token), "clip.mp4")
+        XCTAssertEqual(try TransferFilePolicy.uploadDestination(target: "/a1b2c3d4/upload?name=clip.mp4", token: token)?.path, "clip.mp4")
         for path in ["/a1b2c3d5/upload", "/A1B2C3D4/upload", "/a1b2c3d4extra/upload", "/a1b2c3d/upload"] {
-            XCTAssertNil(try TransferFilePolicy.uploadFilename(target: path + "?name=clip.mp4", token: token))
+            XCTAssertNil(try TransferFilePolicy.uploadDestination(target: path + "?name=clip.mp4", token: token))
         }
     }
 
@@ -60,9 +60,9 @@ final class TransferHTTPTests: XCTestCase {
     func testRootBrowserEntryDoesNotEnableTokenlessUploads() throws {
         let token = "a1b2c3d4"
         for target in ["/upload?name=clip.mp4", "/upload/?name=clip.mp4", "/wrong/upload?name=clip.mp4"] {
-            XCTAssertNil(try TransferFilePolicy.uploadFilename(target: target, token: token), target)
+            XCTAssertNil(try TransferFilePolicy.uploadDestination(target: target, token: token), target)
         }
-        XCTAssertEqual(try TransferFilePolicy.uploadFilename(target: "/a1b2c3d4/upload?name=clip.mp4", token: token), "clip.mp4")
+        XCTAssertEqual(try TransferFilePolicy.uploadDestination(target: "/a1b2c3d4/upload?name=clip.mp4", token: token)?.path, "clip.mp4")
     }
 
     func testInitialUnavailableNetworkSnapshotsDoNotCancelStartup() {
@@ -146,7 +146,7 @@ final class TransferHTTPTests: XCTestCase {
         }
         XCTAssertEqual(try TransferFilePolicy.validatedFilename(" clip.mp4 "), "clip.mp4")
         let encoded = try XCTUnwrap(long.addingPercentEncoding(withAllowedCharacters: .alphanumerics))
-        XCTAssertEqual(try TransferFilePolicy.uploadFilename(target: "/token/upload?name=" + encoded, token: "token"), long)
+        XCTAssertEqual(try TransferFilePolicy.uploadDestination(target: "/token/upload?name=" + encoded, token: "token")?.path, long)
         let request = "POST /token/upload?name=\(encoded) HTTP/1.1\r\nHost: 192.168.1.8:8080\r\n\r\n"
         XCTAssertNotNil(try TransferRequestHead.parse(Data(request.utf8)))
     }
@@ -160,12 +160,38 @@ final class TransferHTTPTests: XCTestCase {
     }
 
     func testSessionAndEncodedFilenameValidation() throws {
-        XCTAssertEqual(try TransferFilePolicy.uploadFilename(target: "/token/upload?name=%E6%B5%B7%E8%BE%B9.mp4", token: "token"), "海边.mp4")
-        XCTAssertNil(try TransferFilePolicy.uploadFilename(target: "/wrong/upload?name=clip.mp4", token: "token"))
-        XCTAssertNil(try TransferFilePolicy.uploadFilename(target: "/token%2fupload?name=clip.mp4", token: "token"))
-        XCTAssertThrowsError(try TransferFilePolicy.uploadFilename(target: "/token/upload?name=..%2Fescape.mp4", token: "token"))
-        XCTAssertThrowsError(try TransferFilePolicy.uploadFilename(target: "/token/upload?name=one.mp4&name=two.mp4", token: "token"))
-        XCTAssertThrowsError(try TransferFilePolicy.uploadFilename(target: "/token/upload", token: "token"))
+        XCTAssertEqual(try TransferFilePolicy.uploadDestination(target: "/token/upload?name=%E6%B5%B7%E8%BE%B9.mp4", token: "token"),
+                       UploadDestination(filename: "海边.mp4"))
+        XCTAssertNil(try TransferFilePolicy.uploadDestination(target: "/wrong/upload?name=clip.mp4", token: "token"))
+        XCTAssertNil(try TransferFilePolicy.uploadDestination(target: "/token%2fupload?name=clip.mp4", token: "token"))
+        XCTAssertThrowsError(try TransferFilePolicy.uploadDestination(target: "/token/upload?name=..%2Fescape.mp4", token: "token"))
+        XCTAssertThrowsError(try TransferFilePolicy.uploadDestination(target: "/token/upload?name=one.mp4&name=two.mp4", token: "token"))
+        XCTAssertThrowsError(try TransferFilePolicy.uploadDestination(target: "/token/upload", token: "token"))
+    }
+
+    func testAFolderSentFromAComputerKeepsItsWay() throws {
+        let target = "/token/upload?name=IMG_1.MOV&folder=%E6%97%85%E8%A1%8C%2F%E7%AC%AC%201%20%E5%A4%A9"
+        let destination = try XCTUnwrap(TransferFilePolicy.uploadDestination(target: target, token: "token"))
+        XCTAssertEqual(destination.filename, "IMG_1.MOV")
+        XCTAssertEqual(destination.folder, "旅行/第 1 天")
+        XCTAssertEqual(destination.path, "旅行/第 1 天/IMG_1.MOV")
+        XCTAssertEqual(try TransferFilePolicy.uploadDestination(target: "/token/upload?name=a.mp4&folder=", token: "token"),
+                       UploadDestination(filename: "a.mp4"))
+        // A Mac's names come apart ("e" and its accent), the library's do not.
+        XCTAssertEqual(try TransferFilePolicy.validatedFolder("E\u{301}te\u{301}/ Plage "), "\u{c9}t\u{e9}/Plage")
+    }
+
+    func testAFolderCannotLeadOutOfTheLibrary() {
+        for folder in ["..", "../a", "a/..", "a/../b", "/", "/a", "a/", "a//b", ".hidden", "a/.playit-incoming", ".",
+                       "a\\b", "a\nb", "a\0", " ", "a/ /b", "..\u{2F}\u{301}a"] {
+            XCTAssertThrowsError(try TransferFilePolicy.validatedFolder(folder), folder.debugDescription) {
+                XCTAssertEqual($0 as? TransferHTTPError, .invalidFilename)
+            }
+        }
+        for query in ["name=a.mp4&folder=..%2Fb", "name=a.mp4&folder=a&folder=b", "folder=a", "name=a%2Fb.mp4&folder=c"] {
+            XCTAssertThrowsError(try TransferFilePolicy.uploadDestination(target: "/token/upload?" + query, token: "token"), query)
+        }
+        XCTAssertNil(try TransferFilePolicy.uploadDestination(target: "/wrong/upload?name=a.mp4&folder=a", token: "token"))
     }
 
     func testOriginMustMatchPublishedAuthorityExactly() {

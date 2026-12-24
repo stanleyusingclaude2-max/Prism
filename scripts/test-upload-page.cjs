@@ -35,7 +35,7 @@ async function page(online = true, lang = 'zh-Hans') {
   document.createElement = () => new Element();
   class Upload extends EventTarget {
     constructor() { super(); this.upload = new Element(); }
-    open() {}
+    open(_, url) { this.query = Object.fromEntries(new URL(url, 'http://phone.test').searchParams); }
     setRequestHeader(key, value) { if (key === 'X-Prism-Upload-ID') this.id = value; }
     send(file) { this.file = file; requests.push(this); }
     async fail() { this.dispatchEvent(new Event('error')); await settle(); }
@@ -65,9 +65,28 @@ async function page(online = true, lang = 'zh-Hans') {
       ui.picker.dispatchEvent(new Event('change'));
       await settle();
     },
-    states: () => ui.queue.children.map(row => row.className.split(' ')[1])
+    states: () => ui.queue.children.map(row => row.className.split(' ')[1]),
+    names: () => (ui.queue?.children ?? []).map(row => row.children[0].children[0].children[0].textContent),
+    // Lets go of files and folders somewhere on the page.
+    async drop(...entries) {
+      const items = entries.map(entry => ({kind: 'file', webkitGetAsEntry: () => entry}));
+      // A browser lists a folder among the files too, as one without contents.
+      const files = entries.map(entry => entry.isFile ? entry.content : {name: entry.name, size: 0});
+      document.dispatchEvent(Object.assign(new Event('drop'), {dataTransfer: {items, files, types: ['Files']}}));
+      await settle(); await settle();
+    }
   };
 }
+
+// What `webkitGetAsEntry` gives for a file, and for a folder, whose contents
+// come in pieces as in the browsers.
+const file = (name, size = 4) => ({name, isFile: true, isDirectory: false, content: {name, size}, file(done) { done(this.content); }});
+const folder = (name, ...entries) => ({name, isFile: false, isDirectory: true, createReader: () => ({
+  readEntries(done, failed) {
+    if (entries[0] === 'locked') { failed(new Error('Not allowed')); return; }
+    done(entries.splice(0, 2));
+  }
+})});
 
 test('first network error holds seven further files until explicit, successful reconnect', async () => {
   const p = await page();
@@ -312,4 +331,66 @@ test('sizes read as on the phone, in the language of the page', async () => {
     const meta = p.ui.queue.children[0].children[0].children[0].children[1];
     assert.equal(meta.textContent, sent + ' · 48%');
   }
+});
+
+test('a dropped folder arrives with its folders, in order, without what is no video or picture', async () => {
+  const p = await page();
+  await p.drop(folder('旅行',
+    folder('第 10 天', file('b.jpg')), folder('第 2 天', file('IMG_10.MOV'), file('IMG_9.MOV'), file('.DS_Store'), file('notes.txt')),
+    file('封面.png'), file('Thumbs.db'), file('字幕.srt'), folder('.hidden', file('c.mp4')), folder('空')));
+  assert.deepEqual(p.names(), ['旅行/封面.png', '旅行/第 2 天/IMG_9.MOV', '旅行/第 2 天/IMG_10.MOV', '旅行/第 10 天/b.jpg']);
+  assert.equal(p.ui.notice.hidden, false);
+  assert.equal(p.ui.notice.textContent, labels.skipped.replace('{0}', '2'));
+  for (let i = 0; i < 4; i++) await p.requests[i].finish(201, {filename: p.names()[i]});
+  assert.deepEqual(p.requests.map(x => x.query), [
+    {name: '封面.png', folder: '旅行'}, {name: 'IMG_9.MOV', folder: '旅行/第 2 天'},
+    {name: 'IMG_10.MOV', folder: '旅行/第 2 天'}, {name: 'b.jpg', folder: '旅行/第 10 天'}]);
+  assert.deepEqual(p.states(), Array(4).fill('completed'));
+});
+
+test('files beside a dropped folder go to the top of the library, and say what is wrong with them', async () => {
+  const p = await page();
+  await p.drop(file('a.mp4'), folder('夹', file('b.mp4')), file('c.txt'));
+  assert.deepEqual(p.names(), ['a.mp4', 'c.txt', '夹/b.mp4']);
+  assert.deepEqual(p.states(), ['uploading', 'failed', 'waiting']);
+  assert.deepEqual(p.requests[0].query, {name: 'a.mp4'});
+  assert.equal(p.ui.notice.hidden, true);
+});
+
+test('files dropped anywhere on the page are taken, and nothing but files', async () => {
+  const p = await page();
+  await p.drop(file('a.mp4'), file('b.png'));
+  assert.deepEqual(p.names(), ['a.mp4', 'b.png']);
+  await p.drop();
+  assert.equal(p.names().length, 2);
+});
+
+test('a folder with nothing to send says so, until something else is chosen', async () => {
+  const p = await page();
+  await p.drop(folder('文档', file('a.pdf'), folder('System Volume Information', 'locked')));
+  assert.equal(p.names().length, 0);
+  assert.equal(p.ui.notice.textContent, labels.nothingInFolder);
+  assert.equal(p.ui.notice.hidden, false);
+  await p.enqueue(1);
+  assert.equal(p.ui.notice.hidden, true);
+});
+
+test('a chosen folder is sent like a dropped one', async () => {
+  const p = await page();
+  p.ui.folderPicker.files = ['夹/b.mp4', '夹/.DS_Store', '夹/内/a.jpg', '夹/.隐藏/c.jpg', '夹/说明.txt']
+    .map(path => ({name: path.split('/').pop(), size: 4, webkitRelativePath: path}));
+  p.ui.folderPicker.dispatchEvent(new Event('change'));
+  await settle();
+  assert.deepEqual(p.names(), ['夹/b.mp4', '夹/内/a.jpg']);
+  assert.deepEqual(p.requests[0].query, {name: 'b.mp4', folder: '夹'});
+  assert.equal(p.ui.notice.textContent, labels.skipped.replace('{0}', '1'));
+});
+
+test('an expired page takes no folder', async () => {
+  const p = await page();
+  p.phone.now = 3600001;
+  p.timers[1000]();
+  await p.drop(folder('夹', file('b.mp4')));
+  assert.equal(p.names().length, 0);
+  assert.equal(p.ui.chooseFolder.disabled, true);
 });

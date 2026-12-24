@@ -4,20 +4,23 @@ import UIKit
 /// The label of a list row: a neutral icon in a column of its own and a white
 /// title, so the titles of a list line up and its separators start under them.
 /// The column grows with the text size: at a fixed 28 points the larger
-/// symbols of the accessibility sizes ran into the titles.
+/// symbols of the accessibility sizes ran into the titles. Only a row that
+/// deletes something has a tint.
 struct ListRowLabel: View {
     private let title: LocalizedStringKey
     private let systemImage: String
+    private let tint: Color?
 
-    init(_ title: LocalizedStringKey, systemImage: String) {
+    init(_ title: LocalizedStringKey, systemImage: String, tint: Color? = nil) {
         self.title = title
         self.systemImage = systemImage
+        self.tint = tint
     }
 
     var body: some View {
         HStack(spacing: 12) {
-            ListRowIcon(systemImage: systemImage)
-            ListRowTitle(title)
+            ListRowIcon(systemImage: systemImage, tint: tint ?? Theme.muted)
+            ListRowTitle(title, tint: tint ?? Theme.text)
         }
     }
 }
@@ -325,6 +328,7 @@ private struct ChoiceMenuButton: UIViewRepresentable {
 /// line up with them.
 struct ListRowIcon: View {
     let systemImage: String
+    var tint = Theme.muted
     @ScaledMetric(relativeTo: .body) private var width: CGFloat = 28
     /// The same for every icon. In the accessibility sizes a tall symbol, such
     /// as the one for sharing, made its row up to 19 points higher than the
@@ -333,7 +337,7 @@ struct ListRowIcon: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(tint)
             .frame(width: width, height: height)
             .accessibilityHidden(true)
     }
@@ -344,27 +348,31 @@ struct ListRowIcon: View {
 /// five letters a line, and "sample-rotated.mov" became "sampl", "e-", "rot…ov".
 struct ListNameIcon: View {
     let systemImage: String
+    var tint = Theme.muted
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        if !dynamicTypeSize.isAccessibilitySize { ListRowIcon(systemImage: systemImage) }
+        if !dynamicTypeSize.isAccessibilitySize { ListRowIcon(systemImage: systemImage, tint: tint) }
     }
 }
 
 private struct ListRowTitle: View {
     private let title: Text
+    private let tint: Color
 
-    init(_ title: LocalizedStringKey) {
+    init(_ title: LocalizedStringKey, tint: Color = Theme.text) {
         self.title = Text(title)
+        self.tint = tint
     }
 
     init(verbatim title: String) {
         self.title = Text(verbatim: title)
+        tint = Theme.text
     }
 
     var body: some View {
         title
-            .foregroundStyle(Theme.text)
+            .foregroundStyle(tint)
             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     }
 }

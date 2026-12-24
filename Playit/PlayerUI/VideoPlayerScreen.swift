@@ -49,6 +49,9 @@ struct VideoPlayerScreen: View {
     let onAutoLockChange: (Bool) -> Void
     let onSelect: (Int) -> Void
     let onSaveExternal: () async throws -> Void
+    let onDelete: () async throws -> Void
+    /// The deleted video was not the only one, and another one takes its place.
+    let onDeleted: () -> Void
     let onMetadata: (Double, Int, Int) -> Void
     let onPlaybackPosition: (Double, Double) -> Void
     private var item: MediaItem { entry.item }
@@ -74,6 +77,7 @@ struct VideoPlayerScreen: View {
     @State private var showsGestureGuide = false
     @State private var pendingGestureGuide = false
     @State private var pendingABEditor = false
+    @State private var pendingDeletion = false
     @State private var pendingVideoSelection: Int?
     @State private var isSwitchingVideo = false
     @State private var waitsForOptionsDismissal = false
@@ -102,6 +106,7 @@ struct VideoPlayerScreen: View {
          resumePosition: Double?, orientationSession: Binding<UUID?>,
          onFullscreenChange: @escaping (Bool) -> Void, onAutoLockChange: @escaping (Bool) -> Void,
          onSelect: @escaping (Int) -> Void, onSaveExternal: @escaping () async throws -> Void,
+         onDelete: @escaping () async throws -> Void, onDeleted: @escaping () -> Void,
          onMetadata: @escaping (Double, Int, Int) -> Void,
          onPlaybackPosition: @escaping (Double, Double) -> Void) {
         self.entry = entry
@@ -111,6 +116,8 @@ struct VideoPlayerScreen: View {
         self.onAutoLockChange = onAutoLockChange
         self.onSelect = onSelect
         self.onSaveExternal = onSaveExternal
+        self.onDelete = onDelete
+        self.onDeleted = onDeleted
         self.onMetadata = onMetadata
         self.onPlaybackPosition = onPlaybackPosition
         _orientationSession = orientationSession
@@ -286,6 +293,10 @@ struct VideoPlayerScreen: View {
                                  onShowGestureGuide: {
                                      pendingGestureGuide = true
                                      showsOptions = false
+                                 },
+                                 onDelete: {
+                                     pendingDeletion = true
+                                     showsOptions = false
                                  })
         }
         .sheet(isPresented: $showsGestureGuide, onDismiss: { refreshChrome(reveal: true) }) {
@@ -321,7 +332,7 @@ struct VideoPlayerScreen: View {
     private var controlsAreVisible: Bool { chrome.isVisible && !controller.isLocked }
     private var isPresentingOptions: Bool {
         showsOptions || showsSubtitleImporter || pendingSubtitleImport || showsGestureGuide || pendingGestureGuide ||
-            pendingABEditor || waitsForOptionsDismissal || framePresentation != nil || pendingVideoSelection != nil ||
+            pendingABEditor || pendingDeletion || waitsForOptionsDismissal || framePresentation != nil || pendingVideoSelection != nil ||
             isSwitchingVideo
     }
     private var needsLoadingIndicator: Bool {
@@ -1081,6 +1092,10 @@ struct VideoPlayerScreen: View {
             pendingVideoSelection = nil
             selectVideo(target)
             return
+        } else if pendingDeletion {
+            pendingDeletion = false
+            deleteVideo()
+            return
         } else if pendingSubtitleImport {
             pendingSubtitleImport = false
             showsSubtitleImporter = true
@@ -1125,13 +1140,38 @@ struct VideoPlayerScreen: View {
     private func selectVideo(_ target: Int) {
         guard entries.indices.contains(target), target != index, !isSwitchingVideo else { return }
         savePlaybackPosition()
+        leaveVideo { onSelect(target) }
+    }
+
+    /// Stops this video, and then the session shows another one.
+    private func leaveVideo(then showOther: @escaping @MainActor @Sendable () -> Void) {
         isSwitchingVideo = true
         cancelAutoHide()
         // A landscape session carries over, so the screen does not rotate back and forth.
         if !isFullscreen { restoreOrientation() }
         controller.stop {
             guard isSwitchingVideo else { return }
-            onSelect(target)
+            showOther()
+        }
+    }
+
+    /// The video stays open until its file is gone, so it is still there if the
+    /// file cannot be deleted.
+    private func deleteVideo() {
+        guard !isSwitchingVideo else { return }
+        isSwitchingVideo = true
+        controller.pause()
+        Task {
+            do {
+                try await onDelete()
+            } catch {
+                isSwitchingVideo = false
+                controller.errorMessage = userMessage(for: error)
+                return
+            }
+            // It may have been closed meanwhile.
+            guard isSwitchingVideo else { return }
+            if entries.count > 1 { leaveVideo { onDeleted() } } else { closePlayer() }
         }
     }
 
@@ -1465,25 +1505,5 @@ private struct ScreenSeekPreview: View {
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("player.screenSeekPreview")
-    }
-}
-
-private struct ChromeIconButtonStyle: ButtonStyle {
-    var prominent = false
-    var diameter: CGFloat = 44
-    var quiet = false
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(width: diameter, height: diameter)
-            .foregroundStyle(prominent ? Theme.onAccent : Theme.text)
-            .background {
-                if prominent { AccentFillBackground(shape: Circle()) } else if !quiet { GlassBackground(shape: Circle(), darkness: 0.2) }
-            }
-            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
-            // The corners belong to the button too. A touch there went to the
-            // picture, and that hid the controls.
-            .contentShape(Rectangle())
     }
 }

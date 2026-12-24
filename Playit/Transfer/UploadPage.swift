@@ -20,10 +20,11 @@ enum UploadPage {
         ("pageTitle", "Prism · 传文件到 iPhone"),
         ("connecting", "正在连接 iPhone"),
         ("headline", "电脑里的片段，轻松带过来。"),
-        ("lead", "选择视频或图片，直接传入手机媒体库。支持批量上传。"),
-        ("dropTitle", "把视频或图片拖到这里"),
+        ("lead", "选择视频或图片，直接传入手机媒体库。文件夹会保留原来的结构。"),
+        ("dropTitle", "把视频、图片或文件夹拖到这里"),
         ("formats", "MP4、MOV、MKV、AVI、JPG、PNG、HEIC 等常见格式"),
         ("choose", "选择文件"),
+        ("chooseFolder", "选择文件夹"),
         ("queueTitle", "传输列表"),
         ("noFiles", "还没有文件"),
         ("emptyQueue", "添加文件后，进度会显示在这里。"),
@@ -72,6 +73,8 @@ enum UploadPage {
         ("cancelledCleanup", "已取消，手机端的临时文件将清理。"),
         ("cannotStart", "无法开始上传，请确认浏览器仍可访问手机地址后重试。"),
         ("noSpace", "手机剩余空间不足，请清理空间后重试。"),
+        ("nothingInFolder", "文件夹里没有可以上传的视频或图片。"),
+        ("skipped", "已跳过不支持的文件：%lld"),
     ]
 
     private static func scriptTexts() -> String {
@@ -123,11 +126,11 @@ enum UploadPage {
     @font-face{font-family:"D-DIN";font-style:normal;font-weight:400;src:url("fonts/D-DIN.otf") format("opentype");font-display:swap}
     @font-face{font-family:"D-DIN";font-style:normal;font-weight:700;src:url("fonts/D-DIN-Bold.otf") format("opentype");font-display:swap}
     :root{color-scheme:dark;--bg:#08090c;--surface:#131519;--raised:#1f2226;--line:rgba(255,255,255,.08);--text:#f2f3f5;--muted:#abb0b6;--accent:#9ed8fa;--accent-deep:#84c3ed;--accent-soft:#122f3f;--success:#96d6b6;--danger:#ef9d93}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(80% 300px at 18% -60px,rgba(158,216,250,.10),transparent 70%),radial-gradient(60% 260px at 88% -80px,rgba(176,156,255,.06),transparent 70%),var(--bg);background-attachment:fixed;color:var(--text);font:15px/1.6 "D-DIN",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}:lang(tr) body,:lang(vi) body,:lang(ar) body,:lang(hi) body,:lang(th) body,:lang(ru) body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:5px}button:disabled{cursor:default;opacity:.45}.wrap{max-width:1080px;margin:0 auto;padding:42px 28px 56px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}.logo{font-size:38px;line-height:1;font-weight:700;letter-spacing:-1.8px;color:var(--accent);text-decoration:none}.status{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:12px}.dot{width:6px;height:6px;background:currentColor;border-radius:50%}.status.offline{background:var(--raised);color:var(--muted)}h1{font-size:30px;line-height:1.4;letter-spacing:-.5px;margin:0 0 8px}p{margin:0}.lead{color:var(--muted);margin-bottom:28px}.columns{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px}.drop{min-height:255px;border:1px dashed rgba(158,216,250,.28);border-radius:20px;background-color:var(--surface);background-image:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 20px;gap:11px;transition:border-color .15s,background .15s}.drop.dragging{border-color:var(--accent);background:var(--accent-soft)}.drop svg{width:36px;height:36px;color:var(--accent);margin-bottom:4px}.drop h2{font-size:20px;line-height:1.4;margin:0}.drop p{color:var(--muted);font-size:13px}.primary{border:0;border-radius:11px;background:linear-gradient(180deg,var(--accent),var(--accent-deep));box-shadow:inset 0 1px 0 rgba(255,255,255,.45);color:#061925;font-weight:700;padding:10px 24px;min-height:44px;margin-top:8px}.aside{border:1px solid var(--line);background-color:var(--surface);background-image:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%);border-radius:20px;padding:23px}.eyebrow{font-size:12px;color:var(--muted)}.capacity{font-size:27px;font-weight:700;letter-spacing:-.5px;margin:4px 0 22px;font-variant-numeric:tabular-nums}.aside h2{font-size:14px;margin:0 0 12px}.steps{padding-inline-start:19px;color:var(--muted);font-size:13px;margin:0}.steps li{margin:10px 0}.aside .note{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;font-size:12px;color:var(--muted)}.queueHeader{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:32px 0 14px}.queueHeader h2{font-size:16px;margin:0}.queueSummary{font-size:12px;color:var(--muted)}.empty{padding:25px;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}.queue{display:flex;flex-direction:column;gap:10px}.file{background-color:var(--surface);background-image:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%);border:1px solid var(--line);border-radius:14px;padding:15px 16px}.fileTop{display:flex;align-items:flex-start;gap:12px}.fileIcon{font-size:20px;color:var(--muted);line-height:24px}.fileDetails{flex:1;min-width:0}.fileName{font-size:14px;font-weight:700;overflow-wrap:anywhere;line-height:1.6}.fileMeta{color:var(--muted);font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}.fileState{font-size:12px;color:var(--accent);white-space:nowrap;padding-top:2px}.file.completed .fileState{color:var(--success)}.file.failed .fileState,.file.failed .fileMeta{color:var(--danger)}.file.cancelled .fileState{color:var(--muted)}.fileActions{display:flex;gap:8px;align-items:center;margin-inline-start:6px}.secondary{border:1px solid var(--line);border-radius:8px;min-height:36px;background:var(--raised);color:var(--text);padding:5px 10px;font-size:12px}.cancel{background:transparent;color:var(--muted)}progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:4px;border:0;border-radius:4px;overflow:hidden;margin:12px 0 0;background:var(--raised)}progress::-webkit-progress-bar{background:var(--raised)}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}.file.failed progress::-webkit-progress-value{background:var(--danger)}.banner{display:none;margin:0 0 18px;padding:12px 15px;border-radius:12px;background:rgba(239,157,147,.12);color:var(--danger);font-size:13px}.banner.visible{display:block}.footer{font-size:12px;color:var(--muted);margin-top:32px}.host{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}a{color:var(--accent)}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(80% 300px at 18% -60px,rgba(158,216,250,.10),transparent 70%),radial-gradient(60% 260px at 88% -80px,rgba(176,156,255,.06),transparent 70%),var(--bg);background-attachment:fixed;color:var(--text);font:15px/1.6 "D-DIN",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}:lang(tr) body,:lang(vi) body,:lang(ar) body,:lang(hi) body,:lang(th) body,:lang(ru) body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible{outline:3px solid var(--accent);outline-offset:5px}button:disabled{cursor:default;opacity:.45}.wrap{max-width:1080px;margin:0 auto;padding:42px 28px 56px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}.logo{font-size:38px;line-height:1;font-weight:700;letter-spacing:-1.8px;color:var(--accent);text-decoration:none}.status{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:12px}.dot{width:6px;height:6px;background:currentColor;border-radius:50%}.status.offline{background:var(--raised);color:var(--muted)}h1{font-size:30px;line-height:1.4;letter-spacing:-.5px;margin:0 0 8px}p{margin:0}.lead{color:var(--muted);margin-bottom:28px}.columns{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}.drop{min-height:255px;border:1px dashed rgba(158,216,250,.28);border-radius:20px;background-color:var(--surface);background-image:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 20px;gap:11px;transition:border-color .15s,background .15s}.drop.dragging{border-color:var(--accent);background:var(--accent-soft)}.drop svg{width:36px;height:36px;color:var(--accent);margin-bottom:4px}.drop h2{font-size:20px;line-height:1.4;margin:0}.drop p{color:var(--muted);font-size:13px}.primary{border:0;border-radius:11px;background:linear-gradient(180deg,var(--accent),var(--accent-deep));box-shadow:inset 0 1px 0 rgba(255,255,255,.45);color:#061925;font-weight:700;padding:10px 24px;min-height:44px}.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}.choices .secondary{border-radius:11px;padding:10px 20px;min-height:44px;font-size:inherit}.notice{margin-top:12px;color:var(--muted);font-size:13px}.aside{border:1px solid var(--line);background-color:var(--surface);background-image:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%);border-radius:20px;padding:23px;position:sticky;top:24px}.eyebrow{font-size:12px;color:var(--muted)}.capacity{font-size:27px;font-weight:700;letter-spacing:-.5px;margin:4px 0 22px;font-variant-numeric:tabular-nums}.aside h2{font-size:14px;margin:0 0 12px}.steps{padding-inline-start:19px;color:var(--muted);font-size:13px;margin:0}.steps li{margin:10px 0}.aside .note{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;font-size:12px;color:var(--muted)}.queueHeader{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:32px 0 14px}.queueHeader h2{font-size:16px;margin:0}.queueSummary{font-size:12px;color:var(--muted)}.empty{padding:25px;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}.queue{display:flex;flex-direction:column;gap:10px}.file{background-color:var(--surface);background-image:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%);border:1px solid var(--line);border-radius:14px;padding:15px 16px}.fileTop{display:flex;align-items:flex-start;gap:12px}.fileIcon{font-size:20px;color:var(--muted);line-height:24px}.fileDetails{flex:1;min-width:0}.fileName{font-size:14px;font-weight:700;overflow-wrap:anywhere;line-height:1.6}.fileMeta{color:var(--muted);font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}.fileState{font-size:12px;color:var(--accent);white-space:nowrap;padding-top:2px}.file.completed .fileState{color:var(--success)}.file.failed .fileState,.file.failed .fileMeta{color:var(--danger)}.file.cancelled .fileState{color:var(--muted)}.fileActions{display:flex;gap:8px;align-items:center;margin-inline-start:6px}.fileActions:not(:has(>:not([hidden]))){display:none}.secondary{border:1px solid var(--line);border-radius:8px;min-height:36px;background:var(--raised);color:var(--text);padding:5px 10px;font-size:12px}.cancel{background:transparent;color:var(--muted)}progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:4px;border:0;border-radius:4px;overflow:hidden;margin:12px 0 0;background:var(--raised)}progress::-webkit-progress-bar{background:var(--raised)}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}.file.failed progress::-webkit-progress-value{background:var(--danger)}.banner{display:none;margin:0 0 18px;padding:12px 15px;border-radius:12px;background:rgba(239,157,147,.12);color:var(--danger);font-size:13px}.banner.visible{display:block}.footer{font-size:12px;color:var(--muted);margin-top:32px}.host{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}a{color:var(--accent)}
     .capacity,.fileMeta,.queueSummary,.host{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
     @media(max-width:760px){.wrap{padding:28px 18px}header{margin-bottom:34px}.logo{font-size:33px}h1{font-size:25px}.columns{grid-template-columns:1fr}.aside{display:none}.drop{min-height:235px}.fileTop{gap:8px}.fileIcon{display:none}.fileActions{margin-inline-start:0}.fileTop{flex-wrap:wrap}.fileState{margin-inline-start:auto}.fileActions{width:100%;justify-content:flex-end;margin-top:4px}.fileName{font-size:14px}}
-    [hidden]{display:none!important}.session{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:flex-end}.clock{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}.clock.soon{color:var(--danger)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.actions:has(>button:not([hidden])){margin-top:12px}.actions button{margin:0}.compact header{margin-bottom:20px}.compact h1,.compact .lead,.compact .drop svg,.compact .drop p{display:none}.compact .drop{min-height:0;padding:12px 16px;flex-direction:row;justify-content:space-between;border-radius:14px}.compact .drop h2{font-size:15px}.compact .primary{margin-top:0}.compact .queueHeader{margin-top:20px}.file.uploading,.file.paused{order:-1}.file.paused .fileState{color:var(--danger)}.file.completed{order:1}.compact .file.completed progress{display:none}.compact .file.completed{padding-block:10px}
-    @media(max-width:760px){.columns{display:flex;flex-direction:column;gap:12px}.aside{display:flex;align-items:center;order:-1;padding:0;gap:10px;background:none;border:0}.aside h2,.aside .steps,.aside .note{display:none}.capacity{font-size:15px;margin:0}.session{gap:6px}.compact .drop{flex-wrap:wrap}.compact .drop .primary{padding-inline:15px}.queueHeader{flex-wrap:wrap}header{gap:10px}.status{padding:5px 9px}.fileDetails{flex-basis:55%}}
+    [hidden]{display:none!important}.session{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:flex-end}.clock{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}.clock.soon{color:var(--danger)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.actions:has(>button:not([hidden])){margin-top:12px}.compact header{margin-bottom:20px}.compact h1,.compact .lead,.compact .drop svg,.compact .drop p{display:none}.compact .drop{min-height:0;padding:12px 16px;flex-direction:row;justify-content:space-between;border-radius:14px}.compact .drop h2{font-size:15px}.compact .choices{margin-top:0}.compact .queueHeader{margin-top:20px}.file.uploading,.file.paused{order:-1}.file.paused .fileState{color:var(--danger)}.file.completed{order:1}.compact .file.completed progress{display:none}.compact .file.completed{padding-block:10px}
+    @media(max-width:760px){.columns{display:flex;flex-direction:column;align-items:stretch;gap:12px}.aside{display:flex;position:static;align-items:center;order:-1;padding:0;gap:10px;background:none;border:0}.aside h2,.aside .steps,.aside .note{display:none}.capacity{font-size:15px;margin:0}.session{gap:6px}.compact .drop{flex-wrap:wrap}.compact .choices button{padding-inline:15px}.queueHeader{flex-wrap:wrap}header{gap:10px}.status{padding:5px 9px}.fileDetails{flex-basis:55%}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
@@ -144,9 +147,11 @@ enum UploadPage {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="12" rx="2"/><path d="M8 21h8m-4-6v6M8 9l4-4 4 4m-4-4v7"/></svg>
           <h2>{{dropTitle}}</h2>
           <p>{{formats}}</p>
-          <button type="button" class="primary" id="choose">{{choose}}</button>
-          <input id="picker" type="file" multiple hidden accept="video/*,image/*,.mkv,.avi,.webm,.ts,.mts,.m2ts,.mpg,.mpeg,.wmv,.flv,.3gp,.heic,.heif,.webp,.tiff,.bmp">
+          <div class="choices"><button type="button" class="primary" id="choose">{{choose}}</button><button type="button" class="secondary" id="chooseFolder">{{chooseFolder}}</button></div>
         </div>
+        <input id="picker" type="file" multiple hidden accept="video/*,image/*,.mkv,.avi,.webm,.ts,.mts,.m2ts,.mpg,.mpeg,.wmv,.flv,.3gp,.heic,.heif,.webp,.tiff,.bmp">
+        <input id="folderPicker" type="file" webkitdirectory multiple hidden>
+        <p id="notice" class="notice" role="status" hidden></p>
         <div class="queueHeader"><h2>{{queueTitle}}</h2><span id="summary" class="queueSummary" aria-live="polite">{{noFiles}}</span></div>
         <p id="empty" class="empty">{{emptyQueue}}</p>
         <div id="queue" class="queue"></div>
@@ -177,6 +182,7 @@ enum UploadPage {
         return Array.from(bytes, (b, i) => ([4,6,8,10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0')).join('');
       }
       const allowed = new Set('mp4 mov m4v mkv avi webm ts mts m2ts mpg mpeg wmv flv 3gp jpg jpeg png heic heif gif webp tif tiff bmp'.split(' '));
+      const isMedia = name => allowed.has(name.trim().split('.').pop().toLowerCase());
       let active = null;
       let polling = false, asking = false, connected = false, paused = false, expired = false;
       let deadline = null, failureRevision = 0;
@@ -271,8 +277,7 @@ enum UploadPage {
           for (const job of jobs) job.retry.hidden = true;
           $('clock').textContent = '';
         }
-        $('choose').disabled = expired;
-        $('picker').disabled = expired;
+        for (const id of ['choose', 'picker', 'chooseFolder', 'folderPicker']) $(id).disabled = expired;
         document.body.classList.toggle('compact', jobs.length > 0);
       }
       function render(job, updateSummary = true) {
@@ -280,9 +285,11 @@ enum UploadPage {
         const statusText = { paused: T.paused, waiting: T.waiting, uploading: T.uploading, completed: T.completed, failed: T.failed, cancelled: T.cancelled };
         job.stateLabel.textContent = statusText[job.state];
         job.progress.value = job.file.size ? job.loaded / job.file.size : 0;
-        job.progress.setAttribute('aria-label', fmt(T.progress, job.file.name));
+        job.progress.setAttribute('aria-label', fmt(T.progress, job.path));
         if (job.state === 'completed') {
-          job.meta.textContent = bytes(job.file.size) + ' · ' + fmt(T.savedAs, job.savedAs || job.file.name);
+          // The name is above already, unless the phone had to change it.
+          const renamed = job.savedAs && job.savedAs.normalize() !== job.path.normalize();
+          job.meta.textContent = bytes(job.file.size) + (renamed ? ' · ' + fmt(T.savedAs, job.savedAs) : '');
         } else if (job.state === 'paused') {
           job.meta.textContent = bytes(job.file.size) + ' · ' + (job.error || T.restart);
         } else if (job.state === 'failed' || job.state === 'cancelled') {
@@ -295,12 +302,12 @@ enum UploadPage {
         job.cancel.hidden = !['waiting', 'uploading', 'paused'].includes(job.state);
         if (updateSummary) summary();
       }
-      function makeJob(file) {
-        const job = { id: newUploadID(), file, state: 'waiting', loaded: 0, xhr: null, error: null, savedAs: null };
+      function makeJob({ file, folder }) {
+        const job = { id: newUploadID(), file, folder, path: (folder ? folder + '/' : '') + file.name, state: 'waiting', loaded: 0, xhr: null, error: null, savedAs: null };
         job.row = document.createElement('article');
         const top = document.createElement('div'); top.className = 'fileTop';
         const details = document.createElement('div'); details.className = 'fileDetails';
-        const name = document.createElement('p'); name.className = 'fileName'; name.textContent = file.name;
+        const name = document.createElement('p'); name.className = 'fileName'; name.textContent = job.path;
         job.meta = document.createElement('p'); job.meta.className = 'fileMeta';
         details.append(name, job.meta);
         job.stateLabel = document.createElement('span'); job.stateLabel.className = 'fileState';
@@ -318,16 +325,67 @@ enum UploadPage {
         actions.append(job.retry, job.cancel); top.append(details, job.stateLabel, actions);
         job.progress = document.createElement('progress'); job.progress.max = 1; job.progress.value = 0;
         job.row.append(top, job.progress); $('queue').appendChild(job.row);
-        const extension = file.name.trim().split('.').pop().toLowerCase();
-        if (!allowed.has(extension)) { job.state = 'failed'; job.error = T.unsupported; job.retry.disabled = true; }
+        if (!isMedia(file.name)) { job.state = 'failed'; job.error = T.unsupported; job.retry.disabled = true; }
         if (file.size === 0) { job.state = 'failed'; job.error = T.emptyFile; job.retry.disabled = true; }
         return job;
       }
-      function enqueue(files) {
+      function notice(message) {
+        $('notice').textContent = message;
+        $('notice').hidden = !message;
+      }
+      function enqueue(found) {
         if (expired) return;
-        Array.from(files).forEach(file => { const job = makeJob(file); jobs.push(job); render(job, false); });
+        notice('');
+        for (const item of found) { const job = makeJob(item); jobs.push(job); render(job, false); }
         summary();
         drain();
+      }
+      const loose = files => Array.from(files, file => ({ file, folder: '' }));
+      const inOrder = new Intl.Collator(undefined, { numeric: true }).compare;
+      // A folder's videos and pictures go to the phone in folders of the same
+      // names. What else is in it stays here, and is mentioned unless the
+      // system put it there, as .DS_Store or Thumbs.db.
+      function enqueueFolders(found) {
+        const media = [];
+        let skipped = 0;
+        for (const item of found) {
+          if ([item.file.name, ...item.folder.split('/')].some(name => name.startsWith('.'))) continue;
+          if (isMedia(item.file.name)) media.push(item);
+          else if (!/^(thumbs\.db|desktop\.ini)$/i.test(item.file.name)) skipped++;
+        }
+        media.sort((a, b) => inOrder(a.folder, b.folder) || inOrder(a.file.name, b.file.name));
+        enqueue(media);
+        if (!media.length) notice(T.nothingInFolder);
+        else if (skipped) notice(fmt(T.skipped, skipped));
+      }
+      const read = (source, method) => new Promise((resolve, reject) => source[method](resolve, reject));
+      // A folder hands out its entries in pieces, the last of them empty. One
+      // that may not be read, as on some memory cards, is passed over.
+      async function contents(directory, path) {
+        const entries = [];
+        try {
+          const reader = directory.createReader();
+          for (let piece; (piece = await read(reader, 'readEntries')).length;) entries.push(...piece);
+        } catch (_) {}
+        const found = await Promise.all(entries.filter(entry => !entry.name.startsWith('.')).map(async entry => {
+          if (entry.isDirectory) return contents(entry, path + '/' + entry.name);
+          try { return [{ file: await read(entry, 'file'), folder: path }]; } catch (_) { return []; }
+        }));
+        return found.flat();
+      }
+      async function receive(transfer) {
+        if (expired) return;
+        // Both lists are only there while the drop is being handled.
+        const files = loose(transfer.files);
+        const entries = Array.from(transfer.items || [], item => item.kind === 'file' && item.webkitGetAsEntry ? item.webkitGetAsEntry() : null).filter(Boolean);
+        const folders = entries.filter(entry => entry.isDirectory);
+        if (!folders.length) { if (files.length) enqueue(files); return; }
+        const [beside, inside] = await Promise.all([
+          Promise.all(entries.filter(entry => entry.isFile).map(entry => read(entry, 'file').catch(() => null))),
+          Promise.all(folders.map(folder => contents(folder, folder.name)))
+        ]);
+        if (beside.length) enqueue(loose(beside.filter(Boolean)));
+        enqueueFolders(inside.flat());
       }
       // Asks the phone whether a file fits before sending it. The phone refuses
       // one that does not, but hangs up while the browser is still sending, and
@@ -367,7 +425,7 @@ enum UploadPage {
         }
         active = job; job.state = 'uploading'; job.loaded = 0;
         const xhr = new XMLHttpRequest(); job.xhr = xhr;
-        xhr.open('POST', root + 'upload?name=' + encodeURIComponent(job.file.name));
+        xhr.open('POST', root + 'upload?name=' + encodeURIComponent(job.file.name) + (job.folder ? '&folder=' + encodeURIComponent(job.folder) : ''));
         xhr.setRequestHeader('Content-Type', 'application/octet-stream');
         xhr.setRequestHeader('X-Playit-Upload', '1');
         xhr.setRequestHeader('X-Prism-Upload-ID', job.id);
@@ -401,18 +459,20 @@ enum UploadPage {
         if (paused || expired) return;
         jobs.filter(retryable).forEach(reset); drain();
       });
+      $('drop').addEventListener('click', () => $('picker').click());
       $('choose').addEventListener('click', event => { event.stopPropagation(); $('picker').click(); });
-      $('drop').addEventListener('click', event => { if (event.target !== $('choose')) $('picker').click(); });
-      $('drop').addEventListener('keydown', event => {
-        if (event.target !== $('drop')) return;
-        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); $('picker').click(); }
+      $('chooseFolder').addEventListener('click', event => { event.stopPropagation(); $('folderPicker').click(); });
+      $('chooseFolder').hidden = !('webkitdirectory' in $('folderPicker'));
+      $('picker').addEventListener('change', () => { enqueue(loose($('picker').files)); $('picker').value = ''; });
+      $('folderPicker').addEventListener('change', () => {
+        enqueueFolders(Array.from($('folderPicker').files, file => ({ file, folder: file.webkitRelativePath.split('/').slice(0, -1).join('/') })));
+        $('folderPicker').value = '';
       });
-      $('picker').addEventListener('change', () => { enqueue($('picker').files); $('picker').value = ''; });
-      document.addEventListener('dragover', event => event.preventDefault());
-      document.addEventListener('drop', event => event.preventDefault());
-      $('drop').addEventListener('dragover', event => { event.preventDefault(); $('drop').classList.add('dragging'); });
-      $('drop').addEventListener('dragleave', () => $('drop').classList.remove('dragging'));
-      $('drop').addEventListener('drop', event => { event.preventDefault(); $('drop').classList.remove('dragging'); enqueue(event.dataTransfer.files); });
+      // Files can be let go anywhere on the page.
+      const dragging = shown => $('drop').classList.toggle('dragging', shown);
+      document.addEventListener('dragover', event => { event.preventDefault(); dragging(!expired && Array.from(event.dataTransfer.types).includes('Files')); });
+      document.addEventListener('dragleave', event => { if (!event.relatedTarget) dragging(false); });
+      document.addEventListener('drop', event => { event.preventDefault(); dragging(false); receive(event.dataTransfer); });
       window.addEventListener('beforeunload', event => { if (active || jobs.some(j => ['waiting','paused'].includes(j.state))) { event.preventDefault(); event.returnValue = ''; } });
       status(); setInterval(() => { if (!paused) status(); }, 10000); setInterval(tick, 1000);
     })();

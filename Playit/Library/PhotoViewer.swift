@@ -7,7 +7,10 @@ import PlayitCore
 /// the text size changes, and the viewer was back at the picture it opened with.
 @MainActor
 final class PhotoPlace: ObservableObject, Identifiable {
-    @Published var selectedID: String
+    @Published fileprivate(set) var selectedID: String
+    /// Its number in the list. Once it is deleted, the photo with this number
+    /// is the next one.
+    fileprivate(set) var index = 0
 
     init(_ id: String) { selectedID = id }
 }
@@ -23,6 +26,10 @@ struct PhotoViewer: View {
     @ObservedObject private var place: PhotoPlace
     @Environment(\.dismiss) private var dismiss
     @State private var chromeHidden = false
+    @State private var asksToDelete = false
+    /// The photo whose file goes just now, or has gone.
+    @State private var deleted: MediaItem?
+    @State private var failure: String?
 
     init(store: LibraryStore, items: [MediaItem], place: PhotoPlace) {
         self.store = store
@@ -31,7 +38,9 @@ struct PhotoViewer: View {
         positions = Dictionary(items.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
     }
 
-    private var index: Int? { positions[place.selectedID] }
+    private var index: Int? {
+        positions[place.selectedID] ?? (items.isEmpty ? nil : min(place.index, items.count - 1))
+    }
     private var current: MediaItem? { index.map { items[$0] } }
 
     var body: some View {
@@ -39,21 +48,20 @@ struct PhotoViewer: View {
             ZStack(alignment: .bottom) {
                 // Pages always fill the screen, so hiding the bars never resizes
                 // (and so never resets the zoom of) the current photo.
-                PhotoPager(store: store, items: items, positions: positions, snapshotID: snapshotID, selectedID: $place.selectedID, onSingleTap: toggleChrome)
+                PhotoPager(store: store, items: items, positions: positions, snapshotID: snapshotID, place: place, onSingleTap: toggleChrome)
                     .ignoresSafeArea()
                 if !chromeHidden, let index {
-                    VStack(spacing: 4) {
-                        Text("\(index + 1) / \(items.count)")
-                            .font(AppTypography.numeric(.subheadline))
-                            .foregroundStyle(Theme.text)
-                        Text(items[index].displayMetadata).font(AppTypography.caption).foregroundStyle(Theme.muted)
-                    }
-                    .padding(.horizontal, 16).padding(.vertical, 8)
-                    .glass(Capsule(), darkness: 0.4)
-                    .padding(.bottom, 8)
-                    .clearOfWindowButtons(margin: 16)
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
+                    details(of: items[index], at: index)
+                        .allowsHitTesting(false)
+                        // As much room on both sides, so they stay in the middle.
+                        .padding(.horizontal, 44 + 12)
+                        .frame(maxWidth: .infinity)
+                        // Where Photos has it, in reach of the thumb.
+                        .overlay(alignment: .trailing) { deleteButton }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 8)
+                        .clearOfWindowButtons(margin: 16)
+                        .transition(.opacity)
                 }
             }
             .background(Color.black.ignoresSafeArea())
@@ -90,6 +98,46 @@ struct PhotoViewer: View {
             // Every photo was removed while the viewer was open.
             if isEmpty { dismiss() }
         }
+        .fileDeletionAlert(count: 1, isPresented: $asksToDelete, onDelete: deleteCurrent)
+        .alert("操作未完成", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+            Button("好", role: .cancel) {}
+        } message: {
+            Text(failure ?? "")
+        }
+    }
+
+    private func details(of item: MediaItem, at index: Int) -> some View {
+        VStack(spacing: 4) {
+            Text("\(index + 1) / \(items.count)")
+                .font(AppTypography.numeric(.subheadline))
+                .foregroundStyle(Theme.text)
+            Text(item.displayMetadata).font(AppTypography.caption).foregroundStyle(Theme.muted)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .glass(Capsule(), darkness: 0.4)
+    }
+
+    private var deleteButton: some View {
+        Button { asksToDelete = true } label: { Image(systemName: "trash").font(.system(size: 18)) }
+            .buttonStyle(ChromeIconButtonStyle())
+            .disabled(deleted != nil && deleted == current)
+            .accessibilityLabel("删除")
+            .accessibilityIdentifier("photo.delete")
+    }
+
+    private func deleteCurrent() {
+        guard let item = current else { return }
+        deleted = item
+        Task {
+            do {
+                try await store.deleteOpened(item)
+                // A photo opened from another app is in no list that tells.
+                if items.count == 1 { dismiss() }
+            } catch {
+                deleted = nil
+                failure = userMessage(for: error)
+            }
+        }
     }
 
     private func toggleChrome() {
@@ -106,7 +154,7 @@ private struct PhotoPager: UIViewControllerRepresentable {
     let items: [MediaItem]
     let positions: [String: Int]
     let snapshotID: UUID
-    @Binding var selectedID: String
+    let place: PhotoPlace
     let onSingleTap: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
@@ -145,7 +193,8 @@ private struct PhotoPager: UIViewControllerRepresentable {
             self.pager = pager
             setItems(parent.items)
             guard !items.isEmpty else { return }
-            currentIndex = min(positions[parent.selectedID] ?? 0, items.count - 1)
+            currentIndex = min(positions[parent.place.selectedID] ?? 0, items.count - 1)
+            parent.place.index = currentIndex
             pager.setViewControllers([makePage(at: currentIndex)], direction: .forward, animated: false)
         }
 
@@ -175,15 +224,51 @@ private struct PhotoPager: UIViewControllerRepresentable {
             if let page = pager.viewControllers?.first as? PhotoPageController,
                let index = positions[page.itemID] {
                 currentIndex = index
+                parent.place.index = index
                 let oldIndex = previous.firstIndex { $0.id == page.itemID }
                 guard versions(around: oldIndex, in: previous) != versions(around: index, in: items) else { return }
                 // A new page instance drops the pager's cached neighbours.
                 pager.setViewControllers([makePage(at: index)], direction: .forward, animated: false)
                 return
             }
+            let wasLast = currentIndex >= items.count
             currentIndex = min(currentIndex, items.count - 1)
-            pager.setViewControllers([makePage(at: currentIndex)], direction: .forward, animated: false)
+            slide(to: currentIndex, direction: wasLast ? .reverse : .forward)
             select(items[currentIndex].id)
+        }
+
+        /// The next photo comes in as after a swipe.
+        private func slide(to index: Int, direction: UIPageViewController.NavigationDirection) {
+            guard let pager else { return }
+            let page = makePage(at: index)
+            guard !UIAccessibility.isReduceMotionEnabled else {
+                pager.setViewControllers([page], direction: direction, animated: false)
+                announce(index)
+                return
+            }
+            isTransitioning = true
+            pager.view.isUserInteractionEnabled = false
+            pager.setViewControllers([page], direction: direction, animated: true) { [weak self] _ in
+                // Not inside the pager's own animation.
+                Task { @MainActor [weak self] in self?.finishSlide(to: page) }
+            }
+        }
+
+        private func finishSlide(to page: PhotoPageController) {
+            guard let pager else { return }
+            // The pager keeps the page it slid away as the new one's neighbour,
+            // and a swipe back showed the deleted photo. This drops it.
+            pager.setViewControllers([page], direction: .forward, animated: false)
+            pager.view.isUserInteractionEnabled = true
+            isTransitioning = false
+            announce(currentIndex)
+            reloadIfDeferred()
+        }
+
+        private func reloadIfDeferred() {
+            guard let previous = itemsBeforeDeferredReload else { return }
+            itemsBeforeDeferredReload = nil
+            reloadPages(previous: previous)
         }
 
         private struct FileVersion: Equatable {
@@ -204,10 +289,10 @@ private struct PhotoPager: UIViewControllerRepresentable {
 
         /// Writes the selection back to SwiftUI after the current view update.
         private func select(_ id: String) {
-            guard parent.selectedID != id else { return }
-            Task { @MainActor [weak self] in
-                self?.parent.selectedID = id
-            }
+            let place = parent.place
+            place.index = currentIndex
+            guard place.selectedID != id else { return }
+            Task { @MainActor in place.selectedID = id }
         }
 
         private func makePage(at index: Int) -> PhotoPageController {
@@ -231,8 +316,12 @@ private struct PhotoPager: UIViewControllerRepresentable {
             pager.setViewControllers([makePage(at: target)], direction: offset > 0 ? .forward : .reverse, animated: false)
             currentIndex = target
             select(items[target].id)
-            UIAccessibility.post(notification: .pageScrolled, argument: tr("第 %lld 张，共 %lld 张", target + 1, items.count))
+            announce(target)
             return true
+        }
+
+        private func announce(_ index: Int) {
+            UIAccessibility.post(notification: .pageScrolled, argument: tr("第 %lld 张，共 %lld 张", index + 1, items.count))
         }
 
         func pageViewController(_ pageViewController: UIPageViewController,
@@ -262,10 +351,7 @@ private struct PhotoPager: UIViewControllerRepresentable {
                 currentIndex = index
                 select(page.itemID)
             }
-            if let previous = itemsBeforeDeferredReload {
-                itemsBeforeDeferredReload = nil
-                reloadPages(previous: previous)
-            }
+            reloadIfDeferred()
         }
     }
 }

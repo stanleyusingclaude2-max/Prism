@@ -5,11 +5,6 @@ import Darwin
 import Glibc
 #endif
 
-private func parentPath(of relative: String) -> String {
-    guard let slash = relative.unicodeScalars.lastIndex(of: "/") else { return "" }
-    return String(relative[..<slash])
-}
-
 /// Immutable directory counts and ordering for one filesystem snapshot. Two
 /// snapshots are equal when they hold the same folders with the same counts.
 public struct MediaFolderIndex: Sendable, Equatable {
@@ -251,53 +246,147 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         }
     }
 
+    /// Gives a folder another name. What is in it keeps its import dates,
+    /// lengths and resume points.
+    @discardableResult
+    public func renameFolder(at path: String, to newName: String) throws -> MediaRelocation {
+        try serialized {
+            try prepare()
+            let source = try existingFolder(at: path)
+            let destination = source.deletingLastPathComponent()
+                .appendingPathComponent(try validatedName(newName), isDirectory: true)
+            if source.path == destination.path { return MediaRelocation([:]) }
+            guard !MediaFilename.isTooLong(destination) else { throw MediaLibraryError.nameTooLong }
+            guard !entryExists(destination) else {
+                throw MediaLibraryError.destinationExists(destination.lastPathComponent)
+            }
+            let newPath = try relativePath(of: destination)
+            return try relocate([Relocation(source: source, destination: destination,
+                                            from: path, to: newPath, item: nil)]).relocation
+        }
+    }
+
     /// All destinations are validated before moving anything. A failed move
     /// rolls back completed moves, preventing a partial selection from moving.
     @discardableResult
     public func move(items: [MediaItem], to folder: String?) throws -> [MediaItem] {
         try serialized {
             try prepare()
-            let destinationFolder = try resolvedPath(folder ?? "", allowRoot: true)
-            try requireDirectory(destinationFolder)
-            var seen = Set<String>()
-            var planned: [(source: URL, destination: URL, original: MediaItem, newPath: String)] = []
-            var unchanged: [MediaItem] = []
-            for original in items {
-                guard seen.insert(original.relativePath).inserted else { continue }
-                let source = try mutationURL(for: original)
-                let destination = destinationFolder.appendingPathComponent(source.lastPathComponent)
-                if source.path == destination.path { unchanged.append(original); continue }
-                let newPath = try relativePath(of: destination)
-                guard !entryExists(destination), !planned.contains(where: { $0.newPath == newPath }) else {
-                    throw MediaLibraryError.destinationExists(destination.lastPathComponent)
-                }
-                planned.append((source, destination, original, newPath))
-            }
+            let result = try moveSelection(folders: [], items: items, to: folder ?? "")
+            return items.map { result.items[result.relocation.path(after: $0.relativePath)] ?? $0 }.uniquedByID()
+        }
+    }
 
-            let oldCatalog = catalog ?? [:]
-            var completed: [(source: URL, destination: URL)] = []
+    /// Moves a mixed selection of folders and files, all of it or nothing. A
+    /// folder inside another selected folder, and a file inside a selected
+    /// folder, go with that folder.
+    @discardableResult
+    public func move(folders folderPaths: [String], items: [MediaItem], to folder: String?) throws -> MediaRelocation {
+        try serialized {
+            try prepare()
+            return try moveSelection(folders: folderPaths, items: items, to: folder ?? "").relocation
+        }
+    }
+
+    /// Moves a selection into a folder made for it in `parent`. When it cannot
+    /// be moved, there is no new folder either.
+    @discardableResult
+    public func move(folders folderPaths: [String], items: [MediaItem],
+                     toNewFolder name: String, in parent: String?) throws -> MediaRelocation {
+        try serialized {
+            let made = try createFolder(named: name, in: parent)
             do {
-                for move in planned {
-                    try fileManager.moveItem(at: move.source, to: move.destination)
-                    completed.append((move.source, move.destination))
-                    try verifyVersion(of: move.original, at: move.destination)
-                    let movedRecord = catalog?.removeValue(forKey: move.original.relativePath)
-                    catalog?[move.newPath] = movedRecord
-                }
-                let moved = try planned.map { try item(at: $0.destination, relativePath: $0.newPath) }
-                try saveCatalog()
-                let result = Dictionary(uniqueKeysWithValues: (unchanged + moved).map { ($0.id, $0) })
-                let destinations = Dictionary(uniqueKeysWithValues: planned.map { ($0.original.relativePath, $0.newPath) })
-                pruneEmptyAncestors(startingAt: planned.map { $0.source.deletingLastPathComponent() },
-                                    protecting: [destinationFolder.path])
-                return items.compactMap { original in
-                    result[destinations[original.id] ?? original.id]
-                }.uniquedByID()
+                return try moveSelection(folders: folderPaths, items: items, to: try relativePath(of: made)).relocation
             } catch {
-                for move in completed.reversed() { try? fileManager.moveItem(at: move.destination, to: move.source) }
-                catalog = oldCatalog
+                _ = removeEmptyDirectory(at: made)
                 throw error
             }
+        }
+    }
+
+    /// One folder or file on its way to another place in the library.
+    private struct Relocation {
+        let source: URL
+        let destination: URL
+        let from: String
+        let to: String
+        /// None for a folder.
+        let item: MediaItem?
+    }
+
+    private func moveSelection(folders folderPaths: [String], items: [MediaItem], to folder: String) throws
+        -> (relocation: MediaRelocation, items: [String: MediaItem]) {
+        let destinationFolder = try resolvedPath(folder, allowRoot: true)
+        try requireDirectory(destinationFolder)
+        let folders = outermostFolders(of: folderPaths)
+        // A folder can go neither into itself nor into one that goes with it.
+        guard !folders.contains(where: { folder == $0 || folder.hasPrefix($0 + "/") }) else {
+            throw MediaLibraryError.invalidPath
+        }
+        var planned: [Relocation] = []
+        var taken = Set<String>()
+        func plan(_ source: URL, from path: String, item: MediaItem?) throws {
+            let destination = destinationFolder.appendingPathComponent(source.lastPathComponent, isDirectory: item == nil)
+            if source.path == destination.path { return }
+            let newPath = try relativePath(of: destination)
+            guard !entryExists(destination), taken.insert(newPath).inserted else {
+                throw MediaLibraryError.destinationExists(destination.lastPathComponent)
+            }
+            planned.append(Relocation(source: source, destination: destination, from: path, to: newPath, item: item))
+        }
+        for path in folders { try plan(try existingFolder(at: path), from: path, item: nil) }
+        var seen = Set<String>()
+        for original in items where seen.insert(original.relativePath).inserted {
+            guard !folders.contains(where: { original.relativePath.hasPrefix($0 + "/") }) else { continue }
+            try plan(try mutationURL(for: original), from: original.relativePath, item: original)
+        }
+        let result = try relocate(planned)
+        pruneEmptyAncestors(startingAt: Array(Set(planned.map { $0.source.deletingLastPathComponent() })),
+                            protecting: [destinationFolder.path])
+        return result
+    }
+
+    /// Moves all of them or none. What the index knows about a file goes with
+    /// it, whether it was moved itself or a folder it is in.
+    private func relocate(_ moves: [Relocation]) throws -> (relocation: MediaRelocation, items: [String: MediaItem]) {
+        let relocation = MediaRelocation(Dictionary(uniqueKeysWithValues: moves.map { ($0.from, $0.to) }))
+        guard !moves.isEmpty else { return (relocation, [:]) }
+        let oldCatalog = catalog ?? [:]
+        var followed: [String: Record] = [:]
+        var records = oldCatalog
+        for move in moves { records.removeValue(forKey: move.to) }
+        for (path, record) in oldCatalog {
+            let newPath = relocation.path(after: path)
+            guard newPath != path else { continue }
+            followed[newPath] = record
+            records.removeValue(forKey: path)
+        }
+        // A folder goes to any depth the system allows it to have. The files in
+        // it could then not be opened any more.
+        if let longest = followed.keys.max(by: { $0.utf8.count < $1.utf8.count }),
+           MediaFilename.isTooLong(rootURL.appendingPathComponent(longest, isDirectory: false)) {
+            throw MediaLibraryError.nameTooLong
+        }
+        records.merge(followed) { _, moved in moved }
+
+        var completed: [Relocation] = []
+        do {
+            for move in moves {
+                try fileManager.moveItem(at: move.source, to: move.destination)
+                completed.append(move)
+                if let item = move.item { try verifyVersion(of: item, at: move.destination) }
+            }
+            catalog = records
+            var items: [String: MediaItem] = [:]
+            for move in moves where move.item != nil {
+                items[move.to] = try item(at: move.destination, relativePath: move.to)
+            }
+            try saveCatalog()
+            return (relocation, items)
+        } catch {
+            for move in completed.reversed() { try? fileManager.moveItem(at: move.destination, to: move.source) }
+            catalog = oldCatalog
+            throw error
         }
     }
 
@@ -328,20 +417,11 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     public func delete(folders folderPaths: [String], items: [MediaItem]) throws {
         try serialized {
             try prepare()
-            let selected = Set(folderPaths)
-            let outermost = selected.filter { path in
-                !selected.contains { other in path.hasPrefix(other + "/") }
-            }.sorted()
+            let outermost = outermostFolders(of: folderPaths)
             func isInsideSelectedFolder(_ relativePath: String) -> Bool {
                 outermost.contains { relativePath.hasPrefix($0 + "/") }
             }
-            var folders: [URL] = []
-            for path in outermost {
-                let url = try resolvedPath(path, allowRoot: false)
-                guard entryExists(url) else { throw MediaLibraryError.fileNotFound }
-                try requireDirectory(url)
-                folders.append(url)
-            }
+            let folders = try outermost.map { try existingFolder(at: $0) }
             var seen = Set<String>()
             let files = try items
                 .filter { seen.insert($0.relativePath).inserted && !isInsideSelectedFolder($0.relativePath) }
@@ -397,9 +477,14 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     public func cleanupEmptyFolders() throws -> [String] {
         try serialized {
             try prepare()
-            let children = try fileManager.contentsOfDirectory(at: rootURL,
-                includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isHiddenKey])
-            var stack = children.sorted { $0.path > $1.path }.map { (url: $0, visited: false) }
+            // Among thousands of files there are few folders, and only these count.
+            func folders(in directory: URL) throws -> [URL] {
+                let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey, .isHiddenKey]
+                return try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys)
+                    .filter { (try? $0.resourceValues(forKeys: Set(keys)))?.isDirectory == true }
+                    .sorted { $0.path > $1.path }
+            }
+            var stack = try folders(in: rootURL).map { (url: $0, visited: false) }
             var removed: [String] = []
             while let entry = stack.popLast() {
                 guard let path = emptyFolderCandidatePath(entry.url) else { continue }
@@ -407,10 +492,9 @@ public final class MediaLibraryRepository: @unchecked Sendable {
                     if removeEmptyDirectory(at: entry.url) { removed.append(path) }
                     continue
                 }
-                guard let descendants = try? fileManager.contentsOfDirectory(at: entry.url,
-                    includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isHiddenKey]) else { continue }
+                guard let subfolders = try? folders(in: entry.url) else { continue }
                 stack.append((entry.url, true))
-                stack.append(contentsOf: descendants.sorted { $0.path > $1.path }.map { ($0, false) })
+                stack.append(contentsOf: subfolders.map { ($0, false) })
             }
             return removed
         }
@@ -573,6 +657,24 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         var discovered = Set<String>()
         var folders = Set<String>()
         var counts: [String: (videos: Int, images: Int)] = [:]
+        // Each folder's path is checked once, and those of its files follow
+        // from it: the enumerator enters no link, and a link among the files is
+        // skipped below. Checking every file's whole path again took most of
+        // the time, three seconds for 10,000 files.
+        var checkedFolders: [String: String] = [:]
+        func path(of entry: URL) throws -> String {
+            let name = entry.lastPathComponent
+            guard MediaFilename.isValid(name) else { throw MediaLibraryError.invalidPath }
+            let folder = entry.deletingLastPathComponent()
+            let parent: String
+            if let checked = checkedFolders[folder.path] {
+                parent = checked
+            } else {
+                parent = folder.standardizedFileURL.path == rootURL.path ? "" : try relativePath(of: folder)
+                checkedFolders[folder.path] = parent
+            }
+            return parent.isEmpty ? name : parent + "/" + name
+        }
         let previous = catalog
         for case let url as URL in enumerator {
             do {
@@ -582,15 +684,15 @@ public final class MediaLibraryRepository: @unchecked Sendable {
                     continue
                 }
                 if values.isDirectory == true {
-                    folders.insert(try relativePath(of: url))
+                    folders.insert(try path(of: url))
                     continue
                 }
                 guard values.isRegularFile == true,
                       let kind = MediaKind.classify(fileExtension: url.pathExtension)
                 else { continue }
-                let relative = try relativePath(of: url)
+                let relative = try path(of: url)
                 if includeItems {
-                    results.append(try item(at: url, relativePath: relative, kind: kind))
+                    results.append(try item(at: url, relativePath: relative, kind: kind, values: values))
                     discovered.insert(relative)
                 }
                 let parent = parentPath(of: relative)
@@ -613,8 +715,10 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         return (results, MediaFolderIndex(paths: folders, directCounts: counts))
     }
 
-    private func item(at url: URL, relativePath: String, kind: MediaKind? = nil) throws -> MediaItem {
-        let values = try url.resourceValues(forKeys: resourceKeys)
+    /// `values` are the file's `resourceKeys`, where they have just been read.
+    private func item(at url: URL, relativePath: String, kind: MediaKind? = nil,
+                      values known: URLResourceValues? = nil) throws -> MediaItem {
+        let values = try known ?? url.resourceValues(forKeys: resourceKeys)
         guard values.isRegularFile == true, values.isSymbolicLink != true,
               let actualKind = kind ?? MediaKind.classify(fileExtension: url.pathExtension)
         else { throw MediaLibraryError.unsupportedFile }
@@ -686,6 +790,19 @@ public final class MediaLibraryRepository: @unchecked Sendable {
               MediaKind.classify(fileExtension: url.pathExtension) != nil
         else { throw MediaLibraryError.unsupportedFile }
         return url
+    }
+
+    private func existingFolder(at path: String) throws -> URL {
+        let url = try resolvedPath(path, allowRoot: false)
+        guard entryExists(url) else { throw MediaLibraryError.fileNotFound }
+        try requireDirectory(url)
+        return url
+    }
+
+    /// The folders of a selection that are in no other one of it.
+    private func outermostFolders(of paths: [String]) -> [String] {
+        let selected = Set(paths)
+        return selected.filter { path in !selected.contains { path.hasPrefix($0 + "/") } }.sorted()
     }
 
     private func saveCatalog() throws {
@@ -808,11 +925,11 @@ public final class MediaLibraryRepository: @unchecked Sendable {
     }
 
     private func emptyFolderCandidatePath(_ url: URL) -> String? {
-        guard let path = try? relativePath(of: url),
-              let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isHiddenKey]),
+        // Its path last: checking it takes longest, and most entries are files.
+        guard let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isHiddenKey]),
               values.isDirectory == true, values.isSymbolicLink != true,
               values.isHidden != true, !url.lastPathComponent.hasPrefix(".") else { return nil }
-        return path
+        return try? relativePath(of: url)
     }
 
     private func removeEmptyDirectory(at url: URL) -> Bool {

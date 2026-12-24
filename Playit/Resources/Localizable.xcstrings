@@ -13221,6 +13221,113 @@
         }
       }
     },
+    "删除视频" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف الفيديو"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Video"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar vídeo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la vidéo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वीडियो डिलीट करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus Video"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina video"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビデオを削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비디오 삭제"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar vídeo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить видео"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลบวิดีโอ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videoyu Sil"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa video"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除视频"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除影片"
+          }
+        }
+      }
+    },
     "剩余 %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18946,6 +19053,113 @@
         }
       }
     },
+    "将在“%@”中创建。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيتم إنشاؤه في «%@»."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wird in „%@“ erstellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will be created in “%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se creará en “%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il sera créé dans « %@ »."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह “%@” में बनाया जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder akan dibuat di “%@”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrà creata in “%@”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」の中に作成されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' 안에 생성됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ela será criada em “%@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Она будет создана в «%@»."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โฟลเดอร์จะถูกสร้างใน “%@”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” içinde oluşturulacak."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục sẽ được tạo trong “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将在“%@”中创建。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將在「%@」中建立。"
+          }
+        }
+      }
+    },
     "小" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20969,6 +21183,113 @@
         }
       }
     },
+    "已跳过不支持的文件：%lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملفات غير المدعومة التي تم تخطيها: %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht unterstützte Dateien übersprungen: %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsupported files skipped: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos no compatibles omitidos: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers non pris en charge ignorés : %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोड़ी गई असमर्थित फ़ाइलें: %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File tidak didukung yang dilewati: %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File non supportati ignorati: %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応していないファイルをスキップしました：%lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지원하지 않는 파일 건너뜀: %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos não compatíveis ignorados: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущено неподдерживаемых файлов: %lld"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้ามไฟล์ที่ไม่รองรับแล้ว: %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atlanan desteklenmeyen dosyalar: %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã bỏ qua tệp không được hỗ trợ: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过不支持的文件：%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已略過不支援的檔案：%lld"
+          }
+        }
+      }
+    },
     "已连接 iPhone" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21649,109 +21970,109 @@
         }
       }
     },
-    "开启后，在电脑浏览器输入这里显示的地址，把视频或图片拖进网页即可上传。" : {
+    "开启后，在电脑浏览器输入这里显示的地址，把视频、图片或文件夹拖进网页即可上传。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بعد التفعيل، أدخل العنوان المعروض هنا في متصفح كمبيوتر واسحب الفيديوهات أو الصور إلى الصفحة لرفعها."
+            "value" : "بعد التفعيل، أدخل العنوان المعروض هنا في متصفح كمبيوتر واسحب الفيديوهات أو الصور أو المجلدات إلى الصفحة لرفعها."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ist sie eingeschaltet, gib die hier angezeigte Adresse im Browser eines Computers ein und ziehe Videos oder Bilder auf die Seite, um sie hochzuladen."
+            "value" : "Ist sie eingeschaltet, gib die hier angezeigte Adresse im Browser eines Computers ein und ziehe Videos, Bilder oder Ordner auf die Seite, um sie hochzuladen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When it’s on, enter the address shown here in a computer’s browser and drag videos or images onto the page to upload them."
+            "value" : "When it’s on, enter the address shown here in a computer’s browser and drag videos, images, or folders onto the page to upload them."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando esté activada, introduce la dirección que se muestra aquí en el navegador de un ordenador y arrastra vídeos o imágenes a la página para subirlos."
+            "value" : "Cuando esté activada, introduce la dirección que se muestra aquí en el navegador de un ordenador y arrastra vídeos, imágenes o carpetas a la página para subirlos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une fois activé, saisissez l’adresse affichée ici dans le navigateur d’un ordinateur et faites glisser des vidéos ou des images sur la page pour les envoyer."
+            "value" : "Une fois activé, saisissez l’adresse affichée ici dans le navigateur d’un ordinateur et faites glisser des vidéos, des images ou des dossiers sur la page pour les envoyer."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चालू होने के बाद, यहाँ दिखाया गया पता कंप्यूटर के ब्राउज़र में डालें और अपलोड करने के लिए वीडियो या इमेज पेज पर ड्रैग करें।"
+            "value" : "चालू होने के बाद, यहाँ दिखाया गया पता कंप्यूटर के ब्राउज़र में डालें और अपलोड करने के लिए वीडियो, इमेज या फ़ोल्डर पेज पर ड्रैग करें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setelah menyala, masukkan alamat yang ditampilkan di sini di browser komputer, lalu seret video atau gambar ke halaman untuk mengunggahnya."
+            "value" : "Setelah menyala, masukkan alamat yang ditampilkan di sini di browser komputer, lalu seret video, gambar, atau folder ke halaman untuk mengunggahnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando è attivo, inserisci l’indirizzo mostrato qui nel browser di un computer e trascina video o immagini sulla pagina per caricarli."
+            "value" : "Quando è attivo, inserisci l’indirizzo mostrato qui nel browser di un computer e trascina video, immagini o cartelle sulla pagina per caricarli."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オンにしたら、ここに表示されるアドレスをコンピュータのブラウザに入力し、ビデオや画像をページにドラッグしてアップロードします。"
+            "value" : "オンにしたら、ここに表示されるアドレスをコンピュータのブラウザに入力し、ビデオ、画像、フォルダをページにドラッグしてアップロードします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "켜면 여기 표시된 주소를 컴퓨터 브라우저에 입력하고, 비디오나 이미지를 웹 페이지로 드래그하여 업로드하십시오."
+            "value" : "켜면 여기 표시된 주소를 컴퓨터 브라우저에 입력하고, 비디오, 이미지 또는 폴더를 웹 페이지로 드래그하여 업로드하십시오."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depois de ativar, digite o endereço exibido aqui no navegador de um computador e arraste vídeos ou imagens para a página para enviá-los."
+            "value" : "Depois de ativar, digite o endereço exibido aqui no navegador de um computador e arraste vídeos, imagens ou pastas para a página para enviá-los."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После включения введите показанный здесь адрес в браузере компьютера и перетащите видео или изображения на страницу, чтобы загрузить их."
+            "value" : "После включения введите показанный здесь адрес в браузере компьютера и перетащите видео, изображения или папки на страницу, чтобы загрузить их."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เมื่อเปิดแล้ว ให้ป้อนที่อยู่ที่แสดงที่นี่ในเบราว์เซอร์ของคอมพิวเตอร์ แล้วลากวิดีโอหรือภาพไปวางบนหน้าเว็บเพื่ออัปโหลด"
+            "value" : "เมื่อเปิดแล้ว ให้ป้อนที่อยู่ที่แสดงที่นี่ในเบราว์เซอร์ของคอมพิวเตอร์ แล้วลากวิดีโอ ภาพ หรือโฟลเดอร์ไปวางบนหน้าเว็บเพื่ออัปโหลด"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Açıldığında, burada gösterilen adresi bir bilgisayarın tarayıcısına girin ve yüklemek için videoları veya görüntüleri sayfaya sürükleyin."
+            "value" : "Açıldığında, burada gösterilen adresi bir bilgisayarın tarayıcısına girin ve yüklemek için videoları, görüntüleri veya klasörleri sayfaya sürükleyin."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khi đã bật, hãy nhập địa chỉ hiển thị ở đây vào trình duyệt của máy tính và kéo video hoặc hình ảnh vào trang để tải lên."
+            "value" : "Khi đã bật, hãy nhập địa chỉ hiển thị ở đây vào trình duyệt của máy tính và kéo video, hình ảnh hoặc thư mục vào trang để tải lên."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启后，在电脑浏览器输入这里显示的地址，把视频或图片拖进网页即可上传。"
+            "value" : "开启后，在电脑浏览器输入这里显示的地址，把视频、图片或文件夹拖进网页即可上传。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟後，在電腦瀏覽器輸入這裡顯示的位址，把影片或圖片拖進網頁即可上傳。"
+            "value" : "開啟後，在電腦瀏覽器輸入這裡顯示的位址，把影片、圖片或檔案夾拖進網頁即可上傳。"
           }
         }
       }
@@ -24628,109 +24949,109 @@
         }
       }
     },
-    "把视频或图片拖到这里" : {
+    "把视频、图片或文件夹拖到这里" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسحب الفيديوهات أو الصور إلى هنا"
+            "value" : "اسحب الفيديوهات أو الصور أو المجلدات إلى هنا"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos oder Bilder hierher ziehen"
+            "value" : "Videos, Bilder oder Ordner hierher ziehen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag videos or images here"
+            "value" : "Drag videos, images, or folders here"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrastra vídeos o imágenes aquí"
+            "value" : "Arrastra vídeos, imágenes o carpetas aquí"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites glisser des vidéos ou des images ici"
+            "value" : "Faites glisser des vidéos, des images ou des dossiers ici"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "वीडियो या इमेज यहाँ ड्रैग करें"
+            "value" : "वीडियो, इमेज या फ़ोल्डर यहाँ ड्रैग करें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seret video atau gambar ke sini"
+            "value" : "Seret video, gambar, atau folder ke sini"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trascina qui video o immagini"
+            "value" : "Trascina qui video, immagini o cartelle"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ここにビデオや画像をドラッグ"
+            "value" : "ここにビデオ、画像、フォルダをドラッグ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비디오나 이미지를 여기로 드래그하세요"
+            "value" : "비디오, 이미지 또는 폴더를 여기로 드래그하세요"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arraste vídeos ou imagens para cá"
+            "value" : "Arraste vídeos, imagens ou pastas para cá"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетащите сюда видео или изображения"
+            "value" : "Перетащите сюда видео, изображения или папки"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลากวิดีโอหรือภาพมาที่นี่"
+            "value" : "ลากวิดีโอ ภาพ หรือโฟลเดอร์มาที่นี่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videoları veya görüntüleri buraya sürükleyin"
+            "value" : "Videoları, görüntüleri veya klasörleri buraya sürükleyin"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kéo video hoặc hình ảnh vào đây"
+            "value" : "Kéo video, hình ảnh hoặc thư mục vào đây"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把视频或图片拖到这里"
+            "value" : "把视频、图片或文件夹拖到这里"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把影片或圖片拖到這裡"
+            "value" : "把影片、圖片或檔案夾拖到這裡"
           }
         }
       }
@@ -29090,6 +29411,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檔案夾是空的"
+          }
+        }
+      }
+    },
+    "文件夹里没有可以上传的视频或图片。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يحتوي المجلد على فيديوهات أو صور يمكن رفعها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner enthält keine Videos oder Bilder zum Hochladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder has no videos or images to upload."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carpeta no contiene vídeos ni imágenes que se puedan subir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier ne contient aucune vidéo ni image à envoyer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोल्डर में अपलोड करने के लिए कोई वीडियो या इमेज नहीं है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder tidak berisi video atau gambar untuk diunggah."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cartella non contiene video o immagini da caricare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダにアップロードできるビデオや画像がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더에 업로드할 수 있는 비디오나 이미지가 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pasta não contém vídeos nem imagens para enviar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В папке нет видео или изображений для загрузки."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โฟลเดอร์นี้ไม่มีวิดีโอหรือภาพให้อัปโหลด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasörde yüklenecek video veya görüntü yok."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục không có video hoặc hình ảnh nào để tải lên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹里没有可以上传的视频或图片。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案夾裡沒有可以上傳的影片或圖片。"
           }
         }
       }
@@ -40244,216 +40672,109 @@
         }
       }
     },
-    "移动所选文件" : {
+    "移动所选项目" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نقل الملفات المحددة"
+            "value" : "نقل العناصر المحددة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgewählte Dateien bewegen"
+            "value" : "Ausgewählte Objekte bewegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move Selected Files"
+            "value" : "Move Selected Items"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover archivos seleccionados"
+            "value" : "Mover los elementos seleccionados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacer les fichiers sélectionnés"
+            "value" : "Déplacer les éléments sélectionnés"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चुनी गई फ़ाइलें मूव करें"
+            "value" : "चुने गए आइटम मूव करें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pindahkan File yang Dipilih"
+            "value" : "Pindahkan Item yang Dipilih"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta file selezionati"
+            "value" : "Sposta elementi selezionati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択したファイルを移動"
+            "value" : "選択した項目を移動"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택한 파일 이동"
+            "value" : "선택한 항목 이동"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover arquivos selecionados"
+            "value" : "Mover itens selecionados"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переместить выбранные файлы"
+            "value" : "Переместить выбранные объекты"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ย้ายไฟล์ที่เลือก"
+            "value" : "ย้ายรายการที่เลือก"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçilen Dosyaları Taşı"
+            "value" : "Seçilen Öğeleri Taşı"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di chuyển tệp đã chọn"
+            "value" : "Di chuyển các mục đã chọn"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "移动所选文件"
+            "value" : "移动所选项目"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "移動所選檔案"
-          }
-        }
-      }
-    },
-    "移动所选文件，文件夹不能移动" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نقل الملفات المحددة. لا يمكن نقل المجلدات."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgewählte Dateien bewegen. Ordner können nicht bewegt werden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move selected files. Folders can’t be moved."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mover los archivos seleccionados. Las carpetas no se pueden mover."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déplacer les fichiers sélectionnés. Les dossiers ne peuvent pas être déplacés."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "चुनी गई फ़ाइलें मूव करें। फ़ोल्डर मूव नहीं किए जा सकते।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pindahkan file yang dipilih. Folder tidak dapat dipindahkan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sposta i file selezionati. Le cartelle non possono essere spostate."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選択したファイルを移動。フォルダは移動できません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "선택한 파일 이동, 폴더는 이동할 수 없음"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mover os arquivos selecionados. Pastas não podem ser movidas."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Переместить выбранные файлы. Папки перемещать нельзя."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ย้ายไฟล์ที่เลือก ไม่สามารถย้ายโฟลเดอร์ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seçilen dosyaları taşı. Klasörler taşınamaz."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di chuyển tệp đã chọn. Không thể di chuyển thư mục."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移动所选文件，文件夹不能移动"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移動所選檔案，檔案夾不能移動"
+            "value" : "移動所選項目"
           }
         }
       }
@@ -46208,6 +46529,113 @@
         }
       }
     },
+    "选择文件夹" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحديد مجلد"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner auswählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Folder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar carpeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionner un dossier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोल्डर चुनें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih Folder"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona cartella"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더 선택"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecionar pasta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать папку"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือกโฟลเดอร์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasör Seç"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn thư mục"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择文件夹"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇檔案夾"
+          }
+        }
+      }
+    },
     "选择文件夹或文件" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -46315,7 +46743,7 @@
         }
       }
     },
-    "选择视频或图片，直接传入手机媒体库。支持批量上传。" : {
+    "选择视频或图片，直接传入手机媒体库。文件夹会保留原来的结构。" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -46324,13 +46752,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "اختر فيديوهات أو صورًا لإرسالها مباشرة إلى مكتبة iPad. يمكنك رفع عدة ملفات دفعة واحدة."
+                  "value" : "اختر فيديوهات أو صورًا لإرسالها مباشرة إلى مكتبة iPad. تحتفظ المجلدات ببنيتها."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "اختر فيديوهات أو صورًا لإرسالها مباشرة إلى مكتبة الهاتف. يمكنك رفع عدة ملفات دفعة واحدة."
+                  "value" : "اختر فيديوهات أو صورًا لإرسالها مباشرة إلى مكتبة الهاتف. تحتفظ المجلدات ببنيتها."
                 }
               }
             }
@@ -46342,13 +46770,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Wähle Videos oder Bilder, um sie direkt in die Mediathek des iPads zu senden. Du kannst viele auf einmal hochladen."
+                  "value" : "Wähle Videos oder Bilder, um sie direkt in die Mediathek des iPads zu senden. Ordner behalten ihre Struktur."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Wähle Videos oder Bilder, um sie direkt in die Mediathek des Telefons zu senden. Du kannst viele auf einmal hochladen."
+                  "value" : "Wähle Videos oder Bilder, um sie direkt in die Mediathek des Telefons zu senden. Ordner behalten ihre Struktur."
                 }
               }
             }
@@ -46360,13 +46788,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Choose videos or images to send them straight to the iPad’s library. You can upload many at once."
+                  "value" : "Choose videos or images to send them straight to the iPad’s library. Folders keep their structure."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Choose videos or images to send them straight to the phone’s library. You can upload many at once."
+                  "value" : "Choose videos or images to send them straight to the phone’s library. Folders keep their structure."
                 }
               }
             }
@@ -46378,13 +46806,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Elige vídeos o imágenes para enviarlos directamente a la biblioteca del iPad. Puedes subir varios a la vez."
+                  "value" : "Elige vídeos o imágenes para enviarlos directamente a la biblioteca del iPad. Las carpetas mantienen su estructura."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Elige vídeos o imágenes para enviarlos directamente a la biblioteca del teléfono. Puedes subir varios a la vez."
+                  "value" : "Elige vídeos o imágenes para enviarlos directamente a la biblioteca del teléfono. Las carpetas mantienen su estructura."
                 }
               }
             }
@@ -46396,13 +46824,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Choisissez des vidéos ou des images pour les envoyer directement dans la bibliothèque de l’iPad. Vous pouvez en envoyer plusieurs à la fois."
+                  "value" : "Choisissez des vidéos ou des images pour les envoyer directement dans la bibliothèque de l’iPad. Les dossiers gardent leur structure."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Choisissez des vidéos ou des images pour les envoyer directement dans la bibliothèque du téléphone. Vous pouvez en envoyer plusieurs à la fois."
+                  "value" : "Choisissez des vidéos ou des images pour les envoyer directement dans la bibliothèque du téléphone. Les dossiers gardent leur structure."
                 }
               }
             }
@@ -46414,13 +46842,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "वीडियो या इमेज चुनें, वे सीधे iPad की लाइब्रेरी में चली जाएँगी। एक साथ कई फ़ाइलें अपलोड कर सकते हैं।"
+                  "value" : "वीडियो या इमेज चुनें, वे सीधे iPad की लाइब्रेरी में चली जाएँगी। फ़ोल्डर का ढाँचा वैसा ही रहता है।"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "वीडियो या इमेज चुनें, वे सीधे फ़ोन की लाइब्रेरी में चली जाएँगी। एक साथ कई फ़ाइलें अपलोड कर सकते हैं।"
+                  "value" : "वीडियो या इमेज चुनें, वे सीधे फ़ोन की लाइब्रेरी में चली जाएँगी। फ़ोल्डर का ढाँचा वैसा ही रहता है।"
                 }
               }
             }
@@ -46432,13 +46860,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pilih video atau gambar untuk mengirimnya langsung ke pustaka iPad. Anda dapat mengunggah banyak sekaligus."
+                  "value" : "Pilih video atau gambar untuk mengirimnya langsung ke pustaka iPad. Struktur folder tetap dipertahankan."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pilih video atau gambar untuk mengirimnya langsung ke pustaka ponsel. Anda dapat mengunggah banyak sekaligus."
+                  "value" : "Pilih video atau gambar untuk mengirimnya langsung ke pustaka ponsel. Struktur folder tetap dipertahankan."
                 }
               }
             }
@@ -46450,13 +46878,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Scegli video o immagini per inviarli direttamente nella libreria dell’iPad. Puoi caricarne molti insieme."
+                  "value" : "Scegli video o immagini per inviarli direttamente nella libreria dell’iPad. Le cartelle mantengono la loro struttura."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Scegli video o immagini per inviarli direttamente nella libreria del telefono. Puoi caricarne molti insieme."
+                  "value" : "Scegli video o immagini per inviarli direttamente nella libreria del telefono. Le cartelle mantengono la loro struttura."
                 }
               }
             }
@@ -46468,13 +46896,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "ビデオや画像を選ぶと、iPad のライブラリに直接送られます。まとめてアップロードできます。"
+                  "value" : "ビデオや画像を選ぶと、iPad のライブラリに直接送られます。フォルダは元の構成のまま送られます。"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "ビデオや画像を選ぶと、iPhone のライブラリに直接送られます。まとめてアップロードできます。"
+                  "value" : "ビデオや画像を選ぶと、iPhone のライブラリに直接送られます。フォルダは元の構成のまま送られます。"
                 }
               }
             }
@@ -46486,13 +46914,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "비디오나 이미지를 선택하면 iPad 보관함으로 바로 전송됩니다. 여러 파일을 한 번에 업로드할 수 있습니다."
+                  "value" : "비디오나 이미지를 선택하면 iPad 보관함으로 바로 전송됩니다. 폴더는 원래 구조 그대로 유지됩니다."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "비디오나 이미지를 선택하면 iPhone 보관함으로 바로 전송됩니다. 여러 파일을 한 번에 업로드할 수 있습니다."
+                  "value" : "비디오나 이미지를 선택하면 iPhone 보관함으로 바로 전송됩니다. 폴더는 원래 구조 그대로 유지됩니다."
                 }
               }
             }
@@ -46504,13 +46932,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Escolha vídeos ou imagens para enviá-los direto para a biblioteca do iPad. Você pode enviar vários de uma vez."
+                  "value" : "Escolha vídeos ou imagens para enviá-los direto para a biblioteca do iPad. As pastas mantêm a estrutura."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Escolha vídeos ou imagens para enviá-los direto para a biblioteca do telefone. Você pode enviar vários de uma vez."
+                  "value" : "Escolha vídeos ou imagens para enviá-los direto para a biblioteca do telefone. As pastas mantêm a estrutura."
                 }
               }
             }
@@ -46522,13 +46950,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Выберите видео или изображения, чтобы отправить их прямо в медиатеку iPad. Можно загружать сразу несколько."
+                  "value" : "Выберите видео или изображения, чтобы отправить их прямо в медиатеку iPad. Папки сохраняют свою структуру."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Выберите видео или изображения, чтобы отправить их прямо в медиатеку телефона. Можно загружать сразу несколько."
+                  "value" : "Выберите видео или изображения, чтобы отправить их прямо в медиатеку телефона. Папки сохраняют свою структуру."
                 }
               }
             }
@@ -46540,13 +46968,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "เลือกวิดีโอหรือภาพเพื่อส่งตรงไปยังคลังบน iPad อัปโหลดหลายไฟล์พร้อมกันได้"
+                  "value" : "เลือกวิดีโอหรือภาพเพื่อส่งตรงไปยังคลังบน iPad โฟลเดอร์จะคงโครงสร้างเดิมไว้"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "เลือกวิดีโอหรือภาพเพื่อส่งตรงไปยังคลังบนโทรศัพท์ อัปโหลดหลายไฟล์พร้อมกันได้"
+                  "value" : "เลือกวิดีโอหรือภาพเพื่อส่งตรงไปยังคลังบนโทรศัพท์ โฟลเดอร์จะคงโครงสร้างเดิมไว้"
                 }
               }
             }
@@ -46558,13 +46986,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Video veya görüntü seçin; doğrudan iPad’in arşivine gönderilsin. Aynı anda birçok dosya yükleyebilirsiniz."
+                  "value" : "Video veya görüntü seçin; doğrudan iPad’in arşivine gönderilsin. Klasörler yapılarını korur."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Video veya görüntü seçin; doğrudan telefonun arşivine gönderilsin. Aynı anda birçok dosya yükleyebilirsiniz."
+                  "value" : "Video veya görüntü seçin; doğrudan telefonun arşivine gönderilsin. Klasörler yapılarını korur."
                 }
               }
             }
@@ -46576,13 +47004,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Chọn video hoặc hình ảnh để gửi thẳng vào thư viện trên iPad. Bạn có thể tải lên nhiều tệp cùng lúc."
+                  "value" : "Chọn video hoặc hình ảnh để gửi thẳng vào thư viện trên iPad. Thư mục giữ nguyên cấu trúc."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Chọn video hoặc hình ảnh để gửi thẳng vào thư viện trên điện thoại. Bạn có thể tải lên nhiều tệp cùng lúc."
+                  "value" : "Chọn video hoặc hình ảnh để gửi thẳng vào thư viện trên điện thoại. Thư mục giữ nguyên cấu trúc."
                 }
               }
             }
@@ -46594,13 +47022,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "选择视频或图片，直接传入 iPad 媒体库。支持批量上传。"
+                  "value" : "选择视频或图片，直接传入 iPad 媒体库。文件夹会保留原来的结构。"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "选择视频或图片，直接传入手机媒体库。支持批量上传。"
+                  "value" : "选择视频或图片，直接传入手机媒体库。文件夹会保留原来的结构。"
                 }
               }
             }
@@ -46612,13 +47040,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "選擇影片或圖片，直接傳入 iPad 媒體庫。支援一次上傳多個檔案。"
+                  "value" : "選擇影片或圖片，直接傳入 iPad 媒體庫。檔案夾會保留原來的結構。"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "選擇影片或圖片，直接傳入手機媒體庫。支援一次上傳多個檔案。"
+                  "value" : "選擇影片或圖片，直接傳入手機媒體庫。檔案夾會保留原來的結構。"
                 }
               }
             }

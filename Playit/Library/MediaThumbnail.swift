@@ -38,16 +38,18 @@ final class ThumbnailStore: @unchecked Sendable {
         directory = folder
     }
 
-    /// Path, modification time and size identify one version of a file. Library
-    /// files use their path inside the library: iOS may move the app's container
-    /// when the app is updated, and a key with the absolute path then missed for
-    /// every file, so all thumbnails were decoded again after each update.
+    /// The file system's number, the modification time and the size identify one
+    /// version of a library file, whatever it is called and wherever it is: a
+    /// folder with another name keeps the pictures of all that is in it. Without
+    /// a number it is the path inside the library, not the absolute one: iOS may
+    /// move the app's container when the app is updated.
     static func key(for item: MediaItem, url: URL, maxDimension: Int) -> String {
-        let identity = url.path.hasSuffix("/" + item.relativePath) ? item.relativePath : url.path
+        let isInLibrary = url.path.hasSuffix("/" + item.relativePath)
+        let identity = !isInLibrary ? url.path : item.fileNumber == nil ? item.relativePath : ""
         return "\(identity):\(item.modifiedAt.timeIntervalSince1970):\(item.byteCount):\(item.fileNumber ?? 0):\(maxDimension)"
     }
 
-    /// Thumbnails of deleted, renamed or replaced files are never read again.
+    /// Thumbnails of deleted or replaced files are never read again.
     /// Once the folder passes the budget, the oldest files go first.
     private static let diskBudget = 256 * 1024 * 1024
 

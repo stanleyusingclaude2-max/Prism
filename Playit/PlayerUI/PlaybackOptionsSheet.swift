@@ -23,9 +23,11 @@ struct PlaybackOptionsSheet: View {
     let onImportSubtitle: () -> Void
     let onLock: () -> Void
     let onShowGestureGuide: () -> Void
+    let onDelete: () -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage(HoldPlaybackSpeed.defaultsKey) private var holdSpeed = HoldPlaybackSpeed.standard
     @State private var diagnostics: MPVEngine.Diagnostics?
+    @State private var asksToDelete = false
 
     private var item: MediaItem { entry.item }
 
@@ -49,6 +51,8 @@ struct PlaybackOptionsSheet: View {
                     actionRow("操作手势", systemImage: "hand.draw", identifier: "player.openGestureGuide",
                               action: onShowGestureGuide)
                 }
+                // Another app's video is not Prism's to delete.
+                if !entry.isExternal { deleteSection }
             }
             .task {
                 // Refreshed while the sheet is open, so a stutter can be checked as it happens.
@@ -57,6 +61,7 @@ struct PlaybackOptionsSheet: View {
                     try? await Task.sleep(for: .seconds(1))
                 }
             }
+            .fileDeletionAlert(count: 1, isPresented: $asksToDelete, onDelete: onDelete)
             .appTextStyle()
             .foregroundStyle(Theme.text)
             .scrollContentBackground(.hidden)
@@ -162,6 +167,16 @@ struct PlaybackOptionsSheet: View {
                       enabled: controller.isReady, action: onImportSubtitle)
         } header: {
             Text("音轨与字幕").sectionCaption()
+        }
+    }
+
+    private var deleteSection: some View {
+        Section {
+            Button { asksToDelete = true } label: {
+                ListRowLabel("删除视频", systemImage: "trash", tint: Theme.danger)
+            }
+            .accessibilityIdentifier("player.delete")
+            .surfaceRow()
         }
     }
 
