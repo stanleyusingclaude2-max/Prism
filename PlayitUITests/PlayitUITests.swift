@@ -2135,6 +2135,14 @@ final class PlayitUITests: XCTestCase {
         checkRows(["Beach/Zoo", "Beach/Dunes", "e.png", "f.png"], picture: "77-folders-in-a-folder")
         sort(by: "文件大小", "升序")
         checkRows(["Beach/Zoo", "Beach/Dunes", "f.png", "e.png"])
+
+        // And what a search finds in all of them.
+        goBack(from: "Beach")
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
+        sort(by: "导入时间", "升序")
+        searchField.tap()
+        searchField.typeText("z")
+        checkRows(["Beach/Zoo", "Zermatt"], picture: "78-folders-found")
         XCTAssertEqual(app.alerts.count, 0)
     }
 
