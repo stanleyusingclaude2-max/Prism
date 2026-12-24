@@ -2084,6 +2084,93 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(app.alerts.count, 0)
     }
 
+    /// Up to 0.3.16 folders stayed in the order of their names under every other
+    /// one. On a page with nothing but folders the menu seemed to do nothing.
+    func testFoldersFollowTheChosenOrder() throws {
+        let (address, session) = try receiverOfAnEmptyLibrary()
+        let picture = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).pngData { context in
+            UIColor.systemTeal.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+        }
+        func send(_ name: String, to folder: String, _ size: Int) throws {
+            let saved = try answer(from: address, upload(name, folder: folder, address, session), body: picture + Data(count: size))
+            XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        }
+        // By name, time and size, up and down, they come in six different orders.
+        try send("a.png", to: "Beach/Zoo", 100_000)
+        try send("b.png", to: "Beach/Dunes", 200_000)
+        try send("c.png", to: "Alps", 900_000)
+        try send("d.png", to: "City", 600_000)
+        tab("媒体库").tap()
+        app.buttons["文件夹"].tap()
+        XCTAssertTrue(app.buttons["folder.City"].waitForExistence(timeout: 15))
+        sort(by: "导入时间", "升序")
+        checkFolders(["Beach", "Alps", "City"], picture: "74-folders-oldest-first")
+        sort(by: "导入时间", "降序")
+        checkFolders(["City", "Alps", "Beach"], picture: "75-folders-newest-first")
+        sort(by: "文件大小", "降序")
+        checkFolders(["Alps", "City", "Beach"])
+        sort(by: "文件大小", "升序")
+        checkFolders(["Beach", "City", "Alps"])
+        sort(by: "名称", "升序")
+        checkFolders(["Alps", "Beach", "City"])
+        sort(by: "名称", "降序")
+        checkFolders(["City", "Beach", "Alps"])
+
+        // Under the time a new name leaves a folder where it is, and what comes
+        // into one brings it to the top.
+        sort(by: "导入时间", "降序")
+        chooseAction("rename", ofFolder: "Alps")
+        answerRename(of: "Alps", with: "Zermatt")
+        checkFolders(["City", "Zermatt", "Beach"])
+        try send("e.png", to: "Beach", 1_000)
+        checkFolders(["Beach", "City", "Zermatt"], picture: "76-folders-after-an-import")
+
+        // The folders in a folder too.
+        app.buttons["folder.Beach"].tap()
+        XCTAssertTrue(app.navigationBars["Beach"].waitForExistence(timeout: 5))
+        checkFolders(["Beach/Dunes", "Beach/Zoo"])
+        sort(by: "导入时间", "升序")
+        checkFolders(["Beach/Zoo", "Beach/Dunes"], picture: "77-folders-in-a-folder")
+        XCTAssertEqual(app.alerts.count, 0)
+    }
+
+    private func sort(by choice: String, _ direction: String, line: UInt = #line) {
+        let menu = app.buttons["library.sort"]
+        for title in [choice, direction] where !menu.label.contains(title) {
+            menu.tap()
+            let item = app.buttons[title].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5), title, line: line)
+            item.tap()
+            XCTAssertTrue(item.waitForNonExistence(timeout: 5), title, line: line)
+        }
+        XCTAssertEqual(menu.label, "排序方式，\(choice)，\(direction)", line: line)
+    }
+
+    /// The page shows these folders and no others, in this order from the top.
+    private func checkFolders(_ paths: [String], picture: String? = nil, line: UInt = #line) {
+        let end = Date(timeIntervalSinceNow: 10)
+        while shownFolders() != paths, Date() < end { Thread.sleep(forTimeInterval: 0.3) }
+        if let picture {
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot(picture)
+        }
+        XCTAssertEqual(shownFolders(), paths, line: line)
+    }
+
+    private func shownFolders() -> [String] {
+        var heights = [String: CGFloat]()
+        func look(in element: XCUIElementSnapshot) {
+            let name = element.identifier
+            if element.elementType == .button, name.hasPrefix("folder."), !name.hasPrefix("folder.options.") {
+                heights[String(name.dropFirst("folder.".count))] = element.frame.midY
+            }
+            element.children.forEach(look)
+        }
+        if let page = try? app.snapshot() { look(in: page) }
+        return heights.sorted { $0.value < $1.value }.map(\.key)
+    }
+
     /// `action` as in the identifiers of a folder's menu.
     private func chooseAction(_ action: String, ofFolder path: String) {
         let options = app.buttons["folder.options.\(path)"]
