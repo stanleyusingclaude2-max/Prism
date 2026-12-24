@@ -253,8 +253,7 @@ final class LibraryStore: ObservableObject {
     }
 
     /// Rescans the library. Calls that arrive while a scan is running share one
-    /// follow-up scan: a Wi-Fi transfer of hundreds of files refreshes after every
-    /// file, and each scan replaces the whole list the grid is showing.
+    /// follow-up scan, as each scan replaces the whole list the grid is showing.
     func refresh() async { await beginRefresh().value }
 
     @discardableResult

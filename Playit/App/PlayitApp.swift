@@ -44,9 +44,11 @@ struct PlayitApp: App {
             : FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let store = LibraryStore(rootURL: root)
         _library = StateObject(wrappedValue: store)
-        _transfer = StateObject(wrappedValue: TransferStore(rootURL: root) {
-            Task { await store.refresh() }
-        })
+        // The files of a folder come in quickly, and each scan reads the whole
+        // library. With one for every file, the next file made a scan out of
+        // date before the list had shown it, until the last one had come.
+        let arrivals = PacedWork { await store.refresh() }
+        _transfer = StateObject(wrappedValue: TransferStore(rootURL: root) { arrivals.request() })
         AppAppearance.install()
         if arguments.contains("-prism-sample-media") || arguments.contains("-playit-sample-media") {
             // UI tests start every launch from the default end action and
