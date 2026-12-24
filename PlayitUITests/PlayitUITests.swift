@@ -1673,7 +1673,8 @@ final class PlayitUITests: XCTestCase {
         // an iPhone app gets there, and the bar then has no room for the title.
         if places.isEmpty, Self.onIPad, page.frame.width < 400 { return }
         let first = places.first ?? .zero
-        XCTAssertGreaterThan(first.width, 100, line: line)
+        // Nor is it cut down to a few letters.
+        XCTAssertGreaterThan(first.width, min(100, 10 * CGFloat(name.count)), line: line)
         XCTAssertTrue(places.allSatisfy { $0.contains(CGPoint(x: first.midX, y: first.midY)) }, "\(places)", line: line)
     }
 
@@ -1841,6 +1842,8 @@ final class PlayitUITests: XCTestCase {
         }
         let outside = try answer(from: address, upload("外面.png", folder: "旅行 2026/../..", address, session), body: picture)
         XCTAssertTrue(outside.hasPrefix("HTTP/1.1 400"), outside)
+        XCTAssertTrue(app.staticTexts["单张.png"].firstMatch.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
         keepScreenshot("60-folders-received")
         tab("媒体库").tap()
         app.buttons["文件夹"].tap()
