@@ -65,6 +65,29 @@ final class FolderChangesTests: XCTestCase {
         #endif
     }
 
+    /// As when Finder or the Files app copies into the library. Up to 0.3.16 its
+    /// import time was the day on which the original was made.
+    func testAFileFromOutsideWasImportedWhenItCame() throws {
+        #if canImport(Darwin)
+        let source = fixture.appendingPathComponent("old.mp4"), start = Date()
+        let old = Date(timeIntervalSince1970: 1_400_000_000)
+        try Data([1]).write(to: source)
+        try FileManager.default.setAttributes([.creationDate: old, .modificationDate: old], ofItemAtPath: source.path)
+        try makeFolders("旅行")
+        let copy = root.appendingPathComponent("旅行/old.mp4")
+        try FileManager.default.copyItem(at: source, to: copy)
+        XCTAssertEqual(try copy.resourceValues(forKeys: [.creationDateKey]).creationDate, old)
+        let item = try XCTUnwrap(repository.scan().first)
+        XCTAssertEqual(item.importedAt.timeIntervalSince(start), 0, accuracy: 60)
+        XCTAssertEqual(item.modifiedAt, old)
+        // It keeps the time from then on, under another name too.
+        try repository.renameFolder(at: "旅行", to: "夏天")
+        XCTAssertEqual(try repository.scan().map(\.importedAt), [item.importedAt])
+        #else
+        throw XCTSkip("Foundation on Linux does not know when a file came into its folder.")
+        #endif
+    }
+
     // MARK: Renaming
 
     func testRenamedFolderKeepsWhatTheLibraryKnowsAboutItsFiles() throws {

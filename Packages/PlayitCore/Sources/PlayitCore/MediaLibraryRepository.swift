@@ -728,6 +728,12 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         return (results, MediaFolderIndex(paths: folders, created: created, directCounts: counts))
     }
 
+    /// When a file came into its folder. Finder and the Files app put files into
+    /// the library too, and a copy keeps the day on which the original was made.
+    private func arrival(of url: URL) -> Date? {
+        try? url.resourceValues(forKeys: [.addedToDirectoryDateKey]).addedToDirectoryDate
+    }
+
     /// `values` are the file's `resourceKeys`, where they have just been read.
     private func item(at url: URL, relativePath: String, kind: MediaKind? = nil,
                       values known: URLResourceValues? = nil) throws -> MediaItem {
@@ -738,7 +744,8 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         let modifiedAt = values.contentModificationDate ?? Date.distantPast
         let size = Int64(values.fileSize ?? 0)
         let number = fileNumber(at: url)
-        var record = catalog?[relativePath] ?? Record(importedAt: values.creationDate ?? modifiedAt)
+        var record = catalog?[relativePath]
+            ?? Record(importedAt: [values.creationDate, arrival(of: url)].compactMap { $0 }.max() ?? modifiedAt)
         if let previousSize = record.byteCount, let previousModified = record.modifiedAt,
            previousSize != size || previousModified != modifiedAt ||
             (record.fileNumber != nil && record.fileNumber != number) {
