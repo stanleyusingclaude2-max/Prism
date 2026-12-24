@@ -34,6 +34,8 @@
 | [51537625354](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51537625354) | 99973f1 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，会碰到文件夹的 12 项（和 iOS 17.5 上的一样），全程录屏，**全部通过**。28 张截图逐一看过，换顺序时三行在同一帧里换好 |
 | [51540191118](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51540191118) | a432532 | `xcode-27`（Xcode 27.3 RC），iPhone 18 Pro，**iOS 27.3**，会碰到文件夹的 12 项，全程录屏，**全部通过**。「文件夹按选的顺序排」从这个提交起多了一段：搜一个字母，搜到的文件夹（其中一个在另一个文件夹里面）也按「导入时间」排。29 张截图逐一看过；录屏里换顺序和搜索都是一步换好 |
 | [51543994966](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51543994966) | 3cd2c04 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，同样的 12 项再跑一遍，这次「文件夹按选的顺序排」带上了搜索那一段，**全部通过**；29 张截图逐一看过 |
+| [51542026541](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51542026541) | 6296880 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，「文件夹按选的顺序排」（带搜索那一段）和媒体库的另外 12 项：改名和移动、主要页面、各语言和最大字号的首页、横屏、搜索框、分类切换、多选、图片墙、列表里的时长、库里的提示、从首页打开图片和关于页面，**全部通过**。98 张截图逐一看过，“关于”里是 0.3.17（31） |
+| [51547623908](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51547623908) | 3cd2c04 | **本版的安装包。**用 Xcode 26.6 构建（手动运行 `ipa.yml`，默认的 `macos-latest`），App 的代码和推到 `main` 的一样，`main` 只比它多了这份记录：Release 构建成功，生成 `Prism-0.3.17-31-unsigned.ipa`（16 MB，未签名）。构建后检查：SDK 是 iOS 26.5，`UIDeviceFamily` 只有 iPhone，版本 0.3.17（31），Bundle ID 是 `com.playit.app`，17 种语言齐全，不含测试素材 |
 
 运行还在进行，结果逐条补到上表。
 
