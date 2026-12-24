@@ -592,6 +592,14 @@ final class LibraryStore: ObservableObject {
         for item in changed { learnedDuringScan[item.id] = item }
     }
 
+    #if DEBUG
+    /// For a UI test: every list is read again, as with each batch of an import.
+    func renewLists() {
+        revision += 1
+        queryRevision += 1
+    }
+    #endif
+
     /// The latest remembered position for a library item, validated for resuming.
     func resumePosition(for original: MediaItem) -> Double? {
         let latest = items.first { $0.matchesVersion(of: original) } ?? original

@@ -78,6 +78,7 @@ struct PlayitApp: App {
                 if library.revision == 0 { await library.refresh() }
                 initialLoadFinished = true
                 #if DEBUG
+                await renewListsWhileTested()
                 await failWhenTestAsks()
                 #endif
             }
@@ -271,6 +272,16 @@ struct PlayitApp: App {
                 library.report(userMessage(for: MediaLibraryError.fileNotFound))
             }
             try? await Task.sleep(for: .milliseconds(200))
+        }
+    }
+
+    /// For a UI test the lists are read again all the time, not only while an
+    /// import brings files.
+    private func renewListsWhileTested() async {
+        guard ProcessInfo.processInfo.arguments.contains("-prism-renew-lists") else { return }
+        while !Task.isCancelled {
+            library.renewLists()
+            try? await Task.sleep(for: .milliseconds(250))
         }
     }
     #endif

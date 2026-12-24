@@ -1655,6 +1655,35 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["transfer.usbHelp"].waitForExistence(timeout: 5))
     }
 
+    /// While an import brings files, the list is read again and again. For each
+    /// of these moments the buttons of a selection were off, and a finger that was
+    /// on one of them just then had tapped in vain.
+    func testTapsCountWhileTheListIsReadAgain() {
+        app.terminate()
+        app.launchArguments = ["-prism-sample-media", "-prism-renew-lists"] + Self.chinese
+        app.launch()
+        let row = app.buttons["media.sample-motion.mp4"], select = app.buttons["library.select"]
+        let review = app.buttons["selection.review"], all = app.buttons["selection.all"]
+        let move = app.buttons["selection.move"], cancel = app.buttons["move.cancel"]
+        // Long enough for the list to be read again meanwhile.
+        let slowTap = 0.4
+        XCTAssertTrue(row.waitForExistence(timeout: 15))
+        for round in 1...3 {
+            select.press(forDuration: slowTap)
+            XCTAssertTrue(all.waitForExistence(timeout: 5), "选择, \(round)")
+            row.tap()
+            XCTAssertEqual(review.label, "已选 1 项", "\(round)")
+            all.press(forDuration: slowTap)
+            XCTAssertEqual(all.label, "取消全选", "\(round)")
+            move.press(forDuration: slowTap)
+            XCTAssertTrue(cancel.waitForExistence(timeout: 5), "移动, \(round)")
+            cancel.tap()
+            XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+            select.press(forDuration: slowTap)
+            XCTAssertTrue(all.waitForNonExistence(timeout: 5), "完成, \(round)")
+        }
+    }
+
     /// With Reduce Transparency the tab bar has a ground of its own, and from
     /// iOS 26 on there are reports of an empty strip that stays when SwiftUI hides
     /// the bar. The bar of a selection has to go down to the edge all the same.
