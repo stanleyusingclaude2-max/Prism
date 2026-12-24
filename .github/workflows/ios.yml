@@ -203,8 +203,9 @@ jobs:
       # processors. A machine with iOS 27.0 stopped for good when the app was
       # installed in the middle of that.
       - name: Let the simulator settle, then install the app
-        # Usually a few seconds. On iOS 27.0 it took more than eight minutes.
-        timeout-minutes: 30
+        # Usually a few minutes at most. A machine that took 28 stopped for good
+        # in the middle of the tests: better to give up and start on another one.
+        timeout-minutes: 15
         run: |
           for _ in $(seq 30); do
             load="$(sysctl -n vm.loadavg | awk '{print int($2)}')"
