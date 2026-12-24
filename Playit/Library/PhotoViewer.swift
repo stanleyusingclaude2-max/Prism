@@ -51,17 +51,23 @@ struct PhotoViewer: View {
                 PhotoPager(store: store, items: items, positions: positions, snapshotID: snapshotID, place: place, onSingleTap: toggleChrome)
                     .ignoresSafeArea()
                 if !chromeHidden, let index {
-                    details(of: items[index], at: index)
-                        .allowsHitTesting(false)
-                        // As much room on both sides, so they stay in the middle.
-                        .padding(.horizontal, 44 + 12)
-                        .frame(maxWidth: .infinity)
-                        // Where Photos has it, in reach of the thumb.
-                        .overlay(alignment: .trailing) { deleteButton }
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 8)
-                        .clearOfWindowButtons(margin: 16)
-                        .transition(.opacity)
+                    // Delete is where Photos has it, in reach of the thumb.
+                    ViewThatFits(in: .horizontal) {
+                        details(of: items[index], at: index)
+                            // As much room on both sides, so they stay in the middle.
+                            .padding(.horizontal, 44 + 12)
+                            .frame(maxWidth: .infinity)
+                            .overlay(alignment: .trailing) { deleteButton }
+                        // The largest text needs the room on the other side too.
+                        HStack(spacing: 12) {
+                            details(of: items[index], at: index).frame(maxWidth: .infinity)
+                            deleteButton
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                    .clearOfWindowButtons(margin: 16)
+                    .transition(.opacity)
                 }
             }
             .background(Color.black.ignoresSafeArea())
@@ -112,9 +118,12 @@ struct PhotoViewer: View {
                 .font(AppTypography.numeric(.subheadline))
                 .foregroundStyle(Theme.text)
             Text(item.displayMetadata).font(AppTypography.caption).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
-        .glass(Capsule(), darkness: 0.4)
+        // A capsule around the usual two lines, but no circle around four.
+        .glass(RoundedRectangle(cornerRadius: 32, style: .continuous), darkness: 0.4)
+        .allowsHitTesting(false)
     }
 
     private var deleteButton: some View {
