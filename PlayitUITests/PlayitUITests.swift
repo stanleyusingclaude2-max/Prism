@@ -1902,6 +1902,10 @@ final class PlayitUITests: XCTestCase {
         app.buttons["media.单张.png"].tap()
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
         app.buttons["selection.move"].tap()
+        nameNewFolder("", picture: nil)
+        dismissFailure("名称不能为空，也不能包含斜杠或使用隐藏文件名称。", picture: "71-folder-without-a-name")
+        XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
+        app.buttons["selection.move"].tap()
         nameNewFolder("合集", picture: "65-move-to-new-folder")
         XCTAssertTrue(app.navigationBars["移动到文件夹"].waitForNonExistence(timeout: 10))
         XCTAssertTrue(app.buttons["folder.合集"].waitForExistence(timeout: 10))
@@ -1953,7 +1957,7 @@ final class PlayitUITests: XCTestCase {
     }
 
     /// In the sheet that asks where to move something.
-    private func nameNewFolder(_ name: String, in parent: String? = nil, picture: String) {
+    private func nameNewFolder(_ name: String, in parent: String? = nil, picture: String?) {
         let create = app.buttons["move.newFolder"]
         XCTAssertTrue(create.waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
@@ -1961,11 +1965,15 @@ final class PlayitUITests: XCTestCase {
         let prompt = app.alerts["新建文件夹"]
         XCTAssertTrue(prompt.waitForExistence(timeout: 5))
         if let parent { XCTAssertTrue(prompt.staticTexts["将在“\(parent)”中创建。"].exists, prompt.debugDescription) }
-        let field = prompt.textFields.firstMatch
-        field.tap()
-        field.typeText(name)
-        keepScreenshot(picture)
-        prompt.buttons["创建"].firstMatch.tap()
+        if !name.isEmpty {
+            let field = prompt.textFields.firstMatch
+            field.tap()
+            field.typeText(name)
+        }
+        if let picture { keepScreenshot(picture) }
+        let button = prompt.buttons["创建"].firstMatch
+        XCTAssertTrue(button.isEnabled)
+        button.tap()
         XCTAssertTrue(prompt.waitForNonExistence(timeout: 10))
     }
 

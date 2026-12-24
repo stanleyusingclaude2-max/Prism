@@ -1760,8 +1760,10 @@ private struct MoveDestinationSheet: View {
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("move.nameInput")
                 Button("取消", role: .cancel) {}
+                // Not disabled without a name, as it is in the library: in an alert
+                // over a sheet iOS 26.4 left it so whatever was typed. The library
+                // says that a folder needs a name.
                 Button("创建") { onMove(.newFolder(name: newFolderName, parent: page)) }
-                    .disabled(waitsForName(newFolderName))
                     .accessibilityIdentifier("move.create")
             } message: {
                 if let page { Text("将在“\((page as NSString).lastPathComponent)”中创建。") }
