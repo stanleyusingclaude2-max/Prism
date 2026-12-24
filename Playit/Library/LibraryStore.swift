@@ -26,6 +26,12 @@ struct FolderRemoval: Equatable {
     let paths: Set<String>
 }
 
+/// Folders and files that have another name or place now.
+struct LibraryRelocation: Equatable {
+    let revision: UInt64
+    let relocation: MediaRelocation
+}
+
 /// Where folders and files are moved to. A folder of none is the library itself.
 enum MoveDestination: Sendable {
     case folder(String?)
@@ -56,7 +62,7 @@ struct FolderListing: Sendable {
     }
 
     /// Takes deleted folders and everything in them off both lists.
-    mutating func remove(_ paths: [String]) {
+    mutating func remove<Paths: Collection>(_ paths: Paths) where Paths.Element == String {
         func isGone(_ folder: MediaFolder) -> Bool {
             paths.contains { folder.path == $0 || folder.path.hasPrefix($0 + "/") }
         }
@@ -210,6 +216,7 @@ final class LibraryStore: ObservableObject {
     @Published private(set) var revision = 0
     @Published private(set) var queryRevision = 0
     @Published private(set) var folderRemoval = FolderRemoval(revision: 0, paths: [])
+    @Published private(set) var lastRelocation: LibraryRelocation?
     /// What went wrong, until the app has said so.
     @Published var errorMessage: String?
     @Published private(set) var importProgress = ""
@@ -436,8 +443,8 @@ final class LibraryStore: ObservableObject {
         catch { report(userMessage(for: error)); await refresh() }
     }
 
-    /// `followed` runs in the moment the rows change, so that a page can take
-    /// its folder's new path along with them.
+    /// `followed` runs in the moment the library changes, so that the open pages
+    /// take their folders' new paths along and none looks for its old one.
     func renameFolder(at path: String, to name: String, followed: @MainActor (MediaRelocation) -> Void) async {
         await cleanupEmptyFoldersOnLaunch()
         do {
@@ -473,6 +480,7 @@ final class LibraryStore: ObservableObject {
         importFolders = importFolders.mapValues { relocation.path(after: $0) }
         revision += 1
         queryRevision += 1
+        lastRelocation = LibraryRelocation(revision: (lastRelocation?.revision ?? 0) &+ 1, relocation: relocation)
         followed(relocation)
     }
 

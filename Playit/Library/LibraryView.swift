@@ -313,6 +313,13 @@ private struct LibraryBrowser: View {
                 // bar keeps its count, and does not drop to what is left.
                 if !isDeletingFolder, !isChangingFiles { dropVanishedFiles() }
             }
+            // Also on the pages below the one on the screen: on the way back they
+            // showed a folder's old name, or a deleted one, until they had read
+            // their folders again.
+            .onChange(of: store.lastRelocation) { _, last in
+                if let last { listing.follow(last.relocation, in: folderPath) }
+            }
+            .onChange(of: store.folderRemoval) { _, removal in listing.remove(removal.paths) }
     }
 
     private func dropVanishedFiles() {
@@ -509,14 +516,8 @@ private struct LibraryBrowser: View {
     private func move(_ picked: PickedMedia, to destination: MoveDestination) {
         moving = nil
         changeFiles {
-            await store.move(folders: picked.folders, files: picked.files, to: destination, followed: follow)
+            await store.move(folders: picked.folders, files: picked.files, to: destination, followed: onRelocation)
         }
-    }
-
-    /// The rows and the open pages change together with the files.
-    private func follow(_ relocation: MediaRelocation) {
-        listing.follow(relocation, in: folderPath)
-        onRelocation(relocation)
     }
 
     private func createFolder() {
@@ -544,7 +545,7 @@ private struct LibraryBrowser: View {
         guard let folder = folderToRename else { return }
         let name = renameValue
         folderToRename = nil
-        Task { await store.renameFolder(at: folder.path, to: name, followed: follow) }
+        Task { await store.renameFolder(at: folder.path, to: name, followed: onRelocation) }
     }
 
     private func deleteSelectedFiles() {
@@ -837,7 +838,6 @@ private struct LibraryBrowser: View {
         isDeletingFolder = true
         Task {
             let deleted = await store.delete(folders: [folder])
-            if deleted { listing.remove([folder.path]) }
             isDeletingFolder = false
             if deleted { onFolderDeleted(folder.path) }
         }
@@ -875,14 +875,10 @@ private struct LibraryBrowser: View {
         guard !isDeletingFolder else { return }
         isDeletingFolder = true
         Task {
-            let paths = pending.folders.map(\.path)
             let deleted = await store.delete(folders: pending.folders, files: pending.files)
-            if deleted {
-                listing.remove(paths)
-                endSelection()
-            }
+            if deleted { endSelection() }
             isDeletingFolder = false
-            if deleted { paths.forEach(onFolderDeleted) } else { dropVanishedFiles() }
+            if deleted { pending.folders.map(\.path).forEach(onFolderDeleted) } else { dropVanishedFiles() }
         }
     }
 
