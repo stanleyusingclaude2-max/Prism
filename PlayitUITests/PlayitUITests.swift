@@ -1840,7 +1840,8 @@ final class PlayitUITests: XCTestCase {
             XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
             XCTAssertEqual(try nameOfSavedFile(in: saved), folder.map { $0 + "/" + name } ?? name)
         }
-        let outside = try answer(from: address, upload("外面.png", folder: "旅行 2026/../..", address, session), body: picture)
+        // The reason arrives although the file is still being sent.
+        let outside = try answer(from: address, upload("外面.png", folder: "旅行 2026/../..", address, session), body: Data(count: 8_000_000))
         XCTAssertTrue(outside.hasPrefix("HTTP/1.1 400"), outside)
         XCTAssertTrue(app.staticTexts["单张.png"].firstMatch.waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
@@ -2129,6 +2130,12 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(small.contains("\"fits\":true"), small)
         let huge = try answer(from: address, ["GET \(session)status HTTP/1.1", "X-Prism-File-Size: 1000000000000000"])
         XCTAssertTrue(huge.contains("\"fits\":false"), huge)
+        for (name, isRefused) in [("好.mp4", false), ("坏\\.mp4", true)] {
+            let target = session + "upload?name=" + (name.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
+            let asked = try answer(from: address, ["GET \(session)status HTTP/1.1", "X-Prism-Upload-Target: \(target)"])
+            XCTAssertTrue(asked.hasPrefix("HTTP/1.1 200"), asked)
+            XCTAssertEqual(asked.contains("\"refusal\":"), isRefused, asked)
+        }
 
         // A red dot. The page sends a file again when the answer got lost.
         let image = try XCTUnwrap(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
@@ -2715,7 +2722,13 @@ final class PlayitUITests: XCTestCase {
         var head = lines + ["Host: \(host):\(port)"]
         if let body { head.append("Content-Length: \(body.count)") }
         let request = [UInt8](Data((head.joined(separator: "\r\n") + "\r\n\r\n").utf8) + (body ?? Data()))
-        XCTAssertEqual(sink.write(request, maxLength: request.count), request.count, "\(String(describing: sink.streamError))")
+        var sent = 0
+        while sent < request.count {
+            let count = request.withUnsafeBufferPointer { sink.write($0.baseAddress! + sent, maxLength: request.count - sent) }
+            guard count > 0 else { break }
+            sent += count
+        }
+        XCTAssertEqual(sent, request.count, "\(String(describing: sink.streamError))")
         var received = Data(), buffer = [UInt8](repeating: 0, count: 65_536)
         while case let count = source.read(&buffer, maxLength: buffer.count), count > 0 {
             received.append(buffer, count: count)

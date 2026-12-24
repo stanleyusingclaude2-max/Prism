@@ -26,10 +26,11 @@ App 需在 Info.plist 设置 `NSLocalNetworkUsageDescription`。服务只在前�
 ## 协议与限制
 
 - `GET` / `HEAD /` 和 `/<token>`：302 跳转到 `/<token>/`，避免漏输会话路径或末尾斜杠导致 404；跳转仍受 Host、会话有效期及 Origin 校验。
-- `GET /<token>/`：网页；`GET /<token>/status`：可用空间和会话到期时间；带 `X-Prism-Upload-ID` 时另返回该任务已保存的文件（和上传成功时的 `filename` 一样），带 `X-Prism-File-Size` 时另返回 `fits`，即这么大的文件现在放不放得下。网页在发送每个文件前先问一次：放不下时手机会在浏览器还在发送时关闭连接，507 的回答可能丢失。
+- `GET /<token>/`：网页；`GET /<token>/status`：可用空间和会话到期时间；带 `X-Prism-Upload-ID` 时另返回该任务已保存的文件（和上传成功时的 `filename` 一样），带 `X-Prism-File-Size` 时另返回 `fits`，即这么大的文件现在放不放得下；带 `X-Prism-Upload-Target`（和上传时一样的地址，含文件名和文件夹）时，手机不能用这个名称就另返回 `refusal`，写明原因。网页在发送每个文件前先问一次：文件已经在路上时，拒绝的回答可能丢失，网页会当成连接中断，后面的文件都跟着停下。
 - `GET` / `HEAD /<token>/fonts/D-DIN.otf` 和 `/<token>/fonts/D-DIN-Bold.otf`：仅提供这两个固定 Bundle 字体，响应类型为 `font/otf`。字体请求同样受 Host、会话有效期及 Origin 校验；CSP 仅允许同源字体，不接受任意资源路径。
 - `POST /<token>/upload?name=<URL编码文件名>&folder=<URL编码的文件夹路径>`：`Content-Type: application/octet-stream`、`X-Playit-Upload: 1` 和明确的 Content-Length。浏览器自动发送同源 Origin。`folder` 可以省略，省略时存在媒体库的根目录；写法是 `旅行/第 1 天`，从媒体库的根目录算起，每一级都按文件名的规则检查，所以空的一级、`..`、隐藏文件夹和反斜杠都会被拒绝。
 - 文件夹在第一个文件收完、要放进去的时候才建，传输失败不会留下空文件夹；已经有同名的文件夹时直接放进去。路径上有同名的文件或符号链接时不保存，返回错误。
+- 拒绝时返回错误状态和 JSON `{message}`，然后把对方还在发的内容收完、丢掉，等对方挂断，最多 10 秒。立刻挂断的话，对方还没读到的回答会被系统丢掉（[RFC 9112 第 9.6 节](https://www.rfc-editor.org/rfc/rfc9112.html#section-9.6)）。
 - 成功返回 201 JSON `{message, filename}`，`filename` 是从媒体库根目录算起的路径；同名文件自动加序号（从 (2) 开始，和媒体库的其他导入一样），不覆盖现有文件。名称超过文件系统的上限时从末尾截短，保留编号和扩展名。
 - 文件写入隐藏目录 `.playit-incoming` 的临时文件，按 64 KiB 上限的接收块流式写盘，完成后同卷原子移动到媒体根目录。中断、超时、后台和关闭均清理当前临时文件。
 - 最多 8 个连接、2 个接收文件；空闲连接 45 秒超时；接收会话 1 小时到期。到期时隐藏地址并停止接收新请求，允许正在传输的文件完成。最后一个上传响应发出后自动关闭开关，释放传输期间的防锁屏状态。

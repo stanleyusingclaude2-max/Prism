@@ -228,6 +228,9 @@ final class TransferReceiver: @unchecked Sendable {
                 if let raw = head.headers["x-prism-file-size"], let size = Int64(raw) {
                     result["fits"] = hasRoom(for: size, in: available)
                 }
+                if let target = head.headers["x-prism-upload-target"] {
+                    do { _ = try destination(of: target) } catch { result["refusal"] = refusal(for: error).message }
+                }
                 client.respondJSON(200, result, headOnly: head.method == "HEAD")
             case .font(let resourceName):
                 guard let fontURL = Bundle.main.url(forResource: resourceName, withExtension: "otf"),
@@ -260,7 +263,7 @@ final class TransferReceiver: @unchecked Sendable {
             return
         }
         do {
-            guard let destination = try TransferFilePolicy.uploadDestination(target: head.target, token: token) else {
+            guard let destination = try destination(of: head.target) else {
                 client.reject(404, tr("地址不存在，请使用手机当前显示的地址。"))
                 return
             }
@@ -294,10 +297,6 @@ final class TransferReceiver: @unchecked Sendable {
                 client.reject(507, tr("手机剩余空间不足，请清理空间后重试。"))
                 return
             }
-            // Said before the file is sent rather than after it.
-            guard !MediaFilename.isTooLong(rootURL.appendingPathComponent(destination.folder, isDirectory: true)) else {
-                throw TransferHTTPError.invalidFilename
-            }
             let temporaryDirectory = rootURL.appendingPathComponent(Self.incomingFolderName, isDirectory: true)
             try FileManager.default.createDirectory(at: temporaryDirectory, withIntermediateDirectories: true)
             let info = try temporaryDirectory.resourceValues(forKeys: [.isSymbolicLinkKey])
@@ -314,12 +313,27 @@ final class TransferReceiver: @unchecked Sendable {
                 }
                 client.sendContinue()
             }
-        } catch TransferHTTPError.invalidFilename {
-            client.reject(400, tr("文件名称无效，请去掉路径、特殊符号或过长的名称。"))
-        } catch TransferHTTPError.unsupportedFile {
-            client.reject(415, tr("暂不支持此文件类型，请选择常见视频或图片。"))
         } catch {
-            client.reject(500, tr("无法创建接收文件：%@", userMessage(for: error)))
+            let refusal = refusal(for: error)
+            client.reject(refusal.status, refusal.message)
+        }
+    }
+
+    /// Where an upload goes, or nil when it is not for this session. The page
+    /// asks with the same target before it sends a file.
+    private func destination(of target: String) throws -> UploadDestination? {
+        guard let destination = try TransferFilePolicy.uploadDestination(target: target, token: token) else { return nil }
+        guard !MediaFilename.isTooLong(rootURL.appendingPathComponent(destination.folder, isDirectory: true)) else {
+            throw TransferHTTPError.invalidFilename
+        }
+        return destination
+    }
+
+    private func refusal(for error: Error) -> (status: Int, message: String) {
+        switch error {
+        case TransferHTTPError.invalidFilename: return (400, tr("文件名称无效，请去掉路径、特殊符号或过长的名称。"))
+        case TransferHTTPError.unsupportedFile: return (415, tr("暂不支持此文件类型，请选择常见视频或图片。"))
+        default: return (500, tr("无法创建接收文件：%@", userMessage(for: error)))
         }
     }
 
@@ -354,6 +368,8 @@ fileprivate final class TransferConnection {
     private var timer: DispatchSourceTimer?
     private var headerData = Data()
     private var parsedHead = false
+    /// Whether the other side may still be sending its request.
+    private var expectsMore = true
     private var finished = false
     private var temporaryURL: URL?
     private var file: FileHandle?
@@ -409,6 +425,7 @@ fileprivate final class TransferConnection {
             do {
                 guard let parsed = try TransferRequestHead.parse(headerData) else { return }
                 parsedHead = true
+                expectsMore = (parsed.head.contentLength ?? 0) > 0
                 let remaining = Data(headerData.dropFirst(parsed.consumed))
                 headerData.removeAll(keepingCapacity: false)
                 owner?.handle(parsed.head, client: self)
@@ -456,6 +473,7 @@ fileprivate final class TransferConnection {
     }
 
     private func completeUpload() {
+        expectsMore = false
         guard var current = upload, let temporaryURL, let owner else { return }
         do {
             try file?.synchronize()
@@ -504,7 +522,23 @@ fileprivate final class TransferConnection {
         let headers = "HTTP/1.1 \(status) \(reasons[status] ?? "Error")\r\n\(redirectHeader)Content-Type: \(type)\r\nContent-Length: \(body.count)\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n\r\n"
         var response = Data(headers.utf8)
         if !headOnly { response.append(body) }
-        connection.send(content: response, completion: .contentProcessed { [weak self] _ in self?.finishConnection() })
+        connection.send(content: response, contentContext: expectsMore ? .finalMessage : .defaultMessage,
+                        completion: .contentProcessed { [weak self] error in
+            guard let self else { return }
+            guard error == nil, self.expectsMore else { self.finishConnection(); return }
+            self.timer?.schedule(deadline: .now() + 10)
+            self.dropTheRest()
+        })
+    }
+
+    /// Hanging up on someone who is still sending takes back the answer they
+    /// have not read yet (RFC 9112, 9.6), and a refusal read as a broken
+    /// connection. What still comes is dropped until they hang up themselves.
+    private func dropTheRest() {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] _, _, complete, error in
+            guard let self, self.timer != nil else { return }
+            if complete || error != nil { self.finishConnection() } else { self.dropTheRest() }
+        }
     }
 
     func cancel(message: String) {

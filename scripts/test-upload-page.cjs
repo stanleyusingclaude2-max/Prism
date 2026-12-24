@@ -49,13 +49,14 @@ async function page(online = true, lang = 'zh-Hans') {
     setInterval: (fn, delay) => { timers[delay] = fn; }, setTimeout, clearTimeout, AbortController,
     Date: {now: () => phone.now}, XMLHttpRequest: Upload,
     fetch: async (_, options) => {
-      const size = options.headers['X-Prism-File-Size'];
+      const size = options.headers['X-Prism-File-Size'], target = options.headers['X-Prism-Upload-Target'];
       if (size) phone.asked.push(Number(size));
       if (phone.hold) await phone.hold;
       if (!phone.online) throw new Error('Offline');
       return { ok: true, status: 200, json: async () => ({
         filename: phone.saved.get(options.headers['X-Prism-Upload-ID']), freeBytes: phone.freeBytes,
-        ...(size && {fits: Number(size) <= phone.freeBytes}), expiresAt: phone.expiresAt, serverTime: phone.now / 1000}) };
+        ...(size && {fits: Number(size) <= phone.freeBytes}),
+        ...(phone.refuses && target?.includes(encodeURIComponent(phone.refuses)) && {refusal: 'Not this name.'}), expiresAt: phone.expiresAt, serverTime: phone.now / 1000}) };
     }
   });
   await settle();
@@ -226,6 +227,24 @@ test('the phone is asked about every file, just before it is sent', async () => 
   await settle();
   await p.requests[2].finish();
   assert.deepEqual(p.states(), Array(3).fill('completed'));
+});
+
+test('a name the phone cannot use is refused before the file is sent, and the files behind it go on', async () => {
+  const p = await page();
+  p.phone.refuses = 'a\\b';
+  await p.drop(folder('a\\b', file('1.mp4')), folder('c d', file('2 & 3.mp4')));
+  assert.deepEqual(p.names(), ['a\\b/1.mp4', 'c d/2 & 3.mp4']);
+  assert.deepEqual(p.requests.map(upload => upload.query), [{name: '2 & 3.mp4', folder: 'c d'}]);
+  assert.deepEqual(p.states(), ['failed', 'uploading']);
+  assert.equal(p.ui.queue.children[0].children[0].children[0].children[1].textContent, 'Not this name.');
+  await p.requests[0].finish();
+  assert.deepEqual(p.states(), ['failed', 'completed']);
+  assert.equal(p.ui.banner.textContent, '');
+  // It is asked again, not sent.
+  p.ui.retryAll.click();
+  await settle();
+  assert.equal(p.requests.length, 1);
+  assert.deepEqual(p.states(), ['failed', 'completed']);
 });
 
 test('a file cancelled while the phone is asked is not sent, the next one is', async () => {

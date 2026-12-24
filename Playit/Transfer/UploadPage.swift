@@ -304,7 +304,8 @@ enum UploadPage {
         if (updateSummary) summary();
       }
       function makeJob({ file, folder }) {
-        const job = { id: newUploadID(), file, folder, path: (folder ? folder + '/' : '') + file.name, state: 'waiting', loaded: 0, xhr: null, error: null, savedAs: null };
+        const target = root + 'upload?name=' + encodeURIComponent(file.name) + (folder ? '&folder=' + encodeURIComponent(folder) : '');
+        const job = { id: newUploadID(), file, target, path: (folder ? folder + '/' : '') + file.name, state: 'waiting', loaded: 0, xhr: null, error: null, savedAs: null };
         job.row = document.createElement('article');
         const top = document.createElement('div'); top.className = 'fileTop';
         const details = document.createElement('div'); details.className = 'fileDetails';
@@ -388,24 +389,25 @@ enum UploadPage {
         if (beside.length) enqueue(loose(beside.filter(Boolean)));
         enqueueFolders(inside.flat());
       }
-      // Asks the phone whether a file fits before sending it. The phone refuses
-      // one that does not, but hangs up while the browser is still sending, and
-      // that answer can get lost on the way (RFC 9112, 9.6): it then read as a
-      // broken connection.
-      async function fits(file) {
+      // Asks the phone whether it takes a file before sending it: whether it
+      // fits, and whether its name and folder can be used. Once a file is on its
+      // way a refusal can get lost (RFC 9112, 9.6): it read as a broken
+      // connection, and that holds up all the files behind it.
+      async function ask(job) {
         const revision = failureRevision;
         const abort = new AbortController();
         const timeout = setTimeout(() => abort.abort(), 8000);
         try {
-          const response = await fetch(root + 'status', { cache: 'no-store', headers: { 'X-Prism-File-Size': String(file.size) }, signal: abort.signal });
-          if ([403,404,410].includes(response.status)) { suspend(T.closed, true); return false; }
+          const headers = { 'X-Prism-File-Size': String(job.file.size), 'X-Prism-Upload-Target': job.target };
+          const response = await fetch(root + 'status', { cache: 'no-store', headers, signal: abort.signal });
+          if ([403,404,410].includes(response.status)) { suspend(T.closed, true); return {}; }
           if (!response.ok) throw new Error();
           const result = await response.json();
           $('capacity').textContent = bytes(result.freeBytes);
-          return result.fits !== false;
+          return result;
         } catch (_) {
           if (revision === failureRevision) suspend(T.unreachable);
-          return false;
+          return {};
         } finally { clearTimeout(timeout); }
       }
       async function drain() {
@@ -415,18 +417,23 @@ enum UploadPage {
         if (!job) return;
         const revision = failureRevision;
         asking = true;
-        const room = await fits(job.file);
+        const answer = await ask(job);
         asking = false;
         // Paused, expired or cancelled while the phone was asked: starts over.
         if (revision !== failureRevision || job.state !== 'waiting') { drain(); return; }
-        if (!room) {
+        if (answer.refusal) {
+          job.state = 'failed'; job.error = answer.refusal; render(job);
+          drain();
+          return;
+        }
+        if (answer.fits === false) {
           job.state = 'paused'; job.error = T.noSpace; render(job);
           suspend(T.noSpace, false, true);
           return;
         }
         active = job; job.state = 'uploading'; job.loaded = 0;
         const xhr = new XMLHttpRequest(); job.xhr = xhr;
-        xhr.open('POST', root + 'upload?name=' + encodeURIComponent(job.file.name) + (job.folder ? '&folder=' + encodeURIComponent(job.folder) : ''));
+        xhr.open('POST', job.target);
         xhr.setRequestHeader('Content-Type', 'application/octet-stream');
         xhr.setRequestHeader('X-Playit-Upload', '1');
         xhr.setRequestHeader('X-Prism-Upload-ID', job.id);
