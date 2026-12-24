@@ -1546,10 +1546,11 @@ final class PlayitUITests: XCTestCase {
         first.tap()
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 0 项")
         XCTAssertFalse(app.buttons["selection.delete"].isEnabled)
+        XCTAssertFalse(app.buttons["selection.move"].isEnabled)
 
         app.buttons["selection.all"].tap()
         XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
-        XCTAssertFalse(app.buttons["selection.move"].isEnabled, "Folders cannot be moved.")
+        XCTAssertTrue(app.buttons["selection.move"].isEnabled, "Folders can be moved.")
         app.buttons["selection.delete"].tap()
         answerDeletion("删除 2 个文件夹？", with: "删除", picture: "52-delete-folders")
 
@@ -1775,17 +1776,7 @@ final class PlayitUITests: XCTestCase {
         revealByScrolling(options)
         options.tap()
         app.buttons["重命名"].firstMatch.tap()
-        let prompt = app.alerts["重命名"]
-        XCTAssertTrue(prompt.waitForExistence(timeout: 5))
-        let field = prompt.textFields.firstMatch
-        XCTAssertEqual(field.value as? String, "sample-portrait.mov")
-        // Beyond the end of the text, which puts the cursor behind it.
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)).tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "sample-portrait.mov".count))
-        field.typeText("sample-rotated")
-        XCTAssertEqual(field.value as? String, "sample-rotated")
-        keepScreenshot("40-rename")
-        prompt.buttons["保存"].firstMatch.tap()
+        answerRename(of: "sample-portrait.mov", with: "sample-rotated", picture: "40-rename")
         dismissFailure("目标位置已存在“sample-rotated.mov”，请使用其他名称。", picture: "41-name-taken")
         XCTAssertTrue(options.exists)
 
@@ -1819,6 +1810,159 @@ final class PlayitUITests: XCTestCase {
         app.buttons["folder.deleteCurrent"].tap()
         answerDeletion("删除文件夹“\(folder)”？", with: "删除文件夹", picture: "44-delete-folder")
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
+    }
+
+    /// In the prompt that asks for a file's or a folder's new name.
+    private func answerRename(of name: String, with newName: String, picture: String? = nil) {
+        let prompt = app.alerts["重命名"]
+        XCTAssertTrue(prompt.waitForExistence(timeout: 5))
+        let field = prompt.textFields.firstMatch
+        XCTAssertEqual(field.value as? String, name)
+        // Beyond the end of the text, which puts the cursor behind it.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: name.count))
+        field.typeText(newName)
+        XCTAssertEqual(field.value as? String, newName)
+        if let picture { keepScreenshot(picture) }
+        prompt.buttons["保存"].firstMatch.tap()
+    }
+
+    /// Folders come from a computer with what is in them. Here they get other
+    /// names, one of them while it is open, and go into each other, all of it
+    /// with their files.
+    func testFoldersAreRenamedAndMovedWithWhatIsInThem() throws {
+        let (address, session) = try receiverOfAnEmptyLibrary()
+        let picture = app.screenshot().pngRepresentation
+        for (name, folder) in [("封面.png", "旅行 2026"), ("日出.png", "旅行 2026/第 1 天"),
+                               ("海边.png", "旅行 2026/第 1 天"), ("单张.png", nil)] {
+            let saved = try answer(from: address, upload(name, folder: folder, address, session), body: picture)
+            XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+            XCTAssertEqual(try nameOfSavedFile(in: saved), folder.map { $0 + "/" + name } ?? name)
+        }
+        let outside = try answer(from: address, upload("外面.png", folder: "旅行 2026/../..", address, session), body: picture)
+        XCTAssertTrue(outside.hasPrefix("HTTP/1.1 400"), outside)
+        keepScreenshot("60-folders-received")
+        tab("媒体库").tap()
+        app.buttons["文件夹"].tap()
+
+        // From its menu in the list.
+        chooseAction("rename", ofFolder: "旅行 2026")
+        answerRename(of: "旅行 2026", with: "春天", picture: "61-rename-folder")
+        XCTAssertTrue(app.buttons["folder.春天"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["folder.旅行 2026"].exists)
+
+        // From its own page, which stays and shows the new name.
+        app.buttons["folder.春天"].tap()
+        XCTAssertTrue(app.navigationBars["春天"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["file.options.春天/封面.png"].waitForExistence(timeout: 10))
+        app.buttons["folder.春天/第 1 天"].tap()
+        XCTAssertTrue(app.navigationBars["第 1 天"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["file.options.春天/第 1 天/日出.png"].waitForExistence(timeout: 10))
+        app.buttons["library.settings"].tap()
+        app.buttons["folder.renameCurrent"].tap()
+        answerRename(of: "第 1 天", with: "清晨")
+        XCTAssertTrue(app.navigationBars["清晨"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["file.options.春天/清晨/日出.png"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["file.options.春天/清晨/海边.png"].exists)
+        checkThatTheNameStandsOnce("清晨")
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("62-open-folder-renamed")
+        goBack(from: "清晨")
+        XCTAssertTrue(app.navigationBars["春天"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["folder.春天/清晨"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["folder.春天/第 1 天"].exists)
+
+        // Out of its folder. Neither the place where it is nor itself is offered.
+        chooseAction("move", ofFolder: "春天/清晨")
+        let library = app.buttons["move.destination.library"]
+        XCTAssertTrue(library.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot("63-move-folder")
+        XCTAssertFalse(app.buttons["move.destination.春天"].exists)
+        XCTAssertFalse(app.buttons["move.destination.春天/清晨"].exists)
+        library.tap()
+        XCTAssertTrue(app.buttons["folder.春天/清晨"].waitForNonExistence(timeout: 10))
+        goBack(from: "春天")
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["folder.清晨"].waitForExistence(timeout: 10))
+
+        // A name that is taken changes nothing.
+        chooseAction("rename", ofFolder: "清晨")
+        answerRename(of: "清晨", with: "春天")
+        dismissFailure("目标位置已存在“春天”，请使用其他名称。", picture: "64-folder-name-taken")
+        XCTAssertTrue(app.buttons["folder.清晨"].exists)
+
+        // A folder and a file together, into one that is made on the way.
+        app.buttons["library.select"].tap()
+        app.buttons["folder.清晨"].tap()
+        app.buttons["media.单张.png"].tap()
+        XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
+        app.buttons["selection.move"].tap()
+        nameNewFolder("合集", picture: "65-move-to-new-folder")
+        XCTAssertTrue(app.navigationBars["移动到文件夹"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["folder.合集"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 5), "The selection goes on.")
+        XCTAssertFalse(app.buttons["folder.清晨"].exists)
+        XCTAssertFalse(app.buttons["media.单张.png"].exists)
+
+        // On the page of a folder the new one is made in it.
+        app.buttons["folder.合集"].tap()
+        XCTAssertTrue(app.navigationBars["合集"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["file.options.合集/单张.png"].waitForExistence(timeout: 10))
+        chooseAction("move", ofFolder: "合集/清晨")
+        nameNewFolder("早上", in: "合集", picture: "66-move-to-new-folder-inside")
+        XCTAssertTrue(app.buttons["folder.合集/早上"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["folder.合集/清晨"].exists)
+
+        // With the last thing in it the open folder goes, and its page closes.
+        app.buttons["library.select"].tap()
+        app.buttons["selection.all"].tap()
+        XCTAssertEqual(app.buttons["selection.review"].label, "已选 2 项")
+        app.buttons["selection.move"].tap()
+        let spring = app.buttons["move.destination.春天"]
+        XCTAssertTrue(spring.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["move.destination.合集"].exists)
+        XCTAssertFalse(app.buttons["move.destination.合集/早上"].exists)
+        XCTAssertFalse(app.buttons["move.destination.合集/早上/清晨"].exists)
+        spring.tap()
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["folder.合集"].waitForNonExistence(timeout: 10))
+        app.buttons["folder.春天"].tap()
+        XCTAssertTrue(app.buttons["file.options.春天/单张.png"].waitForExistence(timeout: 10))
+        app.buttons["folder.春天/早上"].tap()
+        XCTAssertTrue(app.navigationBars["早上"].waitForExistence(timeout: 5))
+        app.buttons["folder.春天/早上/清晨"].tap()
+        XCTAssertTrue(app.navigationBars["清晨"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["file.options.春天/早上/清晨/日出.png"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["file.options.春天/早上/清晨/海边.png"].exists)
+        XCTAssertEqual(app.alerts.count, 0)
+    }
+
+    /// `action` as in the identifiers of a folder's menu.
+    private func chooseAction(_ action: String, ofFolder path: String) {
+        let options = app.buttons["folder.options.\(path)"]
+        XCTAssertTrue(options.waitForExistence(timeout: 10), path)
+        options.tap()
+        let choice = app.buttons["folder.\(action).\(path)"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 5), "\(action) \(path)")
+        choice.tap()
+    }
+
+    /// In the sheet that asks where to move something.
+    private func nameNewFolder(_ name: String, in parent: String? = nil, picture: String) {
+        let create = app.buttons["move.newFolder"]
+        XCTAssertTrue(create.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        create.tap()
+        let prompt = app.alerts["新建文件夹"]
+        XCTAssertTrue(prompt.waitForExistence(timeout: 5))
+        if let parent { XCTAssertTrue(prompt.staticTexts["将在“\(parent)”中创建。"].exists, prompt.debugDescription) }
+        let field = prompt.textFields.firstMatch
+        field.tap()
+        field.typeText(name)
+        keepScreenshot(picture)
+        prompt.buttons["创建"].firstMatch.tap()
+        XCTAssertTrue(prompt.waitForNonExistence(timeout: 10))
     }
 
     private func move(_ path: String, to folder: String) {
@@ -2228,6 +2372,126 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 10))
     }
 
+    /// The next photo takes the place of a deleted one, and after the last of the
+    /// list the one before it. With the only one left the viewer closes, and here
+    /// the page of its folder as well, which goes when it is empty.
+    func testPhotosAreDeletedWhereTheyAreLookedAt() throws {
+        let (address, session) = try receiverOfAnEmptyLibrary()
+        for (number, colour) in [UIColor.red, .green, .blue].enumerated() {
+            let size = CGSize(width: 300, height: 400)
+            let photo = UIGraphicsImageRenderer(size: size).pngData { context in
+                colour.setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+            }
+            let saved = try answer(from: address, upload("图 \(number + 1).png", folder: "相册", address, session), body: photo)
+            XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        }
+        tab("媒体库").tap()
+        app.buttons["文件夹"].tap()
+        app.buttons["folder.相册"].tap()
+        XCTAssertTrue(app.navigationBars["相册"].waitForExistence(timeout: 5))
+        // The newest stands first: blue, green, red.
+        let green = app.buttons["media.图 2.png"]
+        XCTAssertTrue(green.waitForExistence(timeout: 10))
+        green.tap()
+        checkPhoto("图 2", "2 / 3", .green)
+        let delete = app.buttons["photo.delete"]
+        delete.tap()
+        answerDeletion("删除 1 个文件？", with: "取消", picture: "67-delete-photo")
+        checkPhoto("图 2", "2 / 3", .green)
+
+        delete.tap()
+        answerDeletion("删除 1 个文件？", with: "删除")
+        checkPhoto("图 1", "2 / 2", .red)
+        // The deleted one does not come back beside its neighbours.
+        app.swipeRight()
+        checkPhoto("图 3", "1 / 2", .blue)
+        app.swipeLeft()
+        checkPhoto("图 1", "2 / 2", .red)
+        keepScreenshot("68-photo-after-deletion")
+
+        delete.tap()
+        answerDeletion("删除 1 个文件？", with: "删除")
+        checkPhoto("图 3", "1 / 1", .blue)
+        delete.tap()
+        answerDeletion("删除 1 个文件？", with: "删除")
+        XCTAssertTrue(app.buttons["photo.close"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["folder.相册"].waitForNonExistence(timeout: 10))
+        XCTAssertFalse(app.navigationBars["相册"].exists)
+        XCTAssertEqual(app.alerts.count, 0)
+        // The page takes touches again.
+        tab("传文件").tap()
+        XCTAssertTrue(app.switches["transfer.toggle"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    /// The photo in the viewer by its name, its number and its colour.
+    private func checkPhoto(_ name: String, _ number: String, _ colour: UIColor, line: UInt = #line) {
+        XCTAssertTrue(app.staticTexts[number].waitForExistence(timeout: 10), app.debugDescription, line: line)
+        XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5), app.debugDescription, line: line)
+        Thread.sleep(forTimeInterval: 1)
+        let middle = CGRect(x: app.frame.midX - 10, y: app.frame.midY - 10, width: 20, height: 20)
+        let shown = lightestColour(in: middle)
+        var wanted = (red: CGFloat.zero, green: CGFloat.zero, blue: CGFloat.zero)
+        colour.getRed(&wanted.red, green: &wanted.green, blue: &wanted.blue, alpha: nil)
+        XCTAssertEqual(shown.red, Double(wanted.red), accuracy: 0.3, "\(name): \(shown)", line: line)
+        XCTAssertEqual(shown.green, Double(wanted.green), accuracy: 0.3, "\(name): \(shown)", line: line)
+        XCTAssertEqual(shown.blue, Double(wanted.blue), accuracy: 0.3, "\(name): \(shown)", line: line)
+    }
+
+    /// The next video of the list takes the place of a deleted one, and after the
+    /// last the one before it. With the only one left the player closes.
+    func testVideosAreDeletedWhereTheyAreWatched() throws {
+        let (address, session) = try receiverOfAnEmptyLibrary()
+        let video = try longVideo()
+        for name in ["甲.mp4", "乙.mp4", "丙.mp4"] {
+            let saved = try answer(from: address, upload(name, address, session), body: video)
+            XCTAssertTrue(saved.hasPrefix("HTTP/1.1 201"), saved)
+        }
+        tab("媒体库").tap()
+        // The newest stands first: 丙, 乙, 甲.
+        let middle = app.buttons["media.乙.mp4"]
+        XCTAssertTrue(middle.waitForExistence(timeout: 10))
+        middle.tap()
+        waitForPlayer()
+        askToDeleteTheVideo(picture: "69-player-options-end")
+        answerDeletion("删除 1 个文件？", with: "取消", picture: "70-delete-video")
+        XCTAssertTrue(app.buttons["player.delete"].exists, "The sheet is gone.")
+        app.buttons["player.settingsDone"].tap()
+        let name = app.staticTexts["player.filename"]
+        XCTAssertEqual(name.label, "乙")
+
+        for next in ["甲", "丙"] {
+            askToDeleteTheVideo()
+            answerDeletion("删除 1 个文件？", with: "删除")
+            XCTAssertTrue(waitForLabel(name, next, timeout: 20), "\(name.label) in place of \(next)")
+            waitForPlayer()
+        }
+        // One video has no others to switch to.
+        askToDeleteTheVideo()
+        XCTAssertFalse(app.buttons["player.queue"].exists)
+        answerDeletion("删除 1 个文件？", with: "删除")
+        XCTAssertTrue(app.buttons["player.close"].waitForNonExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 10))
+        for name in ["甲", "乙", "丙"] { XCTAssertFalse(app.buttons["media.\(name).mp4"].exists, name) }
+        XCTAssertEqual(app.alerts.count, 0)
+        XCTAssertFalse(app.buttons["library.select"].isEnabled, "The library is not empty.")
+    }
+
+    /// The row stands at the end of the 更多 sheet.
+    private func askToDeleteTheVideo(picture: String? = nil) {
+        tapControl(app.buttons["player.options"]) { self.app.buttons["player.settingsDone"].exists }
+        let delete = app.buttons["player.delete"]
+        revealByScrolling(delete)
+        // As far as it goes: a row that has just come up can lie under the edge.
+        app.swipeUp()
+        if let picture {
+            Thread.sleep(forTimeInterval: 1)
+            keepScreenshot(picture)
+        }
+        delete.tap()
+    }
+
     /// Files that are called a video and a picture and are neither, as after a
     /// download that broke off. They arrive in a library of their own, which the
     /// other tests never see.
@@ -2333,6 +2597,10 @@ final class PlayitUITests: XCTestCase {
         keep.tap()
         expectation(for: NSPredicate(format: "label == %@", "已保存到媒体库"), evaluatedWith: keep)
         waitForExpectations(timeout: 15)
+        // To the end of the sheet, where a film of the library can be deleted.
+        revealByScrolling(app.buttons["player.openGestureGuide"])
+        app.swipeUp()
+        XCTAssertFalse(app.buttons["player.delete"].exists, "Another app's film is not Prism's to delete.")
 
         // Another one takes the place of the first, whose sheet is still open.
         try handOver(second)
@@ -2400,11 +2668,19 @@ final class PlayitUITests: XCTestCase {
     }
 
     /// What the page sends ahead of a file.
-    private func upload(_ name: String, _ address: URL, _ session: String) -> [String] {
-        let path = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
-        return ["POST \(session)upload?name=\(path) HTTP/1.1",
+    private func upload(_ name: String, folder: String? = nil, _ address: URL, _ session: String) -> [String] {
+        func encoded(_ text: String) -> String { text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "" }
+        let place = folder.map { "&folder=" + encoded($0) } ?? ""
+        return ["POST \(session)upload?name=\(encoded(name))\(place) HTTP/1.1",
                 "Origin: http://\(address.host ?? ""):\(address.port ?? 0)",
                 "Content-Type: application/octet-stream", "X-Playit-Upload: 1"]
+    }
+
+    /// Where a file that was sent is now, as the receiver says.
+    private func nameOfSavedFile(in answer: String) throws -> String {
+        let body = try XCTUnwrap(answer.range(of: "\r\n\r\n")).upperBound
+        let values = try JSONSerialization.jsonObject(with: Data(answer[body...].utf8)) as? [String: String]
+        return try XCTUnwrap(values?["filename"], answer)
     }
 
     /// Turns the receiver on for a picture and off again. Without a network
