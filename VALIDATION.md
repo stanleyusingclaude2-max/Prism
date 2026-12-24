@@ -39,6 +39,7 @@
 | [51474489590](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51474489590) | d42e5a3 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，完整 UI 测试的第 2 份，15 项，14 项通过；94 张截图逐一看过。「各语言截图」停在 16 种语言里的第 14 种（葡萄牙语）：点「选择」，按钮亮了一下，没有进入多选，见第 10 条 |
 | [51478204619](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51478204619) | 6c090df | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，3 项，全程录屏：「Wi-Fi 传输」和「离开 App」通过，被拒绝的上传在这个系统上也读得到原因。「文件夹改名和移动」又停在「移动时新建文件夹」：「创建」不再是灰的，可是点了只关掉提示框，没有移动，也没有说明，见第 3 条，后面的运行用改好的代码 |
 | [51482031940](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51482031940) | 236002a | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，只跑「列表重新读取时点击有效」，全程录屏，对照用：App 还是改之前的代码，第一次点「选择」就没有反应，**按预期失败**，见第 10 条 |
+| [51482570524](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51482570524) | c4148c9 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，改动涉及的测试第 1 份（共 2 份），19 项，**全部通过**；59 张截图逐一看过。「文件夹改名和移动」走完整个流程，移动时新建文件夹用的是移动页面里的新一页：键盘自己出来，点「创建」和键盘上的「完成」都行。这次运行里名字重复时还是回到媒体库提示，后来改成就在这一页说明 |
 
 运行还在进行，结果逐条补到上表。
 
