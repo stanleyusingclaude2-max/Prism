@@ -2105,33 +2105,36 @@ final class PlayitUITests: XCTestCase {
         app.buttons["文件夹"].tap()
         XCTAssertTrue(app.buttons["folder.City"].waitForExistence(timeout: 15))
         sort(by: "导入时间", "升序")
-        checkFolders(["Beach", "Alps", "City"], picture: "74-folders-oldest-first")
+        checkRows(["Beach", "Alps", "City"], picture: "74-folders-oldest-first")
         sort(by: "导入时间", "降序")
-        checkFolders(["City", "Alps", "Beach"], picture: "75-folders-newest-first")
+        checkRows(["City", "Alps", "Beach"], picture: "75-folders-newest-first")
         sort(by: "文件大小", "降序")
-        checkFolders(["Alps", "City", "Beach"])
+        checkRows(["Alps", "City", "Beach"])
         sort(by: "文件大小", "升序")
-        checkFolders(["Beach", "City", "Alps"])
+        checkRows(["Beach", "City", "Alps"])
         sort(by: "名称", "升序")
-        checkFolders(["Alps", "Beach", "City"])
+        checkRows(["Alps", "Beach", "City"])
         sort(by: "名称", "降序")
-        checkFolders(["City", "Beach", "Alps"])
+        checkRows(["City", "Beach", "Alps"])
 
         // Under the time a new name leaves a folder where it is, and what comes
         // into one brings it to the top.
         sort(by: "导入时间", "降序")
         chooseAction("rename", ofFolder: "Alps")
         answerRename(of: "Alps", with: "Zermatt")
-        checkFolders(["City", "Zermatt", "Beach"])
+        checkRows(["City", "Zermatt", "Beach"])
         try send("e.png", to: "Beach", 1_000)
-        checkFolders(["Beach", "City", "Zermatt"], picture: "76-folders-after-an-import")
+        checkRows(["Beach", "City", "Zermatt"], picture: "76-folders-after-an-import")
 
-        // The folders in a folder too.
+        // What is in a folder too, with its folders above its files.
+        try send("f.png", to: "Beach", 1)
         app.buttons["folder.Beach"].tap()
         XCTAssertTrue(app.navigationBars["Beach"].waitForExistence(timeout: 5))
-        checkFolders(["Beach/Dunes", "Beach/Zoo"])
+        checkRows(["Beach/Dunes", "Beach/Zoo", "f.png", "e.png"])
         sort(by: "导入时间", "升序")
-        checkFolders(["Beach/Zoo", "Beach/Dunes"], picture: "77-folders-in-a-folder")
+        checkRows(["Beach/Zoo", "Beach/Dunes", "e.png", "f.png"], picture: "77-folders-in-a-folder")
+        sort(by: "文件大小", "升序")
+        checkRows(["Beach/Zoo", "Beach/Dunes", "f.png", "e.png"])
         XCTAssertEqual(app.alerts.count, 0)
     }
 
@@ -2147,23 +2150,25 @@ final class PlayitUITests: XCTestCase {
         XCTAssertEqual(menu.label, "排序方式，\(choice)，\(direction)", line: line)
     }
 
-    /// The page shows these folders and no others, in this order from the top.
-    private func checkFolders(_ paths: [String], picture: String? = nil, line: UInt = #line) {
+    /// The page shows these folders and files and no others, in this order from
+    /// the top. Folders by their paths, files by their names.
+    private func checkRows(_ rows: [String], picture: String? = nil, line: UInt = #line) {
         let end = Date(timeIntervalSinceNow: 10)
-        while shownFolders() != paths, Date() < end { Thread.sleep(forTimeInterval: 0.3) }
+        while shownRows() != rows, Date() < end { Thread.sleep(forTimeInterval: 0.3) }
         if let picture {
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot(picture)
         }
-        XCTAssertEqual(shownFolders(), paths, line: line)
+        XCTAssertEqual(shownRows(), rows, line: line)
     }
 
-    private func shownFolders() -> [String] {
+    private func shownRows() -> [String] {
         var heights = [String: CGFloat]()
         func look(in element: XCUIElementSnapshot) {
             let name = element.identifier
-            if element.elementType == .button, name.hasPrefix("folder."), !name.hasPrefix("folder.options.") {
-                heights[String(name.dropFirst("folder.".count))] = element.frame.midY
+            if element.elementType == .button, !name.hasPrefix("folder.options."),
+               let kind = ["folder.", "media."].first(where: name.hasPrefix) {
+                heights[String(name.dropFirst(kind.count))] = element.frame.midY
             }
             element.children.forEach(look)
         }
