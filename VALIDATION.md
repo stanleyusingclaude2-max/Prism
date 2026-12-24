@@ -36,8 +36,12 @@
 | [51543994966](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51543994966) | 3cd2c04 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，同样的 12 项再跑一遍，这次「文件夹按选的顺序排」带上了搜索那一段，**全部通过**；29 张截图逐一看过 |
 | [51542026541](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51542026541) | 6296880 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，「文件夹按选的顺序排」（带搜索那一段）和媒体库的另外 12 项：改名和移动、主要页面、各语言和最大字号的首页、横屏、搜索框、分类切换、多选、图片墙、列表里的时长、库里的提示、从首页打开图片和关于页面，**全部通过**。98 张截图逐一看过，“关于”里是 0.3.17（31） |
 | [51547623908](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51547623908) | 3cd2c04 | **本版的安装包。**用 Xcode 26.6 构建（手动运行 `ipa.yml`，默认的 `macos-latest`），App 的代码和推到 `main` 的一样，`main` 只比它多了这份记录：Release 构建成功，生成 `Prism-0.3.17-31-unsigned.ipa`（16 MB，未签名）。构建后检查：SDK 是 iOS 26.5，`UIDeviceFamily` 只有 iPhone，版本 0.3.17（31），Bundle ID 是 `com.playit.app`，17 种语言齐全，不含测试素材 |
+| [51542723866](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51542723866) | e23f04e | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，同样的 12 项（带搜索那一段），**全部通过**，全程录像。29 张截图逐一看过；录像里每次选完，菜单一收起，顺序就在同一帧里整体换好，改名后的文件夹留在原位，再传来一张图片时数量和位置在同一帧里更新 |
+| [51545350779](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51545350779) | 3cd2c04 | `macos-latest`（Xcode 26.6），iPhone 17 Pro，**iOS 26.4**，另外 13 项：带菜单的行能拖动列表、接着上次的位置播放、无障碍检查、当前列表和上下滑动切换、切换语言、在图片和播放器里删除、搜索框随列表收放、其他 App 打开的文件、Wi-Fi 传输，**全部通过**。34 张截图逐一看过 |
 
-运行还在进行，结果逐条补到上表。
+83 项 UI 测试里，和文件夹、列表、导入关系最近的 36 项这一版都跑过，全部通过（每一项都是在表里某个提交上通过的，不都是最后一个提交）。iPhone 上，iOS 26.4 是 36 项，17.5 是 12 项，18.5 是 12 项，27.3 是 12 项；iPhone Duo 上，iOS 27.3 是 6 项。「文件夹按选的顺序排」里搜索的那一段是后来加的，在 iOS 17.5、26.4 和 27.3 上跑过；18.5 和 iPhone Duo 上跑的是加上它以前的样子。其余的主要测播放器、截帧、各语言和大字号的排版，这一版没有改到那里，没有重跑；上一版里，适合 iPhone 的都通过了。
+
+UI 测试能确认每一种顺序都照着换，截图能确认排版，逐帧看的录屏能确认换顺序时不闪。没有测到的有：任何一台真机；真实 Wi-Fi 下从电脑传进来以后的顺序；用访达或「文件」App 把旧文件放进来以后的导入时间（在 Mac 上用核心测试测过，没有在手机上测）；从移动硬盘和 iCloud 导入、蓝牙耳机和 VoiceOver 的朗读；iOS 17.0～17.4、27.0 和 27.1；iPad、Mac 和 Vision Pro。这些要按 [真机验收步骤](docs/DEVICE-ACCEPTANCE.md) 确认。
 
 ## 0.3.16（Build 30）历史验证记录
 
