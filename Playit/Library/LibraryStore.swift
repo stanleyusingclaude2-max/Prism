@@ -468,7 +468,10 @@ final class LibraryStore: ObservableObject {
         do {
             let moved = try await worker.move(folders: folders.map(\.path), items: files, to: destination)
             var made: MediaFolder?
-            if case .newFolder = destination { made = moved.relocation.destination(of: folders, files: files) }
+            if case .newFolder = destination {
+                made = moved.relocation.destination(of: folders, files: files)
+                made?.createdAt = Date()
+            }
             apply(moved.relocation, removal: MediaRemoval(folders: moved.removed), made: made)
             followed(moved.relocation)
             beginRefresh()

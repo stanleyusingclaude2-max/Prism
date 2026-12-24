@@ -66,8 +66,8 @@ public struct MediaQuery: Sendable {
             }
             // Unknown durations stay at the end in both sort directions.
             if sort == .duration {
-                let leftDuration = validDuration(left.element.duration)
-                let rightDuration = validDuration(right.element.duration)
+                let leftDuration = left.element.knownDuration
+                let rightDuration = right.element.knownDuration
                 if (leftDuration == nil) != (rightDuration == nil) {
                     return leftDuration != nil
                 }
@@ -99,21 +99,24 @@ public struct MediaQuery: Sendable {
         case .fileSize:
             return scalarComparison(left.byteCount, right.byteCount)
         case .duration:
-            guard let lhs = validDuration(left.duration),
-                  let rhs = validDuration(right.duration) else {
+            guard let lhs = left.knownDuration,
+                  let rhs = right.knownDuration else {
                 return .orderedSame
             }
             return scalarComparison(lhs, rhs)
         }
     }
 
-    private func validDuration(_ value: Double?) -> Double? {
-        guard let value, value.isFinite, value >= 0 else { return nil }
-        return value
-    }
-
     private func scalarComparison<T: Comparable>(_ left: T, _ right: T) -> ComparisonResult {
         if left == right { return .orderedSame }
         return left < right ? .orderedAscending : .orderedDescending
+    }
+}
+
+extension MediaItem {
+    /// The length as far as it can be compared or added up.
+    var knownDuration: Double? {
+        guard let duration, duration.isFinite, duration >= 0 else { return nil }
+        return duration
     }
 }

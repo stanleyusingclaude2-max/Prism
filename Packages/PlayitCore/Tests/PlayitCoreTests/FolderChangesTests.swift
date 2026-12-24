@@ -44,6 +44,27 @@ final class FolderChangesTests: XCTestCase {
         try FileManager.default.createDirectory(at: index, withIntermediateDirectories: false)
     }
 
+    /// It decides where the folder stands in the order of the imports.
+    func testAFolderKeepsTheTimeItWasMade() throws {
+        #if canImport(Darwin)
+        let start = Date()
+        try makeFolders("旅行", "旅行/海边", "目标")
+        func made(_ path: String) throws -> Date? { try repository.folderIndex().all.first { $0.path == path }?.createdAt }
+        let trip = try XCTUnwrap(try made("旅行")), beach = try XCTUnwrap(try made("旅行/海边"))
+        XCTAssertEqual(trip.timeIntervalSince(start), 0, accuracy: 60)
+        XCTAssertLessThan(trip, beach)
+        try add("a.mp4", to: "旅行")
+        try add("b.mp4", to: "旅行/海边")
+        try repository.renameFolder(at: "旅行", to: "夏天")
+        try repository.move(folders: ["夏天/海边"], items: [], to: "目标")
+        XCTAssertEqual(try made("夏天"), trip)
+        XCTAssertEqual(try made("目标/海边"), beach)
+        XCTAssertEqual(try repository.scanSnapshot().folders, try repository.folderIndex())
+        #else
+        throw XCTSkip("Foundation on Linux has the time of the last change instead.")
+        #endif
+    }
+
     // MARK: Renaming
 
     func testRenamedFolderKeepsWhatTheLibraryKnowsAboutItsFiles() throws {
@@ -253,8 +274,11 @@ final class FolderChangesTests: XCTestCase {
         let folders = before.descendants(of: "旅行"), files = [loose, nested]
         XCTAssertEqual(folders.map(\.path).sorted(), ["旅行/海边", "旅行/海边/日出"])
         let relocation = try repository.move(folders: folders.map(\.path), items: files, toNewFolder: " 精选 ", in: "旅行")
-        let made = try XCTUnwrap(relocation.destination(of: folders, files: files))
-        XCTAssertEqual(try repository.folderIndex().children(in: "旅行"), [made])
+        var made = try XCTUnwrap(relocation.destination(of: folders, files: files))
+        let found = try repository.folderIndex().children(in: "旅行")
+        // The time is the only thing that the disk knows better.
+        made.createdAt = found.first?.createdAt
+        XCTAssertEqual(found, [made])
         XCTAssertEqual([made.path, made.name], ["旅行/精选", "精选"])
         XCTAssertEqual([made.videoCount, made.imageCount, made.mediaCount], [1, 2, 3])
 
@@ -324,12 +348,14 @@ final class FolderChangesTests: XCTestCase {
     }
 
     func testTheFoldersFollowTooAndKeepTheirCounts() {
-        let folders = [MediaFolder(path: "旅行", videoCount: 2, imageCount: 1), MediaFolder(path: "旅行/海边", videoCount: 1),
+        let folders = [MediaFolder(path: "旅行", videoCount: 2, imageCount: 1, createdAt: Date(timeIntervalSince1970: 7)),
+                       MediaFolder(path: "旅行/海边", videoCount: 1),
                        MediaFolder(path: "旅行社", imageCount: 4)]
         let followed = folders.following(MediaRelocation(["旅行": "2026/夏天"]))
         XCTAssertEqual(followed.map(\.path), ["2026/夏天", "2026/夏天/海边", "旅行社"])
         XCTAssertEqual(followed.map(\.name), ["夏天", "海边", "旅行社"])
         XCTAssertEqual(followed.map(\.mediaCount), [3, 1, 4])
+        XCTAssertEqual(followed.map(\.createdAt), folders.map(\.createdAt))
         XCTAssertEqual(followed[2], folders[2])
     }
 

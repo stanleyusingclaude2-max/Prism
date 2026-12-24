@@ -74,7 +74,8 @@ extension Array where Element == MediaFolder {
         map { folder in
             let path = relocation.path(after: folder.path)
             return path == folder.path ? folder
-                : MediaFolder(path: path, videoCount: folder.videoCount, imageCount: folder.imageCount)
+                : MediaFolder(path: path, videoCount: folder.videoCount, imageCount: folder.imageCount,
+                              createdAt: folder.createdAt)
         }
     }
 }

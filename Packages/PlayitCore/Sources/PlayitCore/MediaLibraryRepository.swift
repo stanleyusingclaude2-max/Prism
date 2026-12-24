@@ -11,7 +11,7 @@ public struct MediaFolderIndex: Sendable, Equatable {
     private let childrenByParent: [String: [MediaFolder]]
     private let knownPaths: Set<String>
 
-    fileprivate init(paths: Set<String>, directCounts: [String: (videos: Int, images: Int)]) {
+    fileprivate init(paths: Set<String>, created: [String: Date], directCounts: [String: (videos: Int, images: Int)]) {
         var totals = directCounts
         var children: [String: [MediaFolder]] = [:]
         // A child path is always longer than its parent. Accumulate its counts
@@ -22,7 +22,8 @@ public struct MediaFolderIndex: Sendable, Equatable {
             totals[parent, default: (0, 0)].videos += count.videos
             totals[parent, default: (0, 0)].images += count.images
             let name = parent.isEmpty ? path : (path as NSString).lastPathComponent
-            children[parent, default: []].append(MediaFolder(path: path, name: name, videoCount: count.videos, imageCount: count.images))
+            children[parent, default: []].append(MediaFolder(path: path, name: name, videoCount: count.videos,
+                                                             imageCount: count.images, createdAt: created[path]))
         }
         knownPaths = paths
         childrenByParent = children.mapValues { siblings in
@@ -665,6 +666,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
         var results: [MediaItem] = []
         var discovered = Set<String>()
         var folders = Set<String>()
+        var created: [String: Date] = [:]
         var counts: [String: (videos: Int, images: Int)] = [:]
         // Each folder's path is checked once, and those of its files follow
         // from it: the enumerator enters no link, and a link among the files is
@@ -693,7 +695,9 @@ public final class MediaLibraryRepository: @unchecked Sendable {
                     continue
                 }
                 if values.isDirectory == true {
-                    folders.insert(try path(of: url))
+                    let folder = try path(of: url)
+                    folders.insert(folder)
+                    created[folder] = values.creationDate
                     continue
                 }
                 guard values.isRegularFile == true,
@@ -721,7 +725,7 @@ public final class MediaLibraryRepository: @unchecked Sendable {
             if previous != catalog || hasPendingImports { try? saveCatalog() }
             results.sort { $0.relativePath.localizedStandardCompare($1.relativePath) == .orderedAscending }
         }
-        return (results, MediaFolderIndex(paths: folders, directCounts: counts))
+        return (results, MediaFolderIndex(paths: folders, created: created, directCounts: counts))
     }
 
     /// `values` are the file's `resourceKeys`, where they have just been read.

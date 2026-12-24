@@ -50,18 +50,48 @@ private struct LibraryQueryRequest: Hashable, Sendable {
         Self(category: category, search: search, folder: folder, sort: sort, direction: direction,
              revision: other.revision) == other
     }
+
+    func folderOrder(in items: [MediaItem]) -> MediaFolderOrder {
+        MediaFolderOrder(sort: sort, direction: direction, items: category == .folders ? items : [])
+    }
 }
 
-/// The files found for a request. A page keeps them until it has the next
-/// answer: while it had none it said for a moment that there was nothing.
+/// The files and folders found for a request. A page keeps them until it has the
+/// next answer: while it had none it said for a moment that there was nothing.
 private struct LibraryAnswer {
     let request: LibraryQueryRequest
     private(set) var files: [MediaItem]
     private(set) var ids: Set<String>
     private(set) var libraryIsEmpty: Bool
+    /// None on the pages of videos and images.
+    private(set) var folders: [MediaFolder] = []
+    private var folderOrder: MediaFolderOrder
 
-    /// `folder` is the page's, which may have another name now itself.
-    mutating func follow(_ change: LibraryChange, in folder: String?, libraryIsEmpty: Bool) {
+    /// Goes through all of the library's files.
+    init(to request: LibraryQueryRequest, in items: [MediaItem]) {
+        var files = MediaQuery(kind: request.category.kind, search: request.search, folderPath: request.folder,
+                               sort: request.sort, direction: request.direction).apply(to: items)
+        if request.category == .folders && request.search.isEmpty {
+            files = files.filter { $0.folderPath == (request.folder ?? "") }
+        }
+        self.request = request
+        self.files = files
+        ids = Set(files.map(\.id))
+        libraryIsEmpty = items.isEmpty
+        folderOrder = request.folderOrder(in: items)
+    }
+
+    /// Takes over the folders as the page knows them now. A search finds those in
+    /// subfolders too, as it does with files.
+    mutating func show(_ listing: FolderListing) {
+        guard request.category == .folders else { return }
+        folders = folderOrder.apply(to: request.search.isEmpty
+            ? listing.children : listing.descendants.filter { $0.name.localizedStandardContains(request.search) })
+    }
+
+    /// `folder` is the page's, which may have another name now itself. `items` are
+    /// the library's files after the change.
+    mutating func follow(_ change: LibraryChange, in folder: String?, items: [MediaItem]) {
         let folder = change.relocation.path(after: folder ?? "")
         files = files.following(change.relocation).filter { file in
             guard !change.removal.includes(file) else { return false }
@@ -71,7 +101,8 @@ private struct LibraryAnswer {
             return !request.search.isEmpty && (folder.isEmpty || file.folderPath.hasPrefix(folder + "/"))
         }
         ids = Set(files.map(\.id))
-        self.libraryIsEmpty = libraryIsEmpty
+        libraryIsEmpty = items.isEmpty
+        folderOrder = request.folderOrder(in: items)
     }
 }
 
@@ -231,15 +262,7 @@ private struct LibraryBrowser: View {
         return request.revision == 0 || waitsForFolders ? nil : request
     }
     private var filteredItems: [MediaItem] { answer?.files ?? [] }
-    /// The folders on screen. A search finds those in subfolders too, as it does
-    /// with files. Only names can be compared, so any other order keeps them
-    /// from A to Z.
-    private var filteredFolders: [MediaFolder] {
-        guard let request = answer?.request, request.category == .folders else { return [] }
-        let shown = request.search.isEmpty
-            ? listing.children : listing.descendants.filter { $0.name.localizedStandardContains(request.search) }
-        return request.sort == .name && request.direction == .descending ? shown.reversed() : shown
-    }
+    private var filteredFolders: [MediaFolder] { answer?.folders ?? [] }
     private var selectedItems: [MediaItem] {
         selectedFiles.values.sorted { $0.id.localizedStandardCompare($1.id) == .orderedAscending }
     }
@@ -349,7 +372,8 @@ private struct LibraryBrowser: View {
             return
         }
         listing.follow(change, in: folderPath)
-        answer?.follow(change, in: folderPath, libraryIsEmpty: store.items.isEmpty)
+        answer?.follow(change, in: folderPath, items: store.items)
+        answer?.show(listing)
     }
 
     private func dropVanishedFiles() {
@@ -526,6 +550,8 @@ private struct LibraryBrowser: View {
         let snapshot = await store.folders(in: folderPath)
         guard !isClosing, !Task.isCancelled else { return }
         listing = snapshot
+        // An answer that is under way brings them along, in the order it finds.
+        if answer?.request == request { answer?.show(snapshot) }
         folderRevision = revision
         // As with the files: a move that is under way keeps its count.
         if !isChangingFiles { dropVanishedFolders() }
@@ -1436,16 +1462,11 @@ private struct LibraryBrowser: View {
             do { try await Task.sleep(for: .milliseconds(120)) }
             catch { return }
         }
-        let snapshot = store.items
-        let (result, ids) = await Task.detached(priority: .userInitiated) {
-            var filtered = MediaQuery(kind: request.category.kind, search: request.search, folderPath: request.folder, sort: request.sort, direction: request.direction).apply(to: snapshot)
-            if request.category == .folders && request.search.isEmpty {
-                filtered = filtered.filter { $0.folderPath == (request.folder ?? "") }
-            }
-            return (filtered, Set(filtered.map(\.id)))
-        }.value
+        let items = store.items
+        var found = await Task.detached(priority: .userInitiated) { LibraryAnswer(to: request, in: items) }.value
         guard !Task.isCancelled, !isClosing, self.request == request else { return }
-        answer = LibraryAnswer(request: request, files: result, ids: ids, libraryIsEmpty: snapshot.isEmpty)
+        found.show(listing)
+        answer = found
         wasLeft = false
     }
 }

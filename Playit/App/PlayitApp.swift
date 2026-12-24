@@ -51,11 +51,12 @@ struct PlayitApp: App {
         _transfer = StateObject(wrappedValue: TransferStore(rootURL: root) { arrivals.request() })
         AppAppearance.install()
         if arguments.contains("-prism-sample-media") || arguments.contains("-playit-sample-media") {
-            // UI tests start every launch from the default end action and
-            // long-press speed: 单条循环 chosen in one test would otherwise loop
-            // the next test's video.
-            UserDefaults.standard.removeObject(forKey: "player.endAction")
-            UserDefaults.standard.removeObject(forKey: HoldPlaybackSpeed.defaultsKey)
+            // UI tests start every launch from the default end action, long-press
+            // speed and order: 单条循环 chosen in one test would otherwise loop the
+            // next test's video.
+            for key in ["player.endAction", HoldPlaybackSpeed.defaultsKey, "library.sort", "library.direction"] {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
         }
     }
 

@@ -114,13 +114,16 @@ public struct MediaFolder: Identifiable, Hashable, Sendable {
     public var mediaCount: Int
     public var videoCount: Int
     public var imageCount: Int
+    /// When the folder was made. A new name or place does not change it.
+    public var createdAt: Date?
 
-    public init(path: String, name: String? = nil, videoCount: Int = 0, imageCount: Int = 0) {
+    public init(path: String, name: String? = nil, videoCount: Int = 0, imageCount: Int = 0, createdAt: Date? = nil) {
         self.path = path
         self.name = name ?? (path as NSString).lastPathComponent
         self.videoCount = videoCount
         self.imageCount = imageCount
         self.mediaCount = videoCount + imageCount
+        self.createdAt = createdAt
     }
 }
 
