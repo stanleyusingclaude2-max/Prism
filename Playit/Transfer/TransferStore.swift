@@ -96,7 +96,7 @@ final class TransferStore: ObservableObject {
     private let onImport: @MainActor () -> Void
     private var receiver: TransferReceiver?
     private var generation = UUID()
-    private var capacityTask: Task<Void, Never>?
+    private lazy var capacityReadings = PacedWork(shortestRest: .seconds(1)) { [weak self] in await self?.readCapacity() }
     private var openingTask: Task<Void, Never>?
     private var backgroundObserver: NSObjectProtocol?
 
@@ -181,16 +181,15 @@ final class TransferStore: ObservableObject {
         isOpening = false
     }
 
+    /// Not for every file of a folder that comes in, only once in a while.
+    func refreshCapacity() { capacityReadings.request() }
+
     /// Off the main thread, because the system may first have to add up what it
     /// could clear.
-    func refreshCapacity() {
-        capacityTask?.cancel()
-        capacityTask = Task { [rootURL] in
-            let available = await Task.detached(priority: .userInitiated) {
-                StorageCapacity.available(at: rootURL)
-            }.value
-            if !Task.isCancelled { freeBytes = available }
-        }
+    private func readCapacity() async {
+        freeBytes = await Task.detached(priority: .userInitiated) { [rootURL] in
+            StorageCapacity.available(at: rootURL)
+        }.value
     }
 
     private func receive(_ event: TransferReceiver.Event) {

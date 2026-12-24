@@ -220,12 +220,13 @@ final class TransferReceiver: @unchecked Sendable {
             case .status:
                 var result: [String: Any] = ["expiresAt": lifetime.expiresAt.timeIntervalSince1970,
                                              "serverTime": Date().timeIntervalSince1970]
-                result["freeBytes"] = StorageCapacity.available(at: rootURL)
+                let available = StorageCapacity.available(at: rootURL)
+                result["freeBytes"] = available
                 if let raw = head.headers["x-prism-upload-id"], let id = UUID(uuidString: raw) {
                     result["filename"] = receipts[id]?.savedName
                 }
                 if let raw = head.headers["x-prism-file-size"], let size = Int64(raw) {
-                    result["fits"] = hasRoom(for: size)
+                    result["fits"] = hasRoom(for: size, in: available)
                 }
                 client.respondJSON(200, result, headOnly: head.method == "HEAD")
             case .font(let resourceName):
@@ -289,7 +290,7 @@ final class TransferReceiver: @unchecked Sendable {
                 client.reject(429, tr("同时接收的文件过多，请稍后重试。"))
                 return
             }
-            guard hasRoom(for: length) else {
+            guard hasRoom(for: length, in: StorageCapacity.available(at: rootURL)) else {
                 client.reject(507, tr("手机剩余空间不足，请清理空间后重试。"))
                 return
             }
@@ -322,9 +323,10 @@ final class TransferReceiver: @unchecked Sendable {
         }
     }
 
-    /// Whether a file of this size fits beside the ones being received.
-    private func hasRoom(for byteCount: Int64) -> Bool {
-        guard let available = StorageCapacity.available(at: rootURL) else { return true }
+    /// Whether a file of this size fits beside the ones being received. Where
+    /// the free space cannot be read, it may be tried.
+    private func hasRoom(for byteCount: Int64, in available: Int64?) -> Bool {
+        guard let available else { return true }
         let reserved = connections.values.reduce(Int64(0)) { $0 + $1.remainingBytes }
         return byteCount <= available - safetyMargin - reserved
     }
