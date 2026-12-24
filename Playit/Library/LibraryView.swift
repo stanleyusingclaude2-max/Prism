@@ -50,9 +50,23 @@ private struct LibraryQueryRequest: Hashable, Sendable {
 /// answer: while it had none it said for a moment that there was nothing.
 private struct LibraryAnswer {
     let request: LibraryQueryRequest
-    let files: [MediaItem]
-    let ids: Set<String>
-    let libraryIsEmpty: Bool
+    private(set) var files: [MediaItem]
+    private(set) var ids: Set<String>
+    private(set) var libraryIsEmpty: Bool
+
+    /// `folder` is the page's, which may have another name now itself.
+    mutating func follow(_ change: LibraryChange, in folder: String?, libraryIsEmpty: Bool) {
+        let folder = change.relocation.path(after: folder ?? "")
+        files = files.following(change.relocation).filter { file in
+            guard !change.removal.includes(file) else { return false }
+            // As in the next answer: a folder's page has the files in it, and a
+            // search on it also those further down.
+            guard request.category == .folders, file.folderPath != folder else { return true }
+            return !request.search.isEmpty && (folder.isEmpty || file.folderPath.hasPrefix(folder + "/"))
+        }
+        ids = Set(files.map(\.id))
+        self.libraryIsEmpty = libraryIsEmpty
+    }
 }
 
 struct LibraryView: View {
@@ -81,8 +95,8 @@ struct LibraryView: View {
         .appTextStyle()
         // A page that is left in the middle of a selection does not say so.
         .onChange(of: routes) { _, _ in selectingPage = nil }
-        .onChange(of: store.folderRemoval) { _, removal in
-            if let index = routes.firstIndex(where: { removal.paths.contains($0.path) }) {
+        .onChange(of: store.lastChange) { _, change in
+            if let index = routes.firstIndex(where: { change.removal.includesFolder(at: $0.path) }) {
                 routes.removeSubrange(index...)
             }
         }
@@ -92,11 +106,6 @@ struct LibraryView: View {
         LibraryBrowser(
             store: store, folderPath: folder, category: $category,
             onNavigate: { routes.append(FolderRoute(path: $0)) },
-            onFolderDeleted: { path in
-                if let index = routes.firstIndex(where: { $0.path == path || $0.path.hasPrefix(path + "/") }) {
-                    routes.removeSubrange(index...)
-                }
-            },
             onRelocation: { relocation in
                 for route in routes { route.path = relocation.path(after: route.path) }
             },
@@ -115,7 +124,6 @@ private struct LibraryBrowser: View {
     let folderPath: String?
     @Binding var category: LibraryCategory
     let onNavigate: (String) -> Void
-    let onFolderDeleted: (String) -> Void
     let onRelocation: (MediaRelocation) -> Void
     let onSelecting: (Bool) -> Void
     let onPlay: (MediaItem, [MediaItem]) -> Void
@@ -157,6 +165,9 @@ private struct LibraryBrowser: View {
     @State private var selectedPhoto: PhotoPlace?
     /// What is on the page. None before the library has been read.
     @State private var answer: LibraryAnswer?
+    /// The page's folder is gone. It leaves the screen as it was, and does not
+    /// say on the way that the folder is empty.
+    @State private var isClosing = false
     /// Another page or tab was on screen since the answer. Nothing is looked up
     /// meanwhile, so files that came since then are not in it.
     @State private var wasLeft = false
@@ -316,10 +327,19 @@ private struct LibraryBrowser: View {
             // Also on the pages below the one on the screen: on the way back they
             // showed a folder's old name, or a deleted one, until they had read
             // their folders again.
-            .onChange(of: store.lastRelocation) { _, last in
-                if let last { listing.follow(last.relocation, in: folderPath) }
-            }
-            .onChange(of: store.folderRemoval) { _, removal in listing.remove(removal.paths) }
+            .onChange(of: store.lastChange) { _, change in follow(change) }
+    }
+
+    /// Folders and files get their new names, or go, in the same moment. The
+    /// answer comes a little later: a folder had its new name already, and the
+    /// files in it still said the old one.
+    private func follow(_ change: LibraryChange) {
+        if let folderPath, change.removal.includesFolder(at: folderPath) {
+            isClosing = true
+            return
+        }
+        listing.follow(change, in: folderPath)
+        answer?.follow(change, in: folderPath, libraryIsEmpty: store.items.isEmpty)
     }
 
     private func dropVanishedFiles() {
@@ -491,10 +511,10 @@ private struct LibraryBrowser: View {
     private func reloadFolders() async {
         // The folders may change while the page shows videos or images.
         guard effectiveCategory == .folders else { folderRevision = -1; return }
-        guard store.revision > 0, !isDeletingFolder, !Task.isCancelled else { return }
+        guard store.revision > 0, !isDeletingFolder, !isClosing, !Task.isCancelled else { return }
         let revision = store.revision
         let snapshot = await store.folders(in: folderPath)
-        guard !Task.isCancelled else { return }
+        guard !isClosing, !Task.isCancelled else { return }
         listing = snapshot
         folderRevision = revision
         // As with the files: a move that is under way keeps its count.
@@ -837,9 +857,8 @@ private struct LibraryBrowser: View {
         folderToDelete = nil
         isDeletingFolder = true
         Task {
-            let deleted = await store.delete(folders: [folder])
+            _ = await store.delete(folders: [folder])
             isDeletingFolder = false
-            if deleted { onFolderDeleted(folder.path) }
         }
     }
 
@@ -878,7 +897,7 @@ private struct LibraryBrowser: View {
             let deleted = await store.delete(folders: pending.folders, files: pending.files)
             if deleted { endSelection() }
             isDeletingFolder = false
-            if deleted { pending.folders.map(\.path).forEach(onFolderDeleted) } else { dropVanishedFiles() }
+            if !deleted { dropVanishedFiles() }
         }
     }
 
@@ -1407,7 +1426,7 @@ private struct LibraryBrowser: View {
             }
             return (filtered, Set(filtered.map(\.id)))
         }.value
-        guard !Task.isCancelled, self.request == request else { return }
+        guard !Task.isCancelled, !isClosing, self.request == request else { return }
         answer = LibraryAnswer(request: request, files: result, ids: ids, libraryIsEmpty: snapshot.isEmpty)
         wasLeft = false
     }

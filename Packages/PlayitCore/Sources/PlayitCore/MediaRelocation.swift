@@ -15,6 +15,9 @@ public struct MediaRelocation: Equatable, Sendable {
 
     init(_ destinations: [String: String]) { self.destinations = destinations }
 
+    /// Everything stays where it is.
+    public init() { self.init([:]) }
+
     /// Nothing had to move.
     public var isEmpty: Bool { destinations.isEmpty }
 

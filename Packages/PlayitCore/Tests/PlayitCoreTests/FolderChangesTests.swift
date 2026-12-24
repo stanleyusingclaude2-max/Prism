@@ -293,6 +293,18 @@ final class FolderChangesTests: XCTestCase {
         XCTAssertEqual(followed[2], folders[2])
     }
 
+    func testWhatWasInADeletedFolderIsGoneWithIt() {
+        let removal = MediaRemoval(files: ["a.mp4", "夹/b.jpg"], folders: ["旅行/海边"])
+        func isGone(_ path: String) -> Bool { removal.includes(MediaItem(relativePath: path, kind: .video)) }
+        XCTAssertTrue(["a.mp4", "夹/b.jpg", "旅行/海边/c.mp4", "旅行/海边/早上/d.mp4"].allSatisfy(isGone))
+        XCTAssertFalse(["c.mp4", "夹/a.mp4", "夹/c.jpg", "旅行/c.mp4", "旅行/海边的人/c.mp4"].contains(where: isGone))
+        XCTAssertTrue(["旅行/海边", "旅行/海边/早上"].allSatisfy(removal.includesFolder(at:)))
+        XCTAssertFalse(["", "旅行", "海边", "旅行/海边的人", "夹"].contains(where: removal.includesFolder(at:)))
+        XCTAssertFalse(removal.isEmpty)
+        XCTAssertTrue(MediaRemoval().isEmpty)
+        XCTAssertFalse(MediaRemoval().includesFolder(at: "旅行"))
+    }
+
     func testFoldersOfAnUploadAreMadeOnceAndNeverOutsideTheLibrary() throws {
         _ = try repository.scan()
         XCTAssertEqual(try MediaFilename.folder(at: "", in: root), root)
