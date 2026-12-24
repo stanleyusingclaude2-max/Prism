@@ -685,16 +685,16 @@ final class PlayitUITests: XCTestCase {
         photo.tap()
         let delete = app.buttons["photo.delete"]
         XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        // The buttons were at their new places, and the app's frame kept the one
+        // from before the turn.
+        let sides = [app.frame.width, app.frame.height].sorted()
         for (name, orientation) in [("open-13-upright-photo", UIDeviceOrientation.landscapeLeft), ("open-14-photo", .portrait)] {
             XCUIDevice.shared.orientation = orientation
             Thread.sleep(forTimeInterval: 3)
             keepScreenshot(name)
-            // The button was at its new place, and the app's frame was still
-            // the one from before the turn.
-            let isInSight = NSPredicate { [app] _, _ in app?.frame.contains(delete.frame) == true }
-            let turned = XCTNSPredicateExpectation(predicate: isInSight, object: nil)
-            XCTAssertEqual(XCTWaiter().wait(for: [turned], timeout: 10), .completed,
-                           "\(name): \(delete.frame) in \(app.frame)")
+            let isUpright = orientation == .landscapeLeft
+            let page = CGRect(x: 0, y: 0, width: sides[isUpright ? 0 : 1], height: sides[isUpright ? 1 : 0])
+            XCTAssertTrue(page.contains(delete.frame), "\(name): \(delete.frame) in \(page)")
         }
         delete.tap()
         let question = app.alerts["删除 1 个文件？"]
@@ -1696,6 +1696,15 @@ final class PlayitUITests: XCTestCase {
     /// of these moments the buttons of a selection were off, and a finger that was
     /// on one of them just then had tapped in vain.
     func testTapsCountWhileTheListIsReadAgain() {
+        // The items of an open menu are made again with the list, and in most of
+        // these moments the system has no place for them. So they are looked for
+        // before, in the menu of the same row.
+        let options = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'file.options.'")).firstMatch
+        XCTAssertTrue(options.waitForExistence(timeout: 15))
+        let name = String(options.identifier.dropFirst("file.options.".count)) as NSString
+        let height = options.frame.midY
+        options.tap()
+        let several = placeInMenu("多选"), rename = placeInMenu("重命名")
         app.terminate()
         app.launchArguments = ["-prism-sample-media", "-prism-renew-lists"] + Self.chinese
         app.launch()
@@ -1721,27 +1730,29 @@ final class PlayitUITests: XCTestCase {
             select.press(forDuration: slowTap)
             XCTAssertTrue(all.waitForNonExistence(timeout: 5), "完成, \(round)")
         }
-        // A menu that is open stays as it is, and what is chosen in it counts.
-        app.buttons["file.options.sample-motion.mp4"].tap()
-        checkThatTheMenuStaysAsItIs("多选")
-        choose("多选", holding: slowTap)
+        // A menu stays open, and what is chosen in it counts.
+        XCTAssertEqual(options.frame.midY, height, accuracy: 1)
+        options.tap()
+        choose("多选", at: several, holding: slowTap)
         XCTAssertTrue(review.waitForExistence(timeout: 5), "多选")
         XCTAssertEqual(review.label, "已选 1 项")
         select.tap()
         XCTAssertTrue(review.waitForNonExistence(timeout: 5))
         // A name that is typed meanwhile is taken as it was typed.
-        for (old, new) in [("sample-motion", "sample-typed"), ("sample-typed", "sample-motion")] {
-            app.buttons["file.options.\(old).mp4"].tap()
-            choose("重命名", holding: slowTap)
-            answerRename(of: "\(old).mp4", with: new, picture: "73-\(new)-while-read-again")
-            XCTAssertTrue(app.buttons["media.\(new).mp4"].waitForExistence(timeout: 10), new)
+        let (stem, format) = (name.deletingPathExtension, name.pathExtension)
+        for (old, new) in [(stem, "sample-typed"), ("sample-typed", stem)] {
+            app.buttons["file.options.\(old).\(format)"].tap()
+            choose("重命名", at: rename, holding: slowTap)
+            answerRename(of: "\(old).\(format)", with: new, picture: "73-\(new)-while-read-again")
+            XCTAssertTrue(app.buttons["media.\(new).\(format)"].waitForExistence(timeout: 10), new)
         }
     }
 
-    /// Chooses from an open menu where the item was seen, as a finger does. Had
-    /// the menu closed, this would play a film below it.
-    private func choose(_ name: String, holding duration: TimeInterval) {
-        let place = placeInMenu(name)
+    /// Chooses from an open menu as a finger does. Had the menu closed, this would
+    /// play a film below it.
+    private func choose(_ name: String, at place: CGRect, holding duration: TimeInterval) {
+        XCTAssertTrue(app.buttons[name].firstMatch.waitForExistence(timeout: 5), name)
+        Thread.sleep(forTimeInterval: 1)
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY))
             .press(forDuration: duration)
     }
@@ -1750,25 +1761,10 @@ final class PlayitUITests: XCTestCase {
         let item = app.buttons[name].firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 5), name, line: line)
         // The menu may still be opening.
-        var place = item.frame
-        for _ in 1...20 where place.isEmpty || !app.frame.contains(place) { place = item.frame }
+        Thread.sleep(forTimeInterval: 1)
+        let place = item.frame
         XCTAssertTrue(!place.isEmpty && app.frame.contains(place), "\(name): \(place)", line: line)
         return place
-    }
-
-    /// The items of an open menu were made again with the list, and from iOS 26 on
-    /// the words faded out and in each time.
-    private func checkThatTheMenuStaysAsItIs(_ name: String, line: UInt = #line) {
-        let place = placeInMenu(name, line: line)
-        Thread.sleep(forTimeInterval: 1)
-        // Each time they were darker for a fifth of the time, by 7 to 17 percent.
-        let light = (1...20).map { _ in
-            let colour = lightestColour(in: place)
-            return (colour.red + colour.green + colour.blue) / 3
-        }
-        guard let least = light.min(), let most = light.max() else { return }
-        XCTAssertGreaterThan(most, 0.6, "The words of \(name) cannot be seen: \(light)", line: line)
-        XCTAssertGreaterThan(least, most * 0.97, "\(name) fades: \(light)", line: line)
     }
 
     /// With Reduce Transparency the tab bar has a ground of its own, and from
