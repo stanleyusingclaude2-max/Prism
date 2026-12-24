@@ -800,6 +800,7 @@ private struct LibraryBrowser: View {
         return HStack(spacing: 8) {
             // In selection mode a tap marks the folder instead of opening it.
             Button {
+                leaveSearchField()
                 if isSelecting {
                     guard selectionReady else { return }
                     toggleSelection(of: folder)
@@ -1439,9 +1440,14 @@ private struct LibraryBrowser: View {
         .accessibilityIdentifier("selection.delete")
     }
 
-    private func open(_ item: MediaItem) {
-        // Leave the search field so the keyboard does not return over the player.
+    /// Otherwise the keyboard returns over the player, and over the results on
+    /// the way back from a folder.
+    private func leaveSearchField() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
+    private func open(_ item: MediaItem) {
+        leaveSearchField()
         if isSelecting {
             guard selectionReady else { return }
             if selectedFiles.removeValue(forKey: item.id) == nil { selectedFiles[item.id] = item }

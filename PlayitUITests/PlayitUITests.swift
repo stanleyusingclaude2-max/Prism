@@ -1850,6 +1850,10 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Prism"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["没有找到“harbour”"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.alerts["操作未完成"].exists)
+        // On iOS 27 the keyboard came back with the page, over the results.
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        keepScreenshot("folder-search-again")
     }
 
     func testDeletingLastVideoAutomaticallyRemovesFolderAndReturnsToParent() {
