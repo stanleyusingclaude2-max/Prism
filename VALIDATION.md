@@ -34,8 +34,12 @@
 | [51597041694](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51597041694) | 2e82dbf | iOS 18.5 iPhone 16 Pro（macos-15，Xcode 26.3）：同样的 3 项通过，0 失败。七页都读到了结尾，最长的一页翻了 50 次；25 张截图没有空白 |
 | [51603459903](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51603459903) | c72c805 | 改掉行距以后的安装包（Release，iphoneos26.5，Xcode 17F113）编译成功，内容检查与上面的相同：`com.playit.app`，1.0（33），七份许可文本都在包里 |
 | [51596994357](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51596994357) | 2e82dbf | iOS 26.4 iPhone 17 Pro（macos-latest，Xcode 26.6）：6 项通过，0 失败：上面 3 项，加上 `testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 和 `testCaptureLargeTextPanels`。七页都读到了结尾，最长的一页翻了 50 次 |
+| [51600934395](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51600934395) | c72c805 | iOS 27.3 iPhone 18 Pro（xcode-27，Xcode 27.3 RC）：4 项通过，0 失败：前面 3 项和 `testCaptureMainScreens`。用的是改掉行距以后的提交。媒体库、传文件、「关于」和播放页的截图正常，版本显示 1.0 (33) |
+| [51600840143](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51600840143) | c72c805 | iOS 17.5 iPhone 15 Pro（macos-15，Xcode 26.3）：改掉行距以后把 `testEveryLicenceCanBeReadToItsEnd` 再跑一遍，通过。和改之前的截图并排比较，分块处的行距已经和别处一样 |
 
-运行还在进行，结果逐条补到上表。
+新的许可页在四个系统版本上都从头读到了尾。五次运行一共 125 张许可页截图，用脚本逐张量过：正文区最长的空隙就是一个空行，没有空白的地方。原来用一个 `Text` 显示全文，会不会空白或卡顿，没有单独验证过。
+
+媒体库、播放、传文件和删除的代码与 0.3.17（Build 31）相同，所以没有把 84 项 UI 测试全部再跑一遍，它们的结果见下面 0.3.17 的记录。c72c805 之后只改了文档。以上都在模拟器上，没有在 iPhone 真机上试过。
 
 ## 0.3.17（Build 31）历史验证记录
 
