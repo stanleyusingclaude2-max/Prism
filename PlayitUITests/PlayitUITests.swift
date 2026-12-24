@@ -252,10 +252,10 @@ final class PlayitUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.5)
             keepScreenshot("\(label)-1-selecting")
             select.tap()
-            app.buttons["所有图片"].tap()
+            chooseCategory("所有图片")
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("\(label)-2-images")
-            app.buttons["所有视频"].tap()
+            chooseCategory("所有视频")
             tab("传文件").tap()
             Thread.sleep(forTimeInterval: 1.5)
             keepScreenshot("\(label)-3-transfer")
@@ -803,7 +803,7 @@ final class PlayitUITests: XCTestCase {
             app.swipeUp()
             Thread.sleep(forTimeInterval: 1)
             keepScreenshot("top-\(round)-before")
-            app.buttons[name].tap()
+            chooseCategory(name)
             let count = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", unit)).firstMatch
             XCTAssertTrue(count.waitForExistence(timeout: 5), "\(name), round \(round)")
             Thread.sleep(forTimeInterval: 1)
@@ -824,9 +824,20 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(grid.exists)
         layout.tap()
 
-        // The field stands above a category without files as well.
-        app.buttons["所有图片"].tap()
+        // What is chosen among the larger choices counts as well.
+        categories.buttons["文件夹"].press(forDuration: 1.5)
+        let larger = app.popovers.buttons["所有图片"]
+        if larger.waitForExistence(timeout: 3) {
+            keepScreenshot("top-larger-choices")
+            larger.tap()
+        } else {
+            chooseCategory("所有图片")
+        }
         XCTAssertTrue(app.buttons["media.sample-still.png"].waitForExistence(timeout: 5))
+        XCTAssertTrue(categories.buttons["所有图片"].isSelected)
+        XCTAssertTrue(app.popovers.firstMatch.waitForNonExistence(timeout: 5))
+
+        // The field stands above a category without files as well.
         app.buttons["library.select"].tap()
         app.buttons["selection.all"].tap()
         app.buttons["selection.delete"].tap()
@@ -836,20 +847,29 @@ final class PlayitUITests: XCTestCase {
         scrollAndChoose("所有视频", "个视频")
         app.swipeUp()
         Thread.sleep(forTimeInterval: 1)
-        app.buttons["所有图片"].tap()
+        chooseCategory("所有图片")
         XCTAssertTrue(empty.waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot("top-empty")
         XCTAssertTrue(searchField.exists && searchField.isHittable, "No search field above a category without files")
         // A swipe takes it away from there too. This time a grid comes next.
-        app.buttons["所有视频"].tap()
+        chooseCategory("所有视频")
         XCTAssertTrue(layout.waitForExistence(timeout: 5))
         layout.tap()
         XCTAssertTrue(grid.waitForExistence(timeout: 5))
-        app.buttons["所有图片"].tap()
+        chooseCategory("所有图片")
         XCTAssertTrue(empty.waitForExistence(timeout: 5))
         scrollAndChoose("所有视频", "个视频")
         XCTAssertTrue(grid.exists)
+    }
+
+    /// From iOS 26 on the system shows the choices larger, in a bubble, when a
+    /// finger stays on one of them and the text is at an accessibility size. On
+    /// a busy machine a tap is long enough for that.
+    private func chooseCategory(_ name: String) {
+        app.segmentedControls["library.category"].buttons[name].tap()
+        let larger = app.popovers.buttons[name]
+        if larger.waitForExistence(timeout: 1) { larger.tap() }
     }
 
     /// Bars and sheets that the main capture does not reach, kept for checking
