@@ -1761,13 +1761,14 @@ final class PlayitUITests: XCTestCase {
     private func checkThatTheMenuStaysAsItIs(_ name: String, line: UInt = #line) {
         let place = placeInMenu(name, line: line)
         Thread.sleep(forTimeInterval: 1)
-        let light = (1...12).map { _ in
+        // Each time they were darker for a fifth of the time, by 7 to 17 percent.
+        let light = (1...20).map { _ in
             let colour = lightestColour(in: place)
             return (colour.red + colour.green + colour.blue) / 3
         }
         guard let least = light.min(), let most = light.max() else { return }
         XCTAssertGreaterThan(most, 0.6, "The words of \(name) cannot be seen: \(light)", line: line)
-        XCTAssertGreaterThan(least, most * 0.95, "\(name) fades: \(light)", line: line)
+        XCTAssertGreaterThan(least, most * 0.97, "\(name) fades: \(light)", line: line)
     }
 
     /// With Reduce Transparency the tab bar has a ground of its own, and from
