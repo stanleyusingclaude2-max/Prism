@@ -1716,19 +1716,9 @@ final class PlayitUITests: XCTestCase {
             select.press(forDuration: slowTap)
             XCTAssertTrue(all.waitForNonExistence(timeout: 5), "完成, \(round)")
         }
-        // A menu that is open stays open, and what is chosen in it counts. It is
-        // tapped where it was seen, as by a finger: on iOS 18 its items had no
-        // place for the test in the moments in which they are made again. Had the
-        // menu closed, the tap would play the film below.
+        // A menu that is open stays open, and what is chosen in it counts.
         app.buttons["file.options.sample-motion.mp4"].tap()
-        let several = app.buttons["多选"]
-        XCTAssertTrue(several.waitForExistence(timeout: 5))
-        var seen = several.frame
-        for _ in 1...20 where !app.frame.contains(seen) || seen.isEmpty { seen = several.frame }
-        XCTAssertTrue(app.frame.contains(seen) && !seen.isEmpty, "\(seen)")
-        Thread.sleep(forTimeInterval: 1.5)
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: seen.midX, dy: seen.midY))
-            .press(forDuration: slowTap)
+        choose("多选", after: 1.5, holding: slowTap)
         XCTAssertTrue(review.waitForExistence(timeout: 5), "多选")
         XCTAssertEqual(review.label, "已选 1 项")
         select.tap()
@@ -1736,10 +1726,24 @@ final class PlayitUITests: XCTestCase {
         // A name that is typed meanwhile is taken as it was typed.
         for (old, new) in [("sample-motion", "sample-typed"), ("sample-typed", "sample-motion")] {
             app.buttons["file.options.\(old).mp4"].tap()
-            app.buttons["重命名"].firstMatch.tap()
+            choose("重命名", holding: slowTap)
             answerRename(of: "\(old).mp4", with: new, picture: "73-\(new)-while-read-again")
             XCTAssertTrue(app.buttons["media.\(new).mp4"].waitForExistence(timeout: 10), new)
         }
+    }
+
+    /// Chooses from an open menu where the item was seen, as a finger does. The
+    /// items are made again with the list, and on iOS 18 they had no place for the
+    /// test in these moments. Had the menu closed, this would play a film below it.
+    private func choose(_ name: String, after pause: TimeInterval = 0, holding duration: TimeInterval) {
+        let item = app.buttons[name].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5), name)
+        var place = item.frame
+        for _ in 1...20 where place.isEmpty || !app.frame.contains(place) { place = item.frame }
+        XCTAssertTrue(!place.isEmpty && app.frame.contains(place), "\(name): \(place)")
+        Thread.sleep(forTimeInterval: pause)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY))
+            .press(forDuration: duration)
     }
 
     /// With Reduce Transparency the tab bar has a ground of its own, and from
