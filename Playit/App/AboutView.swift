@@ -86,6 +86,10 @@ struct AboutView: View {
                 Section {
                     licenseLink("第三方组件说明", systemImage: "doc.text", resource: "THIRD-PARTY-NOTICES")
                     licenseLink("MPVKit · libmpv · FFmpeg (LGPL)", systemImage: "play.rectangle", resource: "MPVKit-LICENSE")
+                    licenseLink("GNU LGPL v2.1", systemImage: "doc.plaintext", resource: "LGPL-2.1")
+                    licenseLink("GNU GPL v3", systemImage: "doc.plaintext", resource: "GPL-3.0")
+                    licenseLink("Apache License 2.0", systemImage: "doc.plaintext", resource: "Apache-2.0")
+                    licenseLink("MIT · BSD · ISC · zlib · FreeType", systemImage: "doc.plaintext", resource: "OTHER-LICENSES")
                     licenseLink("D-DIN 字体（SIL OFL 1.1）", systemImage: "textformat", resource: "D-DIN-OFL")
                 } header: {
                     Text("开源许可").sectionCaption()
@@ -152,32 +156,57 @@ struct AboutView: View {
     }
 }
 
+/// A licence or notice, shown by paragraphs that are laid out as they come into
+/// sight: the GNU GPL has almost 700 lines, and one `Text` lays out and draws
+/// them all at once. VoiceOver reads by paragraphs too.
 private struct LicenseTextView: View {
+    private struct Part {
+        let text: String
+        let opensParagraph: Bool
+    }
+
     let title: String
     let resource: String
+    /// An empty line in the size of the text.
+    @ScaledMetric(relativeTo: .footnote) private var emptyLine: CGFloat = 16
 
     var body: some View {
+        let parts = self.parts
         ScrollView {
-            Text(text)
-                .font(.system(.footnote, design: .monospaced))
-                .foregroundStyle(Theme.text)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // The texts are in English, whichever way the interface runs.
-                .environment(\.layoutDirection, .leftToRight)
-                .padding(.vertical, 16)
-                .insidePageMargins()
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(parts.indices, id: \.self) { index in
+                    Text(verbatim: parts[index].text)
+                        .padding(.top, index > 0 && parts[index].opensParagraph ? emptyLine : 0)
+                }
+            }
+            .font(.system(.footnote, design: .monospaced))
+            .foregroundStyle(Theme.text)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // The texts are in English, whichever way the interface runs.
+            .environment(\.layoutDirection, .leftToRight)
+            .padding(.vertical, 16)
+            .insidePageMargins()
         }
         .readingPageMargins()
         .background(Theme.bg)
         .appBar(title)
     }
 
-    private var text: String {
+    /// The paragraphs of the text, long ones in parts of a dozen lines.
+    private var parts: [Part] {
         guard let url = Bundle.main.url(forResource: resource, withExtension: "txt"),
               let content = try? String(contentsOf: url, encoding: .utf8) else {
-            return tr("未找到许可文本。")
+            return [Part(text: tr("未找到许可文本。"), opensParagraph: true)]
         }
-        return content
+        return content.components(separatedBy: "\n\n").flatMap { paragraph -> [Part] in
+            let lines = paragraph.split(separator: "\n")
+            // Headings are centred with spaces for a page wider than a phone.
+            let margin = lines.map { line in line.prefix(while: { $0 == " " }).count }.min() ?? 0
+            return stride(from: 0, to: lines.count, by: 12).map { start in
+                let some = lines[start..<min(start + 12, lines.count)].map { $0.dropFirst(margin) }
+                return Part(text: some.joined(separator: "\n"), opensParagraph: start == 0)
+            }
+        }
     }
 }

@@ -3383,6 +3383,9 @@
         }
       }
     },
+    "Apache License 2.0" : {
+      "shouldTranslate" : false
+    },
     "App 里的文字会立即切换；系统提供的按钮和面板在下次打开 App 时切换。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3703,6 +3706,15 @@
           }
         }
       }
+    },
+    "GNU GPL v3" : {
+      "shouldTranslate" : false
+    },
+    "GNU LGPL v2.1" : {
+      "shouldTranslate" : false
+    },
+    "MIT · BSD · ISC · zlib · FreeType" : {
+      "shouldTranslate" : false
     },
     "MP4、MOV、MKV、AVI、JPG、PNG、HEIC 等常见格式" : {
       "extractionState" : "manual",

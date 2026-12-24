@@ -2590,6 +2590,65 @@ final class PlayitUITests: XCTestCase {
         turnAndBack("当前列表")
     }
 
+    /// The licences ask to come with the app in full. Each page is read from its
+    /// first paragraph to its last one. In the largest text a paragraph is higher
+    /// than the screen; the pictures show whether it is drawn.
+    func testEveryLicenceCanBeReadToItsEnd() {
+        continueAfterFailure = true
+        typealias Page = (resource: String, title: String, first: String, last: String)
+        let pages: [Page] = [
+            ("THIRD-PARTY-NOTICES", "第三方组件说明", "Prism 使用下列开源组件", "D-DIN Regular and Bold"),
+            ("MPVKit-LICENSE", "MPVKit · libmpv · FFmpeg (LGPL)", "GNU LESSER GENERAL PUBLIC LICENSE", "choose that version for the"),
+            ("LGPL-2.1", "GNU LGPL v2.1", "GNU LESSER GENERAL PUBLIC LICENSE", "That's all there is to it!"),
+            ("GPL-3.0", "GNU GPL v3", "GNU GENERAL PUBLIC LICENSE", "why-not-lgpl.html"),
+            ("Apache-2.0", "Apache License 2.0", "MoltenVK 1.4.2", "limitations under the License."),
+            ("OTHER-LICENSES", "MIT · BSD · ISC · zlib · FreeType", "Their copyright notices and licences", "authorization of the copyright holder."),
+            ("D-DIN-OFL", "D-DIN 字体（SIL OFL 1.1）", "Datto", "OTHER DEALINGS IN THE FONT SOFTWARE."),
+        ]
+        func paragraph(_ words: String) -> XCUIElement {
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        }
+        func openPage(_ page: Page, size: String) {
+            let row = app.buttons["about.license." + page.resource]
+            scrollClear(row)
+            row.tap()
+            XCTAssertTrue(app.navigationBars[page.title].waitForExistence(timeout: 5), page.title)
+            XCTAssertTrue(paragraph(page.first).waitForExistence(timeout: 5), "\(page.title) does not begin with its first paragraph")
+            keepScreenshot("license-\(page.resource)-\(size)-1")
+        }
+        func read(_ page: Page) {
+            openPage(page, size: "l")
+            let last = paragraph(page.last)
+            var flicks = 0
+            while !(last.exists && last.isHittable), flicks < 60 {
+                app.swipeUp(velocity: .fast)
+                flicks += 1
+                if flicks == 3 { keepScreenshot("license-\(page.resource)-l-2") }
+            }
+            XCTAssertTrue(last.exists && last.isHittable, "\(page.title) was not read to its end in \(flicks) flicks")
+            print("LICENSE \(page.resource): \(flicks) flicks")
+            keepScreenshot("license-\(page.resource)-l-3")
+            goBack(from: page.title)
+            XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
+        }
+        app.buttons["library.brand"].tap()
+        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
+        pages.forEach(read)
+
+        app.terminate()
+        app.launchArguments = ["-prism-sample-media", "-UIPreferredContentSizeCategoryName",
+                               "UICTContentSizeCategoryAccessibilityXXXL"] + Self.chinese
+        app.launch()
+        XCTAssertTrue(app.buttons["library.brand"].waitForExistence(timeout: 15))
+        app.buttons["library.brand"].tap()
+        XCTAssertTrue(app.buttons["about.done"].waitForExistence(timeout: 5))
+        openPage(pages[3], size: "ax5")
+        for number in 2...4 {
+            app.swipeUp(velocity: .fast)
+            keepScreenshot("license-\(pages[3].resource)-ax5-\(number)")
+        }
+    }
+
     /// The text size can be changed in Control Center while a page is open. On
     /// iOS 26 a licence closed by itself then.
     func testPagesOfTheAboutSheetStayOpenWhenTheTextSizeChanges() {

@@ -1,52 +1,138 @@
 Prism · 第三方组件说明 / Third-party notices
 
-Prism 的播放内核使用 MPVKit 的非 GPL 产品（LGPL），其中包含 libmpv、FFmpeg、libplacebo、MoltenVK 及其编解码与渲染依赖。各组件保留各自的许可条款。
+Prism 使用下列开源组件。其中 mpv、FFmpeg、libplacebo 等库按 GNU LGPL 使用，已链接进 App 的可执行文件；这些库及其使用受 LGPL 约束。Prism 没有任何部分按 GNU GPL 使用。各组件的许可全文都在 App 内，见“开源许可”里的其他几页。
 
-The application uses the non-GPL MPVKit Swift Package product from https://github.com/mpvkit/MPVKit at revision 98c3453e252922e3136422da3fbb2e341ed9edc8 (1.1.0-n9.0.2).
+Prism uses the open-source components listed below. mpv, FFmpeg, libplacebo and the other libraries of the first two lists are used under the GNU Lesser General Public License (LGPL) and are linked into the app's executable. These libraries and their use are covered by the LGPL. No part of Prism is used under the GNU General Public License (GPL).
 
-MPVKit supplies libmpv, FFmpeg, libplacebo, MoltenVK and their codec and rendering dependencies as binary frameworks. The package's LGPLv3 text is included in this app as "MPVKit · libmpv · FFmpeg (LGPL)". Each bundled library retains its own terms.
+The full licence texts are in this app, on the pages next to this one:
 
-Upstream sources and notices:
+- GNU LGPL version 3: page "MPVKit · libmpv · FFmpeg (LGPL)"
+- GNU LGPL version 2.1: page "GNU LGPL v2.1"
+- GNU GPL version 3, which the LGPL version 3 builds on: page "GNU GPL v3"
+- Apache License 2.0: page "Apache License 2.0"
+- All other licences and notices: page "MIT · BSD · ISC · zlib · FreeType"
+- SIL Open Font License 1.1: page "D-DIN 字体（SIL OFL 1.1）"
 
-- MPVKit: https://github.com/mpvkit/MPVKit/tree/98c3453e252922e3136422da3fbb2e341ed9edc8
-- mpv: https://github.com/mpv-player/mpv/tree/v0.41.0
-- mpv copyright: https://github.com/mpv-player/mpv/blob/v0.41.0/Copyright
-- FFmpeg: https://github.com/FFmpeg/FFmpeg
-- FFmpeg license: https://github.com/FFmpeg/FFmpeg/blob/master/LICENSE.md
-- MoltenVK: https://github.com/KhronosGroup/MoltenVK
-- libplacebo: https://github.com/haasn/libplacebo
+The libraries come from the non-GPL product of MPVKit, 1.1.0-n9.0.2 (LGPL version 3), at revision 98c3453e252922e3136422da3fbb2e341ed9edc8:
+https://github.com/mpvkit/MPVKit/tree/98c3453e252922e3136422da3fbb2e341ed9edc8
 
-Libraries in Prism.app/Frameworks (MPVKit 1.1.0-n9.0.2), with the licence each project usually ships under. The licence text in each upstream release is authoritative.
+mpv, libbluray, MoltenVK and uavs3d are built with small patches. They are in MPVKit's source tree (Sources/BuildScripts/patch) and in these repositories:
+https://github.com/mpvkit/libbluray-build
+https://github.com/mpvkit/moltenvk-build
+https://github.com/mpvkit/libuavs3d-build
 
-- Libmpv (mpv): LGPL-2.1-or-later, built without GPL parts
-  https://github.com/mpv-player/mpv
-- Libavcodec, Libavdevice, Libavfilter, Libavformat, Libavutil, Libswresample, Libswscale (FFmpeg): LGPL-2.1-or-later, built without GPL parts. https://ffmpeg.org/legal.html
-- Libplacebo (libplacebo): LGPL-2.1-or-later
-  https://code.videolan.org/videolan/libplacebo
-- Libbluray (libbluray): LGPL-2.1-or-later
-  https://code.videolan.org/videolan/libbluray
-- Libfribidi (GNU FriBidi): LGPL-2.1-or-later
-  https://github.com/fribidi/fribidi
-- gnutls (GnuTLS): LGPL-2.1-or-later. https://gnutls.org
-- nettle, hogweed (Nettle): LGPL-3.0-or-later or GPL-2.0-or-later
-  https://www.lysator.liu.se/~nisse/nettle/
-- gmp (GNU MP): LGPL-3.0-or-later or GPL-2.0-or-later. https://gmplib.org
-- Libuchardet (uchardet): MPL-1.1, GPL-2.0 or LGPL-2.1
-  https://www.freedesktop.org/wiki/Software/uchardet/
-- Libssl, Libcrypto (OpenSSL): Apache-2.0. https://www.openssl.org/source/license.html
-- Libass (libass): ISC. https://github.com/libass/libass
-- Libdav1d (dav1d): BSD-2-Clause. https://code.videolan.org/videolan/dav1d
-- Libuavs3d (uavs3d): see its licence. https://github.com/uavs3/uavs3d
-- Libdovi (dovi_tool): MIT. https://github.com/quietvoid/dovi_tool
-- Libfreetype (FreeType): FreeType License (FTL) or GPL-2.0
-  https://freetype.org/license.html
-- Libharfbuzz (HarfBuzz): MIT ("Old MIT"). https://github.com/harfbuzz/harfbuzz
-- Libunibreak (libunibreak): zlib. https://github.com/adah1972/libunibreak
-- lcms2 (Little CMS): MIT. https://www.littlecms.com
-- Libshaderc_combined (shaderc, glslang, SPIRV-Tools): Apache-2.0 and the licences of its bundled components. https://github.com/google/shaderc
+====================================
+GNU LGPL version 3 or later
+====================================
+
+FFmpeg n9.0.2 (libavcodec, libavdevice, libavfilter, libavformat, libavutil, libswresample, libswscale), built without GPL parts
+Copyright (c) 2000-2026 the FFmpeg developers
+https://github.com/FFmpeg/FFmpeg/tree/n9.0.2
+
+Nettle 3.10 (nettle, hogweed)
+Copyright (C) 2001-2024 Niels Möller
+Copyright (C) 2013-2022 Red Hat, Inc.
+Copyright (C) 2017-2024 Daiki Ueno
+Copyright (C) 2020-2022 Mamone Tarsha
+and others, who are named in its source files
+https://www.lysator.liu.se/~nisse/nettle/
+https://git.lysator.liu.se/nettle/nettle/-/tree/nettle_3.10_release_20240616
+
+GNU MP 6.2.1
+Copyright 1991, 1993-1997, 1999-2016, 2020 Free Software Foundation, Inc.
+https://gmplib.org
+https://github.com/alisw/GMP/tree/v6.2.1
+
+libunistring (part of GnuTLS)
+Copyright (C) 1999-2025 Free Software Foundation, Inc.
+https://www.gnu.org/software/libunistring/
+
+====================================
+GNU LGPL version 2.1 or later
+====================================
+
+mpv 0.41.0 (libmpv), built without GPL parts
+Copyright © 2000-2025 mpv/MPlayer/mplayer2 projects
+https://github.com/mpv-player/mpv/tree/v0.41.0
+https://github.com/mpv-player/mpv/blob/v0.41.0/Copyright
+
+libplacebo 7.360.1
+Copyright (c) Niklas Haas and the other authors of libplacebo
+https://github.com/haasn/libplacebo/tree/v7.360.1
+
+GnuTLS 3.8.11
+Copyright (C) 2000-2025 Free Software Foundation, Inc.
+Copyright (C) 2012-2018 Nikos Mavrogiannopoulos
+Copyright (C) 2013-2025 Red Hat, Inc.
+Copyright (C) 2013-2018 Dmitry Eremin-Solenikov
+and others, who are named in its source files
+https://github.com/gnutls/gnutls/tree/3.8.11
+
+libtasn1 4.20.0 (part of GnuTLS)
+Copyright (C) 2000-2025 Free Software Foundation, Inc.
+https://www.gnu.org/software/libtasn1/
+
+libbluray 1.4.0
+Copyright (C) 2009-2010 Obliter0n
+Copyright (C) 2009-2010 John Stebbins
+Copyright (C) 2010 hpi1, fraxinas, Joakim, William Hahne
+Copyright (C) 2009-2022 Petri Hintukainen
+Copyright (C) 2003, 2010-2017 VideoLAN
+https://code.videolan.org/videolan/libbluray/-/tree/1.4.0
+
+libudfread (part of libbluray)
+Copyright (C) 2014-2017 VLC authors and VideoLAN
+https://code.videolan.org/videolan/libudfread
+
+GNU FriBidi 1.0.16
+Copyright (C) 2001-2005 Behdad Esfahbod
+Copyright (C) 1999-2017 Dov Grobgeld
+Copyright (C) 2004 Sharif FarsiWeb, Inc.
+https://github.com/fribidi/fribidi/tree/v1.0.16
+
+uchardet 0.0.8 (MPL 1.1, GPL 2 or LGPL 2.1; used under the LGPL)
+Copyright (C) 1998, 2001 Netscape Communications Corporation
+Contributors: Shy Shalom, BYVoid, Jehan and others
+https://gitlab.freedesktop.org/uchardet/uchardet/-/tree/v0.0.8
+
+====================================
+Apache License 2.0
+====================================
+
+MoltenVK 1.4.2, SPIRV-Cross, shaderc 2025.5, SPIRV-Tools, Vulkan-Headers, OpenSSL 3.3.5
+
+====================================
+Other licences
+====================================
+
+libass 0.17.5: ISC License
+FreeType 2.14.3: FreeType License
+HarfBuzz 14.2.0: MIT License (old style)
+libunibreak 6.1: zlib License
+dav1d 1.5.3: BSD 2-Clause License
+uavs3d 1.2: BSD 3-Clause License
+libdovi 3.3.2: MIT License
+Little CMS 2.17: MIT License
+glslang (part of shaderc): BSD, MIT and other licences
+SPIRV-Headers: MIT License
+cereal (part of MoltenVK): BSD 3-Clause License
+fast_float, glad (parts of libplacebo): MIT License
+Unicode data: Unicode License
+
+Some files in FFmpeg, mpv, libplacebo, GnuTLS and Nettle have terms of their own. They are on the same page as the licences of this list.
+
+This software is based in part on the work of the Independent JPEG Group.
+
+Portions of this software are copyright © 1996-2026 The FreeType Project (https://freetype.org). All rights reserved.
+
+====================================
+Source code
+====================================
 
 The corresponding source code of the LGPL components, together with the materials needed to relink Prism against modified versions of them, is available on request from the developer: s7anleyzn@gmail.com
 
+====================================
 D-DIN typeface
+====================================
 
 Prism bundles the unmodified D-DIN Regular and Bold OpenType fonts by Datto Inc., distributed under the SIL Open Font License 1.1 (see "D-DIN 字体"). Author's public distribution: https://github.com/amcchord/datto-d-din

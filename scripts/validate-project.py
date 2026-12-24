@@ -8,6 +8,7 @@ Optional tools: openstep-parser (Python), node, ffprobe.
 from __future__ import annotations
 
 from collections import Counter
+import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path, PurePosixPath
@@ -98,6 +99,48 @@ def validate_fonts(info: dict, bundled: set[Path]) -> tuple[int, int]:
     referenced_faces = set(re.findall(r'\b(?:regularName|boldName)\s*=\s*"([^"\\]+)"', typography))
     require(referenced_faces == postscript_names, f"App typography refers to faces not registered by the actual font files: {referenced_faces - postscript_names}")
     return len(font_paths), len(postscript_names)
+
+
+# The long licences word for word, from their titles to their ends.
+LICENSE_TEXTS = {
+    "MPVKit-LICENSE.txt": ("GNU LESSER GENERAL PUBLIC LICENSE",
+        "7b3ee35820a089523b4d31482806e1a0c3db035f7ab1856d167d61d89876b480"),
+    "LGPL-2.1.txt": ("GNU LESSER GENERAL PUBLIC LICENSE",
+        "793d7c0ea2590fee2000dd5a81b63d5f58dd04bf9205537a77689d388360e579"),
+    "GPL-3.0.txt": ("GNU GENERAL PUBLIC LICENSE",
+        "972a178adadacfbdddec346b16d45fd4ed9937ec5e4a5bb46d8685ba4e73a0b1"),
+    "Apache-2.0.txt": ("TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION",
+        "3da7779a2c6e94ee84b1d195dbfe0664b9f33afb87f8e6d6196b8fb0eb4c4097"),
+}
+
+
+def validate_licenses(bundled: set[Path], revision: str) -> int:
+    lookup = bundled_file_lookup(bundled)
+    page = (ROOT / "Playit/App/AboutView.swift").read_text()
+    shown = re.findall(r'licenseLink\("[^"]+", systemImage: "[^"]+", resource: "([^"]+)"\)', page)
+    texts: dict[str, str] = {}
+    for name in shown:
+        matches = lookup.get(name + ".txt", [])
+        require(len(matches) == 1, f"The about page opens a licence that is not in the app bundle: {name}")
+        texts[name + ".txt"] = matches[0].read_bytes().decode("utf-8")
+        require("\r" not in texts[name + ".txt"], f"The about page expects LF line ends: {name}.txt")
+    unseen = {path.name for path in (ROOT / "Playit/Resources").rglob("*.txt")} - set(texts)
+    require(not unseen, f"The about page does not open these texts: {unseen}")
+    for name, (title, digest) in LICENSE_TEXTS.items():
+        text = texts.get(name, "")
+        require(title in text, f"Missing licence text: {name}")
+        words = " ".join(text[text.index(title):].split())
+        require(hashlib.sha256(words.encode()).hexdigest() == digest, f"The licence text is not complete or was changed: {name}")
+    notices = texts["THIRD-PARTY-NOTICES.txt"]
+    require(revision in notices, "The third-party notices name another MPVKit revision than the project")
+    # Every component of the notices has its part on one of the licence pages.
+    lists = dict(re.findall(r"=\n(Apache License 2\.0|Other licences)\n=+\n\n(.+?)\n\n", notices, re.S))
+    components = lists["Apache License 2.0"].split(", ")
+    components += [name for line in lists["Other licences"].split("\n") for name in line.split(" (")[0].split(":")[0].split(", ")]
+    parts = {line.split(" (")[0] for name in ("Apache-2.0.txt", "OTHER-LICENSES.txt") for line in texts[name].split("\n")}
+    missing = [name for name in components if name not in parts]
+    require(len(components) > 15 and not missing, f"No licence for these components: {missing}")
+    return len(shown)
 
 
 def validate_accent(objects: dict, color_names: set[str]) -> str:
@@ -256,8 +299,11 @@ def main() -> int:
                     (bundled if item["isa"] == "PBXResourcesBuildPhase" else app_sources).add(path)
     expected_sources = {path.resolve() for directory in ("Playit", "PlayitUITests") for path in (ROOT / directory).rglob("*.swift")}
     require(app_sources == expected_sources, "Swift source membership is stale; run scripts/generate-project.py")
-    for filename in ("Assets.xcassets", "PrivacyInfo.xcprivacy", "Fixtures", "MPVKit-LICENSE.txt"):
+    for filename in ("Assets.xcassets", "PrivacyInfo.xcprivacy", "Fixtures"):
         require((ROOT / "Playit/Resources" / filename).resolve() in bundled, f"Resource is not in the build phase: {filename}")
+    revision = next(item["requirement"]["revision"] for item in objects.values()
+                    if item["isa"] == "XCRemoteSwiftPackageReference" and "MPVKit" in item["repositoryURL"])
+    licenses = validate_licenses(bundled, revision)
 
     plists = []
     for path in list(ROOT.rglob("*.plist")) + list(ROOT.rglob("*.xcprivacy")):
@@ -414,6 +460,7 @@ def main() -> int:
     print(f"Metadata/assets: {len(plists)} plists/privacy manifests, {json_count} JSON files, {svg_count} nonempty SVGs; {len(used_icons)} icon and {len(used_colors)} named color references resolved.")
     print(f"Typography/accent: {registered_fonts} registered OpenType bundle resources, {inspected_faces} PostScript/ASCII/OFL inspections; Theme and build configurations resolve {accent_asset}.")
     print(f"AppIcon: {app_icon_status}.")
+    print(f"Licences: {licenses} texts open from the about page; the GNU and Apache licences are complete, and every component has its notice.")
     print(f"Fixtures: {len(samples)} bundle lookups resolved; ffprobe checked {len(fixture_results)} files including variable frame durations, portrait dimensions and a rotated display matrix.")
     print(f"Upload JavaScript parsed; {shell_count} shell scripts parsed. Shared scheme and pinned MPVKit dependency checked.")
     print("No iOS SDK compilation, simulator execution or device performance claim is made by these checks.")

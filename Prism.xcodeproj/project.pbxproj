@@ -563,6 +563,26 @@
 			path = "Fonts";
 			sourceTree = "<group>";
 		};
+		2E3BCE3E4C411568B925BD32 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text";
+			path = "Apache-2.0.txt";
+			sourceTree = "<group>";
+		};
+		3519C2EDFDB67D4C3DD024D8 = {
+			isa = "PBXBuildFile";
+			fileRef = 2E3BCE3E4C411568B925BD32;
+		};
+		024A855FE87E31F041D1E2D1 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text";
+			path = "GPL-3.0.txt";
+			sourceTree = "<group>";
+		};
+		D792047C3FF60B67C4103914 = {
+			isa = "PBXBuildFile";
+			fileRef = 024A855FE87E31F041D1E2D1;
+		};
 		C10D596BE1AB3F847B7FAF28 = {
 			isa = "PBXFileReference";
 			lastKnownFileType = "text.plist.xml";
@@ -578,6 +598,16 @@
 		24122F57D43FF5FA6796A031 = {
 			isa = "PBXBuildFile";
 			fileRef = 59D93218A56163FB262D53A5;
+		};
+		A2AF3A1E47420B8E4E0D0C8D = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text";
+			path = "LGPL-2.1.txt";
+			sourceTree = "<group>";
+		};
+		5ED814C82CA9A03A21C93757 = {
+			isa = "PBXBuildFile";
+			fileRef = A2AF3A1E47420B8E4E0D0C8D;
 		};
 		2E0C60ECC1AE700CE670B95B = {
 			isa = "PBXFileReference";
@@ -598,6 +628,16 @@
 		89AED69C9B7CB1D7DFC27750 = {
 			isa = "PBXBuildFile";
 			fileRef = B8CE7545CE691B2F24F5F1E5;
+		};
+		EAC12B35C2A040A0FED31A07 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text";
+			path = "OTHER-LICENSES.txt";
+			sourceTree = "<group>";
+		};
+		3436C2ADFACBD39914C869B8 = {
+			isa = "PBXBuildFile";
+			fileRef = EAC12B35C2A040A0FED31A07;
 		};
 		3E3F9663A5B7E5E627698C76 = {
 			isa = "PBXFileReference";
@@ -625,10 +665,14 @@
 				AF169B17A25666FEC4DC5E3F,
 				8066DD3F42BD50F2E05758AF,
 				F8FC333E33E8E67F827BE296,
+				2E3BCE3E4C411568B925BD32,
+				024A855FE87E31F041D1E2D1,
 				C10D596BE1AB3F847B7FAF28,
 				59D93218A56163FB262D53A5,
+				A2AF3A1E47420B8E4E0D0C8D,
 				2E0C60ECC1AE700CE670B95B,
 				B8CE7545CE691B2F24F5F1E5,
+				EAC12B35C2A040A0FED31A07,
 				3E3F9663A5B7E5E627698C76,
 				904485F8EF132E3A4856B081,
 			);
@@ -885,9 +929,13 @@
 				BBEE56554539048B2C228D0B,
 				A89123F80DEBF700FF18B4AD,
 				86589801AA7B47687AAED0A9,
+				3519C2EDFDB67D4C3DD024D8,
+				D792047C3FF60B67C4103914,
 				24122F57D43FF5FA6796A031,
+				5ED814C82CA9A03A21C93757,
 				CFC3676B162CDF3C94562CBE,
 				89AED69C9B7CB1D7DFC27750,
+				3436C2ADFACBD39914C869B8,
 				CF8C83827A1A4E6D7E358671,
 				E4C0D9F213C75F9CEB9894B6,
 			);
@@ -1009,7 +1057,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
 				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "31";
+				CURRENT_PROJECT_VERSION = "33";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = "YES";
 				GENERATE_INFOPLIST_FILE = "NO";
@@ -1019,7 +1067,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = "0.3.17";
+				MARKETING_VERSION = "1.0";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.playit.app";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1039,7 +1087,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
 				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "31";
+				CURRENT_PROJECT_VERSION = "33";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = "YES";
 				GENERATE_INFOPLIST_FILE = "NO";
@@ -1049,7 +1097,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = "0.3.17";
+				MARKETING_VERSION = "1.0";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.playit.app";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1078,7 +1126,7 @@
 			isa = "XCBuildConfiguration";
 			buildSettings = {
 				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "31";
+				CURRENT_PROJECT_VERSION = "33";
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = "YES";
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
@@ -1087,7 +1135,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = "0.3.17";
+				MARKETING_VERSION = "1.0";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.playit.app.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1101,7 +1149,7 @@
 			isa = "XCBuildConfiguration";
 			buildSettings = {
 				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "31";
+				CURRENT_PROJECT_VERSION = "33";
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = "YES";
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
@@ -1110,7 +1158,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = "0.3.17";
+				MARKETING_VERSION = "1.0";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.playit.app.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

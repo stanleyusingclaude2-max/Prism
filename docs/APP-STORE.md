@@ -5,7 +5,7 @@
 - 出口合规：Info.plist 声明 `ITSAppUsesNonExemptEncryption = NO`，上传时不再询问加密问题。MPVKit 随包带有 OpenSSL（Libssl、Libcrypto）和 GnuTLS，供 FFmpeg 访问网络地址；Prism 只打开本机文件，不会调用这些加密功能，所以声明“不使用加密”是合理的。以后如果加入在线播放，需要重新回答这个问题。
 - 隐私清单 `PrivacyInfo.xcprivacy`：不追踪、不收集数据；声明了 UserDefaults、文件时间戳、磁盘空间和系统开机时间四类 API 的使用理由。
 - 语言：App 内置 17 种语言（`CFBundleLocalizations`），iPhone 的语言不在其中时回退到英文（`CFBundleDevelopmentRegion = en`）。本地网络和相册权限说明在 `InfoPlist.xcstrings` 里逐语言翻译。App Store 会按安装包列出这些语言。
-- “关于”页：版本、反馈邮箱 s7anleyzn@gmail.com、技术支持和隐私政策链接、三份开源许可。
+- “关于”页：版本、反馈邮箱 s7anleyzn@gmail.com、技术支持和隐私政策链接、第三方组件说明和六页许可全文。
 - 网页：`docs/privacy.html`（隐私政策）、`docs/support.html`（技术支持），由 GitHub Pages 发布。
 - 测试素材只打包进 Debug 构建，Archive 出的 Release 版本不包含。
 - 设备：只支持 iPhone（`TARGETED_DEVICE_FAMILY = 1`）。以后可以在更新里加上 iPad；反过来，[更新不能去掉已经支持的设备](https://developer.apple.com/library/archive/qa/qa1623/_index.html)（Apple 的旧文档，已不再更新）。
@@ -22,7 +22,7 @@
      -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO
    ```
 4. 按 [DEVICE-ACCEPTANCE.md](DEVICE-ACCEPTANCE.md) 做真机验收。译文由 AI 翻译，建议请母语者通读 App 和上传网页，尤其是阿拉伯语、印地语和泰语。
-5. 完成 [LGPL-RELEASE-CHECKLIST.md](LGPL-RELEASE-CHECKLIST.md) 的第 1、3、4 步：确认打包的组件、保存对应源码、保存重新链接材料。
+5. 完成 [LGPL-RELEASE-CHECKLIST.md](LGPL-RELEASE-CHECKLIST.md) 的第 3、4 步：保存对应源码和重新链接材料。第 1、2 步（核对组件、App 内的许可）在 1.0 里已经完成。
 6. 版本号：`MARKETING_VERSION` 和 `CURRENT_PROJECT_VERSION`（Build）写在 `scripts/generate-project.py` 里，App 和 UI 测试各一处，当前值见 README 开头。每次上传的 Build 号必须比上一次大；改完运行 `python3 scripts/generate-project.py` 重新生成工程，并改掉 README 和 `开始使用.md` 里的版本号（`scripts/validate-project.py` 会核对）。
 7. Product → Archive，然后在 Organizer 里 Distribute App → App Store Connect。
 
