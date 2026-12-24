@@ -689,7 +689,12 @@ final class PlayitUITests: XCTestCase {
             XCUIDevice.shared.orientation = orientation
             Thread.sleep(forTimeInterval: 3)
             keepScreenshot(name)
-            XCTAssertTrue(app.frame.contains(delete.frame), "\(name): \(delete.frame) in \(app.frame)")
+            // The button was at its new place, and the app's frame was still
+            // the one from before the turn.
+            let isInSight = NSPredicate { [app] _, _ in app?.frame.contains(delete.frame) == true }
+            let turned = XCTNSPredicateExpectation(predicate: isInSight, object: nil)
+            XCTAssertEqual(XCTWaiter().wait(for: [turned], timeout: 10), .completed,
+                           "\(name): \(delete.frame) in \(app.frame)")
         }
         delete.tap()
         let question = app.alerts["删除 1 个文件？"]
@@ -1716,9 +1721,10 @@ final class PlayitUITests: XCTestCase {
             select.press(forDuration: slowTap)
             XCTAssertTrue(all.waitForNonExistence(timeout: 5), "完成, \(round)")
         }
-        // A menu that is open stays open, and what is chosen in it counts.
+        // A menu that is open stays as it is, and what is chosen in it counts.
         app.buttons["file.options.sample-motion.mp4"].tap()
-        choose("多选", after: 1.5, holding: slowTap)
+        checkThatTheMenuStaysAsItIs("多选")
+        choose("多选", holding: slowTap)
         XCTAssertTrue(review.waitForExistence(timeout: 5), "多选")
         XCTAssertEqual(review.label, "已选 1 项")
         select.tap()
@@ -1732,18 +1738,36 @@ final class PlayitUITests: XCTestCase {
         }
     }
 
-    /// Chooses from an open menu where the item was seen, as a finger does. The
-    /// items are made again with the list, and on iOS 18 they had no place for the
-    /// test in these moments. Had the menu closed, this would play a film below it.
-    private func choose(_ name: String, after pause: TimeInterval = 0, holding duration: TimeInterval) {
-        let item = app.buttons[name].firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: 5), name)
-        var place = item.frame
-        for _ in 1...20 where place.isEmpty || !app.frame.contains(place) { place = item.frame }
-        XCTAssertTrue(!place.isEmpty && app.frame.contains(place), "\(name): \(place)")
-        Thread.sleep(forTimeInterval: pause)
+    /// Chooses from an open menu where the item was seen, as a finger does. Had
+    /// the menu closed, this would play a film below it.
+    private func choose(_ name: String, holding duration: TimeInterval) {
+        let place = placeInMenu(name)
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY))
             .press(forDuration: duration)
+    }
+
+    private func placeInMenu(_ name: String, line: UInt = #line) -> CGRect {
+        let item = app.buttons[name].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5), name, line: line)
+        // The menu may still be opening.
+        var place = item.frame
+        for _ in 1...20 where place.isEmpty || !app.frame.contains(place) { place = item.frame }
+        XCTAssertTrue(!place.isEmpty && app.frame.contains(place), "\(name): \(place)", line: line)
+        return place
+    }
+
+    /// The items of an open menu were made again with the list, and from iOS 26 on
+    /// the words faded out and in each time.
+    private func checkThatTheMenuStaysAsItIs(_ name: String, line: UInt = #line) {
+        let place = placeInMenu(name, line: line)
+        Thread.sleep(forTimeInterval: 1)
+        let light = (1...12).map { _ in
+            let colour = lightestColour(in: place)
+            return (colour.red + colour.green + colour.blue) / 3
+        }
+        guard let least = light.min(), let most = light.max() else { return }
+        XCTAssertGreaterThan(most, 0.6, "The words of \(name) cannot be seen: \(light)", line: line)
+        XCTAssertGreaterThan(least, most * 0.95, "\(name) fades: \(light)", line: line)
     }
 
     /// With Reduce Transparency the tab bar has a ground of its own, and from

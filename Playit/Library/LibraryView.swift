@@ -701,6 +701,12 @@ private struct LibraryBrowser: View {
     }
 
     private var sortMenu: some View {
+        Steady(shown: SortLook(sorts: availableSorts, sort: sort, direction: direction, textSize: dynamicTypeSize,
+                               symbolSize: headerSymbolSize, spaceBelow: belowHeaderSymbols)) { sortMenuContent }
+            .equatable()
+    }
+
+    private var sortMenuContent: some View {
         Menu {
             Picker("排序方式", selection: Binding(get: { sort.rawValue }, set: { value in
                 if value == MediaSort.lastPlayedAt.rawValue { directionRaw = SortDirection.descending.rawValue }
@@ -758,9 +764,18 @@ private struct LibraryBrowser: View {
                     .listRowSeparator(.hidden)
                     .listRowInsets(headerInsets)
             }
-            ForEach(filteredFolders) { folder in folderRow(folder) }
+            ForEach(filteredFolders) { folder in
+                steady(folder, isSelected: selectedFolders.contains(folder.path)) { folderRow(folder) }
+                    .libraryListRow(isSelecting: isSelecting)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        if !isSelecting {
+                            deleteButton(for: folder)
+                            Button { moving = PickedMedia(folders: [folder]) } label: { Label("移动", systemImage: "folder") }.tint(Theme.raised)
+                        }
+                    }
+            }
             ForEach(filteredItems) { item in
-                mediaRow(item)
+                steady(item, isSelected: selectedFiles[item.id] != nil) { mediaRow(item) }
                     .libraryListRow(isSelecting: isSelecting)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if !isSelecting {
@@ -837,13 +852,15 @@ private struct LibraryBrowser: View {
         .modifier(LibraryRow(isSelecting: isSelecting, picture: 56))
         .disabled(isDeletingFolder)
         .contextMenu { if !isSelecting { folderMenuActions(folder) } }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            if !isSelecting {
-                deleteButton(for: folder)
-                Button { moving = PickedMedia(folders: [folder]) } label: { Label("移动", systemImage: "folder") }.tint(Theme.raised)
-            }
-        }
-        .libraryListRow(isSelecting: isSelecting)
+    }
+
+    /// A row or a tile, made again only when it looks different.
+    private func steady<Entry: Equatable & Sendable, Row: View>(
+        _ entry: Entry, isSelected: Bool, @ViewBuilder row: @escaping () -> Row
+    ) -> some View {
+        Steady(shown: RowLook(entry: entry, isSelecting: isSelecting, isSelected: isSelected, page: folderPath,
+                              textSize: dynamicTypeSize, isDisabled: isDeletingFolder), content: row)
+            .equatable()
     }
 
     /// In the order of a file's actions.
@@ -1093,12 +1110,14 @@ private struct LibraryBrowser: View {
             }
             LazyVGrid(columns: columns, spacing: videos ? 16 : 2) {
                 ForEach(filteredItems) { item in
-                    Button { open(item) } label: { gridTile(item) }
-                        .buttonStyle(.plain)
-                        .contextMenu { if !isSelecting { fileActions(item) } }
-                        .accessibilityAddTraits(isSelecting && selectedFiles[item.id] != nil ? .isSelected : [])
-                        .accessibilityLabel(rowAccessibilityLabel(for: item))
-                        .accessibilityIdentifier("media.\(item.filename)")
+                    steady(item, isSelected: selectedFiles[item.id] != nil) {
+                        Button { open(item) } label: { gridTile(item) }
+                            .buttonStyle(.plain)
+                            .contextMenu { if !isSelecting { fileActions(item) } }
+                            .accessibilityAddTraits(isSelecting && selectedFiles[item.id] != nil ? .isSelected : [])
+                            .accessibilityLabel(rowAccessibilityLabel(for: item))
+                            .accessibilityIdentifier("media.\(item.filename)")
+                    }
                 }
             }
             // In line with the count above, as the rows of the list are. Photos
@@ -1223,44 +1242,52 @@ private struct LibraryBrowser: View {
         } else {
             ToolbarItem(placement: .topBarTrailing) { selectButton }
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    if let folderPath {
-                        Button { beginRename(of: MediaFolder(path: folderPath)) } label: { Label("重命名", systemImage: "pencil") }
-                            .accessibilityIdentifier("folder.renameCurrent")
-                        Button(role: .destructive) { folderToDelete = MediaFolder(path: folderPath) } label: {
-                            Label("删除当前文件夹", systemImage: "trash")
-                        }
-                        .disabled(isDeletingFolder)
-                        .accessibilityIdentifier("folder.deleteCurrent")
-                    } else {
-                        Button { showsLanguage = true } label: { Label("语言", systemImage: "globe") }
-                            .accessibilityIdentifier("library.language")
-                        Button { showsAbout = true } label: { Label("关于与开源许可", systemImage: "info.circle") }
-                            .accessibilityIdentifier("library.about")
-                    }
-                } label: { Image(systemName: folderPath == nil ? "gearshape" : "ellipsis.circle") }
-                // White like "选择": the accent in the bar is kept for "+".
-                .foregroundStyle(Theme.text)
-                .accessibilityLabel(folderPath == nil ? "设置" : "更多")
-                .accessibilityIdentifier("library.settings")
+                Steady(shown: PageLook(folder: folderPath, isDisabled: isDeletingFolder)) { pageMenu }.equatable()
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button { showPhotoPicker = true } label: { Label("从相册导入", systemImage: "photo.on.rectangle") }
-                        .accessibilityIdentifier("library.importPhotos")
-                    Button { showImporter = true } label: { Label("从文件导入", systemImage: "doc.badge.plus") }
-                    Button { newFolderName = ""; showCreateFolder = true } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
-                        .accessibilityIdentifier("folder.new")
-                    Button(action: onTransfer) { Label("从电脑传入", systemImage: "desktopcomputer") }
-                } label: { DesignIcon(name: "IconPlus", size: 22) }
-                // The one accent in the bar. No circle is filled behind it: a
-                // bar leaves out the fill of a prominent button, on iOS 26 as
-                // on iPadOS 18, and a dark glyph meant for that fill could not
-                // be made out on the dark bar.
-                .foregroundStyle(Theme.accent)
-                .accessibilityLabel("导入和新建").accessibilityIdentifier("library.import")
+                Steady(shown: folderPath) { importMenu }.equatable()
             }
         }
+    }
+
+    private var pageMenu: some View {
+        Menu {
+            if let folderPath {
+                Button { beginRename(of: MediaFolder(path: folderPath)) } label: { Label("重命名", systemImage: "pencil") }
+                    .accessibilityIdentifier("folder.renameCurrent")
+                Button(role: .destructive) { folderToDelete = MediaFolder(path: folderPath) } label: {
+                    Label("删除当前文件夹", systemImage: "trash")
+                }
+                .disabled(isDeletingFolder)
+                .accessibilityIdentifier("folder.deleteCurrent")
+            } else {
+                Button { showsLanguage = true } label: { Label("语言", systemImage: "globe") }
+                    .accessibilityIdentifier("library.language")
+                Button { showsAbout = true } label: { Label("关于与开源许可", systemImage: "info.circle") }
+                    .accessibilityIdentifier("library.about")
+            }
+        } label: { Image(systemName: folderPath == nil ? "gearshape" : "ellipsis.circle") }
+        // White like "选择": the accent in the bar is kept for "+".
+        .foregroundStyle(Theme.text)
+        .accessibilityLabel(folderPath == nil ? "设置" : "更多")
+        .accessibilityIdentifier("library.settings")
+    }
+
+    private var importMenu: some View {
+        Menu {
+            Button { showPhotoPicker = true } label: { Label("从相册导入", systemImage: "photo.on.rectangle") }
+                .accessibilityIdentifier("library.importPhotos")
+            Button { showImporter = true } label: { Label("从文件导入", systemImage: "doc.badge.plus") }
+            Button { newFolderName = ""; showCreateFolder = true } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
+                .accessibilityIdentifier("folder.new")
+            Button(action: onTransfer) { Label("从电脑传入", systemImage: "desktopcomputer") }
+        } label: { DesignIcon(name: "IconPlus", size: 22) }
+        // The one accent in the bar. No circle is filled behind it: a
+        // bar leaves out the fill of a prominent button, on iOS 26 as
+        // on iPadOS 18, and a dark glyph meant for that fill could not
+        // be made out on the dark bar.
+        .foregroundStyle(Theme.accent)
+        .accessibilityLabel("导入和新建").accessibilityIdentifier("library.import")
     }
 
     private var selectButton: some View {
@@ -1555,6 +1582,45 @@ private struct SearchFieldSymbol: UIViewControllerRepresentable {
             return true
         }
     }
+}
+
+/// Makes `content` again only when what it shows has changed.
+///
+/// While files come in, the page is made again many times. Each time a menu that
+/// was open got new items, and from iOS 26 on its words faded out and in.
+private struct Steady<Shown: Equatable & Sendable, Content: View>: View, Equatable {
+    /// Everything `content` is made from. What it only asks for when it is
+    /// touched is up to date without that.
+    let shown: Shown
+    @ViewBuilder let content: () -> Content
+
+    var body: some View { content() }
+
+    nonisolated static func == (old: Self, new: Self) -> Bool { old.shown == new.shown }
+}
+
+private struct RowLook<Entry: Equatable & Sendable>: Equatable, Sendable {
+    let entry: Entry
+    let isSelecting: Bool
+    let isSelected: Bool
+    /// The open folder. A row names its own folder when that is another one.
+    let page: String?
+    let textSize: DynamicTypeSize
+    let isDisabled: Bool
+}
+
+private struct SortLook: Equatable, Sendable {
+    let sorts: [MediaSort]
+    let sort: MediaSort
+    let direction: SortDirection
+    let textSize: DynamicTypeSize
+    let symbolSize: CGFloat
+    let spaceBelow: CGFloat
+}
+
+private struct PageLook: Equatable, Sendable {
+    let folder: String?
+    let isDisabled: Bool
 }
 
 /// The circle before each row while selecting.
