@@ -169,6 +169,8 @@ private struct LicenseTextView: View {
     let resource: String
     /// An empty line in the size of the text.
     @ScaledMetric(relativeTo: .footnote) private var emptyLine: CGFloat = 16
+    /// The space that a `Text` leaves between its own lines.
+    @Environment(\.lineSpacing) private var lineSpacing
 
     var body: some View {
         let parts = self.parts
@@ -176,7 +178,7 @@ private struct LicenseTextView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(parts.indices, id: \.self) { index in
                     Text(verbatim: parts[index].text)
-                        .padding(.top, index > 0 && parts[index].opensParagraph ? emptyLine : 0)
+                        .padding(.top, index == 0 ? 0 : parts[index].opensParagraph ? emptyLine : lineSpacing)
                 }
             }
             .font(.system(.footnote, design: .monospaced))

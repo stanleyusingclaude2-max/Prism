@@ -2620,7 +2620,7 @@ final class PlayitUITests: XCTestCase {
             openPage(page, size: "l")
             let last = paragraph(page.last)
             var flicks = 0
-            while !(last.exists && last.isHittable), flicks < 60 {
+            while !(last.exists && last.isHittable), flicks < 100 {
                 app.swipeUp(velocity: .fast)
                 flicks += 1
                 if flicks == 3 { keepScreenshot("license-\(page.resource)-l-2") }
