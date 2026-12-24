@@ -1625,11 +1625,14 @@ final class PlayitUITests: XCTestCase {
     /// Both are gone at once, and with them the selection. The bar's buttons are
     /// off from the answer to the question until then.
     func testAFolderAndAFileAreDeletedTogether() {
-        let name = "UITest-Mixed-" + UUID().uuidString, film = "sample-legacy.avi"
+        let name = "UITest-Mixed-" + UUID().uuidString
         app.buttons["文件夹"].tap()
         createEmptyFolder(named: name)
-        let folder = app.buttons["folder.\(name)"], file = app.buttons["media.\(film)"]
-        XCTAssertTrue(file.waitForExistence(timeout: 10))
+        // The first one: on a closed iPhone Duo the bar of a selection covers those
+        // further down.
+        let files = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'media.'"))
+        XCTAssertTrue(files.firstMatch.waitForExistence(timeout: 10))
+        let folder = app.buttons["folder.\(name)"], file = app.buttons[files.firstMatch.identifier]
         let tabsWereBelow = tabsAreBelow
         app.buttons["library.select"].tap()
         folder.tap()
@@ -1643,7 +1646,7 @@ final class PlayitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["library.import"].waitForExistence(timeout: 5), "The selection goes on.")
         XCTAssertFalse(app.buttons["selection.review"].exists)
         if tabsWereBelow { waitForTabs(below: true, "after a folder and a file were deleted") }
-        XCTAssertTrue(app.buttons["media.sample-motion.mp4"].exists)
+        XCTAssertTrue(files.firstMatch.exists, "The other files are gone.")
         XCTAssertFalse(app.alerts["操作未完成"].exists)
     }
 
