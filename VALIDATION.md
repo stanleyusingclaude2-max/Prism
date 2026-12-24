@@ -33,6 +33,7 @@
 | [51537692156](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51537692156) | 99973f1 | `xcode-27`（Xcode 27.3 RC），iPhone Duo（合上），**iOS 27.3**，会碰到文件夹的 6 项，全程录屏，**全部通过**：文件夹按选的顺序排、改名和移动、文件夹和文件一起删除、多选和全选、搜索到的子文件夹、分类和搜索。18 张截图逐一看过，换顺序时三行一起换好 |
 | [51537625354](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51537625354) | 99973f1 | `macos-15`（Xcode 26.3），iPhone 16 Pro，**iOS 18.5**，会碰到文件夹的 12 项（和 iOS 17.5 上的一样），全程录屏，**全部通过**。28 张截图逐一看过，换顺序时三行在同一帧里换好 |
 | [51540191118](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51540191118) | a432532 | `xcode-27`（Xcode 27.3 RC），iPhone 18 Pro，**iOS 27.3**，会碰到文件夹的 12 项，全程录屏，**全部通过**。「文件夹按选的顺序排」从这个提交起多了一段：搜一个字母，搜到的文件夹（其中一个在另一个文件夹里面）也按「导入时间」排。29 张截图逐一看过；录屏里换顺序和搜索都是一步换好 |
+| [51543994966](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51543994966) | 3cd2c04 | `macos-15`（Xcode 26.3），iPhone 15 Pro，**iOS 17.5**，同样的 12 项再跑一遍，这次「文件夹按选的顺序排」带上了搜索那一段，**全部通过**；29 张截图逐一看过 |
 
 运行还在进行，结果逐条补到上表。
 
