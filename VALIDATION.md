@@ -29,6 +29,11 @@
 
 | 运行 | 提交 | 结果 |
 | --- | --- | --- |
+| [51597065913](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51597065913) | 2e82dbf | iOS 17.5 iPhone 15 Pro（macos-15，Xcode 26.3）：3 项通过，0 失败。`testEveryLicenceCanBeReadToItsEnd`（新增）从「关于」打开七页，每页都从第一段开始，用手指快速翻到最后一段（最长的一页翻了 51 次），再用最大字号看 GPL v3；`testPagesInsideSheetsStayOpenWhenTheDeviceTurns` 和 `testPagesOfTheAboutSheetStayOpenWhenTheTextSizeChanges` 也通过。25 张截图逐张看过：没有空白，标题没有折行。看到长段落分块处的行距窄了 3 点，已在 `c72c805` 改掉 |
+| [51596994942](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51596994942) | 2e82dbf | 安装包（Release，iphoneos26.5，Xcode 17F113）编译成功：`com.playit.app`，1.0（33），只支持 iPhone，最低 iOS 17.0；七份许可文本都在包里，与仓库里的逐字节相同 |
+| [51597041694](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51597041694) | 2e82dbf | iOS 18.5 iPhone 16 Pro（macos-15，Xcode 26.3）：同样的 3 项通过，0 失败。七页都读到了结尾，最长的一页翻了 50 次；25 张截图没有空白 |
+| [51603459903](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51603459903) | c72c805 | 改掉行距以后的安装包（Release，iphoneos26.5，Xcode 17F113）编译成功，内容检查与上面的相同：`com.playit.app`，1.0（33），七份许可文本都在包里 |
+| [51596994357](https://github.com/stanleyusingclaude2-max/Prism/actions/runs/51596994357) | 2e82dbf | iOS 26.4 iPhone 17 Pro（macos-latest，Xcode 26.6）：6 项通过，0 失败：上面 3 项，加上 `testBrandMarkOpensAboutAndPhotoViewerOpensFromGrid`、`testLanguagePickerSwitchesInterfaceAndFollowsSystemAgain` 和 `testCaptureLargeTextPanels`。七页都读到了结尾，最长的一页翻了 50 次 |
 
 运行还在进行，结果逐条补到上表。
 
